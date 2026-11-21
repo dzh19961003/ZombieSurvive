@@ -1,14 +1,13 @@
 [gd_scene format=3 uid="uid://2rhn2jmv0o1k"]
 
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Details/armor_panel.png" id="panel"]
 [ext_resource type="Material" path="res://Assets/Images/UI/Details/details_opaque.tres" id="opaque"]
-[ext_resource type="Theme" path="res://Assets/Images/UI/building/warehouse/inventory_theme.tres" id="theme"]
-[ext_resource type="Script" path="res://Scripts/UI/Time.cs" id="script"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Main/sun_flat.svg" id="sun"]
+[ext_resource type="Texture2D" uid="uid://bww5cnqvv63gt" path="res://Assets/Images/UI/Details/armor_panel.png" id="panel"]
+[ext_resource type="Script" uid="uid://cqougbv0d1odb" path="res://Scripts/UI/Time.cs" id="script"]
+[ext_resource type="Texture2D" uid="uid://bpll43b4t8ia2" path="res://Assets/Images/UI/Main/sun_flat.svg" id="sun"]
+[ext_resource type="Theme" uid="uid://ti650xftyxm1" path="res://Assets/Images/UI/building/warehouse/inventory_theme.tres" id="theme"]
 
 [node name="Clock" type="TextureButton" unique_id=1599589682]
 texture_filter = 1
-anchors_preset = 0
 offset_right = 268.0
 offset_bottom = 162.0
 theme = ExtResource("theme")
@@ -16,72 +15,67 @@ ignore_texture_size = true
 stretch_mode = 0
 script = ExtResource("script")
 
-[node name="bg" type="NinePatchRect" parent="."]
-layout_mode = 0
-offset_left = 2
-offset_top = 1
-offset_right = 266
-offset_bottom = 163
-mouse_filter = 2
+[node name="bg" type="NinePatchRect" parent="." unique_id=120464375]
 material = ExtResource("opaque")
+layout_mode = 0
+offset_left = 2.0
+offset_top = 1.0
+offset_right = 266.0
+offset_bottom = 154.0
 texture = ExtResource("panel")
 patch_margin_left = 28
 patch_margin_top = 28
 patch_margin_right = 28
 patch_margin_bottom = 28
 
-[node name="Divider" type="ColorRect" parent="."]
+[node name="Divider" type="ColorRect" parent="." unique_id=232343057]
 layout_mode = 0
-offset_left = 16
-offset_top = 62
-offset_right = 252
-offset_bottom = 64
+offset_left = 16.0
+offset_top = 62.0
+offset_right = 252.0
+offset_bottom = 64.0
 mouse_filter = 2
 color = Color(0.5, 0.76, 0.91, 1)
 
-[node name="Label" type="Label" parent="."]
+[node name="Label" type="Label" parent="." unique_id=1376362892]
 layout_mode = 0
-offset_left = 18
-offset_top = 76
-offset_right = 168
-offset_bottom = 141
-mouse_filter = 2
+offset_left = 18.0
+offset_top = 71.0
+offset_right = 168.0
+offset_bottom = 136.0
 theme_override_colors/font_color = Color(0.94, 0.98, 1, 1)
 theme_override_font_sizes/font_size = 40
 text = "早晨"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-
-[node name="Day" type="TextureButton" parent="."]
+[node name="Day" type="TextureButton" parent="." unique_id=723932746]
 layout_mode = 0
-offset_left = 14
-offset_top = 10
-offset_right = 254
-offset_bottom = 55
+offset_left = 14.0
+offset_top = 10.0
+offset_right = 254.0
+offset_bottom = 55.0
 ignore_texture_size = true
 stretch_mode = 0
 
-[node name="DayCount" type="Label" parent="Day"]
+[node name="DayCount" type="Label" parent="Day" unique_id=264258177]
 layout_mode = 0
-offset_left = 0
-offset_top = 0
-offset_right = 240
-offset_bottom = 45
-mouse_filter = 2
+offset_left = 1.0
+offset_top = 4.0
+offset_right = 241.0
+offset_bottom = 49.0
 theme_override_colors/font_color = Color(0.94, 0.98, 1, 1)
 theme_override_font_sizes/font_size = 32
 text = "第1天"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-
-[node name="Weather" type="TextureRect" parent="."]
+[node name="Weather" type="TextureRect" parent="." unique_id=63659292]
 layout_mode = 0
-offset_left = 184
-offset_top = 79
-offset_right = 242
-offset_bottom = 137
+offset_left = 184.0
+offset_top = 73.0
+offset_right = 242.0
+offset_bottom = 131.0
 mouse_filter = 2
 texture = ExtResource("sun")
 expand_mode = 1

@@ -14,6 +14,7 @@
 [ext_resource type="Texture2D" uid="uid://cqddwuogebcqm" path="res://Assets/Images/UI/Battle/player_bg.png" id="hud"]
 [ext_resource type="Texture2D" uid="uid://drsriaqdmuyu1" path="res://Assets/Images/UI/Battle/player.png" id="player_marker"]
 [ext_resource type="PackedScene" path="res://UI/Battle/Components/AttackButtons/PrecisionAvailable.tscn" id="precision"]
+[ext_resource type="PackedScene" path="res://UI/Battle/Components/BattleStatusDisplay.tscn" id="status_display"]
 [ext_resource type="Texture2D" uid="uid://bfkadl5si6jq2" path="res://Assets/Images/UI/Battle/battle_readout_tile.svg" id="readout_tile"]
 [ext_resource type="Texture2D" uid="uid://d2o0gj7jcfb8n" path="res://Assets/Images/UI/Battle/battle_main_shadow.png" id="shadow"]
 [ext_resource type="Texture2D" uid="uid://dv08rcxb6mjaq" path="res://Assets/Images/UI/Battle/battle_main_street_placeholder.png" id="street"]
@@ -279,6 +280,12 @@ anchors_preset = 0
 offset_right = 1080.0
 offset_bottom = 1110.0
 mouse_filter = 2
+
+[node name="StatusDisplay" parent="." instance=ExtResource("status_display")]
+offset_left = 374.0
+offset_top = 1006.0
+offset_right = 706.0
+offset_bottom = 1120.0
 
 [node name="RandomAttack" parent="." unique_id=1980078730 instance=ExtResource("attack")]
 offset_left = 144.0

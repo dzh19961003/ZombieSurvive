@@ -1,22 +1,13 @@
 [gd_scene format=3 uid="uid://c51i3w42dmgai"]
 
 [ext_resource type="Script" uid="uid://m8g4ncuhax6q" path="res://Scripts/UI/CommonTips.cs" id="1_script"]
-[ext_resource type="Texture2D" uid="uid://cb4dpgvm2bub5" path="res://Assets/Images/UI/Explore/ExploreNew/desBg.png" id="2_panel"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Common/dialog_panel.png" id="2_panel"]
 [ext_resource type="Theme" path="res://Assets/Images/UI/Common/common_tips_theme.tres" id="3_theme"]
 [ext_resource type="Texture2D" uid="uid://cnwymxlj1c1mn" path="res://Assets/Images/UI/Details/close.svg" id="4_close"]
 [ext_resource type="Texture2D" uid="uid://q2xr74a8wr0" path="res://Assets/Images/UI/Battle/bag.png" id="5_bag"]
 
-[sub_resource type="Gradient" id="header_gradient"]
-colors = PackedColorArray(0.055, 0.205, 0.29, 1, 0.08, 0.29, 0.38, 1)
-
-[sub_resource type="GradientTexture2D" id="header_fill"]
-gradient = SubResource("header_gradient")
-width = 32
-height = 128
-fill_from = Vector2(0.5, 1)
-fill_to = Vector2(0.5, 0)
-
 [node name="CommonTips" type="Control" unique_id=1772226433 node_paths=PackedStringArray("closeBtn", "confirmBtn", "cancelBtn", "titleLabel", "tipsLabel", "bodyScroll", "bagBtn")]
+texture_filter = 1
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -49,55 +40,33 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -480.0
-offset_top = -420.0
-offset_right = 480.0
-offset_bottom = 420.0
+offset_left = -492.0
+offset_top = -304.0
+offset_right = 492.0
+offset_bottom = 304.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="bg2" type="NinePatchRect" parent="Dialog" unique_id=963411199]
-self_modulate = Color(1.2, 1.2, 1.05, 1)
+[node name="bg2" type="TextureRect" parent="Dialog" unique_id=963411199]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 texture = ExtResource("2_panel")
-patch_margin_left = 20
-patch_margin_top = 20
-patch_margin_right = 20
-patch_margin_bottom = 20
-
-[node name="HeaderFill" type="TextureRect" parent="Dialog" unique_id=1066588942]
-layout_mode = 0
-offset_left = 14.0
-offset_top = 14.0
-offset_right = 946.0
-offset_bottom = 136.0
-mouse_filter = 2
-texture = SubResource("header_fill")
 expand_mode = 1
-
-[node name="HeaderDivider" type="ColorRect" parent="Dialog" unique_id=1133803625]
-layout_mode = 0
-offset_left = 18.0
-offset_top = 136.0
-offset_right = 942.0
-offset_bottom = 142.0
-mouse_filter = 2
-color = Color(0.39, 0.66, 0.77, 1)
 
 [node name="title" type="Label" parent="Dialog" unique_id=522329453]
 layout_mode = 0
 offset_left = 120.0
 offset_top = 22.0
-offset_right = 840.0
-offset_bottom = 122.0
+offset_right = 864.0
+offset_bottom = 128.0
 theme_override_colors/font_color = Color(0.96, 0.99, 1, 1)
-theme_override_font_sizes/font_size = 64
+theme_override_font_sizes/font_size = 68
 text = "提示标题"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -106,21 +75,21 @@ text_overrun_behavior = 3
 
 [node name="closeBtn" type="Button" parent="Dialog" unique_id=1843843949]
 layout_mode = 0
-offset_left = 844.0
-offset_top = 33.0
-offset_right = 924.0
-offset_bottom = 113.0
+offset_left = 868.0
+offset_top = 36.0
+offset_right = 948.0
+offset_bottom = 116.0
 tooltip_text = "关闭"
 mouse_default_cursor_shape = 2
 theme_type_variation = &"CommonClose"
 
 [node name="Icon" type="TextureRect" parent="Dialog/closeBtn" unique_id=1179670628]
-self_modulate = Color(1.3, 1.18, 1.08, 1)
+self_modulate = Color(1.11, 1.08, 1, 1)
 layout_mode = 0
-offset_left = 14.0
-offset_top = 14.0
-offset_right = 66.0
-offset_bottom = 66.0
+offset_left = 15.0
+offset_top = 15.0
+offset_right = 65.0
+offset_bottom = 65.0
 mouse_filter = 2
 texture = ExtResource("4_close")
 expand_mode = 1
@@ -128,14 +97,13 @@ stretch_mode = 5
 
 [node name="BodyScroll" type="ScrollContainer" parent="Dialog" unique_id=1069378061]
 layout_mode = 0
-offset_left = 64.0
+offset_left = 68.0
 offset_top = 190.0
-offset_right = 896.0
-offset_bottom = 610.0
+offset_right = 934.0
+offset_bottom = 412.0
 horizontal_scroll_mode = 0
 
 [node name="BodyContent" type="VBoxContainer" parent="Dialog/BodyScroll" unique_id=840725188]
-custom_minimum_size = Vector2(0, 420)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
@@ -153,22 +121,22 @@ autowrap_mode = 3
 
 [node name="ActionRow" type="HBoxContainer" parent="Dialog" unique_id=586152876]
 layout_mode = 0
-offset_left = 64.0
-offset_top = 668.0
-offset_right = 896.0
-offset_bottom = 788.0
+offset_left = 48.0
+offset_top = 438.0
+offset_right = 936.0
+offset_bottom = 556.0
 mouse_filter = 2
-theme_override_constants/separation = 32
+theme_override_constants/separation = 28
 
 [node name="cancelButton" type="Button" parent="Dialog/ActionRow" unique_id=122699789]
-custom_minimum_size = Vector2(160, 120)
+custom_minimum_size = Vector2(160, 118)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
 text = "取消"
 
 [node name="confirmButton" type="Button" parent="Dialog/ActionRow" unique_id=71780939]
-custom_minimum_size = Vector2(160, 120)
+custom_minimum_size = Vector2(160, 118)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
@@ -177,7 +145,7 @@ text = "确定"
 
 [node name="bagButton" type="TextureButton" parent="Dialog/ActionRow" unique_id=2102121881]
 visible = false
-custom_minimum_size = Vector2(120, 120)
+custom_minimum_size = Vector2(118, 118)
 layout_mode = 2
 tooltip_text = "整理背包"
 mouse_default_cursor_shape = 2

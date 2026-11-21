@@ -1,19 +1,17 @@
 [gd_scene format=3 uid="uid://b0jmqtny847q5"]
 
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Details/armor_panel.png" id="panel"]
-[ext_resource type="Material" path="res://Assets/Images/UI/Details/details_opaque.tres" id="opaque"]
-[ext_resource type="Theme" path="res://Assets/Images/UI/building/warehouse/inventory_theme.tres" id="theme"]
-[ext_resource type="Script" path="res://Scripts/UI/StaHunUi.cs" id="script"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Main/rice_flat.svg" id="rice"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Main/apple_active.svg" id="apple"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Main/hunger_strip.svg" id="strip"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/stamina.png" id="stamina"]
+[ext_resource type="Texture2D" uid="uid://c7llaldtguo3b" path="res://Assets/Images/UI/Main/apple_active.png" id="apple"]
+[ext_resource type="Texture2D" uid="uid://bsifqpn4rflvk" path="res://Assets/Images/UI/Main/hud_panel.png" id="panel"]
+[ext_resource type="Texture2D" uid="uid://baltynjct8bbw" path="res://Assets/Images/UI/Main/rice_flat.png" id="rice"]
+[ext_resource type="Script" uid="uid://shyolp5ydh8b" path="res://Scripts/UI/StaHunUi.cs" id="script"]
+[ext_resource type="Texture2D" uid="uid://bp3pjvwaw4enf" path="res://Assets/Images/UI/stamina.png" id="stamina"]
+[ext_resource type="Texture2D" uid="uid://che83di2scvkq" path="res://Assets/Images/UI/Main/hunger_strip.svg" id="strip"]
+[ext_resource type="Theme" uid="uid://ti650xftyxm1" path="res://Assets/Images/UI/building/warehouse/inventory_theme.tres" id="theme"]
 
 [node name="Sta_Hun" type="TextureButton" unique_id=960878017 node_paths=PackedStringArray("warehouseBtn", "propertyButton", "hungerBg")]
 texture_filter = 1
-offset_top = 6.0
-offset_right = 546.0
-offset_bottom = 292.0
+offset_right = 520.0
+offset_bottom = 260.0
 theme = ExtResource("theme")
 ignore_texture_size = true
 script = ExtResource("script")
@@ -21,166 +19,154 @@ warehouseBtn = NodePath("warehouseButton")
 propertyButton = NodePath("propertyButton")
 hungerBg = NodePath("HungerBg")
 
-[node name="Bg" type="NinePatchRect" parent="."]
+[node name="Bg" type="NinePatchRect" parent="." unique_id=6766905]
 layout_mode = 0
-offset_left = 12
-offset_top = 10
-offset_right = 534
-offset_bottom = 262
-mouse_filter = 2
-material = ExtResource("opaque")
+offset_right = 520.0
+offset_bottom = 260.0
 texture = ExtResource("panel")
-patch_margin_left = 28
-patch_margin_top = 28
-patch_margin_right = 28
-patch_margin_bottom = 28
+patch_margin_left = 26
+patch_margin_top = 26
+patch_margin_right = 26
+patch_margin_bottom = 26
 
-[node name="Hunger" type="TextureButton" parent="."]
+[node name="Hunger" type="TextureButton" parent="." unique_id=182348064]
 layout_mode = 0
-offset_left = 25
-offset_top = 18
-offset_right = 318
-offset_bottom = 162
+offset_left = 24.0
+offset_top = 20.0
+offset_right = 314.0
+offset_bottom = 145.0
+mouse_filter = 2
 ignore_texture_size = true
 stretch_mode = 0
 
-[node name="HIcon" type="TextureRect" parent="Hunger"]
+[node name="HIcon" type="TextureRect" parent="Hunger" unique_id=308015572]
 layout_mode = 0
-offset_left = 5
-offset_top = 36
-offset_right = 91
-offset_bottom = 122
+offset_left = 3.0
+offset_top = 31.0
+offset_right = 85.0
+offset_bottom = 105.0
 mouse_filter = 2
 texture = ExtResource("rice")
 expand_mode = 1
-stretch_mode = 5
 
-
-[node name="H1" type="TextureRect" parent="Hunger"]
+[node name="H1" type="TextureRect" parent="Hunger" unique_id=909921214]
 layout_mode = 0
-offset_left = 105
-offset_top = 55
-offset_right = 155
-offset_bottom = 107
+offset_left = 92.0
+offset_top = 36.0
+offset_right = 140.0
+offset_bottom = 94.0
 mouse_filter = 2
 texture = ExtResource("apple")
-expand_mode = 1
+expand_mode = 2
 stretch_mode = 5
 
-
-[node name="H2" type="TextureRect" parent="Hunger"]
+[node name="H2" type="TextureRect" parent="Hunger" unique_id=1162011743]
 layout_mode = 0
-offset_left = 166
-offset_top = 55
-offset_right = 216
-offset_bottom = 107
+offset_left = 154.0
+offset_top = 36.0
+offset_right = 202.0
+offset_bottom = 94.0
 mouse_filter = 2
 texture = ExtResource("apple")
-expand_mode = 1
+expand_mode = 2
 stretch_mode = 5
 
-
-[node name="H3" type="TextureRect" parent="Hunger"]
+[node name="H3" type="TextureRect" parent="Hunger" unique_id=1598597895]
 layout_mode = 0
-offset_left = 229
-offset_top = 55
-offset_right = 279
-offset_bottom = 107
+offset_left = 216.0
+offset_top = 36.0
+offset_right = 264.0
+offset_bottom = 94.0
 mouse_filter = 2
 texture = ExtResource("apple")
-expand_mode = 1
+expand_mode = 2
 stretch_mode = 5
 
-
-[node name="Divider" type="ColorRect" parent="."]
+[node name="Divider" type="ColorRect" parent="." unique_id=1354647681]
 layout_mode = 0
-offset_left = 327
-offset_top = 38
-offset_right = 329
-offset_bottom = 135
+offset_left = 311.0
+offset_top = 36.0
+offset_right = 313.0
+offset_bottom = 142.0
 mouse_filter = 2
-color = Color(0.5, 0.76, 0.91, 1)
+color = Color(0.27, 0.66, 0.83, 1)
 
-[node name="Stamina" type="TextureButton" parent="."]
+[node name="Stamina" type="TextureButton" parent="." unique_id=897174525]
 layout_mode = 0
-offset_left = 331
-offset_top = 25
-offset_right = 516
-offset_bottom = 164
+offset_left = 319.0
+offset_top = 25.0
+offset_right = 500.0
+offset_bottom = 145.0
+mouse_filter = 2
 ignore_texture_size = true
 stretch_mode = 0
 
-[node name="SIcon" type="TextureRect" parent="Stamina"]
+[node name="SIcon" type="TextureRect" parent="Stamina" unique_id=1750377185]
 layout_mode = 0
-offset_left = 23
-offset_top = 43
-offset_right = 65
-offset_bottom = 105
+offset_left = 23.0
+offset_top = 30.0
+offset_right = 63.0
+offset_bottom = 91.0
 mouse_filter = 2
 texture = ExtResource("stamina")
 expand_mode = 1
 stretch_mode = 5
-self_modulate = Color(1, 0.85, 0.65, 1)
 
-[node name="SValue" type="Label" parent="Stamina"]
+[node name="SValue" type="Label" parent="Stamina" unique_id=494818782]
 layout_mode = 0
-offset_left = 56
-offset_top = 39
-offset_right = 188
-offset_bottom = 111
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.94, 0.98, 1, 1)
-theme_override_font_sizes/font_size = 46
-text = "x10"
+offset_left = 71.0
+offset_top = 22.0
+offset_right = 174.0
+offset_bottom = 99.0
+theme_override_colors/font_color = Color(0.99, 0.97, 0.9, 1)
+theme_override_font_sizes/font_size = 42
+text = "×10"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-
-[node name="HungerBg" type="TextureRect" parent="."]
+[node name="HungerBg" type="TextureRect" parent="." unique_id=262988210]
 layout_mode = 0
-offset_left = 33
-offset_top = 178
-offset_right = 513
-offset_bottom = 244
+offset_left = 22.0
+offset_top = 155.0
+offset_right = 497.0
+offset_bottom = 226.0
 mouse_filter = 2
 texture = ExtResource("strip")
 expand_mode = 1
 
-[node name="HungerState" type="TextureButton" parent="."]
+[node name="HungerState" type="TextureButton" parent="." unique_id=731612893]
 layout_mode = 0
-offset_left = 43
-offset_top = 176
-offset_right = 499
-offset_bottom = 232
+offset_left = 22.0
+offset_top = 155.0
+offset_right = 497.0
+offset_bottom = 226.0
+mouse_filter = 2
 ignore_texture_size = true
 stretch_mode = 0
 
-[node name="Label" type="Label" parent="HungerState"]
+[node name="Label" type="Label" parent="HungerState" unique_id=1305934952]
 layout_mode = 0
-offset_left = 0
-offset_top = 0
-offset_right = 456
-offset_bottom = 66
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.83, 0.94, 0.89, 1)
+offset_right = 475.0
+offset_bottom = 71.0
+theme_override_colors/font_color = Color(0.99, 0.97, 0.9, 1)
 theme_override_font_sizes/font_size = 40
 text = "半饱"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-
-[node name="warehouseButton" type="Button" parent="."]
+[node name="warehouseButton" type="Button" parent="." unique_id=1032857621]
 layout_mode = 0
-offset_left = 33
-offset_top = 27
-offset_right = 519
-offset_bottom = 158
+offset_left = 22.0
+offset_top = 23.0
+offset_right = 497.0
+offset_bottom = 146.0
 flat = true
 
-[node name="propertyButton" type="Button" parent="."]
+[node name="propertyButton" type="Button" parent="." unique_id=416913534]
+visible = false
 layout_mode = 0
-offset_left = 40
-offset_top = 165
-offset_right = 500
-offset_bottom = 245
+offset_left = 22.0
+offset_top = 155.0
+offset_right = 497.0
+offset_bottom = 226.0
 flat = true

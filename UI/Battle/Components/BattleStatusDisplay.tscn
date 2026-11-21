@@ -1,0 +1,81 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_status_positive.png" id="positive"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_status_negative.png" id="negative"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_status_divider.svg" id="divider"]
+
+[node name="BattleStatusDisplay" type="Control"]
+layout_mode = 0
+offset_right = 332.0
+offset_bottom = 114.0
+mouse_filter = 2
+
+[node name="EnemyStatuses" type="HBoxContainer" parent="."]
+layout_mode = 0
+offset_top = 0.0
+offset_right = 332.0
+offset_bottom = 52.0
+mouse_filter = 2
+theme_override_constants/separation = 19
+alignment = 1
+
+[node name="Slot1" type="TextureRect" parent="EnemyStatuses"]
+custom_minimum_size = Vector2(58, 52)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("positive")
+expand_mode = 1
+
+[node name="Slot2" type="TextureRect" parent="EnemyStatuses"]
+custom_minimum_size = Vector2(58, 52)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("negative")
+expand_mode = 1
+
+
+[node name="Divider" type="TextureRect" parent="."]
+layout_mode = 0
+offset_top = 52.0
+offset_right = 332.0
+offset_bottom = 62.0
+mouse_filter = 2
+texture = ExtResource("divider")
+
+[node name="PlayerStatuses" type="HBoxContainer" parent="."]
+layout_mode = 0
+offset_top = 62.0
+offset_right = 332.0
+offset_bottom = 114.0
+mouse_filter = 2
+theme_override_constants/separation = 19
+alignment = 1
+
+[node name="Slot1" type="TextureRect" parent="PlayerStatuses"]
+custom_minimum_size = Vector2(58, 52)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("positive")
+expand_mode = 1
+
+[node name="Slot2" type="TextureRect" parent="PlayerStatuses"]
+custom_minimum_size = Vector2(58, 52)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("positive")
+expand_mode = 1
+
+[node name="Slot3" type="TextureRect" parent="PlayerStatuses"]
+custom_minimum_size = Vector2(58, 52)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("positive")
+expand_mode = 1
+
+[node name="Slot4" type="TextureRect" parent="PlayerStatuses"]
+custom_minimum_size = Vector2(58, 52)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("negative")
+expand_mode = 1
+

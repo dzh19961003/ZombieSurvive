@@ -2,4 +2,4 @@
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_difficult_1.png" id="1_source"]
 [resource]
 atlas = ExtResource("1_source")
-region = Rect2(185, 127, 883, 931)
+region = Rect2(0, 0, 48, 51)

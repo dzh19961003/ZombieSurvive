@@ -1,34 +1,28 @@
 [gd_scene format=3 uid="uid://cr451u7s3ttth"]
 
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Details/armor_panel.png" id="panel"]
-[ext_resource type="Material" path="res://Assets/Images/UI/Details/details_opaque.tres" id="opaque"]
-[ext_resource type="Theme" path="res://Assets/Images/UI/building/warehouse/inventory_theme.tres" id="theme"]
-[ext_resource type="Script" path="res://Scripts/UI/PropertyBar.cs" id="script"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Details/armor_item_frame.png" id="portrait"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/New/strong.png" id="strong"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/New/speed.png" id="speed"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/New/brain.png" id="brain"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/hp_icon.png" id="heart"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Main/health_track.svg" id="track"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Main/health_fill.svg" id="fill"]
-[ext_resource type="Shader" path="res://Assets/Images/UI/Details/details_icon_tint.gdshader" id="tint"]
+[ext_resource type="Texture2D" uid="uid://duddhv3a3jk84" path="res://Assets/Images/UI/New/brain.png" id="brain"]
+[ext_resource type="Texture2D" uid="uid://bt2nvtrl6e76o" path="res://Assets/Images/UI/Main/health_fill.svg" id="fill"]
+[ext_resource type="Texture2D" uid="uid://blarvcfdxxu8i" path="res://Assets/Images/UI/Battle/hp_icon.png" id="heart"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Main/hud_panel.png" id="panel"]
+[ext_resource type="Script" uid="uid://dadiolsni3gkb" path="res://Scripts/UI/PropertyBar.cs" id="script"]
+[ext_resource type="Texture2D" uid="uid://d141ff1l2u5qd" path="res://Assets/Images/UI/New/speed.png" id="speed"]
+[ext_resource type="Texture2D" uid="uid://bollw2lwjl02l" path="res://Assets/Images/UI/New/strong.png" id="strong"]
+[ext_resource type="Theme" uid="uid://ti650xftyxm1" path="res://Assets/Images/UI/building/warehouse/inventory_theme.tres" id="theme"]
+[ext_resource type="Texture2D" uid="uid://cpe2epdw36shp" path="res://Assets/Images/UI/Main/health_track.svg" id="track"]
 
-[sub_resource type="ShaderMaterial" id="Material_heart"]
-shader = ExtResource("tint")
-shader_parameter/tint = Color(0.78, 0.38, 0.36, 1)
 
 [node name="PropertyBar" type="Button" unique_id=1181979352 node_paths=PackedStringArray("_strengthLabel", "_agilityLabel", "_intelligenceLabel", "_healthBar", "_healthText")]
 texture_filter = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = -3.0
-offset_top = -1915.0
-offset_right = 588.0
-offset_bottom = -1636.0
+offset_left = 16.0
+offset_top = -315.0
+offset_right = 556.0
+offset_bottom = -34.0
 grow_vertical = 0
-flat = true
 theme = ExtResource("theme")
+flat = true
 script = ExtResource("script")
 _strengthLabel = NodePath("HBoxContainer/Label")
 _agilityLabel = NodePath("HBoxContainer/Label3")
@@ -36,155 +30,143 @@ _intelligenceLabel = NodePath("HBoxContainer/Label2")
 _healthBar = NodePath("HealthProgressBar")
 _healthText = NodePath("Label")
 
-[node name="BG" type="NinePatchRect" parent="."]
+[node name="BG" type="NinePatchRect" parent="." unique_id=436954564]
 layout_mode = 0
-offset_left = 0
-offset_top = 0
-offset_right = 554
-offset_bottom = 299
-mouse_filter = 2
-material = ExtResource("opaque")
+offset_right = 540.0
+offset_bottom = 281.0
 texture = ExtResource("panel")
-patch_margin_left = 28
-patch_margin_top = 28
-patch_margin_right = 28
-patch_margin_bottom = 28
-
-[node name="ButtonName" type="Label" parent="."]
-layout_mode = 0
-offset_left = 224
-offset_top = 38
-offset_right = 504
-offset_bottom = 96
+patch_margin_left = 26
+patch_margin_top = 26
+patch_margin_right = 26
+patch_margin_bottom = 26
+offset_left = 0.0
+offset_top = 0.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.94, 0.98, 1, 1)
+
+[node name="ButtonName" type="Label" parent="." unique_id=1114088609]
+layout_mode = 0
+offset_left = 173.0
+offset_top = 34.0
+offset_right = 514.0
+offset_bottom = 100.0
+theme_override_colors/font_color = Color(0.99, 0.97, 0.9, 1)
 theme_override_font_sizes/font_size = 40
 text = "我的属性"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-
-[node name="Property" type="NinePatchRect" parent="."]
+[node name="Property" type="NinePatchRect" parent="." unique_id=2033580935]
 layout_mode = 0
-offset_left = 32
-offset_top = 40
-offset_right = 160
-offset_bottom = 168
+offset_left = 30.0
+offset_top = 38.0
+offset_right = 161.0
+offset_bottom = 165.0
+texture = ExtResource("track")
+patch_margin_left = 12
+patch_margin_top = 12
+patch_margin_right = 12
+patch_margin_bottom = 12
 mouse_filter = 2
-material = ExtResource("opaque")
-texture = ExtResource("portrait")
-patch_margin_left = 7
-patch_margin_top = 7
-patch_margin_right = 7
-patch_margin_bottom = 7
 
-[node name="HBoxContainer" type="HBoxContainer" parent="."]
+[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=665095103]
 layout_mode = 0
-offset_left = 226
-offset_top = 111
-offset_right = 506
-offset_bottom = 187
+offset_left = 225.0
+offset_top = 108.0
+offset_right = 521.0
+offset_bottom = 172.0
 mouse_filter = 2
-theme_override_constants/separation = 56
+theme_override_constants/separation = 64
 
-[node name="Label" type="Label" parent="HBoxContainer"]
+[node name="Label" type="Label" parent="HBoxContainer" unique_id=1036238793]
 custom_minimum_size = Vector2(56, 0)
 layout_mode = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.94, 0.98, 1, 1)
+theme_override_colors/font_color = Color(0.99, 0.97, 0.9, 1)
 theme_override_font_sizes/font_size = 32
 text = "10"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Label3" type="Label" parent="HBoxContainer"]
+[node name="Label3" type="Label" parent="HBoxContainer" unique_id=1756161506]
 custom_minimum_size = Vector2(56, 0)
 layout_mode = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.94, 0.98, 1, 1)
+theme_override_colors/font_color = Color(0.99, 0.97, 0.9, 1)
 theme_override_font_sizes/font_size = 32
 text = "10"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Label2" type="Label" parent="HBoxContainer"]
+[node name="Label2" type="Label" parent="HBoxContainer" unique_id=1405634636]
 custom_minimum_size = Vector2(56, 0)
 layout_mode = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.94, 0.98, 1, 1)
+theme_override_colors/font_color = Color(0.99, 0.97, 0.9, 1)
 theme_override_font_sizes/font_size = 32
 text = "10"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="prop1" type="TextureRect" parent="."]
+[node name="prop1" type="TextureRect" parent="." unique_id=1881775244]
 layout_mode = 0
-offset_left = 178
-offset_top = 122
-offset_right = 222
-offset_bottom = 166
+offset_left = 174.0
+offset_top = 113.0
+offset_right = 227.0
+offset_bottom = 166.0
 mouse_filter = 2
 texture = ExtResource("strong")
 expand_mode = 1
 stretch_mode = 5
 
-
-[node name="prop2" type="TextureRect" parent="."]
+[node name="prop2" type="TextureRect" parent="." unique_id=477609069]
 layout_mode = 0
-offset_left = 290
-offset_top = 122
-offset_right = 334
-offset_bottom = 166
+offset_left = 294.0
+offset_top = 113.0
+offset_right = 347.0
+offset_bottom = 166.0
 mouse_filter = 2
 texture = ExtResource("speed")
 expand_mode = 1
 stretch_mode = 5
 
-
-[node name="prop3" type="TextureRect" parent="."]
+[node name="prop3" type="TextureRect" parent="." unique_id=1718311893]
 layout_mode = 0
-offset_left = 402
-offset_top = 122
-offset_right = 446
-offset_bottom = 166
+offset_left = 414.0
+offset_top = 113.0
+offset_right = 467.0
+offset_bottom = 166.0
 mouse_filter = 2
 texture = ExtResource("brain")
 expand_mode = 1
 stretch_mode = 5
 
-
-[node name="Health" type="TextureRect" parent="."]
+[node name="Health" type="TextureRect" parent="." unique_id=151480128]
 layout_mode = 0
-offset_left = 32
-offset_top = 214
-offset_right = 96
-offset_bottom = 270
+offset_left = 33.0
+offset_top = 184.0
+offset_right = 95.0
+offset_bottom = 244.0
 mouse_filter = 2
 texture = ExtResource("heart")
 expand_mode = 1
 stretch_mode = 5
-material = SubResource("Material_heart")
 
-[node name="HealthProgressBar" type="TextureProgressBar" parent="."]
+[node name="HealthProgressBar" type="TextureProgressBar" parent="." unique_id=1987529476]
 layout_mode = 0
-offset_left = 112
-offset_top = 219
-offset_right = 520
-offset_bottom = 267
+offset_left = 110.0
+offset_top = 188.0
+offset_right = 518.0
+offset_bottom = 240.0
 mouse_filter = 2
 value = 100.0
 texture_under = ExtResource("track")
 texture_progress = ExtResource("fill")
-texture_progress_offset = Vector2(12, 10)
+texture_progress_offset = Vector2(8, 6)
 
-[node name="Label" type="Label" parent="."]
+[node name="Label" type="Label" parent="." unique_id=517328271]
 layout_mode = 0
-offset_left = 124
-offset_top = 219
-offset_right = 508
-offset_bottom = 267
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.94, 0.98, 1, 1)
+offset_left = 118.0
+offset_top = 188.0
+offset_right = 510.0
+offset_bottom = 240.0
+theme_override_colors/font_color = Color(0.99, 0.97, 0.9, 1)
 theme_override_font_sizes/font_size = 32
 text = "100/100"
 horizontal_alignment = 1

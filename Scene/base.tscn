@@ -26,7 +26,7 @@ size = Vector2(390, 363.25)
 size = Vector2(268, 322.5)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_abi3o"]
-size = Vector2(366, 249)
+size = Vector2(401, 277.5)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_xmqyn"]
 size = Vector2(438, 292)
@@ -77,12 +77,12 @@ position = Vector2(811, 1554)
 script = ExtResource("6_4pfap")
 
 [node name="Train" type="Sprite2D" parent="Train" unique_id=1318569492]
-position = Vector2(23.094208, 5.5000362)
-scale = Vector2(1.0807692, 1.0807692)
+position = Vector2(-3.7519798, 25.50007)
+scale = Vector2(1.2346154, 1.2346156)
 texture = ExtResource("7_ma5s7")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Train" unique_id=1262376385]
-position = Vector2(13, 13)
+position = Vector2(-4.5, 27.25)
 shape = SubResource("RectangleShape2D_abi3o")
 
 [node name="Tent" type="Area2D" parent="." unique_id=1209265791]
