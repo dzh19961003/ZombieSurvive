@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://nwj5vh2p16gj"
-path="res://.godot/imported/plusIcon_2.png-9231f6f8e69d420d0d1ab64533475bba.ctex"
+uid="uid://cg4t0wj1vjt5a"
+path="res://.godot/imported/trait_cards.png-e1c00e12f18c4b1ff11bfef8cce54568.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Images/UI/plusIcon_2.png"
-dest_files=["res://.godot/imported/plusIcon_2.png-9231f6f8e69d420d0d1ab64533475bba.ctex"]
+source_file="res://Assets/Images/UI/Property/trait_cards.png"
+dest_files=["res://.godot/imported/trait_cards.png-e1c00e12f18c4b1ff11bfef8cce54568.ctex"]
 
 [params]
 

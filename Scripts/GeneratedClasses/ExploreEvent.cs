@@ -15,8 +15,6 @@ namespace MyProject
         /// <summary>原始字段: eventType(int)</summary>
         public int EventType { get; set; }
 
-        public int EnemyPool { get; set; }
-
         /// <summary>原始字段: headType(int)</summary>
         public int HeadType { get; set; }
 
@@ -52,5 +50,8 @@ namespace MyProject
 
         /// <summary>原始字段: stateID(int)</summary>
         public List<int> StateID { get; set; }
+
+        /// <summary>原始字段: enemyPool(int)</summary>
+        public int EnemyPool { get; set; }
     }
 }

@@ -35,5 +35,8 @@ namespace MyProject
 
         /// <summary>原始字段: equipID(int)</summary>
         public int EquipID { get; set; }
+
+        /// <summary>原始字段: isImportant(int)</summary>
+        public int IsImportant { get; set; }
     }
 }

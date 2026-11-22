@@ -11,6 +11,7 @@ public sealed class BattleSession
 {
     private readonly int[] remaining = new int[3];
     private readonly int[] charges = new int[3];
+    private int headCooldownReduction;
 
     public BattleSession(PlayerManager player)
     {
@@ -23,6 +24,16 @@ public sealed class BattleSession
     public int Remaining(BattlePart part) => remaining[(int)part];
 
     public int Charges(BattlePart part) => charges[(int)part];
+
+    public void BattleStarted(PlayerManager player, int openingHeadCharges, int cooldownReduction)
+    {
+        int head = (int)BattlePart.Head;
+        int previousCooldown = Cooldown(player, BattlePart.Head);
+        headCooldownReduction = cooldownReduction;
+        int cooldown = Cooldown(player, BattlePart.Head);
+        remaining[head] = Math.Clamp(remaining[head] + cooldown - previousCooldown, 1, cooldown);
+        charges[head] = Math.Min(Capacity(player), charges[head] + openingHeadCharges);
+    }
 
     public void PlayerTurnStarted(PlayerManager player)
     {
@@ -52,9 +63,9 @@ public sealed class BattleSession
         return true;
     }
 
-    private static int Cooldown(PlayerManager player, BattlePart part) => Math.Max(1, part switch
+    private int Cooldown(PlayerManager player, BattlePart part) => Math.Max(1, part switch
     {
-        BattlePart.Head => player?.HeadTime ?? 6,
+        BattlePart.Head => (player?.HeadTime ?? 6) - headCooldownReduction,
         BattlePart.Body => player?.BodyTime ?? 2,
         _ => player?.ArmTime ?? 3,
     });

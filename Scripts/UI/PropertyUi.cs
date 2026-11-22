@@ -1,12 +1,6 @@
-// ============================================================
-//  PropertyUi — 属性面板（状态 + 天赋显示）
-// ============================================================
-
 using Godot;
-using Godot.Collections; 
-using MyProject;
+using Godot.Collections;
 using System;
-
 
 namespace MyProject
 {
@@ -16,172 +10,178 @@ namespace MyProject
         [Export] public GridContainer StateAreas;
         [Export] public GridContainer TalentAreas;
 
-        // 三项属性显示节点（力量 / 敏捷 / 智力）
-        private Label _strengthLabel;
-        private Label _agilityLabel;
-        private Label _intelligenceLabel;
-        private TextureProgressBar _strengthBar;
-        private TextureProgressBar _agilityBar;
-        private TextureProgressBar _intelligenceBar;
-        private Label _strengthBarText;
-        private Label _agilityBarText;
-        private Label _intelligenceBarText;
+        private static readonly PackedScene StateCard = GD.Load<PackedScene>("res://UI/States.tscn");
+        private static readonly PackedScene TalentCard = GD.Load<PackedScene>("res://UI/Talents.tscn");
 
-        // 生命值显示节点（血条 + "当前/最大" 文字）
-        private TextureProgressBar _healthBar;
-        private Label _healthText;
-
-        // 属性进度条上限（与场景中 TextureProgressBar 默认 max_value 一致）
-        private const int AttrMax = PlayerManager.ExpMax;
+        private PlayerManager _player;
+        private Label _emptyStates;
+        private Label _emptyTraits;
+        private (ProgressBar Bar, Label Text) _health;
+        private (ProgressBar Bar, Label Text) _armor;
+        private (Label Value, ProgressBar Bar, Label Experience) _strength;
+        private (Label Value, ProgressBar Bar, Label Experience) _agility;
+        private (Label Value, ProgressBar Bar, Label Experience) _intelligence;
+        private (EquipmentSlot Slot, Button HitArea, TextureRect Icon, TextureRect Plus, Label Name)[] _equipmentSlots;
 
         public override void _Ready()
         {
+            _emptyStates = GetNode<Label>("%EmptyStates");
+            _emptyTraits = GetNode<Label>("%EmptyTraits");
+            _health = (GetNode<ProgressBar>("%HealthBar"), GetNode<Label>("%HealthText"));
+            _armor = (GetNode<ProgressBar>("%ArmorBar"), GetNode<Label>("%ArmorText"));
+            _strength = FindAttribute("Strength");
+            _agility = FindAttribute("Agility");
+            _intelligence = FindAttribute("Intelligence");
 
-            if (TalentAreas == null)
-                TalentAreas = GetNodeOrNull<GridContainer>("Traits/TraitAreas");
+            close_button.Pressed += Hide;
 
-  
-            _strengthLabel      = GetNodeOrNull<Label>("strength/number");
-            _agilityLabel       = GetNodeOrNull<Label>("agile/number");
-            _intelligenceLabel  = GetNodeOrNull<Label>("intelligence/number");
-            _strengthBar        = GetNodeOrNull<TextureProgressBar>("strength/progress");
-            _agilityBar         = GetNodeOrNull<TextureProgressBar>("agile/progress");
-            _intelligenceBar    = GetNodeOrNull<TextureProgressBar>("intelligence/progress");
-            _strengthBarText    = GetNodeOrNull<Label>("strength/progress/Label");
-            _agilityBarText     = GetNodeOrNull<Label>("agile/progress/Label2");
-            _intelligenceBarText= GetNodeOrNull<Label>("intelligence/progress/Label3");
+            _player = PlayerManager.Instance;
+            if (_player == null) return;
 
-            // 血条节点：Health 本身是 TextureProgressBar，Health/Label 是 "当前/最大" 文字
-            _healthBar          = GetNodeOrNull<TextureProgressBar>("Health");
-            _healthText         = GetNodeOrNull<Label>("Health/Label");
+            BindEquipmentSlots();
+            VisibilityChanged += RefreshWhenVisible;
+            _player.GetItem += RefreshAttributes;
+            _player.GetItem2 += SpawnStateList;
+            _player.GetTalent += SpawnTalentList;
+            _player.EquipmentChanged += RefreshEquipmentSlots;
 
-            close_button.Pressed += OnCloseButtonPressed;
-
-            // UIManager.ShowUI 是缓存机制：首次创建后才 _Ready，之后只切换 Visible。
-            // 因此监听可见性变化，面板再次显示时自动刷新属性。
-            VisibilityChanged += OnVisibilityChanged;
-
-            // 从 PlayerManager 获取状态ID数组，生成标签
-            SpawnStateList(PlayerManager.Instance.GetStateArray());
-
-            // 从 PlayerManager 获取天赋ID数组，生成天赋标签
-            SpawnTalentList(PlayerManager.Instance.GetTalentID());
-
-            // 首次刷新属性显示
-            RefreshAttributes();
-
-            PlayerManager.Instance.GetItem += RefreshAttributes;
-            PlayerManager.Instance.GetItem2 += SpawnStateList;
-            PlayerManager.Instance.GetTalent += SpawnTalentList;
+            RefreshPanel();
         }
 
-        private void OnVisibilityChanged()
+        public override void _ExitTree()
         {
-            if (Visible) RefreshAttributes();
+            close_button.Pressed -= Hide;
+            VisibilityChanged -= RefreshWhenVisible;
+            if (!GodotObject.IsInstanceValid(_player)) return;
+
+            _player.GetItem -= RefreshAttributes;
+            _player.GetItem2 -= SpawnStateList;
+            _player.GetTalent -= SpawnTalentList;
+            _player.EquipmentChanged -= RefreshEquipmentSlots;
         }
 
-        /// <summary>
-        /// 从 PlayerManager 读取力量 / 敏捷 / 智力及其经验值，刷新到 UI。
-        /// number 显示属性值，进度条显示经验进度（满 ExpMax 时属性 +1）。
-        /// 可在外部属性变化后主动调用，也会在面板每次显示时自动触发。
-        /// </summary>
+        private (Label Value, ProgressBar Bar, Label Experience) FindAttribute(string name)
+        {
+            return (GetNode<Label>($"%{name}Value"), GetNode<ProgressBar>($"%{name}Bar"),
+                GetNode<Label>($"%{name}Experience"));
+        }
+
+        private void RefreshWhenVisible()
+        {
+            if (IsVisibleInTree()) RefreshPanel();
+        }
+
+        private void RefreshPanel()
+        {
+            RefreshAttributes();
+            RefreshEquipmentSlots();
+            SpawnStateList(_player.GetStateArray());
+            SpawnTalentList(_player.GetTalentID());
+        }
+
+        private void BindEquipmentSlots()
+        {
+            var slots = GetNode<Control>("Panel/Content/Sections/Equipment/Slots");
+            var types = Enum.GetValues<EquipmentSlot>();
+            _equipmentSlots = new (EquipmentSlot, Button, TextureRect, TextureRect, Label)[types.Length];
+            for (int i = 0; i < types.Length; i++)
+            {
+                var slot = types[i];
+                var card = slots.GetNode<Control>(slot.ToString());
+                var button = card.GetNode<Button>("HitArea");
+                var label = card.GetNode<Label>("Name");
+                _equipmentSlots[i] = (slot, button, card.GetNode<TextureRect>("Icon"),
+                    card.GetNode<TextureRect>("Plus"), label);
+                button.Pressed += () => OnEquipmentSlotPressed(slot, button, label.Text);
+            }
+        }
+
+        private void OnEquipmentSlotPressed(EquipmentSlot slot, Button button, string slotName)
+        {
+            var ui = UIManager.Instance;
+            int itemId = _player.GetEquippedItem(slot);
+            if (itemId != 0)
+            {
+                ui.ShowEquipmentDetails(itemId, button, true);
+            }
+            else if (ui.ShowUI(Paths.WarehouseUI) is WarehouseUI warehouse)
+            {
+                warehouse.OpenEquipmentPicker(slot, slotName);
+            }
+        }
+
+        private void RefreshEquipmentSlots()
+        {
+            foreach (var (slot, button, icon, plus, label) in _equipmentSlots)
+            {
+                int itemId = _player.GetEquippedItem(slot);
+                icon.Visible = itemId != 0;
+                plus.Visible = itemId == 0;
+                icon.Texture = itemId != 0 ? UIManager.Instance.GetItemIcon(itemId) : null;
+                button.TooltipText = itemId != 0
+                    ? ConfigManager.Instance.itemDic[itemId].Name
+                    : $"选择{label.Text}";
+            }
+        }
+
         public void RefreshAttributes()
         {
-            var pm = PlayerManager.Instance;
-            if (pm == null) return;
+            if (_player == null) return;
 
-            SetAttrDisplay(_strengthLabel, _strengthBar, _strengthBarText, pm.Strength, pm.Strength_exp);
-            SetAttrDisplay(_agilityLabel, _agilityBar, _agilityBarText, pm.Agility, pm.Agility_exp);
-            SetAttrDisplay(_intelligenceLabel, _intelligenceBar, _intelligenceBarText, pm.Intelligence, pm.Intelligence_exp);
-
-            // 刷新血条：MaxValue 设为当前最大生命值（含状态加成），Value 显示当前生命值
-            if (_healthBar != null)
-            {
-                _healthBar.MaxValue = pm.MaxHp;
-                _healthBar.Value = Math.Clamp(pm.Hp, 0, pm.MaxHp);
-            }
-            if (_healthText != null)
-            {
-                _healthText.Text = $"{Math.Round(pm.Hp, 1)}/{Math.Round(pm.MaxHp, 1)}";
-            }
+            UpdateVital(_health, _player.Hp, _player.MaxHp);
+            UpdateVital(_armor, _player.Armor, _player.MaxArmor);
+            UpdateAttribute(_strength, _player.Strength, _player.Strength_exp);
+            UpdateAttribute(_agility, _player.Agility, _player.Agility_exp);
+            UpdateAttribute(_intelligence, _player.Intelligence, _player.Intelligence_exp);
         }
 
-        private void SetAttrDisplay(Label numLabel, TextureProgressBar bar, Label barText, int attrValue, int expValue)
+        private static void UpdateVital((ProgressBar Bar, Label Text) vital, double value, double maximum)
         {
-            if (numLabel != null) numLabel.Text = attrValue.ToString();
-            if (bar != null)      bar.Value = Mathf.Clamp(expValue, 0, AttrMax);
-            if (barText != null)  barText.Text = $"{expValue}/{AttrMax}";
+            vital.Bar.MaxValue = Math.Max(0, maximum);
+            vital.Bar.Value = Math.Clamp(value, 0, vital.Bar.MaxValue);
+            vital.Text.Text = $"{value:0.#} / {maximum:0.#}";
         }
 
-        private void OnCloseButtonPressed()
+        private static void UpdateAttribute((Label Value, ProgressBar Bar, Label Experience) attribute,
+            int value, int experience)
         {
-            UIManager.Instance.HideUI(Paths.PropertyUI);
+            attribute.Value.Text = value.ToString();
+            attribute.Bar.MaxValue = PlayerManager.ExpMax;
+            attribute.Bar.Value = Mathf.Clamp(experience, 0, PlayerManager.ExpMax);
+            attribute.Experience.Text = $"{experience} / {PlayerManager.ExpMax}";
         }
 
-        /// <summary>
-        /// 接收 Array 参数，循环生成 state 标签
-        /// </summary>
-        public void SpawnStateList(Array<int> stateIDArray)
+        public void SpawnStateList(Array<int> states)
         {
-            // 1. 清空容器里旧的 Buff 节点
-            for (int i = StateAreas.GetChildCount() - 1; i >= 0; i--)
+            ClearCards(StateAreas);
+            foreach (int id in states)
             {
-                StateAreas.GetChild(i).QueueFree();
+                var card = StateCard.Instantiate<States>();
+                card.ID = id;
+                StateAreas.AddChild(card);
             }
-
-            // 2. 加载 Buff 预制体
-            var stateScene = GD.Load<PackedScene>("res://UI/States.tscn");
-
-            // 3. 循环创建 Buff 实例
-            for (int i = 0; i < stateIDArray.Count; i++)
-            {
-                States states = stateScene.Instantiate<States>();
-
-                // Buff 的 _Ready() 会检查 ID，所以必须在 AddChild 之前设置
-                states.ID = stateIDArray[i];
-
-                StateAreas.AddChild(states);
-            }
-
-            // 4. GridContainer 动态添加子节点后必须刷新布局
-            StateAreas.UpdateMinimumSize();
+            _emptyStates.Visible = StateAreas.GetChildCount() == 0;
         }
 
-        /// <summary>
-        /// 接收 Array 参数，循环生成 talent 标签
-        /// </summary>
-        public void SpawnTalentList(Array<int> talentID)
+        public void SpawnTalentList(Array<int> talents)
         {
-            // 防御性检查：容器是否存在
-            if (TalentAreas == null)
+            ClearCards(TalentAreas);
+            foreach (int id in talents)
             {
-                GD.PrintErr("[PropertyUi] TalentAreas 为 null！请在编辑器中设置 Export 或检查节点路径。");
-                return;
+                var card = TalentCard.Instantiate<Talents>();
+                TalentAreas.AddChild(card);
+                card.Setup(id);
             }
+            _emptyTraits.Visible = TalentAreas.GetChildCount() == 0;
+        }
 
-            // 1. 清空容器里旧的 Trait 节点
-            for (int i = TalentAreas.GetChildCount() - 1; i >= 0; i--)
+        private static void ClearCards(GridContainer grid)
+        {
+            foreach (Node child in grid.GetChildren())
             {
-                TalentAreas.GetChild(i).QueueFree();
+                grid.RemoveChild(child);
+                child.QueueFree();
             }
-
-            // 2. 加载 Trait 预制体（只加载一次，循环里用 Instantiate 复制）
-            var talentScene = GD.Load<PackedScene>("res://UI/Talents.tscn");
-
-            // 3. 循环创建 Trait 实例
-            for (int i = 0; i < talentID.Count; i++)
-            {
-                // 实例化 Trait
-                Talents talents = talentScene.Instantiate<Talents>();
-
-                // 先加入场景树，再调 Setup 初始化显示
-                // Trait 的 _Ready() 会自动查找子节点，AddChild 后 _Ready 被调用
-                TalentAreas.AddChild(talents);
-                talents.Setup(talentID[i]);
-            }
-
-            // 4. 刷新容器布局（GridContainer 动态添加子节点后必须调这个）
-            TalentAreas.UpdateMinimumSize();
         }
     }
 }

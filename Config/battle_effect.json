@@ -1,106 +1,122 @@
 [
   {
-    "ID(int)": 1,
-    "name(string)": "大锤·对身体+40%伤害",
-    "type(string)": "DamageBonus",
-    "part(string)": "body",
-    "isMulty(int)": null,
-    "amount(int)": 40,
-    "trigger(string)": null,
-    "target(string)": null,
-    "statusKind(string)": null,
-    "bonusPart(string)": null,
-    "bonusAmount(int)": null
+    "ID(int)": 101,
+    "description(string)": "棒球棍：头部主攻击伤害加成。填 40 表示 +40%。〔F2〕 填值单位：百分数，填 40 表示 40%。"
   },
   {
-    "ID(int)": 2,
-    "name(string)": "护目镜·头部权重+50",
-    "type(string)": "WeightBonus",
-    "part(string)": "head",
-    "isMulty(int)": null,
-    "amount(int)": 50,
-    "trigger(string)": null,
-    "target(string)": null,
-    "statusKind(string)": null,
-    "bonusPart(string)": null,
-    "bonusAmount(int)": null
+    "ID(int)": 102,
+    "description(string)": "焊接护目镜、卧龙：开战时加头部权重。不同来源可以填不同数值。〔G2, I4〕 填值单位：权重点数。"
   },
   {
-    "ID(int)": 3,
-    "name(string)": "S1mple·开局头部充能+1",
-    "type(string)": "ChargeBonus",
-    "part(string)": "head",
-    "isMulty(int)": null,
-    "amount(int)": 1,
-    "trigger(string)": null,
-    "target(string)": null,
-    "statusKind(string)": null,
-    "bonusPart(string)": null,
-    "bonusAmount(int)": null
+    "ID(int)": 103,
+    "description(string)": "S1mple 附体：每场开战增加头部精准次数，不超过储存上限。〔I2〕 填值单位：精准攻击次数。"
   },
   {
-    "ID(int)": 4,
-    "name(string)": "ZywOo·未中头叠30权重",
-    "type(string)": "WeightBonus",
-    "part(string)": "head",
-    "isMulty(int)": null,
-    "amount(int)": 30,
-    "trigger(string)": "onMiss",
-    "target(string)": null,
-    "statusKind(string)": null,
-    "bonusPart(string)": null,
-    "bonusAmount(int)": null
+    "ID(int)": 104,
+    "description(string)": "ZywOo 附体：主攻击命中非头部时累加头部权重。「未中头」不是攻击落空。〔J2〕 填值单位：权重点数。"
   },
   {
-    "ID(int)": 5,
-    "name(string)": "手控·攻击手臂拉20%进度",
-    "type(string)": "ProgressBonus",
-    "part(string)": "arm",
-    "isMulty(int)": null,
-    "amount(int)": 20,
-    "trigger(string)": null,
-    "target(string)": "self",
-    "statusKind(string)": null,
-    "bonusPart(string)": null,
-    "bonusAmount(int)": null
+    "ID(int)": 105,
+    "description(string)": "消防斧：主攻击命中后给敌方单位施加失衡。〔F3〕 填值单位：状态层数。"
   },
   {
-    "ID(int)": 6,
-    "name(string)": "手术刀·挂1层流血打身体挂2层",
-    "type(string)": "ApplyMultipleStatus",
-    "part(string)": null,
-    "isMulty(int)": 1,
-    "amount(int)": 1,
-    "trigger(string)": null,
-    "target(string)": null,
-    "statusKind(string)": "bleed",
-    "bonusPart(string)": "body",
-    "bonusAmount(int)": 1
+    "ID(int)": 106,
+    "description(string)": "GO 学长：填 1 表示头部精准充能周期 −1 回合；最低 1 回合。〔I3〕 填值单位：减少的回合数。"
   },
   {
-    "ID(int)": 7,
-    "name(string)": "增加眩晕效果",
-    "type(string)": "ApplySingleStatus",
-    "part(string)": null,
-    "isMulty(int)": null,
-    "amount(int)": 1,
-    "trigger(string)": null,
-    "target(string)": null,
-    "statusKind(string)": "faint",
-    "bonusPart(string)": null,
-    "bonusAmount(int)": null
+    "ID(int)": 107,
+    "description(string)": "瓦学弟：主攻击命中非头部时，给敌方单位加失衡层数。〔J3〕 填值单位：状态层数。"
   },
   {
-    "ID(int)": 8,
-    "name(string)": "Go学长·攻击头部权重+100",
-    "type(string)": "WeightBonus",
-    "part(string)": "head",
-    "isMulty(int)": null,
-    "amount(int)": 100,
-    "trigger(string)": null,
-    "target(string)": null,
-    "statusKind(string)": null,
-    "bonusPart(string)": null,
-    "bonusAmount(int)": null
+    "ID(int)": 108,
+    "description(string)": "钉枪：命中任意部位后对一个存活头部追加伤害。填 30 表示智力 × 0.30；同一个存活头部优先。〔F4〕 填值单位：属性百分数，填 30 表示属性 × 0.30。"
+  },
+  {
+    "ID(int)": 109,
+    "description(string)": "研究员眼镜：开战读取装配属性，智力独自最高才加权重。〔G4〕 填值单位：权重点数。"
+  },
+  {
+    "ID(int)": 110,
+    "description(string)": "卧龙填 5，凤雏填 3。两者共用装配智力加成类型。〔I4, J4〕 填值单位：属性点数。"
+  },
+  {
+    "ID(int)": 111,
+    "description(string)": "凤雏：自身攻击或普通追加伤害实际扣到头部血量后，向该头部追加固定伤害；本条产生的伤害不递归触发。〔J4〕 填值单位：伤害点数。"
+  },
+  {
+    "ID(int)": 112,
+    "description(string)": "手术刀填 1。只给命中的非身体肢体挂流血，与类型 113 互斥。〔F5〕 填值单位：状态层数。"
+  },
+  {
+    "ID(int)": 113,
+    "description(string)": "手术刀填 2。只给命中的身体肢体挂流血，合计 2 层，不再额外加 1 层。〔F5〕 填值单位：状态层数。"
+  },
+  {
+    "ID(int)": 114,
+    "description(string)": "墩子围裙：暂按成功施加流血时触发，每次施加一次，不按层数、不等跳伤。〔G5〕 填值单位：护甲点数。"
+  },
+  {
+    "ID(int)": 115,
+    "description(string)": "束发带：敏捷独自最高才加身体权重。〔H5〕 填值单位：权重点数。"
+  },
+  {
+    "ID(int)": 116,
+    "description(string)": "字母爱好者：敌方一次流血跳伤实际扣血时加速度，本场累加。挂层时不触发。〔I5〕 填值单位：属性点数。"
+  },
+  {
+    "ID(int)": 117,
+    "description(string)": "拖，就硬拖：自身回合开始且敌方至少有一个存活肢体仍在流血时加护甲。〔J5〕 填值单位：护甲点数。"
+  },
+  {
+    "ID(int)": 118,
+    "description(string)": "破伤风之刃：主攻击命中后给具体肢体挂流血。〔F6〕 填值单位：状态层数。"
+  },
+  {
+    "ID(int)": 119,
+    "description(string)": "破伤风之刃：命中肢体攻击前的流血层数 × 数值。暂打同一个肢体，不读本次新挂层数、不消耗层数。〔F6〕 填值单位：每层对应的伤害点数。"
+  },
+  {
+    "ID(int)": 120,
+    "description(string)": "身体好痛♂：读命中肢体攻击前的流血层数；伤害打敌方一个存活身体，优先本次命中的存活身体。〔I6〕 填值单位：每层对应的伤害点数。"
+  },
+  {
+    "ID(int)": 121,
+    "description(string)": "大锤：对身体主攻击加伤害。填 40 表示 +40%。〔F7〕 填值单位：百分数，填 40 表示 40%。"
+  },
+  {
+    "ID(int)": 122,
+    "description(string)": "工地背心填 100，工地安全帽填 50。力量独自最高才生效，两件共用类型。〔G7, H7〕 填值单位：权重点数。"
+  },
+  {
+    "ID(int)": 123,
+    "description(string)": "腹肌爱好者：装配时加力量。不要与原属性表的同一条加成重复计算。〔I7〕 填值单位：属性点数。"
+  },
+  {
+    "ID(int)": 124,
+    "description(string)": "腹肌爱好者：开战时加身体权重。〔I7〕 填值单位：权重点数。"
+  },
+  {
+    "ID(int)": 125,
+    "description(string)": "优势在我：两项条件同时满足。暂按扣血前的命中肢体判定，必须严格低于 50%。〔J7〕 填值单位：百分数，填 40 表示 40%。"
+  },
+  {
+    "ID(int)": 126,
+    "description(string)": "匕首：命中手臂时增加固定点数。〔F9〕 填值单位：伤害点数。"
+  },
+  {
+    "ID(int)": 127,
+    "description(string)": "户外背心：填 20 表示敌方行动条 −20 个百分点，最低为零。〔G9〕 填值单位：行动条百分点。"
+  },
+  {
+    "ID(int)": 128,
+    "description(string)": "户外遮阳帽、手控：开战时增加手臂权重。〔H9, I9〕 填值单位：权重点数。"
+  },
+  {
+    "ID(int)": 129,
+    "description(string)": "手控：填 20 表示自身行动条 +20 个百分点，在本回合行动条重置后加。〔I9〕 填值单位：行动条百分点。"
+  },
+  {
+    "ID(int)": 130,
+    "description(string)": "顺手的事：每只其他存活手臂受主伤害结算值 × 数值/100；暂用溢出扣除前的主伤害，不递归。〔J9〕 填值单位：主伤害百分数，填 20 表示主伤害 × 0.20。"
   }
 ]

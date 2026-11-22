@@ -1,97 +1,46 @@
-// ============================================================
-//  Buff — 单个状态条的显示组件
-// ============================================================
-
 using Godot;
 using MyProject;
-
 
 public partial class States : Control
 {
     public int ID;
 
-    [Export] public TextureRect PosIcon;
-    [Export] public TextureButton Bg;
+    [Export] public Panel Background;
+    [Export] public Button HitArea;
     [Export] public Label StateName;
+    [Export] public TextureRect DurationIcon;
     [Export] public Label TimeLen;
 
     public override void _Ready()
     {
-        Bg.Pressed += OnBuffClick;
-
-        // 如果 ID 已设置，立即初始化
-        if (ID != 0)
-        {
-            InitialState();
-        }
+        HitArea.Pressed += OpenDetails;
+        InitialState();
     }
 
     public void InitialState()
     {
-        if (ID == 0)
+        if (ConfigManager.Instance == null || !ConfigManager.Instance.stateDic.TryGetValue(ID, out var state))
         {
-            SetEmpty();
+            Hide();
             return;
         }
 
-        // 防御性检查
-        if (ConfigManager.Instance == null)
-        {
-            GD.PrintErr($"[States] ConfigManager 为 null！ID={ID}");
-            return;
-        }
-
-        if (!ConfigManager.Instance.stateDic.ContainsKey(ID))
-        {
-            GD.PrintErr($"[States] stateDic 中找不到 ID={ID}！");
-            return;
-        }
-
-        State state = ConfigManager.Instance.stateDic[ID];
-
-        // 设置文本
+        Show();
         StateName.Text = state.Name;
+        HitArea.TooltipText = state.Name;
+        Background.ThemeTypeVariation = state.Positive == 1 ? "PropertyPositive" : "PropertyNegative";
 
-        int remaining = PlayerManager.Instance != null? PlayerManager.Instance.GetStateRemainingDays(ID): state.Time;
-        TimeLen.Text = remaining + "天";
-
-        // 根据正面/负面设置样式
-        if (state.Positive == 1)
-        {
-            PosIcon.Texture=GD.Load<Texture2D>("res://Assets/Images/UI/Property/good_bg.png");
-            StateName.AddThemeColorOverride("font_color", Color.FromHtml("#9fce94"));
-        }
-        else
-        {
-            PosIcon.Texture = GD.Load<Texture2D>("res://Assets/Images/UI/Property/bad_bg.png");
-            StateName.AddThemeColorOverride("font_color", Color.FromHtml("#c54949"));
-        }
-
-        // 显示所有节点
-        PosIcon.Visible = true;
-        StateName.Visible = true;
-        TimeLen.Visible = true;
-
-        GD.Print($"[Buff] 初始化完成：ID={ID}, Name={state.Name}");
+        int remaining = PlayerManager.Instance != null ? PlayerManager.Instance.GetStateRemainingDays(ID) : state.Time;
+        TimeLen.Text = $"{remaining} 天";
+        var durationColor = Color.FromHtml(state.Positive == 1 ? "#b1e4b7" : "#ffc3c0");
+        TimeLen.AddThemeColorOverride("font_color", durationColor);
+        DurationIcon.Modulate = durationColor;
     }
 
-    private void SetEmpty()
+    private void OpenDetails()
     {
-        PosIcon.Visible = false;
-        Bg.Visible = false;
-        StateName.Visible = false;
-        TimeLen.Visible = false;
-    }
-
-    private void OnBuffClick()
-    {
-        if (ID == 0) return;
-        //State state = ConfigManager.Instance.stateDic[ID];
-        //UIManager.Instance.ShowCommonTips(state.Name, state.Effect);
-        if (UIManager.Instance != null)
-        {
-            DetailsState buffTips = (DetailsState)UIManager.Instance.ShowUI("res://UI/DetailsTag/DetailsState.tscn");
-            buffTips.Initail(ID);
-        }
+        if (!Visible || UIManager.Instance == null) return;
+        var details = (DetailsState)UIManager.Instance.ShowUI("res://UI/DetailsTag/DetailsState.tscn");
+        details.Initail(ID);
     }
 }

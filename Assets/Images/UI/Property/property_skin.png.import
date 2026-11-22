@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://crkvpnyf3ibcp"
-path="res://.godot/imported/button_cancel.png-9f659cfa88317b8b117aaf149b5c6462.ctex"
+uid="uid://d0u0ol31hw2pr"
+path="res://.godot/imported/property_skin.png-29ef1c4b37313eecde454475131c15d1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Images/UI/button_cancel.png"
-dest_files=["res://.godot/imported/button_cancel.png-9f659cfa88317b8b117aaf149b5c6462.ctex"]
+source_file="res://Assets/Images/UI/Property/property_skin.png"
+dest_files=["res://.godot/imported/property_skin.png-29ef1c4b37313eecde454475131c15d1.ctex"]
 
 [params]
 

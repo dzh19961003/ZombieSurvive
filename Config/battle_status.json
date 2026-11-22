@@ -1,0 +1,18 @@
+[
+  {
+    "ID(int)": 101,
+    "description(string)": "流血：挂在命中肢体，按层数对身体造成跳伤，结算后掉层。上限、伤害和掉层数是试配值。",
+    "maxStacks(int)": 10,
+    "tickDamagePerStack(int)": 2,
+    "decayPerTick(int)": 1,
+    "damageTakenPctPerStack(int)": null
+  },
+  {
+    "ID(int)": 102,
+    "description(string)": "失衡：挂在单位上，每层提高承受的头部主攻击伤害。填 5 表示每层 +5%；最大层数 0 表示暂不封顶。",
+    "maxStacks(int)": 0,
+    "tickDamagePerStack(int)": null,
+    "decayPerTick(int)": null,
+    "damageTakenPctPerStack(int)": 5
+  }
+]

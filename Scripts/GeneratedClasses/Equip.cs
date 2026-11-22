@@ -49,6 +49,9 @@ namespace MyProject
         public int EffectNum { get; set; }
 
         /// <summary>原始字段: battleType(int)</summary>
-        public int BattleType { get; set; }
+        public List<int> BattleType { get; set; }
+
+        /// <summary>原始字段: battleNum(int)</summary>
+        public List<int> BattleNum { get; set; }
     }
 }

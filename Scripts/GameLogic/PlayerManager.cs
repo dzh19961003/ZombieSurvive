@@ -20,6 +20,7 @@ public partial class PlayerManager : Node, ISaveable
     public event Action<Array<int>> GetItem2;
     
     public event Action<Array<int>> GetTalent;
+    public event Action EquipmentChanged;
 
     // 三项属性对应的经验值。满 ExpMax 时，对应属性 +1 并清零。
     public const int ExpMax = 100;
@@ -38,11 +39,11 @@ public partial class PlayerManager : Node, ISaveable
     //当前自然日内已推进的时段数（0~3）。每满4个时段算完整一天，触发 OnDayEnd。
     private int timePeriodsElapsed = 0;
     public const int PeriodsPerDay = 4;
-    //四个装备ID(物品ID，临时配置)
-    public int weaponID=10;
-    public int clothesID=5;
-    public int shoesID=6;
-    public int ringID=8;
+    // 槽位存储物品 ID，0 表示空槽。
+    public int weaponID { get; private set; }
+    public int clothesID { get; private set; }
+    public int helmetID { get; private set; }
+    public int ringID { get; private set; }
 
     private double hpBase = 100;
     private double maxHpBase = 100;
@@ -114,6 +115,103 @@ public partial class PlayerManager : Node, ISaveable
     public int HeadTime { get { return headTime + GetAddition(10026); } private set { } }
     [Export] public int PrecisionChargeCapacity { get; set; } = 2;
     public int Playerstaminacost { get { return playerstaminacost + GetAddition(10027); } private set { } }
+
+    public double GetWeaponDamage(Equip weapon) =>
+        weapon.Damage + Strength * weapon.StrongAdd + Agility * weapon.SpeedAdd + Intelligence * weapon.BrainAdd;
+
+    public double GetBattleAttackDamage() =>
+        CalculateBattleAttackDamage(TryGetEquipment(weaponID, out var weapon) ? weapon : null);
+
+    internal double CalculateBattleAttackDamage(Equip weapon) =>
+        Math.Max(0, weapon?.Type == (int)EquipmentSlot.Weapon
+            ? GetWeaponDamage(weapon)
+            : Strength * Consts.UnarmedDamageMultiplier);
+
+    public static bool TryGetEquipment(int itemId, out Equip equipment)
+    {
+        equipment = null;
+        var config = ConfigManager.Instance;
+        return config?.itemDic?.TryGetValue(itemId, out var item) == true
+            && item.Type == 3
+            && config.equipDic?.TryGetValue(item.EquipID, out equipment) == true
+            && equipment.Type >= (int)EquipmentSlot.Weapon
+            && equipment.Type <= (int)EquipmentSlot.Accessory;
+    }
+
+    public int GetEquippedItem(EquipmentSlot slot) => slot switch
+    {
+        EquipmentSlot.Weapon => weaponID,
+        EquipmentSlot.Armor => clothesID,
+        EquipmentSlot.Helmet => helmetID,
+        EquipmentSlot.Accessory => ringID,
+        _ => 0
+    };
+
+    public bool CanEquipItem(int itemId, EquipmentSlot slot)
+    {
+        return TryGetEquipment(itemId, out var equipment)
+            && equipment.Type == (int)slot
+            && GetItemCount(itemId) > 0
+            && GetEquippedItem(slot) != itemId;
+    }
+
+    public bool TryEquipItem(int itemId, EquipmentSlot slot)
+    {
+        if (!CanEquipItem(itemId, slot)) return false;
+
+        int previous = GetEquippedItem(slot);
+        ChangeInventoryCount(itemId, -1);
+        if (previous != 0) ChangeInventoryCount(previous, 1);
+        SetEquippedItem(slot, itemId);
+        NotifyEquipmentChanged();
+        return true;
+    }
+
+    public bool TryUnequipItem(EquipmentSlot slot, int itemId)
+    {
+        if (itemId == 0 || GetEquippedItem(slot) != itemId) return false;
+
+        ChangeInventoryCount(itemId, 1);
+        SetEquippedItem(slot, 0);
+        NotifyEquipmentChanged();
+        return true;
+    }
+
+    public void ClearEquipment()
+    {
+        foreach (var slot in Enum.GetValues<EquipmentSlot>())
+        {
+            int itemId = GetEquippedItem(slot);
+            if (itemId != 0) ChangeInventoryCount(itemId, 1);
+            SetEquippedItem(slot, 0);
+        }
+        NotifyEquipmentChanged();
+    }
+
+    private void SetEquippedItem(EquipmentSlot slot, int itemId)
+    {
+        switch (slot)
+        {
+            case EquipmentSlot.Weapon: weaponID = itemId; break;
+            case EquipmentSlot.Armor: clothesID = itemId; break;
+            case EquipmentSlot.Helmet: helmetID = itemId; break;
+            case EquipmentSlot.Accessory: ringID = itemId; break;
+        }
+    }
+
+    private void ChangeInventoryCount(int itemId, int change)
+    {
+        int count = GetItemCount(itemId) + change;
+        if (count > 0) ItemDic[itemId] = count;
+        else ItemDic.Remove(itemId);
+    }
+
+    private void NotifyEquipmentChanged()
+    {
+        EquipmentChanged?.Invoke();
+        GetItem?.Invoke();
+    }
+
     //增量计算：
     public void FillExplorationArmor()
     {
@@ -320,11 +418,7 @@ public partial class PlayerManager : Node, ISaveable
         if (id > 10000) return;
         if (amount <= 0) return;
         if (!ItemDic.ContainsKey(id)) return;
-        ItemDic[id] = Mathf.Max(0, ItemDic[id] - amount);
-        if (ItemDic[id] <= 0)
-        {
-            ItemDic.Remove(id);
-        }
+        ChangeInventoryCount(id, -amount);
         GetItem?.Invoke();
     }
 
@@ -675,18 +769,7 @@ public partial class PlayerManager : Node, ISaveable
         // 加物品
         else
         {
-            if (!ItemDic.ContainsKey(id))
-            {
-                if (amount > 0) ItemDic.Add(id, (int)amount);
-            }
-            else
-            {
-                ItemDic[id] += (int)amount;
-                if (ItemDic[id] <= 0)
-                {
-                    ItemDic.Remove(id);
-                }
-            }
+            ChangeInventoryCount(id, (int)amount);
         }
         GetItem?.Invoke();
     }
@@ -775,6 +858,10 @@ public partial class PlayerManager : Node, ISaveable
             { "intelligence_exp", intelligence_exp},
             { "ItemArray", ItemArray},
             { "ItemDic",ItemDic},
+            { nameof(weaponID), weaponID },
+            { nameof(clothesID), clothesID },
+            { nameof(helmetID), helmetID },
+            { nameof(ringID), ringID },
             { "talentID", talentID },
             { "stateArray", stateArray},
             { "stateTimeDic", StateTimeDic},
@@ -847,6 +934,11 @@ public partial class PlayerManager : Node, ISaveable
             }
         }
 
+        weaponID = LoadEquippedItem(data, nameof(weaponID), EquipmentSlot.Weapon);
+        clothesID = LoadEquippedItem(data, nameof(clothesID), EquipmentSlot.Armor);
+        helmetID = LoadEquippedItem(data, nameof(helmetID), EquipmentSlot.Helmet);
+        ringID = LoadEquippedItem(data, nameof(ringID), EquipmentSlot.Accessory);
+
         talentID  = data.ContainsKey("talentID")  ? (Array<int>)data["talentID"]            : new Array<int> { };
         stateArray = data.ContainsKey("stateArray") ? (Array<int>)data["stateArray"]        : new Array<int> { };
 
@@ -891,6 +983,19 @@ public partial class PlayerManager : Node, ISaveable
 
         // 延迟校准：确保所有加成生效后，体力值不超过上限
         CallDeferred(nameof(ClampAllStamina));
+        NotifyEquipmentChanged();
+    }
+
+    private int LoadEquippedItem(Dictionary data, string key, EquipmentSlot slot)
+    {
+        int itemId = data.TryGetValue(key, out var value) ? value.AsInt32() : 0;
+        if (TryGetEquipment(itemId, out var equipment) && equipment.Type == (int)slot)
+            return itemId;
+
+        // 配置调整导致旧装备不再匹配槽位时，将仍存在的物品退回仓库。
+        if (itemId > 0 && ConfigManager.Instance.itemDic.ContainsKey(itemId))
+            ChangeInventoryCount(itemId, 1);
+        return 0;
     }
 
     /// <summary>校准值，确保不超过各自上限</summary>

@@ -2,6 +2,14 @@
 
 [ext_resource type="Theme" path="res://Assets/Images/UI/Battle/battle_main_png_theme.tres" id="theme"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_main_part_head_icon.tres" id="symbol"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_status_negative.png" id="negative"]
+
+[sub_resource type="StyleBoxTexture" id="bleed_badge"]
+texture = ExtResource("negative")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
 
 [node name="BattleLimbCard" type="Button"]
 custom_minimum_size = Vector2(152, 168)
@@ -117,5 +125,28 @@ mouse_filter = 2
 theme_override_colors/font_color = Color(0.08, 0.10, 0.11, 1)
 theme_override_font_sizes/font_size = 22
 text = "坏死"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BleedBadge" type="Panel" parent="."]
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -98.0
+offset_top = 8.0
+offset_right = -9.0
+offset_bottom = 44.0
+visible = false
+mouse_filter = 2
+theme_override_styles/panel = SubResource("bleed_badge")
+
+[node name="Text" type="Label" parent="BleedBadge"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(1, 0.89, 0.86, 1)
 horizontal_alignment = 1
 vertical_alignment = 1

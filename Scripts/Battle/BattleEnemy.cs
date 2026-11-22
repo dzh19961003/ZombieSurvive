@@ -33,13 +33,6 @@ public partial class BattleEnemy : Node
     private bool armMasked = false;     //手臂整体是否已经屏蔽过（用于屏蔽攻击按钮）
     private bool isDead = false;        //头或身体被打没，敌人死亡
 
-    public List<int> enemyEffects;
-    private List<BattleEffectBase> enemyEffectBases = new List<BattleEffectBase>();
-
-    public override void _Ready()
-    {
-        enemyEffects = new List<int>();
-    }
     public void Initial(int enemyID)
     {
         //初始化各部位生命值
@@ -83,12 +76,6 @@ public partial class BattleEnemy : Node
             armMask[i] = CreateBlackMask(arm[i]);
         }
 
-        //加入敌人效果
-        foreach (var item in ConfigManager.Instance.enemyDic[enemyID].BattleEffectID)
-        {
-            enemyEffects.Add(item);
-        }
-        enemyEffectBases = BattleManager.Instance.LoadBattleEffect(enemyEffects, "enemy");
     }
     //刷新敌人UI展示（只更新显示，不重置血量和状态）
     public void RefreshUI()

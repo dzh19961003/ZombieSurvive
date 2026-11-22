@@ -3,6 +3,8 @@ using System.Collections.Generic;
 
 public static class Consts
 {
+    public const double UnarmedDamageMultiplier = 0.6;
+
     public static readonly List<int> carefulExploreProgress = new List<int> { 7, 8 };
     public static readonly List<int> quickExploreProgress = new List<int> { 15, 16, 17 };
     public static readonly List<int> carefulNoiseProgress = new List<int> { 16, 17, 18, 19, 20 };

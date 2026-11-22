@@ -1,6 +1,7 @@
 using Godot;
 using MyProject;
 using System.Collections.Generic;
+using System.Linq;
 
 
 public partial class UIManager : Node
@@ -15,6 +16,21 @@ public partial class UIManager : Node
     public Item item;
     private BattleScreen activeBattle;
 
+    public void ShowEquipmentDetails(int itemId, Control anchor, bool unequip)
+    {
+        if (!PlayerManager.TryGetEquipment(itemId, out var equipment)) return;
+
+        string path = (EquipmentSlot)equipment.Type switch
+        {
+            EquipmentSlot.Weapon => "res://UI/DetailsTag/DetailsWeapon.tscn",
+            EquipmentSlot.Accessory => "res://UI/DetailsTag/DetailsJewelry.tscn",
+            _ => "res://UI/DetailsTag/DetailsArmer.tscn"
+        };
+        if (ShowUI(path) is not EquipmentDetails details) return;
+        details.InitializeEquipment(itemId, unequip, anchor as Item);
+        SetSpwanPosition(anchor, details);
+    }
+
     public override void _Ready()
     {
         Instance = this;
@@ -23,10 +39,39 @@ public partial class UIManager : Node
     }
     public override void _UnhandledKeyInput(InputEvent input)
     {
-        if (OS.IsDebugBuild() && input is InputEventKey { Pressed: true, Echo: false, Keycode: Key.F8 }
-            && ConfigManager.Instance.enemyDic.TryGetValue(1, out var enemy)
-            && OpenBattle(enemy, new BattleSession(PlayerManager.Instance), null))
+        if (!OS.IsDebugBuild() || input is not InputEventKey { Pressed: true, Echo: false, Keycode: Key.F8 } key)
+            return;
+
+        bool opened = key.ShiftPressed
+            ? OpenRandomDebugBattle()
+            : ConfigManager.Instance?.enemyDic?.TryGetValue(1, out var enemy) == true &&
+                OpenBattle(enemy, new BattleSession(PlayerManager.Instance), null);
+        if (opened)
             GetViewport().SetInputAsHandled();
+    }
+
+    private bool OpenRandomDebugBattle()
+    {
+        var player = PlayerManager.Instance;
+        var config = ConfigManager.Instance;
+        if (player == null || config?.enemyDic == null || config.enemyDic.Count == 0 || config.itemDic == null)
+            return false;
+
+        var enemies = config.enemyDic.Values.ToArray();
+        var enemy = enemies[System.Random.Shared.Next(enemies.Length)];
+        var equipment = config.itemDic.Keys
+            .Select(id => PlayerManager.TryGetEquipment(id, out var equip) ? equip : null)
+            .Where(equip => equip != null)
+            .DistinctBy(equip => equip.ID)
+            .GroupBy(equip => (EquipmentSlot)equip.Type)
+            .ToDictionary(slot => slot.Key, slot => slot.ElementAt(System.Random.Shared.Next(slot.Count())));
+
+        if (!OpenBattle(enemy, new BattleSession(player), null, equipment))
+            return false;
+
+        string equipmentNames = string.Join("、", equipment.OrderBy(pair => pair.Key).Select(pair => pair.Value.Name));
+        GD.Print($"[随机演练] 敌人 #{enemy.ID}，装备 {equipmentNames}");
+        return true;
     }
 
     public bool OpenBattleFromPool(int poolId, System.Action resume)
@@ -61,7 +106,7 @@ public partial class UIManager : Node
         return false;
     }
 
-    private bool OpenBattle(Enemy enemy, BattleSession session, System.Action resume)
+    private bool OpenBattle(Enemy enemy, BattleSession session, System.Action resume, IReadOnlyDictionary<EquipmentSlot, Equip> debugEquipment = null)
     {
         if (GodotObject.IsInstanceValid(activeBattle) && !activeBattle.IsQueuedForDeletion())
             return false;
@@ -69,7 +114,7 @@ public partial class UIManager : Node
         if (scene == null)
             return false;
         var screen = scene.Instantiate<BattleScreen>();
-        screen.Initialize(enemy, session, resume);
+        screen.Initialize(enemy, session, resume, debugEquipment);
         activeBattle = screen;
         screen.TreeExited += () =>
         {
@@ -434,7 +479,7 @@ public partial class UIManager : Node
         float itemTop = itemGlobalPos.Y;
 
 
-        Vector2 controlSize = tag.Size;
+        Vector2 controlSize = tag.Size * tag.Scale;
         if (controlSize == Vector2.Zero)
         {
             controlSize = new Vector2(400, 500);
@@ -469,7 +514,9 @@ public partial class UIManager : Node
         }
 
         // 4) 赋值
-        tag.Position = new Vector2(controlX, controlY);
+        tag.Position = new Vector2(
+            Mathf.Clamp(controlX, 0, Mathf.Max(0, screenWidth - controlSize.X)),
+            Mathf.Max(0, controlY));
     }
 
     //通过id找到对应图标，大于10000的是属性，小于10000的是物品

@@ -9,22 +9,11 @@
     "effectType2(int)": null,
     "effectNum1(int)": 3,
     "effectNum2(int)": null,
-    "battleEffect(int)": null
+    "battleEffect(int)": null,
+    "battleEffectNum(int)": null
   },
   {
     "ID(int)": 2,
-    "name(string)": "Go学长",
-    "positive(int)": 1,
-    "effect(string)": null,
-    "rarity(int)": 2,
-    "effectType1(int)": null,
-    "effectType2(int)": null,
-    "effectNum1(int)": null,
-    "effectNum2(int)": null,
-    "battleEffect(int)": 8
-  },
-  {
-    "ID(int)": 3,
     "name(string)": "急急小子",
     "positive(int)": 1,
     "effect(string)": "速度+3",
@@ -33,10 +22,11 @@
     "effectType2(int)": null,
     "effectNum1(int)": 3,
     "effectNum2(int)": null,
-    "battleEffect(int)": null
+    "battleEffect(int)": null,
+    "battleEffectNum(int)": null
   },
   {
-    "ID(int)": 4,
+    "ID(int)": 3,
     "name(string)": "头顶尖尖的",
     "positive(int)": 1,
     "effect(string)": "强健+5，智力-3",
@@ -45,22 +35,24 @@
     "effectType2(int)": 10005,
     "effectNum1(int)": 5,
     "effectNum2(int)": -3,
-    "battleEffect(int)": null
+    "battleEffect(int)": null,
+    "battleEffectNum(int)": null
   },
   {
-    "ID(int)": 5,
+    "ID(int)": 4,
     "name(string)": "真正的曼",
     "positive(int)": 1,
     "effect(string)": "强健+7，最大生命值-10",
-    "rarity(int)": 2,
+    "rarity(int)": 3,
     "effectType1(int)": 10003,
     "effectType2(int)": 10002,
     "effectNum1(int)": 7,
     "effectNum2(int)": -10,
-    "battleEffect(int)": 7
+    "battleEffect(int)": null,
+    "battleEffectNum(int)": null
   },
   {
-    "ID(int)": 6,
+    "ID(int)": 5,
     "name(string)": "贝爷附体",
     "positive(int)": 1,
     "effect(string)": "最大探索体力+1",
@@ -69,10 +61,11 @@
     "effectType2(int)": null,
     "effectNum1(int)": 1,
     "effectNum2(int)": null,
-    "battleEffect(int)": null
+    "battleEffect(int)": null,
+    "battleEffectNum(int)": null
   },
   {
-    "ID(int)": 7,
+    "ID(int)": 6,
     "name(string)": "能工智人",
     "positive(int)": 1,
     "effect(string)": "制作等级+1,智力+1",
@@ -81,10 +74,11 @@
     "effectType2(int)": 10005,
     "effectNum1(int)": 1,
     "effectNum2(int)": 1,
-    "battleEffect(int)": null
+    "battleEffect(int)": null,
+    "battleEffectNum(int)": null
   },
   {
-    "ID(int)": 8,
+    "ID(int)": 7,
     "name(string)": "粥吧老哥",
     "positive(int)": 1,
     "effect(string)": "攻击四肢权重+20",
@@ -93,10 +87,11 @@
     "effectType2(int)": null,
     "effectNum1(int)": 10,
     "effectNum2(int)": null,
-    "battleEffect(int)": null
+    "battleEffect(int)": null,
+    "battleEffectNum(int)": null
   },
   {
-    "ID(int)": 9,
+    "ID(int)": 8,
     "name(string)": "塑形师",
     "positive(int)": 1,
     "effect(string)": "攻击身体权重+20",
@@ -105,11 +100,12 @@
     "effectType2(int)": null,
     "effectNum1(int)": 10,
     "effectNum2(int)": null,
-    "battleEffect(int)": null
+    "battleEffect(int)": null,
+    "battleEffectNum(int)": null
   },
   {
-    "ID(int)": 10,
-    "name(string)": "托李老师",
+    "ID(int)": 9,
+    "name(string)": "托尼老师",
     "positive(int)": 1,
     "effect(string)": "攻击头部权重+20",
     "rarity(int)": 2,
@@ -117,18 +113,189 @@
     "effectType2(int)": null,
     "effectNum1(int)": 10,
     "effectNum2(int)": null,
-    "battleEffect(int)": null
+    "battleEffect(int)": null,
+    "battleEffectNum(int)": null
   },
   {
-    "ID(int)": 11,
-    "name(string)": "小力王",
+    "ID(int)": 10,
+    "name(string)": "大力王",
     "positive(int)": 1,
     "effect(string)": "强健+4",
-    "rarity(int)": 2,
+    "rarity(int)": 3,
     "effectType1(int)": 10003,
     "effectType2(int)": null,
     "effectNum1(int)": 4,
     "effectNum2(int)": null,
-    "battleEffect(int)": null
+    "battleEffect(int)": null,
+    "battleEffectNum(int)": null
+  },
+  {
+    "ID(int)": 11,
+    "name(string)": "S1mple附体",
+    "positive(int)": 1,
+    "effect(string)": "每次战斗开始时获得1次头部攻击",
+    "rarity(int)": 3,
+    "effectType1(int)": null,
+    "effectType2(int)": null,
+    "effectNum1(int)": null,
+    "effectNum2(int)": null,
+    "battleEffect(int)": 103,
+    "battleEffectNum(int)": 1
+  },
+  {
+    "ID(int)": 12,
+    "name(string)": "ZywOo附体",
+    "positive(int)": 1,
+    "effect(string)": "若攻击未命中头部，则头部权重+30",
+    "rarity(int)": 4,
+    "effectType1(int)": null,
+    "effectType2(int)": null,
+    "effectNum1(int)": null,
+    "effectNum2(int)": null,
+    "battleEffect(int)": 104,
+    "battleEffectNum(int)": 30
+  },
+  {
+    "ID(int)": 13,
+    "name(string)": "GO学长",
+    "positive(int)": 1,
+    "effect(string)": "头部攻击CD-1",
+    "rarity(int)": 4,
+    "effectType1(int)": null,
+    "effectType2(int)": null,
+    "effectNum1(int)": null,
+    "effectNum2(int)": null,
+    "battleEffect(int)": 106,
+    "battleEffectNum(int)": 1
+  },
+  {
+    "ID(int)": 14,
+    "name(string)": "瓦学弟",
+    "positive(int)": 1,
+    "effect(string)": "若攻击未击中头部，施加2层“失衡”",
+    "rarity(int)": 3,
+    "effectType1(int)": null,
+    "effectType2(int)": null,
+    "effectNum1(int)": null,
+    "effectNum2(int)": null,
+    "battleEffect(int)": 107,
+    "battleEffectNum(int)": 2
+  },
+  {
+    "ID(int)": 15,
+    "name(string)": "卧龙",
+    "positive(int)": 1,
+    "effect(string)": "智力+5，头部权重+50",
+    "rarity(int)": 4,
+    "effectType1(int)": 10005,
+    "effectType2(int)": null,
+    "effectNum1(int)": 5,
+    "effectNum2(int)": null,
+    "battleEffect(int)": 102,
+    "battleEffectNum(int)": 50
+  },
+  {
+    "ID(int)": 16,
+    "name(string)": "凤雏",
+    "positive(int)": 1,
+    "effect(string)": "智力+3，对头部造成伤害时造成2点额外伤害",
+    "rarity(int)": 3,
+    "effectType1(int)": 10005,
+    "effectType2(int)": null,
+    "effectNum1(int)": 3,
+    "effectNum2(int)": null,
+    "battleEffect(int)": 111,
+    "battleEffectNum(int)": 2
+  },
+  {
+    "ID(int)": 17,
+    "name(string)": "字母爱好者",
+    "positive(int)": 1,
+    "effect(string)": "敌人每流血一次，本场战斗自身速度+2",
+    "rarity(int)": 4,
+    "effectType1(int)": null,
+    "effectType2(int)": null,
+    "effectNum1(int)": null,
+    "effectNum2(int)": null,
+    "battleEffect(int)": 116,
+    "battleEffectNum(int)": 2
+  },
+  {
+    "ID(int)": 18,
+    "name(string)": "就硬拖",
+    "positive(int)": 1,
+    "effect(string)": "敌人有流血状态时，自己回合开始护甲+5",
+    "rarity(int)": 3,
+    "effectType1(int)": null,
+    "effectType2(int)": null,
+    "effectNum1(int)": null,
+    "effectNum2(int)": null,
+    "battleEffect(int)": 117,
+    "battleEffectNum(int)": 5
+  },
+  {
+    "ID(int)": 19,
+    "name(string)": "身体好痛♂",
+    "positive(int)": 1,
+    "effect(string)": "攻击时，该部位每有1层流血对身体造成5点伤害",
+    "rarity(int)": 4,
+    "effectType1(int)": null,
+    "effectType2(int)": null,
+    "effectNum1(int)": null,
+    "effectNum2(int)": null,
+    "battleEffect(int)": 120,
+    "battleEffectNum(int)": 5
+  },
+  {
+    "ID(int)": 20,
+    "name(string)": "腹肌爱好者",
+    "positive(int)": 1,
+    "effect(string)": "强健+3，身体权重+100",
+    "rarity(int)": 3,
+    "effectType1(int)": 10003,
+    "effectType2(int)": null,
+    "effectNum1(int)": 3,
+    "effectNum2(int)": null,
+    "battleEffect(int)": 124,
+    "battleEffectNum(int)": 100
+  },
+  {
+    "ID(int)": 21,
+    "name(string)": "优势在我",
+    "positive(int)": 1,
+    "effect(string)": "敌人身体生命值低于50%时，造成的身体伤害提升20%",
+    "rarity(int)": 3,
+    "effectType1(int)": null,
+    "effectType2(int)": null,
+    "effectNum1(int)": null,
+    "effectNum2(int)": null,
+    "battleEffect(int)": 125,
+    "battleEffectNum(int)": 20
+  },
+  {
+    "ID(int)": 22,
+    "name(string)": "手控",
+    "positive(int)": 1,
+    "effect(string)": "攻击手臂后自身进度条+20%",
+    "rarity(int)": 4,
+    "effectType1(int)": null,
+    "effectType2(int)": null,
+    "effectNum1(int)": null,
+    "effectNum2(int)": null,
+    "battleEffect(int)": 129,
+    "battleEffectNum(int)": 20
+  },
+  {
+    "ID(int)": 23,
+    "name(string)": "顺手的事",
+    "positive(int)": 1,
+    "effect(string)": "攻击一只手臂时，其他所有手臂受到20%伤害",
+    "rarity(int)": 4,
+    "effectType1(int)": null,
+    "effectType2(int)": null,
+    "effectNum1(int)": null,
+    "effectNum2(int)": null,
+    "battleEffect(int)": 130,
+    "battleEffectNum(int)": 20
   }
 ]

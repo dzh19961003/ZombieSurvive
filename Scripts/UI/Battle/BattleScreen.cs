@@ -18,9 +18,8 @@ public partial class BattleScreen : Control
 
     private enum Phase { Advancing, Player, Targeting, Enemy, Closed }
 
-    private sealed record Limb(BattlePart Part, string DisplayName, double Hp, double MaxHp, Button Card);
-
-    private readonly List<Limb> limbs = new();
+    private sealed record LimbCard(BattleEncounter.Limb Target, string DisplayName, Button Card);
+    private readonly List<LimbCard> limbs = new();
     private readonly Label[] chanceLabels = new Label[3];
     private readonly Label[] chargeLabels = new Label[3];
     private readonly Label[] weightLabels = new Label[3];
@@ -31,6 +30,8 @@ public partial class BattleScreen : Control
     private readonly int[] baseWeights = new int[3];
     private Enemy enemy;
     private BattleSession session;
+    private IReadOnlyDictionary<EquipmentSlot, Equip> debugEquipment;
+    private BattleEncounter encounter;
     private Action onExit;
     private PlayerManager player;
     private Control stage;
@@ -43,20 +44,26 @@ public partial class BattleScreen : Control
     private Button speedTwo;
     private Button speedFour;
     private Button detailsToggle;
+    private Control statusDisplay;
+    private Control staggerBadge;
+    private Control speedBadge;
     private BagUI bag;
     private Tween targetingTween;
     private Phase phase;
     private int speed = 1;
+    private int enemySpeed;
     private bool details;
     private double playerProgress;
     private double enemyProgress;
     private double enemyDelay;
 
-    public void Initialize(Enemy enemyData, BattleSession battleSession, Action returnToExplore)
+    public void Initialize(Enemy enemyData, BattleSession battleSession, Action returnToExplore,
+        IReadOnlyDictionary<EquipmentSlot, Equip> equipment = null)
     {
         enemy = enemyData;
         session = battleSession;
         onExit = returnToExplore;
+        debugEquipment = equipment;
     }
 
     public override void _Ready()
@@ -65,11 +72,13 @@ public partial class BattleScreen : Control
         bool preview = enemy == null;
         enemy ??= new Enemy
         {
-            Name = "普通丧尸", Level = 3, Speed = 9,
+            ID = 1, Level = 3,
             HeadNum = 1, BodyNum = 1, ArmNum = 2,
             HeadHP = new() { 30 }, BodyHP = new() { 50 }, ArmHP = new() { 18, 18 }
         };
         session ??= new BattleSession(player);
+        encounter = new BattleEncounter(player, debugEquipment);
+        session.BattleStarted(player, encounter.OpeningHeadCharges, encounter.HeadCooldownReduction);
 
         stage = new Control { Name = "Stage", MouseFilter = MouseFilterEnum.Ignore, Size = DesignSize };
         var scenery = GetChildren();
@@ -91,6 +100,9 @@ public partial class BattleScreen : Control
         speedTwo = stage.GetNode<Button>("Speed1");
         speedFour = stage.GetNode<Button>("Speed2");
         detailsToggle = stage.GetNode<Button>("DetailsToggle");
+        statusDisplay = stage.GetNode<Control>("StatusDisplay");
+        staggerBadge = statusDisplay.GetNode<Control>("EnemyStatuses/Stagger");
+        speedBadge = statusDisplay.GetNode<Control>("PlayerStatuses/Speed");
         randomButton.Pressed += RandomAttack;
         precisionButton.Pressed += ToggleTargeting;
         speedTwo.Pressed += () => SelectSpeed(2);
@@ -100,7 +112,16 @@ public partial class BattleScreen : Control
 
         CreateReadouts();
         CreateDebugButton();
-        ConfigureEnemyHeader();
+        // 敌人表不再提供名称和速度，沿用现有敌人原来的数值。
+        var enemyProfile = enemy.ID switch
+        {
+            1 => (Name: "普通丧尸", Speed: 9),
+            2 => (Name: "强化丧尸", Speed: 11),
+            3 => (Name: "双头变异丧尸", Speed: 12),
+            _ => (Name: "未知丧尸", Speed: 9)
+        };
+        enemySpeed = enemyProfile.Speed;
+        ConfigureEnemyHeader(enemyProfile.Name);
         var cardScene = GD.Load<PackedScene>("res://UI/Battle/Components/BattleLimbCard.tscn");
         AddLimbs(cardScene, BattlePart.Head, enemy.HeadNum, enemy.HeadHP, false);
         AddLimbs(cardScene, BattlePart.Body, enemy.BodyNum, enemy.BodyHP, false);
@@ -131,8 +152,7 @@ public partial class BattleScreen : Control
             return;
         }
 
-        double playerSpeed = Math.Max(1, player?.Agility ?? 10);
-        double enemySpeed = Math.Max(1, enemy.Speed);
+        double playerSpeed = Math.Max(1, (player?.Agility ?? 10) + encounter.PlayerSpeedBonus);
         double fastest = Math.Max(playerSpeed, enemySpeed);
         double playerRate = playerSpeed / fastest / 3.2;
         double enemyRate = enemySpeed / fastest / 3.2;
@@ -146,6 +166,9 @@ public partial class BattleScreen : Control
             playerProgress = 1;
             phase = Phase.Player;
             session.PlayerTurnStarted(player);
+            encounter.PlayerTurnStarted();
+            if (debugEquipment != null)
+                SetVital("Armor", encounter.PlayerArmor, player?.MaxArmor ?? 100);
             RefreshTurnControls();
         }
         else if (step >= enemySeconds)
@@ -153,6 +176,16 @@ public partial class BattleScreen : Control
             enemyProgress = 1;
             phase = Phase.Enemy;
             enemyDelay = 0.28;
+            if (encounter.EnemyTurnStarted())
+            {
+                if (encounter.EnemyDefeated)
+                {
+                    CloseBattle();
+                    return;
+                }
+                RefreshPlayerData();
+                RefreshTurnControls();
+            }
         }
         UpdateMarkers();
     }
@@ -184,8 +217,6 @@ public partial class BattleScreen : Control
             partIcons[index] = GD.Load<Texture2D>($"{ArtPath}battle_main_part_{PartArt[index]}_icon.tres");
             missingIcons[index] = GD.Load<Texture2D>($"{ArtPath}battle_main_part_{PartArt[index]}_missing_icon.tres");
         }
-        foreach (var button in new[] { randomButton, precisionButton })
-            button.GetNode<Label>("DamageValue").Text = "—";
     }
 
     private Label CreateDetailLabel(Label above)
@@ -222,15 +253,15 @@ public partial class BattleScreen : Control
         foreach (string state in new[] { "font_color", "font_hover_color", "font_pressed_color" })
             button.AddThemeColorOverride(state, new Color("#292929"));
         button.AddThemeFontSizeOverride("font_size", 23);
-        button.Pressed += FinishPreview;
+        button.Pressed += CloseBattle;
         stage.AddChild(button);
     }
 
-    private void ConfigureEnemyHeader()
+    private void ConfigureEnemyHeader(string enemyName)
     {
         var header = stage.GetNode<Control>("EnemyHeader");
         var nameLabel = header.GetNode<Label>("EnemyName");
-        nameLabel.Text = string.IsNullOrWhiteSpace(enemy.Name) ? "未知丧尸" : enemy.Name;
+        nameLabel.Text = enemyName;
         if (nameLabel.Text.Length >= 6)
             nameLabel.AddThemeFontSizeOverride("font_size", 31);
         var skull = GD.Load<Texture2D>($"{ArtPath}battle_main_danger.tres");
@@ -272,7 +303,8 @@ public partial class BattleScreen : Control
                 ? (index == 0 ? "左臂" : "右臂")
                 : count > 1 ? $"{PartNames[partIndex]} {index + 1}" : PartNames[partIndex];
             card.SetMeta("fit", fit);
-            var limb = new Limb(part, displayName, previewMissingArm && index == 1 ? 0 : configuredHp, configuredHp, card);
+            var target = encounter.AddLimb(part, configuredHp, previewMissingArm && index == 1);
+            var limb = new LimbCard(target, displayName, card);
             limbs.Add(limb);
             card.Pressed += () => PrecisionAttack(limb);
         }
@@ -284,10 +316,15 @@ public partial class BattleScreen : Control
         baseWeights[1] = player?.Attack_body_weight ?? 250;
         baseWeights[2] = player?.Attack_limb_weight ?? 150;
         for (int index = 0; index < Parts.Length; index++)
-            weights[index] = limbs.Any(limb => limb.Part == Parts[index] && limb.Hp > 0) ? Math.Max(0, baseWeights[index]) : 0;
+        {
+            BattlePart part = Parts[index];
+            weights[index] = limbs.Any(limb => limb.Target.Part == part && limb.Target.Alive)
+                ? Math.Max(0, baseWeights[index] + encounter.WeightBonus(part))
+                : 0;
+        }
         if (weights.Sum() == 0)
-            foreach (var limb in limbs.Where(limb => limb.Hp > 0))
-                weights[(int)limb.Part] = 1;
+            foreach (var limb in limbs.Where(limb => limb.Target.Alive))
+                weights[(int)limb.Target.Part] = 1;
 
         int[] shown = new int[3];
         double total = weights.Sum();
@@ -305,7 +342,19 @@ public partial class BattleScreen : Control
             weightLabels[index].AddThemeColorOverride("font_color", weights[index] < baseWeights[index] ? Red : weights[index] > baseWeights[index] ? new Color("#9ce78e") : Pale);
         }
         SetVital("Health", player?.Hp ?? 100, player?.MaxHp ?? 100);
-        SetVital("Armor", player?.Armor ?? 100, player?.MaxArmor ?? 100);
+        SetVital("Armor", encounter.PlayerArmor, player?.MaxArmor ?? 100);
+        string damageText = player == null ? "—" : $"{encounter.BaseAttackDamage:0.#}";
+        randomButton.GetNode<Label>("DamageValue").Text = damageText;
+        precisionButton.GetNode<Label>("DamageValue").Text = damageText;
+        UpdateStatusBadge(staggerBadge, encounter.StaggerStacks, $"失衡 {encounter.StaggerStacks}");
+        UpdateStatusBadge(speedBadge, encounter.PlayerSpeedBonus, $"速度 +{encounter.PlayerSpeedBonus}");
+        statusDisplay.Visible = staggerBadge.Visible || speedBadge.Visible;
+    }
+
+    private static void UpdateStatusBadge(Control badge, int amount, string text)
+    {
+        badge.Visible = amount > 0;
+        badge.GetNode<Label>("Text").Text = text;
     }
 
     private void SetVital(string kind, double current, double maximum)
@@ -354,10 +403,11 @@ public partial class BattleScreen : Control
         button.GetNode<Label>("DamageValue").AddThemeColorOverride("font_color", text);
     }
 
-    private void RenderLimb(Limb limb, bool selectable)
+    private void RenderLimb(LimbCard limb, bool selectable)
     {
         var button = limb.Card;
-        bool missing = limb.Hp <= 0;
+        var target = limb.Target;
+        bool missing = !target.Alive;
         float fit = (float)button.GetMeta("fit");
         button.Disabled = !selectable;
         button.ThemeTypeVariation = missing ? "BattlePartMissing" : selectable ? "BattlePartSelectable" : "BattlePartUnavailable";
@@ -365,16 +415,17 @@ public partial class BattleScreen : Control
         button.RotationDegrees = 0;
         button.PivotOffset = button.Size / 2;
         button.GetNode<Control>("MissingBadge").Visible = missing;
+        UpdateStatusBadge(button.GetNode<Control>("BleedBadge"), target.BleedStacks, $"流血 {target.BleedStacks}");
         const string column = "Content/Column/";
-        button.GetNode<TextureRect>($"{column}Symbol").Texture = (missing ? missingIcons : partIcons)[(int)limb.Part];
+        button.GetNode<TextureRect>($"{column}Symbol").Texture = (missing ? missingIcons : partIcons)[(int)target.Part];
         button.GetNode<Label>($"{column}PartName").Text = limb.DisplayName;
-        button.GetNode<Label>($"{column}Health/Value").Text = $"{limb.Hp:0.#}/{limb.MaxHp:0.#}";
+        button.GetNode<Label>($"{column}Health/Value").Text = $"{target.Hp:0.#}/{target.MaxHp:0.#}";
         var health = button.GetNode<ProgressBar>($"{column}Health/Bar");
-        health.MaxValue = Math.Max(1, limb.MaxHp);
-        health.Value = limb.Hp;
+        health.MaxValue = Math.Max(1, target.MaxHp);
+        health.Value = target.Hp;
     }
 
-    private bool CanTarget(Limb limb) => limb.Hp > 0 && session.Charges(limb.Part) > 0;
+    private bool CanTarget(LimbCard limb) => limb.Target.Alive && session.Charges(limb.Target.Part) > 0;
 
     private void AnimateTargets()
     {
@@ -436,23 +487,32 @@ public partial class BattleScreen : Control
             ticket -= weights[index];
             if (ticket >= 0)
                 continue;
-            var targets = limbs.Where(limb => limb.Part == Parts[index] && limb.Hp > 0).ToArray();
+            var targets = limbs.Where(limb => limb.Target.Part == Parts[index] && limb.Target.Alive).ToArray();
             CommitAttack("随机", targets[Random.Shared.Next(targets.Length)]);
             return;
         }
     }
 
-    private void PrecisionAttack(Limb limb)
+    private void PrecisionAttack(LimbCard limb)
     {
-        if (phase == Phase.Targeting && bag == null && CanTarget(limb) && session.TrySpend(limb.Part))
+        if (phase == Phase.Targeting && bag == null && CanTarget(limb) && session.TrySpend(limb.Target.Part))
             CommitAttack("精准", limb);
     }
 
-    private void CommitAttack(string mode, Limb limb)
+    private void CommitAttack(string mode, LimbCard limb)
     {
-        GD.Print($"攻击：玩家/{mode}/{limb.DisplayName}");
-        playerProgress = 0;
+        var result = encounter.Attack(limb.Target);
+        GD.Print($"攻击：玩家/{mode}/{limb.DisplayName}，主伤扣血 {result.MainDamageTaken:0.#}");
+        if (encounter.EnemyDefeated)
+        {
+            CloseBattle();
+            return;
+        }
+
+        playerProgress = Math.Clamp(result.PlayerProgress, 0, 1);
+        enemyProgress = Math.Max(0, enemyProgress - result.EnemyProgressLoss);
         phase = Phase.Advancing;
+        RefreshPlayerData();
         RefreshTurnControls();
         UpdateMarkers();
     }
@@ -484,7 +544,7 @@ public partial class BattleScreen : Control
         stage.AddChild(bag);
     }
 
-    private void FinishPreview()
+    private void CloseBattle()
     {
         if (phase == Phase.Closed)
             return;

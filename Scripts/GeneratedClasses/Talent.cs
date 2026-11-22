@@ -38,5 +38,8 @@ namespace MyProject
 
         /// <summary>原始字段: battleEffect(int)</summary>
         public int BattleEffect { get; set; }
+
+        /// <summary>原始字段: battleEffectNum(int)</summary>
+        public int BattleEffectNum { get; set; }
     }
 }

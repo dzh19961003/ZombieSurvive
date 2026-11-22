@@ -7,14 +7,13 @@
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Details/armor_equip_button.png" id="button"]
 [ext_resource type="PackedScene" path="res://UI/DetailsTag/DetailsStateCard.tscn" id="state"]
 
-[node name="DetailsJewelry‌" node_paths=PackedStringArray("Rarity", "nameLable", "BG", "typeIcon", "equipBtn", "effectLable", "stateTips", "itemIcon") instance=ExtResource("base")]
+[node name="DetailsJewelry‌" node_paths=PackedStringArray("Rarity", "nameLable", "BG", "typeIcon", "effectLable", "stateTips", "itemIcon") instance=ExtResource("base")]
 offset_bottom = 548.0
 script = ExtResource("script")
 Rarity = [NodePath("Rarity_1"), NodePath("Rarity_2"), NodePath("Rarity_3"), NodePath("Rarity_4")]
 nameLable = NodePath("Name")
 BG = NodePath("Bg2")
 typeIcon = NodePath("typeIcon")
-equipBtn = NodePath("EquipButton")
 effectLable = NodePath("effect")
 stateTips = NodePath("StateTips")
 itemIcon = NodePath("itemIcon")

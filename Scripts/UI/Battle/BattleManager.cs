@@ -61,10 +61,6 @@ public partial class BattleManager : Control
     public ExploreBattleData exploreUI;
     public BattleEnemy battleEnemy;
     public BattleInfo battleInfo;
-    public Dictionary<int, BattleEffectBase> playerEffectDic = new Dictionary<int, BattleEffectBase>();//玩家不可重复的效果实例
-    public Dictionary<int, BattleEffectBase> enemyEffectDic = new Dictionary<int, BattleEffectBase>();//敌人不可重复的效果实例
-    public List<BattleEffectBase> playerAllEffects = new List<BattleEffectBase>();//玩家所有效果实例
-    public List<BattleEffectBase> enemyAllEffects = new List<BattleEffectBase>();//敌人所有效果实例
     private Dictionary<string, ColorRect> atkMaskDic = new Dictionary<string, ColorRect>();//攻击按钮的变暗遮罩
 
     private BattleState battleState = BattleState.Moving;
@@ -404,98 +400,5 @@ public partial class BattleManager : Control
         int index = Tools.GetRandomNumber(new List<int>() { 0, 1, 2 }, weights);
         return parts[index];
     }
-    //战斗所有初始效果装填
-    public List<BattleEffectBase> LoadBattleEffect(List<int> battleEffects, string character)
-    {
-        List<BattleEffectBase> battleEffectBases = new List<BattleEffectBase>();
-        foreach (var item in battleEffects)
-        {
-            battleEffectBases.Add(LoadEffects(item, character));
-            GD.Print("已加载" + character + "效果，ID:" + item);
-        }
-        foreach (var item in battleEffectBases)
-        {
-            item.character = character;
-            AddChild(item);
-            if (character == "player") playerAllEffects.Add(item);
-            else if (character == "enemy") enemyAllEffects.Add(item);
-        }
-        return battleEffectBases;
-    }
-    //战斗单个效果装填
-    public BattleEffectBase LoadEffects(int item, string character)
-    {
-        BattleEffectBase battleEffectBase = null;
-        BattleEffect battleEffect = ConfigManager.Instance.battleEffectDic[item];
-        switch (battleEffect.Type)
-        {
-            case "DamageBonus":
-                DamageBonus damageBonus = new DamageBonus();
-                battleEffectBase = damageBonus;
-                damageBonus.bodyPart = battleEffect.Part;
-                damageBonus.amount = battleEffect.Amount;
-                break;
-            case "WeightBonus":
-                WeightBonus weightBonus = new WeightBonus();
-                battleEffectBase = weightBonus;
-                weightBonus.bodyPart = battleEffect.Part;
-                weightBonus.amount = battleEffect.Amount;
-                break;
-            case "ChargeBonus":
-                break;
-            case "ProgressBonus":
-                break;
-            case "ApplyMultipleStatus":
-                ApplyMultipleStatus applyMultipleStatus = new ApplyMultipleStatus();
-                battleEffectBase = applyMultipleStatus;
-                applyMultipleStatus.bodyPart = battleEffect.Part;
-                applyMultipleStatus.amount = battleEffect.Amount;
-                applyMultipleStatus.statusKind = battleEffect.StatusKind;
-                applyMultipleStatus.bonusBody = battleEffect.BonusPart;
-                applyMultipleStatus.bonusBodyAmount = battleEffect.BonusAmount;
-                break;
-            default:
-                break;
-        }
-        //IsMulty==1 可叠加，不入字典；IsMulty==0 只保留一个
-        if (battleEffect.IsMulty == 1)
-        {
-            return battleEffectBase;
-        }
-        if (character == "enemy")
-        {
-            enemyEffectDic.TryAdd(item, battleEffectBase);
-        }
-        else if (character == "player")
-        {
-            playerEffectDic.TryAdd(item, battleEffectBase);
-        }
-        return battleEffectBase;
-    }
-    //战斗局内增加效果
-    public void GetEffect(int effectID, string character)
-    {
-        BattleEffect battleEffect = ConfigManager.Instance.battleEffectDic[effectID];
-        //IsMulty==0 且已存在则不再重复获得
-        if (character == "enemy")
-        {
-            if (battleEffect.IsMulty == 0 && battleEnemy.enemyEffects.Contains(effectID))
-                return;
-            battleEnemy.enemyEffects.Add(effectID);
-            var newEffect = LoadEffects(effectID, character);
-            AddChild(newEffect);
-            enemyAllEffects.Add(newEffect);
-        }
-        else if (character == "player")
-        {
-            if (battleEffect.IsMulty == 0 && battleInfo.playerEffects.Contains(effectID))
-                return;
-            battleInfo.playerEffects.Add(effectID);
-            var newEffect = LoadEffects(effectID, character);
-            AddChild(newEffect);
-            playerAllEffects.Add(newEffect);
-        }
-    }
-
     #endregion 
 }

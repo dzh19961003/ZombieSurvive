@@ -339,6 +339,8 @@ public partial class GameManager : Node2D,ISaveable
     /// </summary>
     public void NewGameStart()
     {
+        PlayerManager.Instance?.ClearEquipment();
+
         // 从 scriptList 里取一个随机ID
         if (ConfigManager.Instance.scriptList == null || ConfigManager.Instance.scriptList.Count == 0)
         {

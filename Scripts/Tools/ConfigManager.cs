@@ -18,6 +18,11 @@ namespace MyProject
         /// <summary>BattleEffect 配置字典（以 ID 为键）</summary>
         public Dictionary<int, BattleEffect> battleEffectDic { get; private set; }
 
+        /// <summary>BattleStatus 配置列表</summary>
+        public List<BattleStatus> battleStatusList { get; private set; }
+        /// <summary>BattleStatus 配置字典（以 ID 为键）</summary>
+        public Dictionary<int, BattleStatus> battleStatusDic { get; private set; }
+
         /// <summary>Building 配置列表</summary>
         public List<Building> buildingList { get; private set; }
         /// <summary>Building 配置字典（以 ID 为键）</summary>
@@ -137,6 +142,10 @@ namespace MyProject
             battleEffectList = JsonLoader.LoadToList<BattleEffect>("battle_effect");
             battleEffectDic = JsonLoader.LoadToDic<BattleEffect>("battle_effect");
             GD.Print("[ConfigManager] BattleEffect loaded: List=" + (battleEffectList?.Count ?? 0) + ", Dic=" + (battleEffectDic?.Count ?? 0));
+
+            battleStatusList = JsonLoader.LoadToList<BattleStatus>("battle_status");
+            battleStatusDic = JsonLoader.LoadToDic<BattleStatus>("battle_status");
+            GD.Print("[ConfigManager] BattleStatus loaded: List=" + (battleStatusList?.Count ?? 0) + ", Dic=" + (battleStatusDic?.Count ?? 0));
 
             buildingList = JsonLoader.LoadToList<Building>("building");
             buildingDic = JsonLoader.LoadToDic<Building>("building");

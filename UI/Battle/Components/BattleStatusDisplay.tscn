@@ -4,6 +4,20 @@
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_status_negative.png" id="negative"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_status_divider.svg" id="divider"]
 
+[sub_resource type="StyleBoxTexture" id="negative_badge"]
+texture = ExtResource("negative")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="positive_badge"]
+texture = ExtResource("positive")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+
 [node name="BattleStatusDisplay" type="Control"]
 layout_mode = 0
 offset_right = 332.0
@@ -19,20 +33,24 @@ mouse_filter = 2
 theme_override_constants/separation = 19
 alignment = 1
 
-[node name="Slot1" type="TextureRect" parent="EnemyStatuses"]
-custom_minimum_size = Vector2(58, 52)
+[node name="Stagger" type="Panel" parent="EnemyStatuses"]
+custom_minimum_size = Vector2(140, 46)
 layout_mode = 2
+size_flags_vertical = 4
+visible = false
 mouse_filter = 2
-texture = ExtResource("positive")
-expand_mode = 1
+theme_override_styles/panel = SubResource("negative_badge")
 
-[node name="Slot2" type="TextureRect" parent="EnemyStatuses"]
-custom_minimum_size = Vector2(58, 52)
-layout_mode = 2
+[node name="Text" type="Label" parent="EnemyStatuses/Stagger"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 mouse_filter = 2
-texture = ExtResource("negative")
-expand_mode = 1
-
+theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(1, 0.89, 0.86, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Divider" type="TextureRect" parent="."]
 layout_mode = 0
@@ -51,31 +69,22 @@ mouse_filter = 2
 theme_override_constants/separation = 19
 alignment = 1
 
-[node name="Slot1" type="TextureRect" parent="PlayerStatuses"]
-custom_minimum_size = Vector2(58, 52)
+[node name="Speed" type="Panel" parent="PlayerStatuses"]
+custom_minimum_size = Vector2(152, 46)
 layout_mode = 2
+size_flags_vertical = 4
+visible = false
 mouse_filter = 2
-texture = ExtResource("positive")
-expand_mode = 1
+theme_override_styles/panel = SubResource("positive_badge")
 
-[node name="Slot2" type="TextureRect" parent="PlayerStatuses"]
-custom_minimum_size = Vector2(58, 52)
-layout_mode = 2
+[node name="Text" type="Label" parent="PlayerStatuses/Speed"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 mouse_filter = 2
-texture = ExtResource("positive")
-expand_mode = 1
-
-[node name="Slot3" type="TextureRect" parent="PlayerStatuses"]
-custom_minimum_size = Vector2(58, 52)
-layout_mode = 2
-mouse_filter = 2
-texture = ExtResource("positive")
-expand_mode = 1
-
-[node name="Slot4" type="TextureRect" parent="PlayerStatuses"]
-custom_minimum_size = Vector2(58, 52)
-layout_mode = 2
-mouse_filter = 2
-texture = ExtResource("negative")
-expand_mode = 1
+theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(0.9, 1, 0.83, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
 

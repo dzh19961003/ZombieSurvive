@@ -19,7 +19,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 2,
@@ -45,7 +46,8 @@
 	  1,
 	  -5
 	],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 3,
@@ -73,7 +75,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 4,
@@ -93,7 +96,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 5,
@@ -115,7 +119,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 6,
@@ -135,7 +140,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 7,
@@ -155,7 +161,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 8,
@@ -183,7 +190,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 9,
@@ -203,7 +211,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 10,
@@ -223,7 +232,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 101,
@@ -247,7 +257,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 102,
@@ -267,7 +278,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 103,
@@ -287,7 +299,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 104,
@@ -311,7 +324,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 105,
@@ -331,7 +345,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 106,
@@ -351,7 +366,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 107,
@@ -375,7 +391,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 108,
@@ -395,7 +412,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 109,
@@ -415,7 +433,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 110,
@@ -439,7 +458,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 111,
@@ -459,7 +479,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 112,
@@ -479,7 +500,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 113,
@@ -503,7 +525,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 114,
@@ -523,7 +546,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 115,
@@ -543,7 +567,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 116,
@@ -559,7 +584,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 117,
@@ -575,7 +601,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 118,
@@ -591,7 +618,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 119,
@@ -607,7 +635,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 120,
@@ -623,7 +652,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 121,
@@ -639,7 +669,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 122,
@@ -655,7 +686,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 123,
@@ -671,7 +703,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 124,
@@ -687,7 +720,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 125,
@@ -703,7 +737,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 5001,
@@ -725,7 +760,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 5002,
@@ -745,7 +781,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 5003,
@@ -765,7 +802,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 5004,
@@ -798,7 +836,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 5005,
@@ -822,7 +861,8 @@
 	"itemNum(int)": [
 	  20
 	],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 5006,
@@ -848,7 +888,8 @@
 	  -3,
 	  10
 	],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 5007,
@@ -874,7 +915,8 @@
 	],
 	"stateID(int)": [
 	  101
-	]
+	],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 5008,
@@ -896,7 +938,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 5009,
@@ -922,7 +965,8 @@
 	],
 	"stateID(int)": [
 	  102
-	]
+	],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 5010,
@@ -942,7 +986,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 5011,
@@ -962,7 +1007,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 5012,
@@ -986,7 +1032,8 @@
 	"itemNum(int)": [
 	  20
 	],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 5013,
@@ -1006,7 +1053,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 5020,
@@ -1039,7 +1087,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 5021,
@@ -1059,7 +1108,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 5022,
@@ -1083,7 +1133,8 @@
 	"itemNum(int)": [
 	  20
 	],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 5023,
@@ -1111,7 +1162,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 5024,
@@ -1131,7 +1183,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 5025,
@@ -1151,7 +1204,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 5026,
@@ -1175,7 +1229,8 @@
 	"itemNum(int)": [
 	  11
 	],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 5027,
@@ -1199,7 +1254,8 @@
 	"itemNum(int)": [
 	  1
 	],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 5040,
@@ -1219,7 +1275,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 5041,
@@ -1239,7 +1296,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 5042,
@@ -1261,7 +1319,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 5043,
@@ -1281,7 +1340,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 5044,
@@ -1301,7 +1361,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 5045,
@@ -1329,7 +1390,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 5046,
@@ -1353,7 +1415,8 @@
 	"itemNum(int)": [
 	  20
 	],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 5047,
@@ -1373,7 +1436,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 5048,
@@ -1393,7 +1457,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 5060,
@@ -1426,7 +1491,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 5061,
@@ -1450,7 +1516,8 @@
 	"itemNum(int)": [
 	  30
 	],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 5062,
@@ -1470,7 +1537,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 5063,
@@ -1490,7 +1558,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 5064,
@@ -1512,7 +1581,8 @@
 	"itemNum(int)": [],
 	"stateID(int)": [
 	  103
-	]
+	],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 5065,
@@ -1532,7 +1602,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 5066,
@@ -1552,7 +1623,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 5080,
@@ -1568,7 +1640,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 5081,
@@ -1584,7 +1657,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 5082,
@@ -1600,7 +1674,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 5083,
@@ -1616,7 +1691,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 5084,
@@ -1632,7 +1708,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 5085,
@@ -1648,7 +1725,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 5086,
@@ -1664,7 +1742,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 19001,
@@ -1684,7 +1763,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 19002,
@@ -1704,12 +1784,12 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 19003,
 	"eventType(int)": 202,
-	"enemyPool(int)": null,
 	"headType(int)": 2,
 	"des(string)": "经过一番拉扯战斗，你战胜了丧尸",
 	"image(string)": "material_image",
@@ -1725,7 +1805,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 10001,
@@ -1755,7 +1836,8 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   },
   {
 	"ID(int)": 10002,
@@ -1775,6 +1857,7 @@
 	"icon(string)": [],
 	"itemID(int)": [],
 	"itemNum(int)": [],
-	"stateID(int)": []
+	"stateID(int)": [],
+	"enemyPool(int)": null
   }
 ]
