@@ -1,0 +1,123 @@
+[gd_scene format=3]
+
+[sub_resource type="StyleBoxFlat" id="panel"]
+bg_color = Color(0.058, 0.086, 0.11, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.29, 0.36, 0.41, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_left = 14
+corner_radius_bottom_right = 14
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_size = 16
+
+[sub_resource type="StyleBoxFlat" id="close_button"]
+bg_color = Color(0.15, 0.2, 0.24, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.36, 0.43, 0.48, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
+
+[sub_resource type="StyleBoxFlat" id="close_button_hover"]
+bg_color = Color(0.22, 0.29, 0.34, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.52, 0.61, 0.65, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
+
+[node name="DebugLoadoutPanel" type="ColorRect"]
+layout_mode = 0
+offset_right = 1080.0
+offset_bottom = 1920.0
+color = Color(0.025, 0.04, 0.06, 0.72)
+
+[node name="Panel" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 98.0
+offset_top = 495.0
+offset_right = 982.0
+offset_bottom = 1425.0
+theme_override_styles/panel = SubResource("panel")
+
+[node name="Title" type="Label" parent="Panel"]
+layout_mode = 0
+offset_left = 52.0
+offset_top = 34.0
+offset_right = 688.0
+offset_bottom = 102.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 44
+text = "本场演练配置"
+vertical_alignment = 1
+
+[node name="Close" type="Button" parent="Panel"]
+layout_mode = 0
+offset_left = 710.0
+offset_top = 40.0
+offset_right = 832.0
+offset_bottom = 98.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 28
+theme_override_styles/normal = SubResource("close_button")
+theme_override_styles/hover = SubResource("close_button_hover")
+theme_override_styles/pressed = SubResource("close_button_hover")
+text = "关闭"
+
+[node name="Divider" type="ColorRect" parent="Panel"]
+layout_mode = 0
+offset_left = 52.0
+offset_top = 126.0
+offset_right = 832.0
+offset_bottom = 128.0
+mouse_filter = 2
+color = Color(0.29, 0.36, 0.41, 1)
+
+[node name="Scroll" type="ScrollContainer" parent="Panel"]
+layout_mode = 0
+offset_left = 52.0
+offset_top = 154.0
+offset_right = 832.0
+offset_bottom = 897.0
+horizontal_scroll_mode = 0
+
+[node name="Entries" type="VBoxContainer" parent="Panel/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 32
+
+[node name="Talents" type="VBoxContainer" parent="Panel/Scroll/Entries"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 24
+
+[node name="Heading" type="Label" parent="Panel/Scroll/Entries/Talents"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.83, 0.47, 1)
+theme_override_font_sizes/font_size = 28
+text = "天赋"
+
+[node name="Equipment" type="VBoxContainer" parent="Panel/Scroll/Entries"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 24
+
+[node name="Heading" type="Label" parent="Panel/Scroll/Entries/Equipment"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.83, 0.47, 1)
+theme_override_font_sizes/font_size = 28
+text = "装备"

@@ -1,21 +1,37 @@
-[gd_resource type="Theme" format=3]
+[gd_resource type="Theme" format=3 uid="uid://bnc18h3v3l136"]
 
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Property/property_skin.png" id="skin"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Property/trait_cards.png" id="trait_cards"]
+[ext_resource type="FontVariation" uid="uid://c1sbqb3crvk3a" path="res://Assets/Fonts/font_bold.tres" id="font"]
+[ext_resource type="Texture2D" uid="uid://d0u0ol31hw2pr" path="res://Assets/Images/UI/Property/property_skin.png" id="skin"]
+[ext_resource type="Texture2D" uid="uid://cg4t0wj1vjt5a" path="res://Assets/Images/UI/Property/trait_cards.png" id="trait_cards"]
 
-[ext_resource type="FontVariation" path="res://Assets/Fonts/font_bold.tres" id="font"]
+[sub_resource type="StyleBoxEmpty" id="Empty"]
 
-[sub_resource type="AtlasTexture" id="Frame"]
-atlas = ExtResource("skin")
-region = Rect2(0, 0, 64, 64)
-filter_clip = true
+[sub_resource type="StyleBoxFlat" id="ArmorFill"]
+bg_color = Color(0.2627, 0.6431, 0.9529, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
 
-[sub_resource type="StyleBoxTexture" id="FrameStyle"]
-texture = SubResource("Frame")
-texture_margin_left = 30.0
-texture_margin_top = 30.0
-texture_margin_right = 30.0
-texture_margin_bottom = 30.0
+[sub_resource type="StyleBoxFlat" id="CardFocus"]
+bg_color = Color(0.0392, 0.1255, 0.1804, 1)
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.6667, 0.8118, 0.8902, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="StyleBoxFlat" id="CardHover"]
+bg_color = Color(0.7961, 0.9059, 1, 0.13)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
 
 [sub_resource type="AtlasTexture" id="Card"]
 atlas = ExtResource("skin")
@@ -29,41 +45,43 @@ texture_margin_top = 14.0
 texture_margin_right = 14.0
 texture_margin_bottom = 14.0
 
-[sub_resource type="AtlasTexture" id="Section"]
+[sub_resource type="AtlasTexture" id="CloseHover"]
 atlas = ExtResource("skin")
-region = Rect2(128, 0, 48, 48)
+region = Rect2(240, 72, 48, 48)
 filter_clip = true
 
-[sub_resource type="StyleBoxTexture" id="SectionStyle"]
-texture = SubResource("Section")
-texture_margin_left = 15.0
-texture_margin_top = 15.0
-texture_margin_right = 15.0
-texture_margin_bottom = 15.0
+[sub_resource type="StyleBoxTexture" id="CloseHoverStyle"]
+texture = SubResource("CloseHover")
+texture_margin_left = 14.0
+texture_margin_top = 14.0
+texture_margin_right = 14.0
+texture_margin_bottom = 14.0
 
-[sub_resource type="AtlasTexture" id="Track"]
+[sub_resource type="StyleBoxFlat" id="ExperienceFill"]
+bg_color = Color(0.9686, 0.651, 0.2, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="AtlasTexture" id="Frame"]
 atlas = ExtResource("skin")
-region = Rect2(184, 0, 36, 24)
+region = Rect2(0, 0, 64, 64)
 filter_clip = true
 
-[sub_resource type="StyleBoxTexture" id="TrackStyle"]
-texture = SubResource("Track")
-texture_margin_left = 10.0
-texture_margin_top = 10.0
-texture_margin_right = 10.0
-texture_margin_bottom = 10.0
+[sub_resource type="StyleBoxTexture" id="FrameStyle"]
+texture = SubResource("Frame")
+texture_margin_left = 30.0
+texture_margin_top = 30.0
+texture_margin_right = 30.0
+texture_margin_bottom = 30.0
 
-[sub_resource type="AtlasTexture" id="Positive"]
-atlas = ExtResource("skin")
-region = Rect2(228, 0, 48, 48)
-filter_clip = true
-
-[sub_resource type="StyleBoxTexture" id="PositiveStyle"]
-texture = SubResource("Positive")
-texture_margin_left = 16.0
-texture_margin_top = 16.0
-texture_margin_right = 16.0
-texture_margin_bottom = 16.0
+[sub_resource type="StyleBoxFlat" id="HealthFill"]
+bg_color = Color(0.9725, 0.2863, 0.2902, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
 
 [sub_resource type="AtlasTexture" id="Negative"]
 atlas = ExtResource("skin")
@@ -72,6 +90,18 @@ filter_clip = true
 
 [sub_resource type="StyleBoxTexture" id="NegativeStyle"]
 texture = SubResource("Negative")
+texture_margin_left = 16.0
+texture_margin_top = 16.0
+texture_margin_right = 16.0
+texture_margin_bottom = 16.0
+
+[sub_resource type="AtlasTexture" id="Positive"]
+atlas = ExtResource("skin")
+region = Rect2(228, 0, 48, 48)
+filter_clip = true
+
+[sub_resource type="StyleBoxTexture" id="PositiveStyle"]
+texture = SubResource("Positive")
 texture_margin_left = 16.0
 texture_margin_top = 16.0
 texture_margin_right = 16.0
@@ -109,78 +139,29 @@ filter_clip = true
 [sub_resource type="StyleBoxTexture" id="Rarity4Style"]
 texture = SubResource("Rarity4")
 
-[sub_resource type="AtlasTexture" id="CloseHover"]
+[sub_resource type="AtlasTexture" id="Section"]
 atlas = ExtResource("skin")
-region = Rect2(240, 72, 48, 48)
+region = Rect2(128, 0, 48, 48)
 filter_clip = true
 
-[sub_resource type="StyleBoxTexture" id="CloseHoverStyle"]
-texture = SubResource("CloseHover")
-texture_margin_left = 14.0
-texture_margin_top = 14.0
-texture_margin_right = 14.0
-texture_margin_bottom = 14.0
+[sub_resource type="StyleBoxTexture" id="SectionStyle"]
+texture = SubResource("Section")
+texture_margin_left = 15.0
+texture_margin_top = 15.0
+texture_margin_right = 15.0
+texture_margin_bottom = 15.0
 
-[sub_resource type="StyleBoxFlat" id="HealthFill"]
-bg_color = Color(0.9725, 0.2863, 0.2902, 1)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_left = 3
-corner_radius_bottom_right = 3
+[sub_resource type="AtlasTexture" id="Track"]
+atlas = ExtResource("skin")
+region = Rect2(184, 0, 36, 24)
+filter_clip = true
 
-[sub_resource type="StyleBoxFlat" id="ArmorFill"]
-bg_color = Color(0.2627, 0.6431, 0.9529, 1)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_left = 3
-corner_radius_bottom_right = 3
-
-[sub_resource type="StyleBoxFlat" id="ExperienceFill"]
-bg_color = Color(0.9686, 0.6510, 0.2000, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_left = 4
-corner_radius_bottom_right = 4
-
-[sub_resource type="StyleBoxEmpty" id="Empty"]
-
-[sub_resource type="StyleBoxFlat" id="CardHover"]
-bg_color = Color(0.7961, 0.9059, 1.0000, 0.13)
-corner_radius_top_left = 7
-corner_radius_top_right = 7
-corner_radius_bottom_left = 7
-corner_radius_bottom_right = 7
-
-[sub_resource type="StyleBoxFlat" id="CardFocus"]
-bg_color = Color(0.0392, 0.1255, 0.1804, 1)
-corner_radius_top_left = 7
-corner_radius_top_right = 7
-corner_radius_bottom_left = 7
-corner_radius_bottom_right = 7
-draw_center = false
-border_color = Color(0.6667, 0.8118, 0.8902, 1)
-border_width_top = 2
-border_width_bottom = 2
-border_width_left = 2
-border_width_right = 2
-
-[sub_resource type="StyleBoxFlat" id="ScrollTrack"]
-bg_color = Color(0.0627, 0.1569, 0.2157, 1)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_left = 2
-corner_radius_bottom_right = 2
-content_margin_left = 5.0
-content_margin_right = 5.0
-
-[sub_resource type="StyleBoxFlat" id="ScrollGrabber"]
-bg_color = Color(0.3529, 0.5373, 0.6510, 1)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_left = 2
-corner_radius_bottom_right = 2
-content_margin_top = 16.0
-content_margin_bottom = 16.0
+[sub_resource type="StyleBoxTexture" id="TrackStyle"]
+texture = SubResource("Track")
+texture_margin_left = 10.0
+texture_margin_top = 10.0
+texture_margin_right = 10.0
+texture_margin_bottom = 10.0
 
 [sub_resource type="Gradient" id="Clear"]
 colors = PackedColorArray(0, 0, 0, 0, 0, 0, 0, 0)
@@ -190,22 +171,55 @@ gradient = SubResource("Clear")
 width = 1
 height = 1
 
+[sub_resource type="StyleBoxFlat" id="ScrollGrabber"]
+content_margin_top = 16.0
+content_margin_bottom = 16.0
+bg_color = Color(0.3529, 0.5373, 0.651, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="ScrollTrack"]
+content_margin_left = 5.0
+content_margin_right = 5.0
+bg_color = Color(0.0627, 0.1569, 0.2157, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
 [resource]
 default_font = ExtResource("font")
 default_font_size = 28
 Label/colors/font_color = Color(0.9451, 0.9647, 0.9804, 1)
-PropertyFrame/base_type = &"Panel"
-PropertyFrame/styles/panel = SubResource("FrameStyle")
+PropertyArmor/base_type = &"ProgressBar"
+PropertyArmor/styles/background = SubResource("Empty")
+PropertyArmor/styles/fill = SubResource("ArmorFill")
+PropertyBadge/base_type = &"Button"
+PropertyBadge/styles/focus = SubResource("CardFocus")
+PropertyBadge/styles/hover = SubResource("CardHover")
+PropertyBadge/styles/normal = SubResource("Empty")
+PropertyBadge/styles/pressed = SubResource("CardHover")
 PropertyCard/base_type = &"Panel"
 PropertyCard/styles/panel = SubResource("CardStyle")
-PropertySection/base_type = &"Panel"
-PropertySection/styles/panel = SubResource("SectionStyle")
-PropertyTrack/base_type = &"Panel"
-PropertyTrack/styles/panel = SubResource("TrackStyle")
-PropertyPositive/base_type = &"Panel"
-PropertyPositive/styles/panel = SubResource("PositiveStyle")
+PropertyClose/base_type = &"Button"
+PropertyClose/styles/focus = SubResource("CardFocus")
+PropertyClose/styles/hover = SubResource("CloseHoverStyle")
+PropertyClose/styles/normal = SubResource("CardStyle")
+PropertyClose/styles/pressed = SubResource("CloseHoverStyle")
+PropertyExperience/base_type = &"ProgressBar"
+PropertyExperience/styles/background = SubResource("Empty")
+PropertyExperience/styles/fill = SubResource("ExperienceFill")
+PropertyFrame/base_type = &"Panel"
+PropertyFrame/styles/panel = SubResource("FrameStyle")
+PropertyHealth/base_type = &"ProgressBar"
+PropertyHealth/styles/background = SubResource("Empty")
+PropertyHealth/styles/fill = SubResource("HealthFill")
 PropertyNegative/base_type = &"Panel"
 PropertyNegative/styles/panel = SubResource("NegativeStyle")
+PropertyPositive/base_type = &"Panel"
+PropertyPositive/styles/panel = SubResource("PositiveStyle")
 PropertyRarity1/base_type = &"Panel"
 PropertyRarity1/styles/panel = SubResource("Rarity1Style")
 PropertyRarity2/base_type = &"Panel"
@@ -214,25 +228,10 @@ PropertyRarity3/base_type = &"Panel"
 PropertyRarity3/styles/panel = SubResource("Rarity3Style")
 PropertyRarity4/base_type = &"Panel"
 PropertyRarity4/styles/panel = SubResource("Rarity4Style")
-PropertyHealth/base_type = &"ProgressBar"
-PropertyHealth/styles/background = SubResource("Empty")
-PropertyHealth/styles/fill = SubResource("HealthFill")
-PropertyArmor/base_type = &"ProgressBar"
-PropertyArmor/styles/background = SubResource("Empty")
-PropertyArmor/styles/fill = SubResource("ArmorFill")
-PropertyExperience/base_type = &"ProgressBar"
-PropertyExperience/styles/background = SubResource("Empty")
-PropertyExperience/styles/fill = SubResource("ExperienceFill")
-PropertyClose/base_type = &"Button"
-PropertyClose/styles/normal = SubResource("CardStyle")
-PropertyClose/styles/hover = SubResource("CloseHoverStyle")
-PropertyClose/styles/pressed = SubResource("CloseHoverStyle")
-PropertyClose/styles/focus = SubResource("CardFocus")
-PropertyBadge/base_type = &"Button"
-PropertyBadge/styles/normal = SubResource("Empty")
-PropertyBadge/styles/hover = SubResource("CardHover")
-PropertyBadge/styles/pressed = SubResource("CardHover")
-PropertyBadge/styles/focus = SubResource("CardFocus")
+PropertySection/base_type = &"Panel"
+PropertySection/styles/panel = SubResource("SectionStyle")
+PropertyTrack/base_type = &"Panel"
+PropertyTrack/styles/panel = SubResource("TrackStyle")
 VScrollBar/icons/decrement = SubResource("NoArrow")
 VScrollBar/icons/decrement_highlight = SubResource("NoArrow")
 VScrollBar/icons/increment = SubResource("NoArrow")

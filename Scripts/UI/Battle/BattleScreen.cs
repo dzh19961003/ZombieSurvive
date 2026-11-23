@@ -8,6 +8,7 @@ public partial class BattleScreen : Control
 {
     public const string ScenePath = "res://UI/Battle/BattleMain.tscn";
     private const string ArtPath = "res://Assets/Images/UI/Battle/";
+    private const string DebugLoadoutPanelPath = "res://UI/Battle/Components/BattleDebugLoadoutPanel.tscn";
     private static readonly Vector2 DesignSize = new(1080, 1920);
     private static readonly BattlePart[] Parts = Enum.GetValues<BattlePart>();
     private static readonly string[] PartNames = { "头部", "身体", "手臂" };
@@ -30,7 +31,7 @@ public partial class BattleScreen : Control
     private readonly int[] baseWeights = new int[3];
     private Enemy enemy;
     private BattleSession session;
-    private IReadOnlyDictionary<EquipmentSlot, Equip> debugEquipment;
+    private BattleDebugLoadout debugLoadout;
     private BattleEncounter encounter;
     private Action onExit;
     private PlayerManager player;
@@ -44,9 +45,8 @@ public partial class BattleScreen : Control
     private Button speedTwo;
     private Button speedFour;
     private Button detailsToggle;
-    private Control statusDisplay;
-    private Control staggerBadge;
-    private Control speedBadge;
+    private BattleStatusDisplay statusDisplay;
+    private Control debugLoadoutPanel;
     private BagUI bag;
     private Tween targetingTween;
     private Phase phase;
@@ -57,13 +57,15 @@ public partial class BattleScreen : Control
     private double enemyProgress;
     private double enemyDelay;
 
-    public void Initialize(Enemy enemyData, BattleSession battleSession, Action returnToExplore,
-        IReadOnlyDictionary<EquipmentSlot, Equip> equipment = null)
+    private bool OverlayOpen => bag != null || debugLoadoutPanel?.Visible == true;
+
+    internal void Initialize(Enemy enemyData, BattleSession battleSession, Action returnToExplore,
+        BattleDebugLoadout loadout = null)
     {
         enemy = enemyData;
         session = battleSession;
         onExit = returnToExplore;
-        debugEquipment = equipment;
+        debugLoadout = loadout;
     }
 
     public override void _Ready()
@@ -77,7 +79,7 @@ public partial class BattleScreen : Control
             HeadHP = new() { 30 }, BodyHP = new() { 50 }, ArmHP = new() { 18, 18 }
         };
         session ??= new BattleSession(player);
-        encounter = new BattleEncounter(player, debugEquipment);
+        encounter = new BattleEncounter(player, debugLoadout);
         session.BattleStarted(player, encounter.OpeningHeadCharges, encounter.HeadCooldownReduction);
 
         stage = new Control { Name = "Stage", MouseFilter = MouseFilterEnum.Ignore, Size = DesignSize };
@@ -100,9 +102,7 @@ public partial class BattleScreen : Control
         speedTwo = stage.GetNode<Button>("Speed1");
         speedFour = stage.GetNode<Button>("Speed2");
         detailsToggle = stage.GetNode<Button>("DetailsToggle");
-        statusDisplay = stage.GetNode<Control>("StatusDisplay");
-        staggerBadge = statusDisplay.GetNode<Control>("EnemyStatuses/Stagger");
-        speedBadge = statusDisplay.GetNode<Control>("PlayerStatuses/Speed");
+        statusDisplay = stage.GetNode<BattleStatusDisplay>("StatusDisplay");
         randomButton.Pressed += RandomAttack;
         precisionButton.Pressed += ToggleTargeting;
         speedTwo.Pressed += () => SelectSpeed(2);
@@ -111,7 +111,7 @@ public partial class BattleScreen : Control
         stage.GetNode<TextureButton>("PlayerHUD/Backpack").Pressed += OpenBag;
 
         CreateReadouts();
-        CreateDebugButton();
+        CreateDebugButtons();
         // 敌人表不再提供名称和速度，沿用现有敌人原来的数值。
         var enemyProfile = enemy.ID switch
         {
@@ -135,7 +135,7 @@ public partial class BattleScreen : Control
 
     public override void _Process(double delta)
     {
-        if (bag != null || phase is Phase.Player or Phase.Targeting or Phase.Closed)
+        if (OverlayOpen || phase is Phase.Player or Phase.Targeting or Phase.Closed)
             return;
 
         double elapsed = delta * speed;
@@ -152,7 +152,7 @@ public partial class BattleScreen : Control
             return;
         }
 
-        double playerSpeed = Math.Max(1, (player?.Agility ?? 10) + encounter.PlayerSpeedBonus);
+        double playerSpeed = Math.Max(1, encounter.PlayerAgility + encounter.PlayerSpeedBonus);
         double fastest = Math.Max(playerSpeed, enemySpeed);
         double playerRate = playerSpeed / fastest / 3.2;
         double enemyRate = enemySpeed / fastest / 3.2;
@@ -167,7 +167,7 @@ public partial class BattleScreen : Control
             phase = Phase.Player;
             session.PlayerTurnStarted(player);
             encounter.PlayerTurnStarted();
-            if (debugEquipment != null)
+            if (debugLoadout != null)
                 SetVital("Armor", encounter.PlayerArmor, player?.MaxArmor ?? 100);
             RefreshTurnControls();
         }
@@ -232,16 +232,22 @@ public partial class BattleScreen : Control
         return label;
     }
 
-    private void CreateDebugButton()
+    private void CreateDebugButtons()
     {
         if (!OS.IsDebugBuild())
             return;
+        AddDebugButton("DebugExit", "调试退出", 29, CloseBattle);
+        if (debugLoadout != null)
+            AddDebugButton("DebugLoadout", "GM 配置", 88, OpenDebugLoadout);
+    }
 
+    private void AddDebugButton(string name, string text, float top, Action action)
+    {
         var button = new Button
         {
-            Name = "DebugExit",
-            Text = "调试退出",
-            Position = new Vector2(27, 29),
+            Name = name,
+            Text = text,
+            Position = new Vector2(27, top),
             Size = new Vector2(151, 48),
             FocusMode = FocusModeEnum.None,
             MouseDefaultCursorShape = CursorShape.PointingHand
@@ -253,8 +259,60 @@ public partial class BattleScreen : Control
         foreach (string state in new[] { "font_color", "font_hover_color", "font_pressed_color" })
             button.AddThemeColorOverride(state, new Color("#292929"));
         button.AddThemeFontSizeOverride("font_size", 23);
-        button.Pressed += CloseBattle;
+        button.Pressed += action;
         stage.AddChild(button);
+    }
+
+    private void OpenDebugLoadout()
+    {
+        if (OverlayOpen || phase == Phase.Closed)
+            return;
+        statusDisplay.CloseDetails();
+
+        if (debugLoadoutPanel == null)
+        {
+            debugLoadoutPanel = GD.Load<PackedScene>(DebugLoadoutPanelPath).Instantiate<Control>();
+            var content = debugLoadoutPanel.GetNode<VBoxContainer>("Panel/Scroll/Entries");
+            AddDebugLoadoutGroup(content.GetNode<VBoxContainer>("Talents"),
+                debugLoadout.Talents.Select(talent => (talent.Name, talent.Effect)));
+            AddDebugLoadoutGroup(content.GetNode<VBoxContainer>("Equipment"),
+                debugLoadout.Equipment.OrderBy(entry => entry.Key).Select(entry => (entry.Value.Name, entry.Value.EffectDes)));
+            debugLoadoutPanel.GetNode<Button>("Panel/Close").Pressed += CloseDebugLoadout;
+            stage.AddChild(debugLoadoutPanel);
+        }
+
+        debugLoadoutPanel.Show();
+        targetingTween?.Pause();
+    }
+
+    private void CloseDebugLoadout()
+    {
+        debugLoadoutPanel.Hide();
+        targetingTween?.Play();
+    }
+
+    private static void AddDebugLoadoutGroup(VBoxContainer group, IEnumerable<(string Name, string Effect)> entries)
+    {
+        foreach (var entry in entries)
+        {
+            var row = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+            row.AddThemeConstantOverride("separation", 6);
+            row.AddChild(CreateDebugLoadoutLabel(entry.Name, 34, Colors.White));
+            row.AddChild(CreateDebugLoadoutLabel(
+                string.IsNullOrWhiteSpace(entry.Effect) ? "无额外效果" : entry.Effect, 28, Pale));
+            group.AddChild(row);
+        }
+
+        if (group.GetChildCount() == 1)
+            group.AddChild(CreateDebugLoadoutLabel("无", 27, Pale));
+    }
+
+    private static Label CreateDebugLoadoutLabel(string text, int fontSize, Color color)
+    {
+        var label = new Label { Text = text, AutowrapMode = TextServer.AutowrapMode.WordSmart, MouseFilter = MouseFilterEnum.Ignore };
+        label.AddThemeFontSizeOverride("font_size", fontSize);
+        label.AddThemeColorOverride("font_color", color);
+        return label;
     }
 
     private void ConfigureEnemyHeader(string enemyName)
@@ -346,9 +404,7 @@ public partial class BattleScreen : Control
         string damageText = player == null ? "—" : $"{encounter.BaseAttackDamage:0.#}";
         randomButton.GetNode<Label>("DamageValue").Text = damageText;
         precisionButton.GetNode<Label>("DamageValue").Text = damageText;
-        UpdateStatusBadge(staggerBadge, encounter.StaggerStacks, $"失衡 {encounter.StaggerStacks}");
-        UpdateStatusBadge(speedBadge, encounter.PlayerSpeedBonus, $"速度 +{encounter.PlayerSpeedBonus}");
-        statusDisplay.Visible = staggerBadge.Visible || speedBadge.Visible;
+        statusDisplay.Refresh(encounter);
     }
 
     private static void UpdateStatusBadge(Control badge, int amount, string text)
@@ -461,7 +517,7 @@ public partial class BattleScreen : Control
 
     private void ToggleTargeting()
     {
-        if (bag != null || phase is not (Phase.Player or Phase.Targeting) || (phase == Phase.Player && !limbs.Any(CanTarget)))
+        if (OverlayOpen || phase is not (Phase.Player or Phase.Targeting) || (phase == Phase.Player && !limbs.Any(CanTarget)))
             return;
         phase = phase == Phase.Targeting ? Phase.Player : Phase.Targeting;
         RefreshTurnControls();
@@ -469,17 +525,26 @@ public partial class BattleScreen : Control
 
     public override void _UnhandledKeyInput(InputEvent input)
     {
-        if (phase == Phase.Targeting && bag == null && input is InputEventKey { Pressed: true, Echo: false, Keycode: Key.Escape })
+        if (input is not InputEventKey { Pressed: true, Echo: false, Keycode: Key.Escape })
+            return;
+        if (debugLoadoutPanel?.Visible == true)
+            CloseDebugLoadout();
+        else if (statusDisplay.CloseDetails())
         {
-            ToggleTargeting();
             GetViewport().SetInputAsHandled();
+            return;
         }
+        else if (phase == Phase.Targeting && !OverlayOpen)
+            ToggleTargeting();
+        else
+            return;
+        GetViewport().SetInputAsHandled();
     }
 
     private void RandomAttack()
     {
         double total = weights.Sum();
-        if (phase != Phase.Player || bag != null || total <= 0)
+        if (phase != Phase.Player || OverlayOpen || total <= 0)
             return;
         double ticket = Random.Shared.NextDouble() * total;
         for (int index = 0; index < Parts.Length; index++)
@@ -495,7 +560,7 @@ public partial class BattleScreen : Control
 
     private void PrecisionAttack(LimbCard limb)
     {
-        if (phase == Phase.Targeting && bag == null && CanTarget(limb) && session.TrySpend(limb.Target.Part))
+        if (phase == Phase.Targeting && !OverlayOpen && CanTarget(limb) && session.TrySpend(limb.Target.Part))
             CommitAttack("精准", limb);
     }
 
@@ -527,8 +592,9 @@ public partial class BattleScreen : Control
 
     private void OpenBag()
     {
-        if (bag != null || phase == Phase.Closed || player == null || GameManager.Instance == null)
+        if (OverlayOpen || phase == Phase.Closed || player == null || GameManager.Instance == null)
             return;
+        statusDisplay.CloseDetails();
         bag = GD.Load<PackedScene>("res://UI/Explore/BagUI.tscn").Instantiate<BagUI>();
         bag.EnableBattleMedicine = true;
         bag.TreeExited += () =>

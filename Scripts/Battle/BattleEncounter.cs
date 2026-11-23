@@ -61,18 +61,21 @@ internal sealed class BattleEncounter
     internal readonly record struct AttackResult(double MainDamageTaken, double PlayerProgress, double EnemyProgressLoss);
 
     private readonly PlayerManager player;
-    private readonly IReadOnlyDictionary<EquipmentSlot, Equip> debugEquipment;
+    private readonly BattleDebugLoadout debugLoadout;
     private readonly Dictionary<Effect, int> effects = new();
     private readonly BattleStatus bleed;
     private readonly BattleStatus stagger;
     private readonly List<Limb> limbs = new();
     private readonly int[] weightBonuses = new int[3];
+    private readonly int debugStrengthAdjustment;
+    private readonly int debugAgilityAdjustment;
+    private readonly int debugIntelligenceAdjustment;
     private double debugArmor;
 
-    public BattleEncounter(PlayerManager player, IReadOnlyDictionary<EquipmentSlot, Equip> debugEquipment = null)
+    public BattleEncounter(PlayerManager player, BattleDebugLoadout debugLoadout = null)
     {
         this.player = player;
-        this.debugEquipment = debugEquipment;
+        this.debugLoadout = debugLoadout;
         debugArmor = player?.Armor ?? 100;
         var config = ConfigManager.Instance;
         bleed = config?.battleStatusDic?.GetValueOrDefault(BleedStatusId);
@@ -90,15 +93,28 @@ internal sealed class BattleEncounter
                 AddEffect(equipment.BattleType[index], equipment.BattleNum[index]);
         }
 
-        foreach (int id in player.GetTalentID())
+        var ownedTalents = player.GetTalentID()
+            .Select(id => config?.talentDic?.GetValueOrDefault(id))
+            .Where(talent => talent != null)
+            .ToArray();
+        if (debugLoadout != null)
         {
-            if (config?.talentDic?.TryGetValue(id, out var talent) == true)
-                AddEffect(talent.BattleEffect, talent.BattleEffectNum);
-        }
+            var ownedBattleTalents = ownedTalents.Where(talent => talent.BattleEffect > 0).ToArray();
+            debugStrengthAdjustment = TalentStatDifference(10003);
+            debugAgilityAdjustment = TalentStatDifference(10004);
+            debugIntelligenceAdjustment = TalentStatDifference(10005);
 
-        int strength = player.Strength;
-        int agility = player.Agility;
-        int intelligence = player.Intelligence;
+            int TalentStatDifference(int stat) =>
+                debugLoadout.Talents.Sum(talent => PlayerManager.GetTalentStatAddition(talent, stat)) -
+                ownedBattleTalents.Sum(talent => PlayerManager.GetTalentStatAddition(talent, stat));
+        }
+        BattleTalents = (debugLoadout?.Talents ?? ownedTalents).Where(talent => talent.BattleEffect > 0).ToArray();
+        foreach (var talent in BattleTalents)
+            AddEffect(talent.BattleEffect, talent.BattleEffectNum);
+
+        int strength = PlayerStrength;
+        int agility = PlayerAgility;
+        int intelligence = PlayerIntelligence;
         weightBonuses[(int)BattlePart.Head] = Value(Effect.OpeningHeadWeight);
         weightBonuses[(int)BattlePart.Body] = Value(Effect.OpeningBodyWeight);
         weightBonuses[(int)BattlePart.Arm] = Value(Effect.OpeningArmWeight);
@@ -114,10 +130,14 @@ internal sealed class BattleEncounter
     public int HeadCooldownReduction => Value(Effect.HeadCooldownReduction);
     public int StaggerStacks { get; private set; }
     public int PlayerSpeedBonus { get; private set; }
-    public double BaseAttackDamage => debugEquipment == null
+    public IReadOnlyList<Talent> BattleTalents { get; } = Array.Empty<Talent>();
+    private int PlayerStrength => (player?.Strength ?? 0) + debugStrengthAdjustment;
+    public int PlayerAgility => (player?.Agility ?? 10) + debugAgilityAdjustment;
+    private int PlayerIntelligence => (player?.Intelligence ?? 0) + debugIntelligenceAdjustment;
+    public double BaseAttackDamage => debugLoadout == null
         ? player?.GetBattleAttackDamage() ?? 0
-        : player?.CalculateBattleAttackDamage(debugEquipment.GetValueOrDefault(EquipmentSlot.Weapon)) ?? 0;
-    public double PlayerArmor => debugEquipment != null ? debugArmor : player?.Armor ?? 100;
+        : PlayerManager.CalculateBattleAttackDamage(GetEquipment(EquipmentSlot.Weapon), PlayerStrength, PlayerAgility, PlayerIntelligence);
+    public double PlayerArmor => debugLoadout != null ? debugArmor : player?.Armor ?? 100;
     public bool EnemyDefeated => NoSurvivors(BattlePart.Head) || NoSurvivors(BattlePart.Body);
 
     public Limb AddLimb(BattlePart part, double maxHp, bool missing)
@@ -141,7 +161,7 @@ internal sealed class BattleEncounter
 
         ApplyPlayerDamage(target, (double)previousBleed * Value(Effect.ExtraDamagePerBleedStack));
         DealExtraDamage(BattlePart.Head, target,
-            (player?.Intelligence ?? 0) * (Value(Effect.ExtraHeadDamageFromIntelligence) / 100.0));
+            PlayerIntelligence * (Value(Effect.ExtraHeadDamageFromIntelligence) / 100.0));
         DealExtraDamage(BattlePart.Body, target, (double)previousBleed * Value(Effect.ExtraBodyDamagePerBleedStack));
         if (EnemyDefeated)
             return new AttackResult(taken, 0, 0);
@@ -204,11 +224,11 @@ internal sealed class BattleEncounter
 
     private int Value(Effect effect) => effects.GetValueOrDefault(effect);
 
-    private Equip GetEquipment(EquipmentSlot slot)
+    public Equip GetEquipment(EquipmentSlot slot)
     {
-        if (debugEquipment != null)
-            return debugEquipment.GetValueOrDefault(slot);
-        return PlayerManager.TryGetEquipment(player.GetEquippedItem(slot), out var equipment) ? equipment : null;
+        if (debugLoadout != null)
+            return debugLoadout.Equipment.GetValueOrDefault(slot);
+        return player != null && PlayerManager.TryGetEquipment(player.GetEquippedItem(slot), out var equipment) ? equipment : null;
     }
 
     private bool NoSurvivors(BattlePart part) =>
@@ -272,7 +292,7 @@ internal sealed class BattleEncounter
         double gained = Math.Min(amount, player.MaxArmor - PlayerArmor);
         if (gained <= 0)
             return;
-        if (debugEquipment != null)
+        if (debugLoadout != null)
             debugArmor += gained;
         else
             player.AddItem(10010, gained);

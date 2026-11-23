@@ -117,15 +117,18 @@ public partial class PlayerManager : Node, ISaveable
     public int Playerstaminacost { get { return playerstaminacost + GetAddition(10027); } private set { } }
 
     public double GetWeaponDamage(Equip weapon) =>
-        weapon.Damage + Strength * weapon.StrongAdd + Agility * weapon.SpeedAdd + Intelligence * weapon.BrainAdd;
+        GetWeaponDamage(weapon, Strength, Agility, Intelligence);
+
+    private static double GetWeaponDamage(Equip weapon, int strength, int agility, int intelligence) =>
+        weapon.Damage + strength * weapon.StrongAdd + agility * weapon.SpeedAdd + intelligence * weapon.BrainAdd;
 
     public double GetBattleAttackDamage() =>
-        CalculateBattleAttackDamage(TryGetEquipment(weaponID, out var weapon) ? weapon : null);
+        CalculateBattleAttackDamage(TryGetEquipment(weaponID, out var weapon) ? weapon : null, Strength, Agility, Intelligence);
 
-    internal double CalculateBattleAttackDamage(Equip weapon) =>
+    internal static double CalculateBattleAttackDamage(Equip weapon, int strength, int agility, int intelligence) =>
         Math.Max(0, weapon?.Type == (int)EquipmentSlot.Weapon
-            ? GetWeaponDamage(weapon)
-            : Strength * Consts.UnarmedDamageMultiplier);
+            ? GetWeaponDamage(weapon, strength, agility, intelligence)
+            : strength * Consts.UnarmedDamageMultiplier);
 
     public static bool TryGetEquipment(int itemId, out Equip equipment)
     {
@@ -239,17 +242,14 @@ public partial class PlayerManager : Node, ISaveable
                     continue;
                 }
                 Talent talent = ConfigManager.Instance.talentDic[id];
-                if (statetype == talent.EffectType1)
-                {
-                    v += talent.EffectNum1;
-                }
-                if (statetype == talent.EffectType2)
-                {
-                    v += talent.EffectNum2;
-                }
+                v += GetTalentStatAddition(talent, statetype);
             }
             return v;
         }
+
+    internal static int GetTalentStatAddition(Talent talent, int statetype) =>
+        (statetype == talent.EffectType1 ? talent.EffectNum1 : 0) +
+        (statetype == talent.EffectType2 ? talent.EffectNum2 : 0);
 
     //获得状态：状态唯一，重复获得时重置为初始天数而非叠加
     public void GetState(int ID)

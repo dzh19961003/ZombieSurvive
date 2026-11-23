@@ -15,6 +15,7 @@ public partial class UIManager : Node
 
     public Item item;
     private BattleScreen activeBattle;
+    private const int DebugTalentCount = 2;
 
     public void ShowEquipmentDetails(int itemId, Control anchor, bool unequip)
     {
@@ -65,12 +66,16 @@ public partial class UIManager : Node
             .DistinctBy(equip => equip.ID)
             .GroupBy(equip => (EquipmentSlot)equip.Type)
             .ToDictionary(slot => slot.Key, slot => slot.ElementAt(System.Random.Shared.Next(slot.Count())));
+        var talents = config.talentDic?.Values.Where(talent => talent.BattleEffect > 0).ToArray() ?? [];
+        System.Random.Shared.Shuffle(talents);
+        var loadout = new BattleDebugLoadout(equipment, talents.Take(DebugTalentCount).ToArray());
 
-        if (!OpenBattle(enemy, new BattleSession(player), null, equipment))
+        if (!OpenBattle(enemy, new BattleSession(player), null, loadout))
             return false;
 
         string equipmentNames = string.Join("、", equipment.OrderBy(pair => pair.Key).Select(pair => pair.Value.Name));
-        GD.Print($"[随机演练] 敌人 #{enemy.ID}，装备 {equipmentNames}");
+        string talentNames = string.Join("、", loadout.Talents.Select(talent => talent.Name));
+        GD.Print($"[随机演练] 敌人 #{enemy.ID}，天赋 {talentNames}，装备 {equipmentNames}");
         return true;
     }
 
@@ -106,7 +111,7 @@ public partial class UIManager : Node
         return false;
     }
 
-    private bool OpenBattle(Enemy enemy, BattleSession session, System.Action resume, IReadOnlyDictionary<EquipmentSlot, Equip> debugEquipment = null)
+    private bool OpenBattle(Enemy enemy, BattleSession session, System.Action resume, BattleDebugLoadout debugLoadout = null)
     {
         if (GodotObject.IsInstanceValid(activeBattle) && !activeBattle.IsQueuedForDeletion())
             return false;
@@ -114,7 +119,7 @@ public partial class UIManager : Node
         if (scene == null)
             return false;
         var screen = scene.Instantiate<BattleScreen>();
-        screen.Initialize(enemy, session, resume, debugEquipment);
+        screen.Initialize(enemy, session, resume, debugLoadout);
         activeBattle = screen;
         screen.TreeExited += () =>
         {
@@ -515,9 +520,12 @@ public partial class UIManager : Node
 
         // 4) 赋值
         tag.Position = new Vector2(
-            Mathf.Clamp(controlX, 0, Mathf.Max(0, screenWidth - controlSize.X)),
+            ClampDetailX(controlX, controlSize.X, screenWidth),
             Mathf.Max(0, controlY));
     }
+
+    internal static float ClampDetailX(float desiredX, float width, float screenWidth, float margin = 0) =>
+        Mathf.Clamp(desiredX, margin, Mathf.Max(margin, screenWidth - width - margin));
 
     //通过id找到对应图标，大于10000的是属性，小于10000的是物品
     public Texture2D GetItemIcon(int ID) 
