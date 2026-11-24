@@ -1,6 +1,0 @@
-[gd_scene format=3]
-
-[ext_resource type="Script" path="res://BattleBuffV2Verification.cs" id="1"]
-
-[node name="BattleBuffV2Verification" type="Node"]
-script = ExtResource("1")
