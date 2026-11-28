@@ -15,6 +15,9 @@ namespace MyProject
         /// <summary>原始字段: description(string)</summary>
         public string Description { get; set; }
 
+        /// <summary>原始字段: des(string)</summary>
+        public string Des { get; set; }
+
         /// <summary>原始字段: maxStacks(int)</summary>
         public int MaxStacks { get; set; }
 

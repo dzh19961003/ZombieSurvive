@@ -29,6 +29,12 @@ public abstract partial class EquipmentDetails : Control
 
     public void InitialTips(int itemId) => InitializeEquipment(itemId, false, null);
 
+    internal void InitializeReadOnly(int itemId)
+    {
+        InitializeEquipment(itemId, false, null);
+        _actionButton.Hide();
+    }
+
     public void InitializeEquipment(int itemId, bool unequip, Item inventoryCell)
     {
         ResetAction();
@@ -53,6 +59,7 @@ public abstract partial class EquipmentDetails : Control
         UIManager.Instance.SetLabelRarityColor(nameLable, item.Rarity);
 
         PopulateDetails(item, equipment);
+        _actionButton.Show();
         _actionLabel.Text = unequip ? "卸下" : "装备";
         _actionButton.SelfModulate = unequip ? new Color(1f, 0.29f, 0.6f) : Colors.White;
         UpdateAction();
@@ -79,7 +86,7 @@ public abstract partial class EquipmentDetails : Control
 
     private void AnimateAction()
     {
-        if (_actionTween != null) return;
+        if (_actionTween != null || !_actionButton.IsVisibleInTree()) return;
 
         _actionButton.PivotOffset = _actionButton.Size * 0.5f;
         _actionTween = CreateTween().SetTrans(Tween.TransitionType.Quad);

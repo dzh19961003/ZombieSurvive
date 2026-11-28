@@ -90,28 +90,31 @@ public partial class Item : Control
             return;
         }
 
-        edge.Visible = true;
-        UIManager.Instance.item = this;
-        switch (type)
+        string path = UIManager.GetItemDetailsPath(ID);
+        if (path == null) return;
+
+        var details = UIManager.Instance.ShowUI(path);
+        switch (details)
         {
-            case 1:
-                DetailsFood foodTips = (DetailsFood)UIManager.Instance.ShowUI("res://UI/DetailsTag/DetailsFood.tscn");
-                foodTips.InitialTips(ID);
-                UIManager.Instance.SetSpwanPosition(this,foodTips);
+            case DetailsFood consumable:
+                consumable.InitialTips(ID);
                 break;
-            case 2:
-                DetailsFood medicTips = (DetailsFood)UIManager.Instance.ShowUI("res://UI/DetailsTag/DetailsMedic.tscn");
-                medicTips.InitialTips(ID);
-                SetSpwanPosition(medicTips);
-                break;
-            case 4:
-                DetailsMaterial materialTips = (DetailsMaterial)UIManager.Instance.ShowUI("res://UI/DetailsTag/DetailsMaterial.tscn");
-                materialTips.InitialTips(ID);
-                SetSpwanPosition(materialTips);
+            case DetailsMaterial material:
+                material.InitialTips(ID);
                 break;
             default:
-                break;
+                return;
         }
+
+        edge.Show();
+        details.Connect(Control.SignalName.VisibilityChanged, Callable.From(() =>
+        {
+            if (IsInstanceValid(this)) edge.Hide();
+        }), (uint)ConnectFlags.OneShot);
+        if (type == 1)
+            UIManager.Instance.SetSpwanPosition(this, details);
+        else
+            SetSpwanPosition(details);
     }
 
     //设置标签位置的方法

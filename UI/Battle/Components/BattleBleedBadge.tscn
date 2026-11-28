@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://UI/Battle/Components/BattleStackBadge.tscn" id="badge"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_status_bleed.png" id="glyph"]
+
+[node name="BattleBleedBadge" instance=ExtResource("badge")]
+
+[node name="Glyph" parent="." index="0"]
+texture = ExtResource("glyph")

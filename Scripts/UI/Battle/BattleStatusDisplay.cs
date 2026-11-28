@@ -1,12 +1,15 @@
 using Godot;
 using MyProject;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 
 public partial class BattleStatusDisplay : Control
 {
     private const string BattleArt = "res://Assets/Images/UI/Battle/";
     private const string DetailsScene = "res://UI/Battle/Components/BattleBuffDetails.tscn";
+    private const string StackBadgeScene = "res://UI/Battle/Components/BattleStackBadge.tscn";
+    private const string BleedBadgeScene = "res://UI/Battle/Components/BattleBleedBadge.tscn";
     private const int TalentIndex = 4;
     private const float DetailsGap = 8;
     private const float ScreenMargin = 16;
@@ -18,66 +21,216 @@ public partial class BattleStatusDisplay : Control
         (EquipmentSlot.Accessory, BattleArt + "battle_buff_ring.png"),
     };
 
-    private sealed record Buff(string Title, string[] Paragraphs);
-    private readonly TextureButton[] buttons = new TextureButton[TalentIndex + 1];
-    private readonly Buff[] buffs = new Buff[TalentIndex + 1];
+    private sealed record Buff(string Title, string[] Paragraphs, int? TurnsRemaining = null);
+    private readonly BaseButton[] playerButtons = new BaseButton[TalentIndex + 1];
+    private readonly Dictionary<BattleEncounter.EnemyEffect, BaseButton> enemyButtons = new();
+    private readonly Dictionary<BaseButton, Buff> buffs = new();
+    private readonly Dictionary<BattleStatus, BaseButton> playerStatusButtons = new();
     private HBoxContainer playerRow;
+    private HBoxContainer enemyRow;
     private Control enemyDivider;
     private Control enemyPreview;
-    private Control stagger;
-    private Control speed;
+    private BaseButton enemyAttack;
+    private BaseButton enemyExtraAction;
+    private Texture2D fallbackActionGlyph;
+    private BaseButton stagger;
+    private BaseButton bleed;
+    private (BattlePart Part, BaseButton Badge)[] brokenLimbBadges;
     private Control details;
     private ScrollContainer scroll;
     private Label title;
+    private Label remainingTurns;
     private VBoxContainer paragraphs;
-    private int selected = -1;
+    private BaseButton selected;
 
     public override void _Ready()
     {
         playerRow = GetNode<HBoxContainer>("PlayerStatuses");
-        stagger = GetNode<Control>("EnemyStatuses/Stagger");
+        enemyRow = GetNode<HBoxContainer>("EnemyStatuses");
+        stagger = enemyRow.GetNode<BaseButton>("Stagger");
+        bleed = enemyRow.GetNode<BaseButton>("Bleed");
+        brokenLimbBadges =
+        [
+            (BattlePart.Arm, enemyRow.GetNode<BaseButton>("BrokenArms")),
+            (BattlePart.Body, enemyRow.GetNode<BaseButton>("BrokenBodies")),
+            (BattlePart.Head, enemyRow.GetNode<BaseButton>("BrokenHeads")),
+        ];
+        RegisterBadge(stagger);
+        RegisterBadge(bleed);
+        foreach (var (part, badge) in brokenLimbBadges)
+        {
+            if (part != BattlePart.Arm)
+                badge.GetNode<TextureRect>("Glyph").Texture = GD.Load<Texture2D>($"{BattleArt}battle_main_part_{part.ToString().ToLowerInvariant()}_missing_icon.tres");
+            RegisterBadge(badge);
+        }
         enemyDivider = GetNode<Control>("EnemyDivider");
         enemyPreview = GetNode<Control>("EnemyActionPreview");
-        speed = playerRow.GetNode<Control>("Speed");
+        enemyAttack = enemyPreview.GetNode<BaseButton>("BasicAttack");
+        enemyExtraAction = enemyPreview.GetNode<BaseButton>("ExtraAction");
+        fallbackActionGlyph = enemyAttack.GetNode<TextureRect>("Glyph").Texture;
+        RegisterBadge(enemyAttack);
+        RegisterBadge(enemyExtraAction);
         var frame = GD.Load<Texture2D>(BattleArt + "battle_status_positive.png");
         for (int i = 0; i < EquipmentIcons.Length; i++)
-            AddButton(i, EquipmentIcons[i].Slot.ToString(), EquipmentIcons[i].Glyph, frame);
-        AddButton(TalentIndex, "Talent", BattleArt + "battle_buff_talent.png", frame);
+            playerButtons[i] = AddButton(playerRow, EquipmentIcons[i].Slot.ToString(), EquipmentIcons[i].Glyph, frame);
+        playerButtons[TalentIndex] = AddButton(playerRow, "Talent", BattleArt + "battle_buff_talent.png", frame);
+        var placeholder = GD.Load<PackedScene>(StackBadgeScene);
+        foreach (var effect in Enum.GetValues<BattleEncounter.EnemyEffect>())
+        {
+            var button = placeholder.Instantiate<BaseButton>();
+            button.Name = effect.ToString();
+            button.CustomMinimumSize = new Vector2(56, 56);
+            RegisterBadge(button);
+            enemyRow.AddChild(button);
+            enemyButtons.Add(effect, button);
+        }
     }
 
     internal void Refresh(BattleEncounter encounter)
     {
-        SetBadge(stagger, encounter.StaggerStacks, $"失衡 {encounter.StaggerStacks}");
-        SetBadge(speed, encounter.PlayerSpeedBonus, $"速度 +{encounter.PlayerSpeedBonus}");
-        enemyDivider.Visible = stagger.Visible || enemyPreview.Visible;
+        SetStatus(stagger, encounter.StaggerStacks, "失衡", encounter.StaggerStatus,
+            encounter.StaggerStatus?.DamageTakenPctPerStack);
+        SetStatus(bleed, encounter.TotalBleedStacks, "流血", encounter.BleedStatus, encounter.BleedStatus?.TickDamagePerStack);
+        foreach (var (part, badge) in brokenLimbBadges)
+            SetBrokenLimbStatus(encounter, badge, part, encounter.BrokenLimbCount(part));
+        foreach (var (effect, button) in enemyButtons)
+        {
+            if (!encounter.EnemyEffects.TryGetValue(effect, out var buff))
+            {
+                SetBuff(button, null);
+                continue;
+            }
 
-        Buff previous = selected >= 0 ? buffs[selected] : null;
+            string description = buff.Definition.Description ?? "";
+            int separator = description.IndexOf('：');
+            string name = separator > 0 ? description[..separator] : "敌方效果";
+            string text = description[(separator + 1)..];
+            double total = effect == BattleEncounter.EnemyEffect.DamagePerLivingArm ? encounter.LivingArmDamageBonus : buff.Value;
+            double? threshold = effect == BattleEncounter.EnemyEffect.Retaliation ? BattleEncounter.RetaliationThreshold : null;
+            SetBuff(button, new Buff(name, [EffectText(text, buff.Value, total: total, threshold: threshold)]));
+        }
+        RefreshEnemyActions(encounter);
+        RefreshPlayerStatuses(encounter);
+
         for (int i = 0; i < EquipmentIcons.Length; i++)
         {
             var gear = encounter.GetEquipment(EquipmentIcons[i].Slot);
-            buffs[i] = HasEffect(gear) ? new Buff(gear.Name, [EffectText(gear.EffectDes)]) : null;
+            SetBuff(playerButtons[i], gear?.BattleType?.Any(effect => effect > 0) == true
+                ? new Buff(gear.Name, [EffectText(gear.EffectDes, gear.BattleNum?.FirstOrDefault())])
+                : null);
         }
 
         var talents = encounter.BattleTalents;
-        buffs[TalentIndex] = talents.Count == 0 ? null :
-            new Buff("战斗天赋", talents.Select(talent => $"{talent.Name}：{EffectText(talent.Effect)}").ToArray());
-        for (int i = 0; i < buttons.Length; i++)
-            buttons[i].Visible = buffs[i] != null;
+        SetBuff(playerButtons[TalentIndex], talents.Count == 0 ? null : new Buff("战斗天赋",
+            talents.Select(talent => $"{talent.Name}：{EffectText(talent.Effect, talent.BattleEffectNum)}").ToArray()));
+    }
 
-        if (selected < 0)
+    internal void RegisterBadge(BaseButton button) => button.Pressed += () => OpenDetails(button);
+
+    internal void RefreshLimbStatuses(BattleEncounter encounter, BattleEncounter.Limb limb, BaseButton bleedBadge, BaseButton brokenLimbBadge)
+    {
+        SetStatus(bleedBadge, limb.Alive ? limb.BleedStacks : 0, "流血", encounter.BleedStatus, encounter.BleedStatus?.TickDamagePerStack);
+        SetBrokenLimbStatus(encounter, brokenLimbBadge, limb.Part, !limb.Alive && limb.MaxHp > 0 ? 1 : 0);
+    }
+
+    private void SetBrokenLimbStatus(BattleEncounter encounter, BaseButton badge, BattlePart part, int stacks)
+    {
+        var status = encounter.GetBrokenLimbStatus(part);
+        SetStatus(badge, stacks, StatusName(status), status, encounter.BrokenLimbPenaltyPerStack(part));
+    }
+
+    private static string StatusName(BattleStatus status)
+    {
+        string name = status?.Description?.Split('：', 2)[0];
+        return string.IsNullOrWhiteSpace(name) ? "战斗状态" : name;
+    }
+
+    private void SetStatus(BaseButton button, int amount, string name, BattleStatus status, double? value)
+    {
+        button.GetNode<Label>("Text").Text = amount.ToString();
+        string description = string.IsNullOrWhiteSpace(status?.Des) ? status?.Description : status.Des;
+        SetBuff(button, amount > 0 && status != null
+            ? new Buff(name, [EffectText(description, value, amount, value * amount)])
+            : null);
+    }
+
+    private void SetBuff(BaseButton button, Buff buff)
+    {
+        buffs.TryGetValue(button, out var previous);
+        if (buff == null)
+            buffs.Remove(button);
+        else
+            buffs[button] = buff;
+        button.Visible = buff != null;
+
+        if (selected != button)
             return;
-        if (buffs[selected] == null)
+        if (buff == null)
         {
             CloseDetails();
             return;
         }
-        var active = buffs[selected];
-        if (previous == null || active.Title != previous.Title || !active.Paragraphs.SequenceEqual(previous.Paragraphs))
-            UpdateDetails();
+        if (previous == null || buff.Title != previous.Title || buff.TurnsRemaining != previous.TurnsRemaining ||
+            !buff.Paragraphs.SequenceEqual(previous.Paragraphs))
+            UpdateDetails(buff);
         CallDeferred(nameof(PositionDetails));
     }
 
-    private void AddButton(int index, string name, string glyphPath, Texture2D frame)
+    internal void RefreshEnemyActions(BattleEncounter encounter)
+    {
+        SetAction(enemyAttack, encounter.NextEnemyAttack, encounter);
+        SetAction(enemyExtraAction, encounter.NextExtraAction, encounter);
+        enemyPreview.Visible = enemyAttack.Visible || enemyExtraAction.Visible;
+        enemyDivider.Visible = enemyRow.GetChildren().Any(child => child is Control { Visible: true }) || enemyPreview.Visible;
+    }
+
+    private void SetAction(BaseButton button, BattleEncounter.EnemyActionPreview? scheduled, BattleEncounter encounter)
+    {
+        if (scheduled is not { } preview)
+        {
+            SetBuff(button, null);
+            return;
+        }
+
+        var definition = preview.Definition;
+        var texture = fallbackActionGlyph;
+        if (!string.IsNullOrWhiteSpace(definition.Icon))
+        {
+            string icon = definition.Icon.Trim();
+            string path = icon.StartsWith("res://", StringComparison.Ordinal) ? icon : BattleArt + icon;
+            if (System.IO.Path.GetExtension(path).Length == 0)
+                path += ".png";
+            if (ResourceLoader.Exists(path, "Texture2D"))
+                texture = GD.Load<Texture2D>(path) ?? fallbackActionGlyph;
+        }
+
+        button.GetNode<TextureRect>("Glyph").Texture = texture;
+        button.GetNode<Label>("Text").Text = preview.TurnsRemaining.ToString();
+        SetBuff(button, new Buff(definition.Name, [BattleDescription.Format(definition.Des, encounter.ResolveEnemyAttribute)],
+            preview.TurnsRemaining));
+    }
+
+    private void RefreshPlayerStatuses(BattleEncounter encounter)
+    {
+        foreach (var status in encounter.PlayerStatuses.Keys)
+        {
+            if (playerStatusButtons.ContainsKey(status))
+                continue;
+
+            string scene = status == encounter.BleedStatus ? BleedBadgeScene : StackBadgeScene;
+            var badge = GD.Load<PackedScene>(scene).Instantiate<BaseButton>();
+            badge.Name = $"Status{status.ID}";
+            badge.CustomMinimumSize = new Vector2(56, 56);
+            RegisterBadge(badge);
+            playerRow.AddChild(badge);
+            playerStatusButtons.Add(status, badge);
+        }
+
+        foreach (var (status, badge) in playerStatusButtons)
+            SetStatus(badge, encounter.PlayerStatuses.GetValueOrDefault(status), StatusName(status), status, status.TickDamagePerStack);
+    }
+
+    private BaseButton AddButton(Container row, string name, string glyphPath, Texture2D frame)
     {
         var button = new TextureButton
         {
@@ -103,17 +256,16 @@ public partial class BattleStatusDisplay : Control
         glyph.OffsetLeft = glyph.OffsetTop = margin;
         glyph.OffsetRight = glyph.OffsetBottom = -margin;
         button.AddChild(glyph);
-        button.Pressed += () => OpenDetails(index);
-        playerRow.AddChild(button);
-        playerRow.MoveChild(button, index);
-        buttons[index] = button;
+        RegisterBadge(button);
+        row.AddChild(button);
+        return button;
     }
 
-    private void OpenDetails(int index)
+    private void OpenDetails(BaseButton button)
     {
-        if (buffs[index] == null)
+        if (!buffs.TryGetValue(button, out var buff))
             return;
-        if (selected == index)
+        if (selected == button)
         {
             CloseDetails();
             return;
@@ -122,20 +274,23 @@ public partial class BattleStatusDisplay : Control
         {
             details = GD.Load<PackedScene>(DetailsScene).Instantiate<Control>();
             title = details.GetNode<Label>("Title");
+            remainingTurns = details.GetNode<Label>("RemainingTurns");
             scroll = details.GetNode<ScrollContainer>("Scroll");
             paragraphs = scroll.GetNode<VBoxContainer>("Paragraphs");
             // 作为战斗舞台的最后一层，保证说明框盖住下方的攻击按钮并优先接收输入。
             GetParent<Control>().AddChild(details);
         }
-        selected = index;
-        UpdateDetails();
+        selected = button;
+        UpdateDetails(buff);
         details.Show();
     }
 
-    private void UpdateDetails()
+    private void UpdateDetails(Buff buff)
     {
-        var buff = buffs[selected];
         title.Text = buff.Title;
+        remainingTurns.Visible = buff.TurnsRemaining.HasValue;
+        remainingTurns.Text = remainingTurns.Visible ? $"剩余回合：{buff.TurnsRemaining}" : "";
+        title.OffsetRight = remainingTurns.Visible ? -206 : -39;
         foreach (var child in paragraphs.GetChildren())
         {
             paragraphs.RemoveChild(child);
@@ -156,13 +311,13 @@ public partial class BattleStatusDisplay : Control
 
     private void PositionDetails()
     {
-        if (selected < 0)
+        if (selected == null)
             return;
 
         var stage = GetParent<Control>();
-        var button = buttons[selected];
-        Vector2 buttonOrigin = stage.GetGlobalTransformWithCanvas().AffineInverse() * button.GetGlobalTransformWithCanvas().Origin;
-        float top = buttonOrigin.Y + button.Size.Y + DetailsGap;
+        Transform2D buttonTransform = stage.GetGlobalTransformWithCanvas().AffineInverse() * selected.GetGlobalTransformWithCanvas();
+        Vector2 buttonBottom = buttonTransform * new Vector2(selected.Size.X / 2, selected.Size.Y);
+        float top = buttonBottom.Y + DetailsGap;
         float scrollbarWidth = scroll.GetVScrollBar().GetCombinedMinimumSize().X;
         float contentWidth = scroll.Size.X - scrollbarWidth;
         int count = paragraphs.GetChildCount();
@@ -181,22 +336,22 @@ public partial class BattleStatusDisplay : Control
         float wantedHeight = scroll.OffsetTop + contentHeight - scroll.OffsetBottom;
         float availableHeight = stage.Size.Y - top - ScreenMargin;
         details.Size = new Vector2(details.Size.X, Math.Min(wantedHeight, availableHeight));
-        float centeredX = buttonOrigin.X + (button.Size.X - details.Size.X) / 2;
+        float centeredX = buttonBottom.X - details.Size.X / 2;
         details.Position = new Vector2(UIManager.ClampDetailX(centeredX, details.Size.X, stage.Size.X, ScreenMargin), top);
     }
 
     internal bool CloseDetails()
     {
-        if (selected < 0)
+        if (selected == null)
             return false;
-        selected = -1;
+        selected = null;
         details.Hide();
         return true;
     }
 
     public override void _Input(InputEvent input)
     {
-        if (selected < 0)
+        if (selected == null)
             return;
         Vector2? point = input switch
         {
@@ -204,22 +359,20 @@ public partial class BattleStatusDisplay : Control
             InputEventScreenTouch { Pressed: true } touch => touch.Position,
             _ => null,
         };
-        if (point.HasValue && !ContainsPoint(details, point.Value) && !ContainsPoint(buttons[selected], point.Value))
+        if (point.HasValue && !ContainsPoint(details, point.Value) && !ContainsPoint(selected, point.Value))
             CloseDetails();
     }
 
     private static bool ContainsPoint(Control control, Vector2 point) =>
         new Rect2(Vector2.Zero, control.Size).HasPoint(control.GetGlobalTransformWithCanvas().AffineInverse() * point);
 
-    private static bool HasEffect(Equip gear) => gear != null &&
-        (!string.IsNullOrWhiteSpace(gear.EffectDes) || gear.EffectType > 0 ||
-         gear.HasState > 0 && gear.StateID > 0 || gear.BattleType?.Any(effect => effect > 0) == true);
-
-    private static string EffectText(string text) => string.IsNullOrWhiteSpace(text) ? "暂无效果说明" : text;
-
-    private static void SetBadge(Control badge, int amount, string text)
-    {
-        badge.Visible = amount > 0;
-        badge.GetNode<Label>("Text").Text = text;
-    }
+    private static string EffectText(string text, double? value = null, int? stacks = null, double? total = null, double? threshold = null) =>
+        BattleDescription.Format(text, key => key switch
+        {
+            "x" or "value" => value,
+            "stacks" => stacks,
+            "total" => total,
+            "threshold" => threshold,
+            _ => null,
+        });
 }

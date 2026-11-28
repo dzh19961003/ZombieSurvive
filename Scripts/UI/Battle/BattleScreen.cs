@@ -9,6 +9,7 @@ public partial class BattleScreen : Control
     public const string ScenePath = "res://UI/Battle/BattleMain.tscn";
     private const string ArtPath = "res://Assets/Images/UI/Battle/";
     private const string DebugLoadoutPanelPath = "res://UI/Battle/Components/BattleDebugLoadoutPanel.tscn";
+    private const int DebugMedicineItemId = 2;
     private static readonly Vector2 DesignSize = new(1080, 1920);
     private static readonly BattlePart[] Parts = Enum.GetValues<BattlePart>();
     private static readonly string[] PartNames = { "头部", "身体", "手臂" };
@@ -19,7 +20,8 @@ public partial class BattleScreen : Control
 
     private enum Phase { Advancing, Player, Targeting, Enemy, Closed }
 
-    private sealed record LimbCard(BattleEncounter.Limb Target, string DisplayName, Button Card);
+    private sealed record LimbCard(BattleEncounter.Limb Target, string DisplayName, Button Card,
+        BaseButton Bleed, BaseButton BrokenLimb);
     private readonly List<LimbCard> limbs = new();
     private readonly Label[] chanceLabels = new Label[3];
     private readonly Label[] chargeLabels = new Label[3];
@@ -34,6 +36,7 @@ public partial class BattleScreen : Control
     private BattleDebugLoadout debugLoadout;
     private BattleEncounter encounter;
     private Action onExit;
+    private Action onDefeat;
     private PlayerManager player;
     private Control stage;
     private Control partContainer;
@@ -48,24 +51,28 @@ public partial class BattleScreen : Control
     private BattleStatusDisplay statusDisplay;
     private Control debugLoadoutPanel;
     private BagUI bag;
+    private int temporaryMedicineId;
+    private bool usedItemThisTurn;
     private Tween targetingTween;
     private Phase phase;
     private int speed = 1;
-    private int enemySpeed;
     private bool details;
     private double playerProgress;
     private double enemyProgress;
     private double enemyDelay;
+    private BattleEncounter.EnemyTurnActions enemyTurnActions;
 
     private bool OverlayOpen => bag != null || debugLoadoutPanel?.Visible == true;
 
     internal void Initialize(Enemy enemyData, BattleSession battleSession, Action returnToExplore,
-        BattleDebugLoadout loadout = null)
+        BattleDebugLoadout loadout = null, Action returnAfterDefeat = null)
     {
         enemy = enemyData;
         session = battleSession;
         onExit = returnToExplore;
+        onDefeat = returnAfterDefeat;
         debugLoadout = loadout;
+        temporaryMedicineId = loadout != null ? DebugMedicineItemId : 0;
     }
 
     public override void _Ready()
@@ -76,10 +83,11 @@ public partial class BattleScreen : Control
         {
             ID = 1, Level = 3,
             HeadNum = 1, BodyNum = 1, ArmNum = 2,
-            HeadHP = new() { 30 }, BodyHP = new() { 50 }, ArmHP = new() { 18, 18 }
+            HeadHP = new() { 30 }, BodyHP = new() { 50 }, ArmHP = new() { 18, 18 },
+            Strong = 10, Speed = 5, EnemyAttack = 1, EnemyAction = [101]
         };
         session ??= new BattleSession(player);
-        encounter = new BattleEncounter(player, debugLoadout);
+        encounter = new BattleEncounter(player, enemy, debugLoadout);
         session.BattleStarted(player, encounter.OpeningHeadCharges, encounter.HeadCooldownReduction);
 
         stage = new Control { Name = "Stage", MouseFilter = MouseFilterEnum.Ignore, Size = DesignSize };
@@ -112,16 +120,14 @@ public partial class BattleScreen : Control
 
         CreateReadouts();
         CreateDebugButtons();
-        // 敌人表不再提供名称和速度，沿用现有敌人原来的数值。
-        var enemyProfile = enemy.ID switch
+        string enemyName = enemy.ID switch
         {
-            1 => (Name: "普通丧尸", Speed: 9),
-            2 => (Name: "强化丧尸", Speed: 11),
-            3 => (Name: "双头变异丧尸", Speed: 12),
-            _ => (Name: "未知丧尸", Speed: 9)
+            1 => "普通丧尸",
+            2 => "强化丧尸",
+            3 => "双头变异丧尸",
+            _ => "未知丧尸"
         };
-        enemySpeed = enemyProfile.Speed;
-        ConfigureEnemyHeader(enemyProfile.Name);
+        ConfigureEnemyHeader(enemyName);
         var cardScene = GD.Load<PackedScene>("res://UI/Battle/Components/BattleLimbCard.tscn");
         AddLimbs(cardScene, BattlePart.Head, enemy.HeadNum, enemy.HeadHP, false);
         AddLimbs(cardScene, BattlePart.Body, enemy.BodyNum, enemy.BodyHP, false);
@@ -137,6 +143,8 @@ public partial class BattleScreen : Control
     {
         if (OverlayOpen || phase is Phase.Player or Phase.Targeting or Phase.Closed)
             return;
+        if (EndBattleIfDefeated())
+            return;
 
         double elapsed = delta * speed;
         if (phase == Phase.Enemy)
@@ -144,15 +152,22 @@ public partial class BattleScreen : Control
             enemyDelay -= elapsed;
             if (enemyDelay <= 0)
             {
-                GD.Print("攻击：敌人");
+                encounter.ResolveEnemyActions(enemyTurnActions);
+                enemyTurnActions = default;
+                if (EndBattleIfDefeated())
+                    return;
+                encounter.FinishEnemyTurn();
                 enemyProgress = 0;
                 phase = Phase.Advancing;
+                RefreshPlayerData();
+                RefreshTurnControls();
                 UpdateMarkers();
             }
             return;
         }
 
-        double playerSpeed = Math.Max(1, encounter.PlayerAgility + encounter.PlayerSpeedBonus);
+        double playerSpeed = Math.Max(1, encounter.PlayerSpeed);
+        double enemySpeed = Math.Max(1, encounter.EnemySpeed);
         double fastest = Math.Max(playerSpeed, enemySpeed);
         double playerRate = playerSpeed / fastest / 3.2;
         double enemyRate = enemySpeed / fastest / 3.2;
@@ -165,10 +180,12 @@ public partial class BattleScreen : Control
         {
             playerProgress = 1;
             phase = Phase.Player;
+            usedItemThisTurn = false;
             session.PlayerTurnStarted(player);
             encounter.PlayerTurnStarted();
-            if (debugLoadout != null)
-                SetVital("Armor", encounter.PlayerArmor, player?.MaxArmor ?? 100);
+            if (EndBattleIfDefeated())
+                return;
+            RefreshPlayerData();
             RefreshTurnControls();
         }
         else if (step >= enemySeconds)
@@ -176,16 +193,18 @@ public partial class BattleScreen : Control
             enemyProgress = 1;
             phase = Phase.Enemy;
             enemyDelay = 0.28;
-            if (encounter.EnemyTurnStarted())
+            bool statusesChanged = encounter.EnemyTurnStarted();
+            if (EndBattleIfDefeated())
+                return;
+
+            enemyTurnActions = encounter.StartEnemyActions();
+            if (statusesChanged)
             {
-                if (encounter.EnemyDefeated)
-                {
-                    CloseBattle();
-                    return;
-                }
                 RefreshPlayerData();
                 RefreshTurnControls();
             }
+            else
+                statusDisplay.RefreshEnemyActions(encounter);
         }
         UpdateMarkers();
     }
@@ -341,11 +360,13 @@ public partial class BattleScreen : Control
 
     private void AddLimbs(PackedScene cardScene, BattlePart part, int count, List<double> hitPoints, bool previewMissingArm)
     {
+        // 为每张卡片右侧的肢体状态列留出空间。
+        const float columnWidth = 264f;
         int cols = Math.Clamp(count, 1, 6);
         int rows = Math.Max(1, (count + cols - 1) / cols);
         int partIndex = (int)part;
         float laneY = part switch { BattlePart.Head => 326, BattlePart.Body => 585, _ => 806 };
-        float fit = Math.Min(1, Math.Min(820f / (cols * 204), 205f / (rows * 200)));
+        float fit = Math.Min(1, Math.Min(820f / (cols * columnWidth), 205f / (rows * 200)));
         for (int index = 0; index < count; index++)
         {
             double configuredHp = hitPoints != null && index < hitPoints.Count ? Math.Max(0, hitPoints[index]) : 0;
@@ -355,14 +376,19 @@ public partial class BattleScreen : Control
             card.Size = new Vector2(192, 200);
             int row = index / cols;
             int itemsInRow = Math.Min(cols, count - row * cols);
-            float separation = part == BattlePart.Arm && count == 2 ? 560 : 204 * fit;
+            float separation = part == BattlePart.Arm && count == 2 ? 560 : columnWidth * fit;
             card.Position = new Vector2(540 + (index % cols - (itemsInRow - 1) / 2f) * separation - 96, laneY + (row * 200 + 100) * fit - 100);
             string displayName = part == BattlePart.Arm && count == 2
                 ? (index == 0 ? "左臂" : "右臂")
                 : count > 1 ? $"{PartNames[partIndex]} {index + 1}" : PartNames[partIndex];
             card.SetMeta("fit", fit);
             var target = encounter.AddLimb(part, configuredHp, previewMissingArm && index == 1);
-            var limb = new LimbCard(target, displayName, card);
+            var bleed = card.GetNode<BaseButton>("LimbStatuses/Bleed");
+            var brokenLimb = card.GetNode<BaseButton>("LimbStatuses/BrokenLimb");
+            brokenLimb.GetNode<TextureRect>("Glyph").Texture = missingIcons[partIndex];
+            statusDisplay.RegisterBadge(bleed);
+            statusDisplay.RegisterBadge(brokenLimb);
+            var limb = new LimbCard(target, displayName, card, bleed, brokenLimb);
             limbs.Add(limb);
             card.Pressed += () => PrecisionAttack(limb);
         }
@@ -377,7 +403,7 @@ public partial class BattleScreen : Control
         {
             BattlePart part = Parts[index];
             weights[index] = limbs.Any(limb => limb.Target.Part == part && limb.Target.Alive)
-                ? Math.Max(0, baseWeights[index] + encounter.WeightBonus(part))
+                ? encounter.AttackWeight(part, baseWeights[index])
                 : 0;
         }
         if (weights.Sum() == 0)
@@ -405,12 +431,6 @@ public partial class BattleScreen : Control
         randomButton.GetNode<Label>("DamageValue").Text = damageText;
         precisionButton.GetNode<Label>("DamageValue").Text = damageText;
         statusDisplay.Refresh(encounter);
-    }
-
-    private static void UpdateStatusBadge(Control badge, int amount, string text)
-    {
-        badge.Visible = amount > 0;
-        badge.GetNode<Label>("Text").Text = text;
     }
 
     private void SetVital(string kind, double current, double maximum)
@@ -466,12 +486,12 @@ public partial class BattleScreen : Control
         bool missing = !target.Alive;
         float fit = (float)button.GetMeta("fit");
         button.Disabled = !selectable;
-        button.ThemeTypeVariation = missing ? "BattlePartMissing" : selectable ? "BattlePartSelectable" : "BattlePartUnavailable";
+        button.ThemeTypeVariation = selectable ? "BattlePartSelectable" : missing ? "BattlePartMissing" : "BattlePartUnavailable";
         button.Scale = Vector2.One * fit * (selectable ? 1.04f : 1);
         button.RotationDegrees = 0;
         button.PivotOffset = button.Size / 2;
         button.GetNode<Control>("MissingBadge").Visible = missing;
-        UpdateStatusBadge(button.GetNode<Control>("BleedBadge"), target.BleedStacks, $"流血 {target.BleedStacks}");
+        statusDisplay.RefreshLimbStatuses(encounter, target, limb.Bleed, limb.BrokenLimb);
         const string column = "Content/Column/";
         button.GetNode<TextureRect>($"{column}Symbol").Texture = (missing ? missingIcons : partIcons)[(int)target.Part];
         button.GetNode<Label>($"{column}PartName").Text = limb.DisplayName;
@@ -481,7 +501,8 @@ public partial class BattleScreen : Control
         health.Value = target.Hp;
     }
 
-    private bool CanTarget(LimbCard limb) => limb.Target.Alive && session.Charges(limb.Target.Part) > 0;
+    private bool CanTarget(LimbCard limb) => session.Charges(limb.Target.Part) > 0 &&
+        (limb.Target.Alive || (limb.Target.MaxHp > 0 && encounter.CanInterrupt(limb.Target.Part)));
 
     private void AnimateTargets()
     {
@@ -568,11 +589,8 @@ public partial class BattleScreen : Control
     {
         var result = encounter.Attack(limb.Target);
         GD.Print($"攻击：玩家/{mode}/{limb.DisplayName}，主伤扣血 {result.MainDamageTaken:0.#}");
-        if (encounter.EnemyDefeated)
-        {
-            CloseBattle();
+        if (EndBattleIfDefeated())
             return;
-        }
 
         playerProgress = Math.Clamp(result.PlayerProgress, 0, 1);
         enemyProgress = Math.Max(0, enemyProgress - result.EnemyProgressLoss);
@@ -594,11 +612,23 @@ public partial class BattleScreen : Control
     {
         if (OverlayOpen || phase == Phase.Closed || player == null || GameManager.Instance == null)
             return;
+        if (phase is not (Phase.Player or Phase.Targeting))
+        {
+            UIManager.Instance?.ShowCommonTips2("当前没有到你的回合", allowClickThrough: true);
+            return;
+        }
+        if (usedItemThisTurn)
+        {
+            UIManager.Instance?.ShowCommonTips2("一回合只能用一次物品", allowClickThrough: true);
+            return;
+        }
+
         statusDisplay.CloseDetails();
         bag = GD.Load<PackedScene>("res://UI/Explore/BagUI.tscn").Instantiate<BagUI>();
-        bag.EnableBattleMedicine = true;
+        bag.EnableBattleMedicine(temporaryMedicineId, OnBattleItemUsed);
         bag.TreeExited += () =>
         {
+            temporaryMedicineId = bag.TemporaryMedicineId;
             bag = null;
             if (phase != Phase.Closed)
             {
@@ -610,15 +640,38 @@ public partial class BattleScreen : Control
         stage.AddChild(bag);
     }
 
-    private void CloseBattle()
+    private void OnBattleItemUsed()
+    {
+        usedItemThisTurn = true;
+        bag.Hide();
+        bag.QueueFree();
+    }
+
+    private bool EndBattleIfDefeated()
+    {
+        if (encounter.PlayerDefeated)
+        {
+            FinishBattle(onDefeat);
+            UIManager.Instance?.ShowCommonTips2("战斗失败", allowClickThrough: true);
+            return true;
+        }
+        if (!encounter.EnemyDefeated)
+            return false;
+        CloseBattle();
+        return true;
+    }
+
+    private void CloseBattle() => FinishBattle(onExit);
+
+    private void FinishBattle(Action continuation)
     {
         if (phase == Phase.Closed)
             return;
         phase = Phase.Closed;
         Hide();
         QueueFree();
-        var resume = onExit;
         onExit = null;
-        resume?.Invoke();
+        onDefeat = null;
+        continuation?.Invoke();
     }
 }

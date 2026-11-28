@@ -18,10 +18,7 @@ public partial class DetailsFood : Control
     [Export] public TextureRect itemIcon;
 
     private State state;
-    public override void _Ready()
-	{
-        BG.Pressed += () => { UIManager.Instance.HideUI("res://UI/DetailsTag/DetailsFood.tscn"); UIManager.Instance.HideUI("res://UI/DetailsTag/DetailsMedic.tscn"); UIManager.Instance.item.edge.Visible = false; };
-    }
+    public override void _Ready() => BG.Pressed += Hide;
 
 	public void InitialTips(int ID) 
 	{

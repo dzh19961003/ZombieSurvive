@@ -1,5 +1,6 @@
 using Godot;
 using MyProject;
+using System;
 using System.Collections.Generic;
 
 public partial class BagUI : Control
@@ -11,34 +12,40 @@ public partial class BagUI : Control
     // 每行格子数
     private const int Columns = 4;
     private BagItemSlot selectedSlot;
-    public bool EnableBattleMedicine { get; set; }
-    private Button medicineButton;
-    private Label medicineHint;
-    private ConfirmationDialog medicineConfirm;
-    private int pendingMedicine;
+    private Control detailsPopup;
+    private Action onBattleItemUsed;
+    internal int TemporaryMedicineId { get; private set; }
+
+    internal void EnableBattleMedicine(int temporaryMedicineId, Action itemUsed)
+    {
+        onBattleItemUsed = itemUsed;
+        TemporaryMedicineId = FindMedicine(temporaryMedicineId)?.ID ?? 0;
+    }
 
     public override void _Ready()
     {
         closeBtn.Pressed += () => UIManager.Instance.DeleteUI(this);
-        if (EnableBattleMedicine)
-            CreateMedicineControls();
         Refresh();
     }
 
     // 刷新背包物品格子（4列一行，格子数读取 BagNum）
     public void Refresh()
     {
+        CloseDetails();
         foreach (Node child in itemList.GetChildren())
         {
             itemList.RemoveChild(child);
             child.QueueFree();
         }
-        selectedSlot = null;
 
         int bagNum = PlayerManager.Instance.BagNum;
         int rows = (bagNum + Columns - 1) / Columns;
         var bagItems = GameManager.Instance.BagItemDic;
-        int totalSlots = System.Math.Max(rows, (bagItems.Count + Columns - 1) / Columns) * Columns;
+        var ids = new List<int>(bagItems.Keys);
+        if (TemporaryMedicineId > 0 && !bagItems.ContainsKey(TemporaryMedicineId))
+            ids.Add(TemporaryMedicineId);
+        ids.Sort();
+        int totalSlots = System.Math.Max(rows, (ids.Count + Columns - 1) / Columns) * Columns;
 
         // 先放满空格子
         PackedScene slotScene = GD.Load<PackedScene>("res://UI/Explore/bagItemSlot.tscn");
@@ -51,97 +58,95 @@ public partial class BagUI : Control
         }
 
         // 再把实际物品填进前 N 格（按ID排序保证稳定）
-        var ids = new List<int>(bagItems.Keys);
-        ids.Sort();
         for (int i = 0; i < ids.Count && i < totalSlots; i++)
         {
             if (itemList.GetChild(i) is BagItemSlot slot)
             {
-                slot.SetItem(ids[i], bagItems[ids[i]]);
+                int id = ids[i];
+                int count = GameManager.Instance.GetBagItemCount(id) + (id == TemporaryMedicineId ? 1 : 0);
+                slot.SetItem(id, count);
             }
         }
-        RefreshMedicineControls();
     }
 
-    // 点击格子切换选中态：橙色边框表示选中，再点一次取消
     private void OnSlotClicked(BagItemSlot slot)
     {
-        if (slot.ItemID == 0) return;
-        if (selectedSlot != null) selectedSlot.SetSelected(false);
-        if (selectedSlot == slot)
-        {
-            selectedSlot = null;
-            RefreshMedicineControls();
-            return;
-        }
-        slot.SetSelected(true);
+        string path = UIManager.GetItemDetailsPath(slot.ItemID);
+        if (path == null) return;
+        CloseDetails();
+        var popup = GD.Load<PackedScene>(path).Instantiate<Control>();
+        detailsPopup = popup;
         selectedSlot = slot;
-        RefreshMedicineControls();
+        slot.SetSelected(true);
+        AddChild(popup);
+        popup.VisibilityChanged += () =>
+        {
+            if (detailsPopup == popup && !popup.Visible) CloseDetails();
+        };
+
+        switch (popup)
+        {
+            case DetailsFood consumable:
+                consumable.InitialTips(slot.ItemID);
+                var medicine = onBattleItemUsed != null ? FindMedicine(slot.ItemID) : null;
+                var useButton = consumable.GetNode<TextureButton>("EatButton");
+                useButton.Visible = medicine != null;
+                if (medicine != null)
+                {
+                    var player = PlayerManager.Instance;
+                    useButton.Disabled = player.Hp >= player.MaxHp;
+                    useButton.Pressed += () =>
+                    {
+                        if (detailsPopup == popup) UseMedicine(medicine);
+                    };
+                }
+                break;
+            case DetailsMaterial material:
+                material.InitialTips(slot.ItemID);
+                break;
+            case EquipmentDetails equipment:
+                equipment.InitializeReadOnly(slot.ItemID);
+                break;
+        }
+
+        Vector2 slotPosition = (GetGlobalTransformWithCanvas().AffineInverse() * slot.GetGlobalTransformWithCanvas()).Origin;
+        Vector2 popupSize = popup.Size * popup.Scale;
+        float slotRight = slotPosition.X + slot.Size.X;
+        float x = slotRight + popupSize.X <= Size.X ? slotRight : slotPosition.X - popupSize.X;
+        popup.Position = new Vector2(UIManager.ClampDetailX(x, popupSize.X, Size.X),
+            Mathf.Clamp(slotPosition.Y, 0, Mathf.Max(0, Size.Y - popupSize.Y)));
     }
 
-    private void CreateMedicineControls()
+    private void CloseDetails()
     {
-        medicineHint = new Label
-        {
-            Position = new Vector2(205, 1602), Size = new Vector2(695, 48),
-            HorizontalAlignment = HorizontalAlignment.Center, MouseFilter = MouseFilterEnum.Ignore
-        };
-        medicineHint.AddThemeFontSizeOverride("font_size", 27);
-        AddChild(medicineHint);
-        medicineButton = new Button
-        {
-            Name = "UseMedicine", Text = "使用药品", Position = new Vector2(393, 1651),
-            Size = new Vector2(294, 63), MouseDefaultCursorShape = CursorShape.PointingHand
-        };
-        medicineButton.AddThemeFontSizeOverride("font_size", 27);
-        medicineButton.Pressed += ConfirmMedicine;
-        AddChild(medicineButton);
-        medicineConfirm = new ConfirmationDialog
-        {
-            Name = "ConfirmMedicine", Title = "使用药品", OkButtonText = "使用", CancelButtonText = "取消",
-            Exclusive = true
-        };
-        medicineConfirm.Confirmed += UseMedicine;
-        AddChild(medicineConfirm);
+        if (IsInstanceValid(selectedSlot)) selectedSlot.SetSelected(false);
+        selectedSlot = null;
+        if (detailsPopup == null) return;
+        var popup = detailsPopup;
+        detailsPopup = null;
+        popup.Hide();
+        popup.QueueFree();
     }
 
     private static MyProject.Item FindMedicine(int id)
     {
-        return ConfigManager.Instance.itemDic.TryGetValue(id, out var item)
+        return id > 0 && ConfigManager.Instance.itemDic.TryGetValue(id, out var item)
             && item.Type == 2 && item.EffectType == 10001 && item.Num > 0 ? item : null;
     }
 
-    private void RefreshMedicineControls()
+    private void UseMedicine(MyProject.Item medicine)
     {
-        if (!EnableBattleMedicine)
-            return;
-        var item = FindMedicine(selectedSlot?.ItemID ?? 0);
-        bool full = PlayerManager.Instance.Hp >= PlayerManager.Instance.MaxHp;
-        medicineButton.Disabled = item == null || full;
-        medicineHint.Text = selectedSlot == null ? "战斗中只可使用恢复生命的药品"
-            : item == null ? "这件物品在战斗中不可使用"
-            : full ? "生命值已满" : $"{item.Name} · 恢复 {item.Num} 点生命";
-    }
-
-    private void ConfirmMedicine()
-    {
-        if (medicineButton.Disabled)
-            return;
-        pendingMedicine = selectedSlot?.ItemID ?? 0;
-        var item = FindMedicine(pendingMedicine);
-        if (item == null)
-            return;
-        medicineConfirm.DialogText = $"使用 1 个{item.Name}，恢复最多 {item.Num} 点生命？";
-        medicineConfirm.PopupCentered();
-    }
-
-    private void UseMedicine()
-    {
-        var item = FindMedicine(pendingMedicine);
         var player = PlayerManager.Instance;
-        if (item != null && player.Hp < player.MaxHp && GameManager.Instance.RemoveBagItem(pendingMedicine, 1) == 1)
-            player.AddItem(10001, item.Num);
-        pendingMedicine = 0;
-        Refresh();
+        if (player.Hp >= player.MaxHp)
+            return;
+
+        if (medicine.ID == TemporaryMedicineId)
+            TemporaryMedicineId = 0;
+        else if (GameManager.Instance.RemoveBagItem(medicine.ID, 1) != 1)
+            return;
+
+        CloseDetails();
+        player.AddItem(medicine.EffectType, medicine.Num);
+        onBattleItemUsed();
     }
 }

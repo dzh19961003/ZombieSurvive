@@ -1,22 +1,10 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_status_positive.png" id="positive"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_status_negative.png" id="negative"]
+[ext_resource type="PackedScene" path="res://UI/Battle/Components/BattleStackBadge.tscn" id="stack_badge"]
 [ext_resource type="Script" path="res://Scripts/UI/Battle/BattleStatusDisplay.cs" id="display"]
-
-[sub_resource type="StyleBoxTexture" id="negative_badge"]
-texture = ExtResource("negative")
-texture_margin_left = 8.0
-texture_margin_top = 8.0
-texture_margin_right = 8.0
-texture_margin_bottom = 8.0
-
-[sub_resource type="StyleBoxTexture" id="positive_badge"]
-texture = ExtResource("positive")
-texture_margin_left = 8.0
-texture_margin_top = 8.0
-texture_margin_right = 8.0
-texture_margin_bottom = 8.0
+[ext_resource type="PackedScene" path="res://UI/Battle/Components/BattleBleedBadge.tscn" id="bleed"]
+[ext_resource type="PackedScene" path="res://UI/Battle/Components/BattleBrokenArmBadge.tscn" id="broken_arm"]
+[ext_resource type="PackedScene" path="res://UI/Battle/Components/BattleEnemyActionBadge.tscn" id="action_badge"]
 
 [node name="BattleStatusDisplay" type="Control"]
 layout_mode = 0
@@ -27,32 +15,38 @@ script = ExtResource("display")
 
 [node name="EnemyStatuses" type="HBoxContainer" parent="."]
 layout_mode = 0
-offset_left = 230.0
+offset_left = 16.0
 offset_top = 154.0
 offset_right = 526.0
 offset_bottom = 210.0
 mouse_filter = 2
-theme_override_constants/separation = 19
+theme_override_constants/separation = 8
 alignment = 2
 
-[node name="Stagger" type="Panel" parent="EnemyStatuses"]
-custom_minimum_size = Vector2(140, 46)
+[node name="Stagger" parent="EnemyStatuses" instance=ExtResource("stack_badge")]
+custom_minimum_size = Vector2(56, 56)
 layout_mode = 2
 size_flags_vertical = 4
-visible = false
-mouse_filter = 2
-theme_override_styles/panel = SubResource("negative_badge")
 
-[node name="Text" type="Label" parent="EnemyStatuses/Stagger"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-theme_override_font_sizes/font_size = 25
-theme_override_colors/font_color = Color(1, 0.89, 0.86, 1)
-horizontal_alignment = 1
-vertical_alignment = 1
+[node name="Bleed" parent="EnemyStatuses" instance=ExtResource("bleed")]
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="BrokenArms" parent="EnemyStatuses" instance=ExtResource("broken_arm")]
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="BrokenBodies" parent="EnemyStatuses" instance=ExtResource("stack_badge")]
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="BrokenHeads" parent="EnemyStatuses" instance=ExtResource("stack_badge")]
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+size_flags_vertical = 4
 
 [node name="EnemyDivider" type="ColorRect" parent="."]
 layout_mode = 0
@@ -74,6 +68,12 @@ visible = false
 mouse_filter = 2
 theme_override_constants/separation = 16
 
+[node name="BasicAttack" parent="EnemyActionPreview" instance=ExtResource("action_badge")]
+layout_mode = 2
+
+[node name="ExtraAction" parent="EnemyActionPreview" instance=ExtResource("action_badge")]
+layout_mode = 2
+
 [node name="PlayerStatuses" type="HBoxContainer" parent="."]
 layout_mode = 0
 offset_top = 1055.0
@@ -82,23 +82,4 @@ offset_bottom = 1111.0
 mouse_filter = 2
 theme_override_constants/separation = 20
 alignment = 1
-
-[node name="Speed" type="Panel" parent="PlayerStatuses"]
-custom_minimum_size = Vector2(152, 46)
-layout_mode = 2
-size_flags_vertical = 4
-visible = false
-mouse_filter = 2
-theme_override_styles/panel = SubResource("positive_badge")
-
-[node name="Text" type="Label" parent="PlayerStatuses/Speed"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-theme_override_font_sizes/font_size = 25
-theme_override_colors/font_color = Color(0.9, 1, 0.83, 1)
-horizontal_alignment = 1
-vertical_alignment = 1
 

@@ -43,6 +43,11 @@ namespace MyProject
         /// <summary>Enemy 配置字典（以 ID 为键）</summary>
         public Dictionary<int, Enemy> enemyDic { get; private set; }
 
+        /// <summary>EnemyAction 配置列表</summary>
+        public List<EnemyAction> enemyActionList { get; private set; }
+        /// <summary>EnemyAction 配置字典（以 ID 为键）</summary>
+        public Dictionary<int, EnemyAction> enemyActionDic { get; private set; }
+
         /// <summary>EnemyPool 配置列表</summary>
         public List<EnemyPool> enemyPoolList { get; private set; }
         /// <summary>EnemyPool 配置字典（以 ID 为键）</summary>
@@ -162,6 +167,10 @@ namespace MyProject
             enemyList = JsonLoader.LoadToList<Enemy>("enemy");
             enemyDic = JsonLoader.LoadToDic<Enemy>("enemy");
             GD.Print("[ConfigManager] Enemy loaded: List=" + (enemyList?.Count ?? 0) + ", Dic=" + (enemyDic?.Count ?? 0));
+
+            enemyActionList = JsonLoader.LoadToList<EnemyAction>("enemy_action");
+            enemyActionDic = JsonLoader.LoadToDic<EnemyAction>("enemy_action");
+            GD.Print("[ConfigManager] EnemyAction loaded: List=" + (enemyActionList?.Count ?? 0) + ", Dic=" + (enemyActionDic?.Count ?? 0));
 
             enemyPoolList = JsonLoader.LoadToList<EnemyPool>("enemy_pool");
             enemyPoolDic = JsonLoader.LoadToDic<EnemyPool>("enemy_pool");

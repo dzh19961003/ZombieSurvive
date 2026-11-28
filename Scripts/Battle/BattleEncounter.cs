@@ -1,12 +1,29 @@
 using MyProject;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 
 internal sealed class BattleEncounter
 {
     private const int BleedStatusId = 101;
     private const int StaggerStatusId = 102;
+    private const int BrokenArmStatusId = 103;
+    private const int BrokenBodyStatusId = 104;
+    private const int BrokenHeadStatusId = 105;
+    private const int TinnitusStatusId = 106;
+    private const int TinnitusSlowPerStack = 20;
+    private const int MaxTinnitusSlow = 80;
+    private const double MinimumDamageWithBrokenArmsPercent = 10;
+    private const double MinimumResistanceWithBrokenBodiesPercent = 20;
+    private const double MinimumSpeedWithBrokenHeadsPercent = 20;
+    internal const double RetaliationThreshold = 20;
+    internal readonly record struct EnemyActionPreview(EnemyAction Definition, int TurnsRemaining);
+    internal readonly record struct EnemyTurnActions(EnemyAction BasicAttack, EnemyAction ExtraAction);
+
+    internal enum EnemyEffect { HeadWeightReduction = 501, DamagePerLivingArm = 502, Retaliation = 503 }
+
+    internal readonly record struct EnemyBuff(BattleEffect Definition, int Value);
 
     private enum Effect
     {
@@ -56,6 +73,8 @@ internal sealed class BattleEncounter
                 BleedStacks = 0;
             return taken;
         }
+
+        public void RestoreHealth(double amount) => Hp = Math.Min(MaxHp, Hp + Math.Max(0, amount));
     }
 
     internal readonly record struct AttackResult(double MainDamageTaken, double PlayerProgress, double EnemyProgressLoss);
@@ -63,23 +82,55 @@ internal sealed class BattleEncounter
     private readonly PlayerManager player;
     private readonly BattleDebugLoadout debugLoadout;
     private readonly Dictionary<Effect, int> effects = new();
-    private readonly BattleStatus bleed;
-    private readonly BattleStatus stagger;
+    private readonly Dictionary<EnemyEffect, EnemyBuff> enemyEffects = new();
+    private readonly Dictionary<BattleStatus, int> playerStatuses = new();
+    private readonly IReadOnlyDictionary<int, BattleStatus> battleStatuses;
+    private readonly EnemyAction basicAttack;
+    private readonly EnemyAction[] extraActions;
+    private readonly double enemyStrength;
+    private readonly double baseEnemySpeed;
     private readonly List<Limb> limbs = new();
     private readonly int[] weightBonuses = new int[3];
     private readonly int debugStrengthAdjustment;
     private readonly int debugAgilityAdjustment;
     private readonly int debugIntelligenceAdjustment;
     private double debugArmor;
+    private double enemySpeedBonus;
 
-    public BattleEncounter(PlayerManager player, BattleDebugLoadout debugLoadout = null)
+    public BattleEncounter(PlayerManager player, Enemy enemy, BattleDebugLoadout debugLoadout = null)
     {
         this.player = player;
         this.debugLoadout = debugLoadout;
         debugArmor = player?.Armor ?? 100;
         var config = ConfigManager.Instance;
-        bleed = config?.battleStatusDic?.GetValueOrDefault(BleedStatusId);
-        stagger = config?.battleStatusDic?.GetValueOrDefault(StaggerStatusId);
+        battleStatuses = config?.battleStatusDic;
+        BleedStatus = battleStatuses?.GetValueOrDefault(BleedStatusId);
+        StaggerStatus = battleStatuses?.GetValueOrDefault(StaggerStatusId);
+        enemyStrength = enemy?.Strong ?? 0;
+        baseEnemySpeed = enemy?.Speed ?? 0;
+        var actionTable = config?.enemyActionDic;
+        int basicAttackId = enemy?.EnemyAttack ?? 0;
+        basicAttack = actionTable?.GetValueOrDefault(basicAttackId is >= 1 and <= 99 ? basicAttackId : 1);
+        extraActions = (enemy?.EnemyAction ?? [])
+            .Select(id => actionTable?.GetValueOrDefault(id))
+            .Where(action => action is { ID: >= 100, Time: > 0 })
+            .ToArray();
+        FinishEnemyTurn();
+        if (enemy?.BattleEffectID is { } effectIds && enemy.BattleEffectNum is { } effectValues &&
+            effectIds.Count == effectValues.Count)
+        {
+            for (int index = 0; index < effectIds.Count; index++)
+            {
+                int id = effectIds[index];
+                int value = effectValues[index];
+                var definition = config?.battleEffectDic?.GetValueOrDefault(id);
+                if (definition != null && value > 0 && Enum.IsDefined(typeof(EnemyEffect), id))
+                {
+                    var effect = (EnemyEffect)id;
+                    enemyEffects[effect] = new EnemyBuff(definition, EnemyEffectValue(effect) + value);
+                }
+            }
+        }
         if (player == null)
             return;
 
@@ -128,8 +179,29 @@ internal sealed class BattleEncounter
 
     public int OpeningHeadCharges => Value(Effect.OpeningHeadCharges);
     public int HeadCooldownReduction => Value(Effect.HeadCooldownReduction);
+    public BattleStatus BleedStatus { get; }
+    public BattleStatus StaggerStatus { get; }
+    public IReadOnlyDictionary<EnemyEffect, EnemyBuff> EnemyEffects => enemyEffects;
     public int StaggerStacks { get; private set; }
+    public int TotalBleedStacks => limbs.Where(limb => limb.Alive).Sum(limb => limb.BleedStacks);
+    private int LivingArms => limbs.Count(limb => limb.Part == BattlePart.Arm && limb.Alive);
+    public double LivingArmDamageBonus => (double)LivingArms * EnemyEffectValue(EnemyEffect.DamagePerLivingArm);
     public int PlayerSpeedBonus { get; private set; }
+    public double EnemySpeed => (baseEnemySpeed + enemySpeedBonus) *
+        Math.Max(MinimumSpeedWithBrokenHeadsPercent, 100 - BrokenLimbPenalty(BattlePart.Head)) / 100;
+    public double PlayerSpeed
+    {
+        get
+        {
+            var tinnitus = battleStatuses?.GetValueOrDefault(TinnitusStatusId);
+            int stacks = tinnitus == null ? 0 : playerStatuses.GetValueOrDefault(tinnitus);
+            double penalty = Math.Min(MaxTinnitusSlow, (double)stacks * TinnitusSlowPerStack);
+            return (PlayerAgility + PlayerSpeedBonus) * (1 - penalty / 100);
+        }
+    }
+    public EnemyActionPreview? NextEnemyAttack { get; private set; }
+    public EnemyActionPreview? NextExtraAction { get; private set; }
+    public IReadOnlyDictionary<BattleStatus, int> PlayerStatuses => playerStatuses;
     public IReadOnlyList<Talent> BattleTalents { get; } = Array.Empty<Talent>();
     private int PlayerStrength => (player?.Strength ?? 0) + debugStrengthAdjustment;
     public int PlayerAgility => (player?.Agility ?? 10) + debugAgilityAdjustment;
@@ -139,6 +211,7 @@ internal sealed class BattleEncounter
         : PlayerManager.CalculateBattleAttackDamage(GetEquipment(EquipmentSlot.Weapon), PlayerStrength, PlayerAgility, PlayerIntelligence);
     public double PlayerArmor => debugLoadout != null ? debugArmor : player?.Armor ?? 100;
     public bool EnemyDefeated => NoSurvivors(BattlePart.Head) || NoSurvivors(BattlePart.Body);
+    public bool PlayerDefeated => player != null && player.Hp <= 0;
 
     public Limb AddLimb(BattlePart part, double maxHp, bool missing)
     {
@@ -147,14 +220,62 @@ internal sealed class BattleEncounter
         return limb;
     }
 
-    public int WeightBonus(BattlePart part) => weightBonuses[(int)part];
+    public BattleStatus GetBrokenLimbStatus(BattlePart part) => battleStatuses?.GetValueOrDefault(part switch
+    {
+        BattlePart.Arm => BrokenArmStatusId,
+        BattlePart.Body => BrokenBodyStatusId,
+        BattlePart.Head => BrokenHeadStatusId,
+        _ => 0,
+    });
+
+    public int BrokenLimbCount(BattlePart part) => limbs.Count(limb => limb.Part == part && !limb.Alive && limb.MaxHp > 0);
+
+    public double BrokenLimbPenaltyPerStack(BattlePart part)
+    {
+        int total = limbs.Count(limb => limb.Part == part && limb.MaxHp > 0);
+        if (total == 0)
+            return 0;
+
+        double minimum = part switch
+        {
+            BattlePart.Arm => MinimumDamageWithBrokenArmsPercent,
+            BattlePart.Body => MinimumResistanceWithBrokenBodiesPercent,
+            BattlePart.Head => MinimumSpeedWithBrokenHeadsPercent,
+            _ => 100,
+        };
+        return (100 - minimum) / total;
+    }
+
+    private double BrokenLimbPenalty(BattlePart part) => BrokenLimbCount(part) * BrokenLimbPenaltyPerStack(part);
+
+    public int AttackWeight(BattlePart part, int baseWeight)
+    {
+        int reduction = part == BattlePart.Head ? EnemyEffectValue(EnemyEffect.HeadWeightReduction) : 0;
+        return Math.Max(reduction > 0 ? 1 : 0, baseWeight + weightBonuses[(int)part] - reduction);
+    }
+
+    public double EnemyAttackDamage(double baseDamage, bool isBasicAttack = true)
+    {
+        double damage = baseDamage * (1 + LivingArmDamageBonus / 100);
+        return isBasicAttack
+            ? damage * Math.Max(MinimumDamageWithBrokenArmsPercent, 100 - BrokenLimbPenalty(BattlePart.Arm)) / 100
+            : damage;
+    }
+
+    public bool CanInterrupt(BattlePart part)
+    {
+        var breakPart = NextExtraAction?.Definition.Break?.Trim().ToLowerInvariant();
+        return (part, breakPart) is (BattlePart.Head, "head") or (BattlePart.Body, "body") or (BattlePart.Arm, "arm");
+    }
 
     public AttackResult Attack(Limb target)
     {
+        if (CanInterrupt(target.Part))
+            NextExtraAction = null;
         int previousBleed = target.BleedStacks;
         double mainDamage = MainDamage(target);
         double taken = ApplyPlayerDamage(target, mainDamage);
-        if (EnemyDefeated)
+        if (EnemyDefeated || PlayerDefeated)
             return new AttackResult(taken, 0, 0);
         if (target.Part != BattlePart.Head)
             weightBonuses[(int)BattlePart.Head] += Value(Effect.HeadWeightOnNonHeadHit);
@@ -163,7 +284,7 @@ internal sealed class BattleEncounter
         DealExtraDamage(BattlePart.Head, target,
             PlayerIntelligence * (Value(Effect.ExtraHeadDamageFromIntelligence) / 100.0));
         DealExtraDamage(BattlePart.Body, target, (double)previousBleed * Value(Effect.ExtraBodyDamagePerBleedStack));
-        if (EnemyDefeated)
+        if (EnemyDefeated || PlayerDefeated)
             return new AttackResult(taken, 0, 0);
 
         if (target.Part == BattlePart.Arm && Value(Effect.OtherArmsDamagePercent) > 0)
@@ -173,12 +294,12 @@ internal sealed class BattleEncounter
                 ApplyPlayerDamage(arm, splash);
         }
 
-        if (stagger != null)
+        if (StaggerStatus != null)
         {
             int stacks = Value(Effect.StaggerOnHit);
             if (target.Part != BattlePart.Head)
                 stacks += Value(Effect.StaggerOnNonHeadHit);
-            StaggerStacks = AddStacks(StaggerStacks, stacks, stagger.MaxStacks);
+            StaggerStacks = AddStacks(StaggerStacks, stacks, StaggerStatus.MaxStacks);
         }
         if (target.Alive)
             ApplyBleed(target);
@@ -190,6 +311,18 @@ internal sealed class BattleEncounter
 
     public void PlayerTurnStarted()
     {
+        foreach (var (status, stacks) in playerStatuses.ToArray())
+        {
+            DamagePlayer((double)stacks * status.TickDamagePerStack);
+            int remaining = Math.Max(0, stacks - status.DecayPerTick);
+            if (remaining == 0)
+                playerStatuses.Remove(status);
+            else
+                playerStatuses[status] = remaining;
+            if (PlayerDefeated)
+                return;
+        }
+
         if (Value(Effect.TurnStartArmorIfBleeding) > 0 && limbs.Any(limb => limb.Alive && limb.BleedStacks > 0))
             GainArmor(Value(Effect.TurnStartArmorIfBleeding));
     }
@@ -197,20 +330,100 @@ internal sealed class BattleEncounter
     public bool EnemyTurnStarted()
     {
         bool processed = false;
-        if (bleed == null)
+        if (BleedStatus == null)
             return processed;
         foreach (var limb in limbs.Where(limb => limb.Alive && limb.BleedStacks > 0))
         {
-            double taken = limb.TakeDamage((double)limb.BleedStacks * bleed.TickDamagePerStack);
+            double taken = DamageEnemyLimb(limb, (double)limb.BleedStacks * BleedStatus.TickDamagePerStack);
             if (taken > 0)
                 PlayerSpeedBonus += Value(Effect.SpeedOnBleedDamage);
             if (limb.Alive)
-                limb.BleedStacks = Math.Max(0, limb.BleedStacks - bleed.DecayPerTick);
+                limb.BleedStacks = Math.Max(0, limb.BleedStacks - BleedStatus.DecayPerTick);
             processed = true;
-            if (EnemyDefeated)
+            if (EnemyDefeated || PlayerDefeated)
                 break;
         }
         return processed;
+    }
+
+    public EnemyTurnActions StartEnemyActions()
+    {
+        var attack = NextEnemyAttack?.Definition;
+        NextEnemyAttack = null;
+        if (NextExtraAction is not { } preview)
+            return new EnemyTurnActions(attack, null);
+
+        if (preview.TurnsRemaining > 1)
+        {
+            NextExtraAction = preview with { TurnsRemaining = preview.TurnsRemaining - 1 };
+            return new EnemyTurnActions(attack, null);
+        }
+
+        NextExtraAction = null;
+        return new EnemyTurnActions(attack, preview.Definition);
+    }
+
+    public void FinishEnemyTurn()
+    {
+        if (basicAttack != null)
+            NextEnemyAttack = new EnemyActionPreview(basicAttack, 1);
+        if (NextExtraAction == null && extraActions.Length > 0)
+        {
+            var next = extraActions[Random.Shared.Next(extraActions.Length)];
+            NextExtraAction = new EnemyActionPreview(next, next.Time);
+        }
+    }
+
+    public void ResolveEnemyActions(EnemyTurnActions actions)
+    {
+        ResolveEnemyAction(actions.BasicAttack);
+        if (!PlayerDefeated)
+            ResolveEnemyAction(actions.ExtraAction);
+    }
+
+    public double? ResolveEnemyAttribute(string expression)
+    {
+        string[] terms = expression.Split(['x', 'X', '×', '*'], StringSplitOptions.TrimEntries);
+        double? stat = terms[0] switch { "强健" => enemyStrength, "速度" => EnemySpeed, _ => null };
+        if (terms.Length == 1)
+            return stat;
+        if (terms.Length == 2 && double.TryParse(terms[1], NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out double multiplier)
+            && double.IsFinite(multiplier) && double.IsFinite((stat ?? 0) * multiplier))
+            return stat * multiplier;
+        return null;
+    }
+
+    private void ResolveEnemyAction(EnemyAction action)
+    {
+        if (action == null)
+            return;
+
+        bool isBasicAttack = action.ID < 100;
+        if (isBasicAttack || action.ID is 101 or 102)
+        {
+            double damage = BattleDescription.FirstValue(action.Des, ResolveEnemyAttribute) ?? 0;
+            DamagePlayer(EnemyAttackDamage(damage, isBasicAttack));
+        }
+        else if (action.ID == 103)
+            enemySpeedBonus += 4;
+        else if (action.ID == 104)
+        {
+            double healing = BattleDescription.FirstValue(action.Des, ResolveEnemyAttribute) ?? 0;
+            foreach (var limb in limbs)
+                limb.RestoreHealth(healing);
+        }
+        else if (action.ID == 105)
+        {
+            var injured = limbs.Where(limb => limb.Hp < limb.MaxHp).ToArray();
+            if (injured.Length > 0)
+            {
+                var limb = injured[Random.Shared.Next(injured.Length)];
+                limb.RestoreHealth(limb.MaxHp);
+            }
+        }
+
+        if (!PlayerDefeated && action.StatusNum > 0 && battleStatuses?.GetValueOrDefault(action.StatusID) is { } status)
+            playerStatuses[status] = AddStacks(playerStatuses.GetValueOrDefault(status), action.StatusNum, status.MaxStacks);
     }
 
     private void AddEffect(int id, int amount)
@@ -223,6 +436,8 @@ internal sealed class BattleEncounter
     }
 
     private int Value(Effect effect) => effects.GetValueOrDefault(effect);
+
+    private int EnemyEffectValue(EnemyEffect effect) => enemyEffects.GetValueOrDefault(effect).Value;
 
     public Equip GetEquipment(EquipmentSlot slot)
     {
@@ -238,7 +453,7 @@ internal sealed class BattleEncounter
     {
         double percent = target.Part switch
         {
-            BattlePart.Head => Value(Effect.HeadDamagePercent) + (double)StaggerStacks * (stagger?.DamageTakenPctPerStack ?? 0),
+            BattlePart.Head => Value(Effect.HeadDamagePercent) + (double)StaggerStacks * (StaggerStatus?.DamageTakenPctPerStack ?? 0),
             BattlePart.Body => Value(Effect.BodyDamagePercent) +
                 (target.Hp < target.MaxHp / 2 ? Value(Effect.LowHealthBodyDamagePercent) : 0),
             _ => 0,
@@ -249,7 +464,7 @@ internal sealed class BattleEncounter
 
     private void DealExtraDamage(BattlePart part, Limb hit, double damage)
     {
-        if (damage <= 0 || EnemyDefeated)
+        if (damage <= 0 || EnemyDefeated || PlayerDefeated)
             return;
         if (hit.Part == part && hit.Alive)
         {
@@ -263,18 +478,48 @@ internal sealed class BattleEncounter
 
     private double ApplyPlayerDamage(Limb limb, double damage)
     {
-        double taken = limb.TakeDamage(damage);
+        double multiplier = 1 + BrokenLimbPenalty(BattlePart.Body) / 100;
+        double taken = DamageEnemyLimb(limb, damage * multiplier);
         if (taken > 0 && limb.Part == BattlePart.Head && limb.Alive)
-            limb.TakeDamage(Value(Effect.ExtraDamageOnHeadDamage));
+            DamageEnemyLimb(limb, Value(Effect.ExtraDamageOnHeadDamage) * multiplier);
         return taken;
+    }
+
+    private double DamageEnemyLimb(Limb limb, double damage)
+    {
+        double taken = limb.TakeDamage(damage);
+        if (taken > RetaliationThreshold)
+            DamagePlayer(EnemyEffectValue(EnemyEffect.Retaliation));
+        return taken;
+    }
+
+    public void DamagePlayer(double damage)
+    {
+        if (player == null || damage <= 0)
+            return;
+
+        double armorBefore = Math.Max(0, PlayerArmor);
+        double armorDamage = Math.Round(Math.Min(armorBefore, damage), 1);
+        if (armorDamage > 0)
+        {
+            if (debugLoadout != null)
+                debugArmor = Math.Max(0, debugArmor - armorDamage);
+            else
+                player.AddItem(10010, -armorDamage);
+        }
+
+        double absorbed = Math.Max(0, armorBefore - Math.Max(0, PlayerArmor));
+        double healthDamage = Math.Round(damage - absorbed, 1);
+        if (healthDamage > 0)
+            player.AddItem(10001, -healthDamage);
     }
 
     private void ApplyBleed(Limb target)
     {
-        if (bleed == null)
+        if (BleedStatus == null)
             return;
         int stacks = Value(Effect.BleedOnHit) + Value(target.Part == BattlePart.Body ? Effect.BleedOnBodyHit : Effect.BleedOnNonBodyHit);
-        int next = AddStacks(target.BleedStacks, stacks, bleed.MaxStacks);
+        int next = AddStacks(target.BleedStacks, stacks, BleedStatus.MaxStacks);
         if (next > target.BleedStacks)
         {
             target.BleedStacks = next;

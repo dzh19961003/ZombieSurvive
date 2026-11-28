@@ -13,7 +13,6 @@ public partial class UIManager : Node
     // key = 面板场景的路径，value = 面板节点本身
     private Dictionary<string, Control> _panels = new();
 
-    public Item item;
     private BattleScreen activeBattle;
     private const int DebugTalentCount = 2;
 
@@ -21,16 +20,31 @@ public partial class UIManager : Node
     {
         if (!PlayerManager.TryGetEquipment(itemId, out var equipment)) return;
 
-        string path = (EquipmentSlot)equipment.Type switch
-        {
-            EquipmentSlot.Weapon => "res://UI/DetailsTag/DetailsWeapon.tscn",
-            EquipmentSlot.Accessory => "res://UI/DetailsTag/DetailsJewelry.tscn",
-            _ => "res://UI/DetailsTag/DetailsArmer.tscn"
-        };
+        string path = GetEquipmentDetailsPath((EquipmentSlot)equipment.Type);
         if (ShowUI(path) is not EquipmentDetails details) return;
         details.InitializeEquipment(itemId, unequip, anchor as Item);
         SetSpwanPosition(anchor, details);
     }
+
+    internal static string GetItemDetailsPath(int itemId)
+    {
+        if (!ConfigManager.Instance.itemDic.TryGetValue(itemId, out var item)) return null;
+        return item.Type switch
+        {
+            1 => "res://UI/DetailsTag/DetailsFood.tscn",
+            2 => "res://UI/DetailsTag/DetailsMedic.tscn",
+            3 when PlayerManager.TryGetEquipment(itemId, out var equipment) => GetEquipmentDetailsPath((EquipmentSlot)equipment.Type),
+            4 or 5 => "res://UI/DetailsTag/DetailsMaterial.tscn",
+            _ => null,
+        };
+    }
+
+    private static string GetEquipmentDetailsPath(EquipmentSlot slot) => slot switch
+    {
+        EquipmentSlot.Weapon => "res://UI/DetailsTag/DetailsWeapon.tscn",
+        EquipmentSlot.Accessory => "res://UI/DetailsTag/DetailsJewelry.tscn",
+        _ => "res://UI/DetailsTag/DetailsArmer.tscn",
+    };
 
     public override void _Ready()
     {
@@ -79,7 +93,7 @@ public partial class UIManager : Node
         return true;
     }
 
-    public bool OpenBattleFromPool(int poolId, System.Action resume)
+    public bool OpenBattleFromPool(int poolId, System.Action resume, System.Action onDefeat = null)
     {
         var configs = ConfigManager.Instance;
         if (configs.enemyPoolDic.TryGetValue(poolId, out var pool) && pool.Enemy != null && pool.Weight != null)
@@ -102,7 +116,8 @@ public partial class UIManager : Node
                 {
                     ticket -= candidate.Weight;
                     if (ticket < 0)
-                        return OpenBattle(candidate.Enemy, GameManager.Instance.ExplorationBattle ?? new BattleSession(PlayerManager.Instance), resume);
+                        return OpenBattle(candidate.Enemy, GameManager.Instance.ExplorationBattle ?? new BattleSession(PlayerManager.Instance),
+                            resume, onDefeat: onDefeat);
                 }
             }
         }
@@ -111,7 +126,8 @@ public partial class UIManager : Node
         return false;
     }
 
-    private bool OpenBattle(Enemy enemy, BattleSession session, System.Action resume, BattleDebugLoadout debugLoadout = null)
+    private bool OpenBattle(Enemy enemy, BattleSession session, System.Action resume, BattleDebugLoadout debugLoadout = null,
+        System.Action onDefeat = null)
     {
         if (GodotObject.IsInstanceValid(activeBattle) && !activeBattle.IsQueuedForDeletion())
             return false;
@@ -119,7 +135,7 @@ public partial class UIManager : Node
         if (scene == null)
             return false;
         var screen = scene.Instantiate<BattleScreen>();
-        screen.Initialize(enemy, session, resume, debugLoadout);
+        screen.Initialize(enemy, session, resume, debugLoadout, onDefeat);
         activeBattle = screen;
         screen.TreeExited += () =>
         {
@@ -423,9 +439,14 @@ public partial class UIManager : Node
     }
 
     //创建一个顶部横幅提示，自动淡入淡出
-    public CommonTips2 ShowCommonTips2(string tips)
+    public CommonTips2 ShowCommonTips2(string tips) => ShowCommonTips2(tips, false);
+
+    internal CommonTips2 ShowCommonTips2(string tips, bool allowClickThrough)
     {
         CommonTips2 commonTips2 = (CommonTips2)ShowUI("res://UI/CommonTips2.tscn");
+        commonTips2.MouseBehaviorRecursive = allowClickThrough
+            ? Control.MouseBehaviorRecursiveEnum.Disabled
+            : Control.MouseBehaviorRecursiveEnum.Inherited;
         commonTips2.ShowTips(tips);
         return commonTips2;
     }

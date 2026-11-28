@@ -251,7 +251,11 @@ public partial class ExploreStrategyUI : Control
 
     private bool TriggerBattle(System.Action resume)
     {
-        if (!UIManager.Instance.OpenBattleFromPool(currentRoom.EnemyPool, resume))
+        if (!UIManager.Instance.OpenBattleFromPool(currentRoom.EnemyPool, resume, () =>
+        {
+            Show();
+            RefreshAll();
+        }))
             return false;
         Hide();
         return true;

@@ -472,7 +472,7 @@ public partial class ExploreChooseUI : Control
         if (ConfigManager.Instance.exploreEventDic.TryGetValue(eventId, out var nextEvent) && nextEvent.EventType == 202)
         {
             int pool = nextEvent.EnemyPool > 0 ? nextEvent.EnemyPool : currentRoom.EnemyPool;
-            if (UIManager.Instance.OpenBattleFromPool(pool, () => ResumeEvent(eventId)))
+            if (UIManager.Instance.OpenBattleFromPool(pool, () => ResumeEvent(eventId), BackToStrategy))
             {
                 Hide();
                 return;

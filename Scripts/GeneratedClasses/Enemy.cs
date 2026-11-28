@@ -33,6 +33,9 @@ namespace MyProject
         /// <summary>原始字段: battleEffectID(int)</summary>
         public List<int> BattleEffectID { get; set; }
 
+        /// <summary>原始字段: battleEffectNum(int)</summary>
+        public List<int> BattleEffectNum { get; set; }
+
         /// <summary>原始字段: headHP(double)</summary>
         public List<double> HeadHP { get; set; }
 
@@ -41,5 +44,17 @@ namespace MyProject
 
         /// <summary>原始字段: armHP(double)</summary>
         public List<double> ArmHP { get; set; }
+
+        /// <summary>原始字段: strong(double)</summary>
+        public double Strong { get; set; }
+
+        /// <summary>原始字段: speed(double)</summary>
+        public double Speed { get; set; }
+
+        /// <summary>原始字段: enemyAttack(int)</summary>
+        public int EnemyAttack { get; set; }
+
+        /// <summary>原始字段: enemyAction(int)</summary>
+        public List<int> EnemyAction { get; set; }
     }
 }

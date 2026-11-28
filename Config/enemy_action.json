@@ -1,0 +1,92 @@
+[
+  {
+    "ID(int)": 1,
+    "name(string)": "抓挠",
+    "icon(string)": null,
+    "des(string)": "造成{value=强健}点伤害",
+    "statusID(int)": null,
+    "statusNum(int)": null,
+    "time(int)": 1,
+    "break(string)": null
+  },
+  {
+    "ID(int)": 2,
+    "name(string)": "撕咬",
+    "icon(string)": null,
+    "des(string)": "造成{value=强健}点伤害，造成2层流血",
+    "statusID(int)": 101,
+    "statusNum(int)": 2,
+    "time(int)": 1,
+    "break(string)": null
+  },
+  {
+    "ID(int)": 3,
+    "name(string)": "抽打",
+    "icon(string)": null,
+    "des(string)": "造成{value=速度}点伤害",
+    "statusID(int)": null,
+    "statusNum(int)": null,
+    "time(int)": 1,
+    "break(string)": null
+  },
+  {
+    "ID(int)": 101,
+    "name(string)": "蓄力",
+    "icon(string)": null,
+    "des(string)": "造成{value=强健x2}点伤害，攻击手臂可打断",
+    "statusID(int)": null,
+    "statusNum(int)": null,
+    "time(int)": 2,
+    "break(string)": "arm"
+  },
+  {
+    "ID(int)": 102,
+    "name(string)": "肿胀",
+    "icon(string)": null,
+    "des(string)": "造成{value=强健x4}点伤害，攻击身体可以打断",
+    "statusID(int)": null,
+    "statusNum(int)": null,
+    "time(int)": 2,
+    "break(string)": "body"
+  },
+  {
+    "ID(int)": 103,
+    "name(string)": "适应",
+    "icon(string)": null,
+    "des(string)": "本场战斗速度+4，攻击身体可打断",
+    "statusID(int)": null,
+    "statusNum(int)": null,
+    "time(int)": 2,
+    "break(string)": "body"
+  },
+  {
+    "ID(int)": 104,
+    "name(string)": "再生",
+    "icon(string)": null,
+    "des(string)": "所有肢体恢复{value=强健x3}点生命值，攻击头部可打断",
+    "statusID(int)": null,
+    "statusNum(int)": null,
+    "time(int)": 4,
+    "break(string)": "head"
+  },
+  {
+    "ID(int)": 105,
+    "name(string)": "断肢再生",
+    "icon(string)": null,
+    "des(string)": "恢复随机一个肢体到满血",
+    "statusID(int)": null,
+    "statusNum(int)": null,
+    "time(int)": 3,
+    "break(string)": null
+  },
+  {
+    "ID(int)": 106,
+    "name(string)": "咆哮",
+    "icon(string)": null,
+    "des(string)": "对玩家施加1层耳鸣，攻击头部可打断",
+    "statusID(int)": 106,
+    "statusNum(int)": 1,
+    "time(int)": 2,
+    "break(string)": "head"
+  }
+]
