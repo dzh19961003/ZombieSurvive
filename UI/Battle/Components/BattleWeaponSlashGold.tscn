@@ -1,0 +1,65 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_weapon_slash_gold.png" id="slash_texture"]
+
+[sub_resource type="Animation" id="Animation_reset"]
+resource_name = "RESET"
+length = 0.001
+tracks/0/type = "value"
+tracks/0/path = NodePath("Streak:region_rect")
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Rect2(0, 0, 18, 64)]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Streak:modulate")
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 0.55)]
+}
+
+[sub_resource type="Animation" id="Animation_slash"]
+resource_name = "slash"
+length = 0.25
+tracks/0/type = "value"
+tracks/0/path = NodePath("Streak:region_rect")
+tracks/0/interp = 1
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.075, 0.25),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Rect2(0, 0, 18, 64), Rect2(0, 0, 384, 64), Rect2(0, 0, 384, 64)]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Streak:modulate")
+tracks/1/interp = 1
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.04, 0.10, 0.25),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0.55), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_slash"]
+_data = {&"RESET": SubResource("Animation_reset"), &"slash": SubResource("Animation_slash")}
+
+[node name="BattleWeaponSlashGold" type="Node2D"]
+texture_filter = 2
+
+[node name="Streak" type="Sprite2D" parent="."]
+modulate = Color(1, 1, 1, 0.55)
+position = Vector2(-172.8, -28.8)
+scale = Vector2(0.9, 0.9)
+texture = ExtResource("slash_texture")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 18, 64)
+region_filter_clip_enabled = true
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {&"": SubResource("AnimationLibrary_slash")}
+autoplay = "slash"

@@ -660,7 +660,7 @@ public partial class BattleScreen : Control
         var livingBeforeAttack = limbs.Where(card => card.Target.Alive).ToArray();
         var result = encounter.Attack(limb.Target);
         GD.Print($"攻击：玩家/{mode}/{limb.DisplayName}，主伤扣血 {result.MainDamageTaken:0.#}");
-        PlayHitFlash(limb.Card, HitFlashTint, 0.9f, AttackHitFlashDuration);
+        PlayHitFlash(limb.Card, HitFlashTint, 1.8f, AttackHitFlashDuration);
 
         var brokenLimbs = livingBeforeAttack.Where(card => !card.Target.Alive).ToArray();
         foreach (var broken in brokenLimbs)
