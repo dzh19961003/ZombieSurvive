@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://UI/Battle/Components/AttackButtons/RandomAvailable.tscn" id="attack"]
 [ext_resource type="Texture2D" uid="uid://q2xr74a8wr0" path="res://Assets/Images/UI/Battle/bag.png" id="bag"]
 [ext_resource type="Script" uid="uid://c8r70f0vag5bs" path="res://Scripts/UI/Battle/BattleScreen.cs" id="battle_script"]
+[ext_resource type="Script" path="res://Scripts/UI/Battle/BattleDamageBar.cs" id="damage_bar"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_main_part_body_icon.tres" id="body"]
 [ext_resource type="Texture2D" uid="uid://dinq6omf1s78b" path="res://Assets/Images/UI/Battle/battle_detail_backdrop.svg" id="detail_backdrop"]
 [ext_resource type="Texture2D" uid="uid://dnsrokbej6snc" path="res://Assets/Images/UI/Battle/enemy.png" id="enemy_marker"]
@@ -544,6 +545,7 @@ mouse_filter = 2
 theme_type_variation = &"BattleHealth"
 value = 100.0
 show_percentage = false
+script = ExtResource("damage_bar")
 
 [node name="Value" type="Label" parent="PlayerHUD/HealthFrame" unique_id=901448092]
 layout_mode = 0
@@ -579,6 +581,7 @@ mouse_filter = 2
 theme_type_variation = &"BattleArmor"
 value = 100.0
 show_percentage = false
+script = ExtResource("damage_bar")
 
 [node name="Value" type="Label" parent="PlayerHUD/ArmorFrame" unique_id=1135058644]
 layout_mode = 0

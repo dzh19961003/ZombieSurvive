@@ -19,7 +19,7 @@ internal sealed class BattleEncounter
     private const double MinimumSpeedWithBrokenHeadsPercent = 20;
     internal const double RetaliationThreshold = 20;
     internal readonly record struct EnemyActionPreview(EnemyAction Definition, int TurnsRemaining);
-    internal readonly record struct EnemyTurnActions(EnemyAction BasicAttack, EnemyAction ExtraAction);
+    internal enum EnemyActionSlot { BasicAttack, ExtraAction }
 
     internal enum EnemyEffect { HeadWeightReduction = 501, DamagePerLivingArm = 502, Retaliation = 503 }
 
@@ -309,58 +309,81 @@ internal sealed class BattleEncounter
             : new AttackResult(taken, 0, 0);
     }
 
-    public void PlayerTurnStarted()
+    public double ResolvePlayerStatus(BattleStatus status)
     {
-        foreach (var (status, stacks) in playerStatuses.ToArray())
-        {
-            DamagePlayer((double)stacks * status.TickDamagePerStack);
-            int remaining = Math.Max(0, stacks - status.DecayPerTick);
-            if (remaining == 0)
-                playerStatuses.Remove(status);
-            else
-                playerStatuses[status] = remaining;
-            if (PlayerDefeated)
-                return;
-        }
+        if (!playerStatuses.TryGetValue(status, out int stacks) ||
+            (status.TickDamagePerStack <= 0 && status.DecayPerTick <= 0))
+            return 0;
 
+        double damage = (double)stacks * status.TickDamagePerStack;
+        DamagePlayer(damage);
+        int remaining = Math.Max(0, stacks - status.DecayPerTick);
+        if (remaining == 0)
+            playerStatuses.Remove(status);
+        else
+            playerStatuses[status] = remaining;
+        return damage;
+    }
+
+    public void ApplyPlayerTurnStartEffects()
+    {
         if (Value(Effect.TurnStartArmorIfBleeding) > 0 && limbs.Any(limb => limb.Alive && limb.BleedStacks > 0))
             GainArmor(Value(Effect.TurnStartArmorIfBleeding));
     }
 
-    public bool EnemyTurnStarted()
+    public IEnumerable<Limb> ResolveEnemyStatus(BattleStatus status)
     {
-        bool processed = false;
-        if (BleedStatus == null)
-            return processed;
+        if (status == null || status != BleedStatus)
+            yield break;
         foreach (var limb in limbs.Where(limb => limb.Alive && limb.BleedStacks > 0))
         {
-            double taken = DamageEnemyLimb(limb, (double)limb.BleedStacks * BleedStatus.TickDamagePerStack);
+            double taken = DamageEnemyLimb(limb, (double)limb.BleedStacks * status.TickDamagePerStack);
             if (taken > 0)
                 PlayerSpeedBonus += Value(Effect.SpeedOnBleedDamage);
             if (limb.Alive)
-                limb.BleedStacks = Math.Max(0, limb.BleedStacks - BleedStatus.DecayPerTick);
-            processed = true;
+                limb.BleedStacks = Math.Max(0, limb.BleedStacks - status.DecayPerTick);
+            if (taken > 0)
+                yield return limb;
             if (EnemyDefeated || PlayerDefeated)
                 break;
         }
-        return processed;
     }
 
-    public EnemyTurnActions StartEnemyActions()
+    public IEnumerable<EnemyActionSlot> ResolveEnemyActionSteps(IReadOnlyList<EnemyActionSlot> displayOrder)
     {
-        var attack = NextEnemyAttack?.Definition;
-        NextEnemyAttack = null;
-        if (NextExtraAction is not { } preview)
-            return new EnemyTurnActions(attack, null);
+        // 本回合到期的行动先标为 0，其余倒计时等到期行动结算完再扣减。
+        foreach (var slot in displayOrder)
+            if (GetEnemyAction(slot) is { TurnsRemaining: 1 } due)
+                SetEnemyAction(slot, due with { TurnsRemaining = 0 });
 
-        if (preview.TurnsRemaining > 1)
+        foreach (var slot in displayOrder.OrderBy(slot => GetEnemyAction(slot)?.TurnsRemaining != 0))
         {
-            NextExtraAction = preview with { TurnsRemaining = preview.TurnsRemaining - 1 };
-            return new EnemyTurnActions(attack, null);
-        }
+            if (GetEnemyAction(slot) is not { } preview)
+                continue;
 
-        NextExtraAction = null;
-        return new EnemyTurnActions(attack, preview.Definition);
+            if (preview.TurnsRemaining == 0)
+            {
+                ResolveEnemyAction(preview.Definition);
+                yield return slot;
+                SetEnemyAction(slot, null);
+            }
+            else
+            {
+                SetEnemyAction(slot, preview with { TurnsRemaining = preview.TurnsRemaining - 1 });
+                yield return slot;
+            }
+        }
+    }
+
+    private EnemyActionPreview? GetEnemyAction(EnemyActionSlot slot) =>
+        slot == EnemyActionSlot.BasicAttack ? NextEnemyAttack : NextExtraAction;
+
+    private void SetEnemyAction(EnemyActionSlot slot, EnemyActionPreview? preview)
+    {
+        if (slot == EnemyActionSlot.BasicAttack)
+            NextEnemyAttack = preview;
+        else
+            NextExtraAction = preview;
     }
 
     public void FinishEnemyTurn()
@@ -372,13 +395,6 @@ internal sealed class BattleEncounter
             var next = extraActions[Random.Shared.Next(extraActions.Length)];
             NextExtraAction = new EnemyActionPreview(next, next.Time);
         }
-    }
-
-    public void ResolveEnemyActions(EnemyTurnActions actions)
-    {
-        ResolveEnemyAction(actions.BasicAttack);
-        if (!PlayerDefeated)
-            ResolveEnemyAction(actions.ExtraAction);
     }
 
     public double? ResolveEnemyAttribute(string expression)

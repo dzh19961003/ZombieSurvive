@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_main_part_head_icon.tres" id="symbol"]
 [ext_resource type="PackedScene" path="res://UI/Battle/Components/BattleBleedBadge.tscn" id="bleed"]
 [ext_resource type="PackedScene" path="res://UI/Battle/Components/BattleStackBadge.tscn" id="broken_limb"]
+[ext_resource type="Script" path="res://Scripts/UI/Battle/BattleDamageBar.cs" id="damage_bar"]
 
 [node name="BattleLimbCard" type="Button"]
 custom_minimum_size = Vector2(152, 168)
@@ -81,6 +82,7 @@ theme_type_variation = &"BattleHealth"
 max_value = 30.0
 value = 30.0
 show_percentage = false
+script = ExtResource("damage_bar")
 
 [node name="Value" type="Label" parent="Content/Column/Health"]
 layout_mode = 1

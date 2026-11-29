@@ -176,7 +176,23 @@ public partial class BattleStatusDisplay : Control
         CallDeferred(nameof(PositionDetails));
     }
 
-    internal void RefreshEnemyActions(BattleEncounter encounter)
+    internal IEnumerable<BattleStatus> PlayerStatusOrder() =>
+        playerStatusButtons.Where(entry => entry.Value.Visible)
+            .OrderBy(entry => entry.Value.GetIndex()).Select(entry => entry.Key);
+
+    internal IEnumerable<BattleStatus> EnemyStatusOrder(BattleEncounter encounter)
+    {
+        foreach (var badge in enemyRow.GetChildren())
+            if (badge == bleed && encounter.BleedStatus != null && encounter.TotalBleedStacks > 0)
+                yield return encounter.BleedStatus;
+    }
+
+    internal BattleEncounter.EnemyActionSlot[] EnemyActionOrder() =>
+        enemyAttack.GetIndex() < enemyExtraAction.GetIndex()
+            ? [BattleEncounter.EnemyActionSlot.BasicAttack, BattleEncounter.EnemyActionSlot.ExtraAction]
+            : [BattleEncounter.EnemyActionSlot.ExtraAction, BattleEncounter.EnemyActionSlot.BasicAttack];
+
+    private void RefreshEnemyActions(BattleEncounter encounter)
     {
         SetAction(enemyAttack, encounter.NextEnemyAttack, encounter);
         SetAction(enemyExtraAction, encounter.NextExtraAction, encounter);

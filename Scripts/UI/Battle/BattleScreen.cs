@@ -10,6 +10,12 @@ public partial class BattleScreen : Control
     private const string ArtPath = "res://Assets/Images/UI/Battle/";
     private const string DebugLoadoutPanelPath = "res://UI/Battle/Components/BattleDebugLoadoutPanel.tscn";
     private const int DebugMedicineItemId = 2;
+    private const double StepDelay = 1.0;
+    private const double HitFlashDuration = 0.26;
+    private const double HitFlashHold = 0.04;
+    private const double AttackHitFlashDuration = 0.25;
+    private const double LimbShakeDuration = 0.5;
+    private const double LimbBreakDuration = 0.75;
     private static readonly Vector2 DesignSize = new(1080, 1920);
     private static readonly BattlePart[] Parts = Enum.GetValues<BattlePart>();
     private static readonly string[] PartNames = { "头部", "身体", "手臂" };
@@ -17,11 +23,13 @@ public partial class BattleScreen : Control
     private static readonly Color Gold = new("#ffd377");
     private static readonly Color Red = new("#ff6664");
     private static readonly Color Pale = new("#dce5ed");
+    private static readonly Color HitFlashTint = new("#fff1ce");
+    private static readonly Color BleedFlashTint = new("#ce3446");
 
-    private enum Phase { Advancing, Player, Targeting, Enemy, Closed }
+    private enum Phase { Advancing, Player, Targeting, Resolving, Closed }
 
     private sealed record LimbCard(BattleEncounter.Limb Target, string DisplayName, Button Card,
-        BaseButton Bleed, BaseButton BrokenLimb);
+        BattleDamageBar Health, BaseButton Bleed, BaseButton BrokenLimb);
     private readonly List<LimbCard> limbs = new();
     private readonly Label[] chanceLabels = new Label[3];
     private readonly Label[] chargeLabels = new Label[3];
@@ -43,6 +51,12 @@ public partial class BattleScreen : Control
     private Control track;
     private Control playerMarker;
     private Control enemyMarker;
+    private Control playerHealthIcon;
+    private Control playerArmorIcon;
+    private BattleDamageBar playerHealthBar;
+    private BattleDamageBar playerArmorBar;
+    private Node2D hitFlashLayer;
+    private Texture2D hitFlashTexture;
     private Button randomButton;
     private Button precisionButton;
     private Button speedTwo;
@@ -53,14 +67,16 @@ public partial class BattleScreen : Control
     private BagUI bag;
     private int temporaryMedicineId;
     private bool usedItemThisTurn;
+    private bool deferAttackVitals;
     private Tween targetingTween;
+    private Tween resolutionEffectsTween;
     private Phase phase;
     private int speed = 1;
     private bool details;
     private double playerProgress;
     private double enemyProgress;
-    private double enemyDelay;
-    private BattleEncounter.EnemyTurnActions enemyTurnActions;
+    private double stepDelay;
+    private IEnumerator<double> resolutionSteps;
 
     private bool OverlayOpen => bag != null || debugLoadoutPanel?.Visible == true;
 
@@ -104,6 +120,10 @@ public partial class BattleScreen : Control
         track = stage.GetNode<Control>("Timeline");
         playerMarker = stage.GetNode<Control>("PlayerMarker");
         enemyMarker = stage.GetNode<Control>("EnemyMarker");
+        playerHealthIcon = stage.GetNode<Control>("PlayerHUD/HealthIcon");
+        playerArmorIcon = stage.GetNode<Control>("PlayerHUD/ArmorIcon");
+        playerHealthBar = stage.GetNode<BattleDamageBar>("PlayerHUD/HealthFrame/HealthBar");
+        playerArmorBar = stage.GetNode<BattleDamageBar>("PlayerHUD/ArmorFrame/ArmorBar");
         partContainer = stage.GetNode<Control>("EnemyParts");
         randomButton = stage.GetNode<Button>("RandomAttack");
         precisionButton = stage.GetNode<Button>("PrecisionAttack");
@@ -132,6 +152,9 @@ public partial class BattleScreen : Control
         AddLimbs(cardScene, BattlePart.Head, enemy.HeadNum, enemy.HeadHP, false);
         AddLimbs(cardScene, BattlePart.Body, enemy.BodyNum, enemy.BodyHP, false);
         AddLimbs(cardScene, BattlePart.Arm, enemy.ArmNum, enemy.ArmHP, preview);
+        hitFlashTexture = GD.Load<Texture2D>($"{ArtPath}battle_hit_flash.png");
+        hitFlashLayer = new Node2D { Name = "HitFlashes" };
+        stage.AddChild(hitFlashLayer);
         if (player != null)
             player.GetItem += RefreshPlayerData;
         RefreshPlayerData();
@@ -141,30 +164,28 @@ public partial class BattleScreen : Control
 
     public override void _Process(double delta)
     {
-        if (OverlayOpen || phase is Phase.Player or Phase.Targeting or Phase.Closed)
-            return;
-        if (EndBattleIfDefeated())
+        if (OverlayOpen || phase == Phase.Closed)
             return;
 
         double elapsed = delta * speed;
-        if (phase == Phase.Enemy)
+        playerHealthBar.AdvanceTrail(elapsed);
+        playerArmorBar.AdvanceTrail(elapsed);
+        foreach (var limb in limbs)
+            limb.Health.AdvanceTrail(elapsed);
+        if (resolutionEffectsTween != null && !resolutionEffectsTween.CustomStep(elapsed))
+            resolutionEffectsTween = null;
+
+        if (phase is Phase.Player or Phase.Targeting)
+            return;
+        if (phase == Phase.Resolving)
         {
-            enemyDelay -= elapsed;
-            if (enemyDelay <= 0)
-            {
-                encounter.ResolveEnemyActions(enemyTurnActions);
-                enemyTurnActions = default;
-                if (EndBattleIfDefeated())
-                    return;
-                encounter.FinishEnemyTurn();
-                enemyProgress = 0;
-                phase = Phase.Advancing;
-                RefreshPlayerData();
-                RefreshTurnControls();
-                UpdateMarkers();
-            }
+            stepDelay -= elapsed;
+            if (stepDelay <= 0 || Mathf.IsZeroApprox(stepDelay))
+                AdvanceResolution();
             return;
         }
+        if (EndBattleIfDefeated())
+            return;
 
         double playerSpeed = Math.Max(1, encounter.PlayerSpeed);
         double enemySpeed = Math.Max(1, encounter.EnemySpeed);
@@ -179,38 +200,86 @@ public partial class BattleScreen : Control
         if (step >= playerSeconds && playerSeconds <= enemySeconds)
         {
             playerProgress = 1;
-            phase = Phase.Player;
-            usedItemThisTurn = false;
-            session.PlayerTurnStarted(player);
-            encounter.PlayerTurnStarted();
-            if (EndBattleIfDefeated())
-                return;
-            RefreshPlayerData();
-            RefreshTurnControls();
+            BeginResolution(ResolvePlayerTurnStart());
+            return;
         }
         else if (step >= enemySeconds)
         {
             enemyProgress = 1;
-            phase = Phase.Enemy;
-            enemyDelay = 0.28;
-            bool statusesChanged = encounter.EnemyTurnStarted();
-            if (EndBattleIfDefeated())
-                return;
-
-            enemyTurnActions = encounter.StartEnemyActions();
-            if (statusesChanged)
-            {
-                RefreshPlayerData();
-                RefreshTurnControls();
-            }
-            else
-                statusDisplay.RefreshEnemyActions(encounter);
+            BeginResolution(ResolveEnemyTurn());
+            return;
         }
+        UpdateMarkers();
+    }
+
+    private IEnumerator<double> ResolvePlayerTurnStart()
+    {
+        foreach (var status in statusDisplay.PlayerStatusOrder())
+        {
+            double armorBefore = encounter.PlayerArmor;
+            double healthBefore = player?.Hp ?? 0;
+            if (encounter.ResolvePlayerStatus(status) <= 0)
+                continue;
+
+            bool hitOnlyArmor = encounter.PlayerArmor < armorBefore && player?.Hp == healthBefore;
+            PlayHitFlash(hitOnlyArmor ? playerArmorIcon : playerHealthIcon, BleedFlashTint, 1.08f);
+            yield return StepDelay;
+        }
+
+        encounter.ApplyPlayerTurnStartEffects();
+        session.PlayerTurnStarted(player);
+        usedItemThisTurn = false;
+        phase = Phase.Player;
+    }
+
+    private IEnumerator<double> ResolveEnemyTurn()
+    {
+        foreach (var status in statusDisplay.EnemyStatusOrder(encounter))
+        {
+            foreach (var target in encounter.ResolveEnemyStatus(status))
+                PlayHitFlash(limbs.Find(limb => limb.Target == target).Card, BleedFlashTint, 0.72f);
+            yield return StepDelay;
+        }
+
+        foreach (var _ in encounter.ResolveEnemyActionSteps(statusDisplay.EnemyActionOrder()))
+            yield return StepDelay;
+
+        encounter.FinishEnemyTurn();
+        enemyProgress = 0;
+        phase = Phase.Advancing;
+    }
+
+    private void BeginResolution(IEnumerator<double> steps)
+    {
+        phase = Phase.Resolving;
+        resolutionSteps = steps;
+        AdvanceResolution();
+    }
+
+    private void AdvanceResolution()
+    {
+        if (!deferAttackVitals && EndBattleIfDefeated())
+            return;
+
+        if (resolutionSteps.MoveNext())
+        {
+            // 结算后留出动画时长，再推进下一个步骤。
+            stepDelay = resolutionSteps.Current;
+        }
+        else
+        {
+            resolutionSteps.Dispose();
+            resolutionSteps = null;
+        }
+
+        RefreshPlayerData();
+        RefreshTurnControls();
         UpdateMarkers();
     }
 
     public override void _ExitTree()
     {
+        resolutionSteps?.Dispose();
         if (player != null)
             player.GetItem -= RefreshPlayerData;
     }
@@ -388,7 +457,8 @@ public partial class BattleScreen : Control
             brokenLimb.GetNode<TextureRect>("Glyph").Texture = missingIcons[partIndex];
             statusDisplay.RegisterBadge(bleed);
             statusDisplay.RegisterBadge(brokenLimb);
-            var limb = new LimbCard(target, displayName, card, bleed, brokenLimb);
+            var health = card.GetNode<BattleDamageBar>("Content/Column/Health/Bar");
+            var limb = new LimbCard(target, displayName, card, health, bleed, brokenLimb);
             limbs.Add(limb);
             card.Pressed += () => PrecisionAttack(limb);
         }
@@ -425,21 +495,21 @@ public partial class BattleScreen : Control
             weightLabels[index].Text = $"权重 {(int)weights[index]}";
             weightLabels[index].AddThemeColorOverride("font_color", weights[index] < baseWeights[index] ? Red : weights[index] > baseWeights[index] ? new Color("#9ce78e") : Pale);
         }
-        SetVital("Health", player?.Hp ?? 100, player?.MaxHp ?? 100);
-        SetVital("Armor", encounter.PlayerArmor, player?.MaxArmor ?? 100);
+        SetVital(playerHealthBar, player?.Hp ?? 100, player?.MaxHp ?? 100);
+        SetVital(playerArmorBar, encounter.PlayerArmor, player?.MaxArmor ?? 100);
         string damageText = player == null ? "—" : $"{encounter.BaseAttackDamage:0.#}";
         randomButton.GetNode<Label>("DamageValue").Text = damageText;
         precisionButton.GetNode<Label>("DamageValue").Text = damageText;
         statusDisplay.Refresh(encounter);
     }
 
-    private void SetVital(string kind, double current, double maximum)
+    private void SetVital(BattleDamageBar bar, double current, double maximum)
     {
-        string frame = $"PlayerHUD/{kind}Frame";
-        var bar = stage.GetNode<ProgressBar>($"{frame}/{kind}Bar");
-        bar.MaxValue = Math.Max(1, maximum);
-        bar.Value = current;
-        stage.GetNode<Label>($"{frame}/Value").Text = $"{current:0.#}/{maximum:0.#}";
+        if (deferAttackVitals)
+            return;
+
+        bar.SetAmount(current, maximum);
+        bar.GetParent().GetNode<Label>("Value").Text = $"{current:0.#}/{maximum:0.#}";
     }
 
     private void RefreshTurnControls()
@@ -495,10 +565,7 @@ public partial class BattleScreen : Control
         const string column = "Content/Column/";
         button.GetNode<TextureRect>($"{column}Symbol").Texture = (missing ? missingIcons : partIcons)[(int)target.Part];
         button.GetNode<Label>($"{column}PartName").Text = limb.DisplayName;
-        button.GetNode<Label>($"{column}Health/Value").Text = $"{target.Hp:0.#}/{target.MaxHp:0.#}";
-        var health = button.GetNode<ProgressBar>($"{column}Health/Bar");
-        health.MaxValue = Math.Max(1, target.MaxHp);
-        health.Value = target.Hp;
+        SetVital(limb.Health, target.Hp, target.MaxHp);
     }
 
     private bool CanTarget(LimbCard limb) => session.Charges(limb.Target.Part) > 0 &&
@@ -585,19 +652,100 @@ public partial class BattleScreen : Control
             CommitAttack("精准", limb);
     }
 
-    private void CommitAttack(string mode, LimbCard limb)
+    private void CommitAttack(string mode, LimbCard limb) => BeginResolution(ResolvePlayerAttack(mode, limb));
+
+    private IEnumerator<double> ResolvePlayerAttack(string mode, LimbCard limb)
     {
+        deferAttackVitals = true;
+        var livingBeforeAttack = limbs.Where(card => card.Target.Alive).ToArray();
         var result = encounter.Attack(limb.Target);
         GD.Print($"攻击：玩家/{mode}/{limb.DisplayName}，主伤扣血 {result.MainDamageTaken:0.#}");
-        if (EndBattleIfDefeated())
-            return;
+        PlayHitFlash(limb.Card, HitFlashTint, 0.9f, AttackHitFlashDuration);
+
+        var brokenLimbs = livingBeforeAttack.Where(card => !card.Target.Alive).ToArray();
+        foreach (var broken in brokenLimbs)
+            PlayLimbBreak(broken.Card);
+        if (!brokenLimbs.Contains(limb))
+            ShakeHitLimb(limb.Card, LimbShakeDuration);
+
+        double attackEffectsDuration = brokenLimbs.Length > 0 ? LimbBreakDuration : LimbShakeDuration;
+        yield return attackEffectsDuration;
+
+        resolutionEffectsTween?.CustomStep(attackEffectsDuration);
+        resolutionEffectsTween = null;
+        deferAttackVitals = false;
+        yield return BattleDamageBar.TrailDuration;
 
         playerProgress = Math.Clamp(result.PlayerProgress, 0, 1);
         enemyProgress = Math.Max(0, enemyProgress - result.EnemyProgressLoss);
         phase = Phase.Advancing;
-        RefreshPlayerData();
-        RefreshTurnControls();
-        UpdateMarkers();
+    }
+
+    private void PlayHitFlash(Control target, Color tint, float coverage, double duration = HitFlashDuration)
+    {
+        if (hitFlashTexture == null)
+            return;
+
+        var targetToStage = stage.GetGlobalTransformWithCanvas().AffineInverse() * target.GetGlobalTransformWithCanvas();
+        float size = Math.Min(target.Size.X, target.Size.Y) * targetToStage.X.Length() * coverage;
+        Vector2 expandedScale = Vector2.One * (size / hitFlashTexture.GetWidth());
+        var flash = new Sprite2D
+        {
+            Texture = hitFlashTexture,
+            TextureFilter = CanvasItem.TextureFilterEnum.Linear,
+            Position = targetToStage * (target.Size / 2),
+            Scale = expandedScale * 0.56f,
+            Modulate = tint,
+        };
+        hitFlashLayer.AddChild(flash);
+
+        var tween = GetResolutionEffectsTween();
+        tween.TweenProperty(flash, "scale", expandedScale, duration)
+            .SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.Out);
+        tween.TweenProperty(flash, "modulate:a", 0f, duration - HitFlashHold)
+            .SetDelay(HitFlashHold).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
+        tween.TweenCallback(Callable.From(flash.QueueFree)).SetDelay(duration);
+    }
+
+    private void PlayLimbBreak(Button card)
+    {
+        ShakeHitLimb(card, LimbBreakDuration);
+        var cover = new ColorRect
+        {
+            Name = "LimbBreakFlash",
+            Color = Colors.White,
+            MouseFilter = MouseFilterEnum.Ignore,
+        };
+        card.AddChild(cover);
+        cover.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+
+        var tween = GetResolutionEffectsTween();
+        tween.TweenProperty(cover, "modulate:a", 0f, LimbBreakDuration).SetTrans(Tween.TransitionType.Linear);
+        tween.TweenCallback(Callable.From(cover.QueueFree)).SetDelay(LimbBreakDuration);
+    }
+
+    private void ShakeHitLimb(Button card, double duration)
+    {
+        float amplitude = 12f * (float)card.GetMeta("fit");
+        float oscillations = 12f * (float)duration;
+        Vector2 rest = card.Position;
+        card.Position = rest + new Vector2(amplitude, 0);
+        GetResolutionEffectsTween().TweenMethod(Callable.From<float>(progress =>
+        {
+            float offset = amplitude * (1 - progress) * Mathf.Cos(progress * Mathf.Tau * oscillations);
+            card.Position = rest + new Vector2(offset, 0);
+        }), 0f, 1f, duration);
+    }
+
+    private Tween GetResolutionEffectsTween()
+    {
+        if (resolutionEffectsTween == null)
+        {
+            resolutionEffectsTween = CreateTween().SetParallel();
+            // 由结算时钟推进，动画和停顿使用同一倍速。
+            resolutionEffectsTween.Pause();
+        }
+        return resolutionEffectsTween;
     }
 
     private void UpdateMarkers()
