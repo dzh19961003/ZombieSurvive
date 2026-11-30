@@ -1,3 +1,4 @@
+using MyProject;
 using System;
 using System.Globalization;
 using System.Text.RegularExpressions;
@@ -5,6 +6,12 @@ using System.Text.RegularExpressions;
 internal static class BattleDescription
 {
     private static readonly Regex Placeholder = new(@"\{(?:value=)?([^{}=]+)\}");
+
+    internal static string StatusName(BattleStatus status)
+    {
+        string name = status?.Description?.Split('：', 2)[0];
+        return string.IsNullOrWhiteSpace(name) ? "战斗状态" : name;
+    }
 
     public static string Format(string text, Func<string, double?> resolve)
     {

@@ -1,12 +1,11 @@
 using Godot;
 using MyProject;
-using System.Collections.Generic;
 using System.Linq;
 
 public partial class Warehouse2UI : Control
 {
     [Export] public Button closeBtn;
-    [Export] public GridContainer warehouseList;   // 上方仓库格子（和项目原仓库同一套 item.tscn）
+    [Export] public GridContainer warehouseList;   // 上方仓库格子
     [Export] public GridContainer bagList;         // 下方临时背包格子
     [Export] public Label bagNumLabel;             // 背包容量显示（如 5/20）
     [Export] public TextureButton[] tabButton;     // 仓库的 5 个分类页签
@@ -59,7 +58,7 @@ public partial class Warehouse2UI : Control
         RefreshBag();
     }
 
-    // 上方仓库：直接复用项目原本的 item.tscn 格子，只把点击行为换成"装进背包"
+    // 上方仓库：使用共用物品格，点击时装进背包
     private void RefreshWarehouse()
     {
         ClearGrid(warehouseList);
@@ -78,24 +77,18 @@ public partial class Warehouse2UI : Control
         int slotCount = Mathf.Max(ids.Count, 20);
         slotCount = ((slotCount + WhColumns - 1) / WhColumns) * WhColumns;
 
-        PackedScene itemScene = GD.Load<PackedScene>("res://UI/InventoryItem.tscn");
+        PackedScene itemScene = GD.Load<PackedScene>("res://UI/WarehouseItem.tscn");
         for (int i = 0; i < slotCount; i++)
         {
-            Item item = itemScene.Instantiate<Item>();
-            warehouseList.AddChild(item);
+            var item = itemScene.Instantiate<WarehouseItem>();
             if (i < ids.Count)
             {
                 int id = ids[i];
                 item.ID = id;
                 item.num = PlayerManager.Instance.GetItemCount(id);
-                item.InitialItem();
-                item.OnClickOverride = (it) => AddToBag(it.ID);
+                item.OnClickOverride = it => AddToBag(it.ID);
             }
-            else
-            {
-                item.ID = 0;
-                item.InitialItem();
-            }
+            warehouseList.AddChild(item);
         }
         warehouseList.UpdateMinimumSize();
     }
@@ -113,17 +106,13 @@ public partial class Warehouse2UI : Control
         for (int i = 0; i < slotCount; i++)
         {
             BagItemSlot slot = slotScene.Instantiate<BagItemSlot>();
-            bagList.AddChild(slot);
             if (i < bagIds.Count)
             {
                 int id = bagIds[i];
                 slot.SetItem(id, GameManager.Instance.GetBagItemCount(id));
-                slot.OnSlotClicked = (s) => RemoveFromBag(s.ItemID);
+                slot.OnSlotClicked = s => RemoveFromBag(s.ItemID);
             }
-            else
-            {
-                slot.SetEmpty();
-            }
+            bagList.AddChild(slot);
         }
         bagNumLabel.Text = GameManager.Instance.BagItemDic.Count + "/" + bagNum;
         bagList.UpdateMinimumSize();
@@ -178,6 +167,7 @@ public partial class Warehouse2UI : Control
     {
         foreach (Node child in grid.GetChildren())
         {
+            grid.RemoveChild(child);
             child.QueueFree();
         }
     }

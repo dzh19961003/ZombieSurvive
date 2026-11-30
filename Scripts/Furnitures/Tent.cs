@@ -24,8 +24,6 @@ private const int MaxTextureLevel = 5;
     {
 		if (@event is InputEventMouseButton mouseButton && mouseButton.Pressed && mouseButton.ButtonIndex == MouseButton.Left )
 		{
-			
-			if (UIManager.Instance.IsSceneClickBlocked()) return;
 			OpenTentUI();
         }
     }
@@ -40,9 +38,9 @@ private const int MaxTextureLevel = 5;
 		RefreshTexture();
 	}
 
-    private void OpenTentUI() 
+    internal void OpenTentUI()
 	{
-		UIManager.Instance.ShowUI(Paths.TentUI);
+		if (UIManager.Instance is { } ui && !ui.IsSceneClickBlocked()) ui.ShowUI(Paths.TentUI);
 	}
 	private void OnPlayerDataChanged()
 	{

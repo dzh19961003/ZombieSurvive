@@ -119,6 +119,9 @@ public partial class PlayerManager : Node, ISaveable
     public double GetWeaponDamage(Equip weapon) =>
         GetWeaponDamage(weapon, Strength, Agility, Intelligence);
 
+    internal double GetEquipmentDefence(Equip equipment) =>
+        equipment.Defence + Strength * equipment.StrongAdd + Agility * equipment.SpeedAdd + Intelligence * equipment.BrainAdd;
+
     private static double GetWeaponDamage(Equip weapon, int strength, int agility, int intelligence) =>
         weapon.Damage + strength * weapon.StrongAdd + agility * weapon.SpeedAdd + intelligence * weapon.BrainAdd;
 

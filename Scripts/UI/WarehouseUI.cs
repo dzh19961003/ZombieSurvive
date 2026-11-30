@@ -14,12 +14,13 @@ public partial class WarehouseUI : Control
     private const string TabSelectedPath = "res://Assets/Images/UI/building/warehouse/tabSelectedl.png";
     private const string TabIconDirectory = "res://Assets/Images/UI/building/warehouse/";
     private static readonly string[] TabIcons = { "all", "food", "medicine", "equip", "tools" };
-    private static readonly PackedScene ItemScene = GD.Load<PackedScene>("res://UI/InventoryItem.tscn");
+    private static readonly PackedScene ItemScene = GD.Load<PackedScene>("res://UI/WarehouseItem.tscn");
 
     private PlayerManager _player;
     private ScrollContainer _scroll;
     private Label _heading;
     private Label _emptyPicker;
+    private WarehouseDetails _details;
     private int _normalTab;
     private EquipmentSlot? _pickerSlot;
     private string _pickerSlotName;
@@ -29,6 +30,8 @@ public partial class WarehouseUI : Control
         _scroll = GetNode<ScrollContainer>("ScrollContainer");
         _heading = GetNode<Label>("Label");
         _emptyPicker = GetNode<Label>("EmptyEquipment");
+        _details = GetNode<WarehouseDetails>("WarehouseDetails");
+        _details.VisibilityChanged += UpdateDetailSelection;
         closeBtn.Pressed += Hide;
         for (int i = 0; i < tabButton.Length; i++)
         {
@@ -57,6 +60,7 @@ public partial class WarehouseUI : Control
 
     public void OpenEquipmentPicker(EquipmentSlot slot, string slotName)
     {
+        _details.Hide();
         _pickerSlot = slot;
         _pickerSlotName = slotName;
         _scroll.ScrollVertical = 0;
@@ -71,6 +75,7 @@ public partial class WarehouseUI : Control
         }
         else
         {
+            _details.Hide();
             _pickerSlot = null;
         }
     }
@@ -131,6 +136,8 @@ public partial class WarehouseUI : Control
         foreach (int id in itemIds)
             AddCell(id, player.GetItemCount(id));
 
+        if (_details.Visible) _details.RefreshInventory();
+
         _emptyPicker.Visible = _pickerSlot.HasValue && itemIds.Count == 0;
         _emptyPicker.Text = $"没有可穿戴的{_pickerSlotName}";
         if (!_pickerSlot.HasValue)
@@ -144,11 +151,18 @@ public partial class WarehouseUI : Control
 
     private void AddCell(int itemId, int count)
     {
-        var item = ItemScene.Instantiate<Item>();
+        var item = ItemScene.Instantiate<WarehouseItem>();
         item.ID = itemId;
         item.num = count;
-        if (_pickerSlot.HasValue) item.OnClickOverride = PickEquipment;
+        item.OnClickOverride = _pickerSlot.HasValue ? PickEquipment : selected => _details.Open((WarehouseItem)selected);
         ItemList.AddChild(item);
+        item.edge.Visible = _details.Visible && itemId == _details.ItemId;
+    }
+
+    private void UpdateDetailSelection()
+    {
+        foreach (WarehouseItem cell in ItemList.GetChildren())
+            cell.edge.Visible = _details.IsVisibleInTree() && cell.ID == _details.ItemId;
     }
 
     private void PickEquipment(Item item)

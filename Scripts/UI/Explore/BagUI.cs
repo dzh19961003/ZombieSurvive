@@ -12,7 +12,7 @@ public partial class BagUI : Control
     // 每行格子数
     private const int Columns = 4;
     private BagItemSlot selectedSlot;
-    private Control detailsPopup;
+    private WarehouseDetails detailsPopup;
     private Action onBattleItemUsed;
     internal int TemporaryMedicineId { get; private set; }
 
@@ -25,13 +25,15 @@ public partial class BagUI : Control
     public override void _Ready()
     {
         closeBtn.Pressed += () => UIManager.Instance.DeleteUI(this);
+        detailsPopup = GetNode<WarehouseDetails>("WarehouseDetails");
+        detailsPopup.VisibilityChanged += OnDetailVisibilityChanged;
         Refresh();
     }
 
     // 刷新背包物品格子（4列一行，格子数读取 BagNum）
     public void Refresh()
     {
-        CloseDetails();
+        detailsPopup?.Hide();
         foreach (Node child in itemList.GetChildren())
         {
             itemList.RemoveChild(child);
@@ -47,85 +49,39 @@ public partial class BagUI : Control
         ids.Sort();
         int totalSlots = System.Math.Max(rows, (ids.Count + Columns - 1) / Columns) * Columns;
 
-        // 先放满空格子
         PackedScene slotScene = GD.Load<PackedScene>("res://UI/Explore/bagItemSlot.tscn");
         for (int i = 0; i < totalSlots; i++)
         {
             BagItemSlot slot = slotScene.Instantiate<BagItemSlot>();
-            itemList.AddChild(slot);
-            slot.SetEmpty();
             slot.OnSlotClicked = OnSlotClicked;
-        }
-
-        // 再把实际物品填进前 N 格（按ID排序保证稳定）
-        for (int i = 0; i < ids.Count && i < totalSlots; i++)
-        {
-            if (itemList.GetChild(i) is BagItemSlot slot)
+            if (i < ids.Count)
             {
                 int id = ids[i];
                 int count = GameManager.Instance.GetBagItemCount(id) + (id == TemporaryMedicineId ? 1 : 0);
                 slot.SetItem(id, count);
             }
+            itemList.AddChild(slot);
         }
     }
 
     private void OnSlotClicked(BagItemSlot slot)
     {
-        string path = UIManager.GetItemDetailsPath(slot.ItemID);
-        if (path == null) return;
-        CloseDetails();
-        var popup = GD.Load<PackedScene>(path).Instantiate<Control>();
-        detailsPopup = popup;
+        detailsPopup.Hide();
+        var medicine = onBattleItemUsed != null ? FindMedicine(slot.ItemID) : null;
+        var player = PlayerManager.Instance;
+        Action useItem = medicine == null ? null : () => UseMedicine(medicine);
+        bool canUseItem = medicine != null && player.Hp < player.MaxHp;
+        if (!detailsPopup.Open(slot, inBag: true, useItem: useItem, canUseItem: canUseItem)) return;
+
         selectedSlot = slot;
         slot.SetSelected(true);
-        AddChild(popup);
-        popup.VisibilityChanged += () =>
-        {
-            if (detailsPopup == popup && !popup.Visible) CloseDetails();
-        };
-
-        switch (popup)
-        {
-            case DetailsFood consumable:
-                consumable.InitialTips(slot.ItemID);
-                var medicine = onBattleItemUsed != null ? FindMedicine(slot.ItemID) : null;
-                var useButton = consumable.GetNode<TextureButton>("EatButton");
-                useButton.Visible = medicine != null;
-                if (medicine != null)
-                {
-                    var player = PlayerManager.Instance;
-                    useButton.Disabled = player.Hp >= player.MaxHp;
-                    useButton.Pressed += () =>
-                    {
-                        if (detailsPopup == popup) UseMedicine(medicine);
-                    };
-                }
-                break;
-            case DetailsMaterial material:
-                material.InitialTips(slot.ItemID);
-                break;
-            case EquipmentDetails equipment:
-                equipment.InitializeReadOnly(slot.ItemID);
-                break;
-        }
-
-        Vector2 slotPosition = (GetGlobalTransformWithCanvas().AffineInverse() * slot.GetGlobalTransformWithCanvas()).Origin;
-        Vector2 popupSize = popup.Size * popup.Scale;
-        float slotRight = slotPosition.X + slot.Size.X;
-        float x = slotRight + popupSize.X <= Size.X ? slotRight : slotPosition.X - popupSize.X;
-        popup.Position = new Vector2(UIManager.ClampDetailX(x, popupSize.X, Size.X),
-            Mathf.Clamp(slotPosition.Y, 0, Mathf.Max(0, Size.Y - popupSize.Y)));
     }
 
-    private void CloseDetails()
+    private void OnDetailVisibilityChanged()
     {
+        if (detailsPopup.IsVisibleInTree()) return;
         if (IsInstanceValid(selectedSlot)) selectedSlot.SetSelected(false);
         selectedSlot = null;
-        if (detailsPopup == null) return;
-        var popup = detailsPopup;
-        detailsPopup = null;
-        popup.Hide();
-        popup.QueueFree();
     }
 
     private static MyProject.Item FindMedicine(int id)
@@ -145,7 +101,7 @@ public partial class BagUI : Control
         else if (GameManager.Instance.RemoveBagItem(medicine.ID, 1) != 1)
             return;
 
-        CloseDetails();
+        detailsPopup.Hide();
         player.AddItem(medicine.EffectType, medicine.Num);
         onBattleItemUsed();
     }

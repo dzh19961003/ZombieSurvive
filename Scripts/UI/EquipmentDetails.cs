@@ -29,12 +29,6 @@ public abstract partial class EquipmentDetails : Control
 
     public void InitialTips(int itemId) => InitializeEquipment(itemId, false, null);
 
-    internal void InitializeReadOnly(int itemId)
-    {
-        InitializeEquipment(itemId, false, null);
-        _actionButton.Hide();
-    }
-
     public void InitializeEquipment(int itemId, bool unequip, Item inventoryCell)
     {
         ResetAction();
@@ -59,6 +53,7 @@ public abstract partial class EquipmentDetails : Control
         UIManager.Instance.SetLabelRarityColor(nameLable, item.Rarity);
 
         PopulateDetails(item, equipment);
+        ShowEquipmentState(equipment);
         _actionButton.Show();
         _actionLabel.Text = unequip ? "卸下" : "装备";
         _actionButton.SelfModulate = unequip ? new Color(1f, 0.29f, 0.6f) : Colors.White;
@@ -67,10 +62,21 @@ public abstract partial class EquipmentDetails : Control
 
     protected abstract void PopulateDetails(MyProject.Item item, Equip equipment);
 
-    protected void ShowEquipmentState(int stateId)
+    internal static BattleStatus FindBattleStatus(Equip equipment)
     {
-        stateTips.Visible = stateId > 0 && ConfigManager.Instance.stateDic.ContainsKey(stateId);
-        if (stateTips.Visible) ((StateTips)stateTips).Initail(stateId);
+        return equipment != null && equipment.StateID > 0 &&
+            ConfigManager.Instance.battleStatusDic.TryGetValue(equipment.StateID, out var status) ? status : null;
+    }
+
+    private void ShowEquipmentState(Equip equipment)
+    {
+        var status = FindBattleStatus(equipment);
+        var tips = (StateTips)stateTips;
+        tips.Visible = status != null;
+        if (status == null) return;
+
+        tips.nameLabel.Text = BattleDescription.StatusName(status);
+        tips.desLabel.Text = status.Des;
     }
 
     private void UpdateAction()

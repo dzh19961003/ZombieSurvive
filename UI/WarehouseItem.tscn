@@ -1,0 +1,202 @@
+[gd_scene format=3 uid="uid://blsc0di55xfym"]
+
+[ext_resource type="Texture2D" uid="uid://l64xc8053wq" path="res://Assets/Images/UI/building/warehouse/badge_common.svg" id="common"]
+[ext_resource type="Texture2D" uid="uid://bssjg7jv00yj" path="res://Assets/Images/UI/building/warehouse/badge_epic.svg" id="epic"]
+[ext_resource type="Texture2D" uid="uid://c7octpuw3wvtu" path="res://Assets/Images/UI/building/warehouse/badge_rare.svg" id="rare"]
+[ext_resource type="Script" uid="uid://cs1wp5nlflh7i" path="res://Scripts/UI/WarehouseItem.cs" id="script"]
+[ext_resource type="Texture2D" uid="uid://b1laregyky4x2" path="res://Assets/Images/UI/building/warehouse/inventory_selection.png" id="selection"]
+[ext_resource type="Texture2D" uid="uid://bw67c7pv674nk" path="res://Assets/Images/UI/building/warehouse/inventory_slot.png" id="slot"]
+[ext_resource type="Texture2D" uid="uid://cybhkbj58nl2d" path="res://Assets/Images/UI/building/warehouse/badge_uncommon.svg" id="uncommon"]
+
+[sub_resource type="Shader" id="SlotPalette"]
+code = "shader_type canvas_item;
+
+uniform float source_weight = 1.0;
+uniform vec3 color_bias;
+
+void fragment() {
+	COLOR.rgb = COLOR.rgb * source_weight + color_bias;
+}
+"
+
+[sub_resource type="ShaderMaterial" id="OccupiedSlot"]
+shader = SubResource("SlotPalette")
+shader_parameter/source_weight = 1.0
+shader_parameter/color_bias = Vector3(0.0314, 0.0627, 0.0941)
+
+[sub_resource type="StyleBoxFlat" id="QuantityPlate"]
+content_margin_left = 8.0
+content_margin_top = 0.0
+content_margin_right = 8.0
+content_margin_bottom = 1.0
+bg_color = Color(0.69, 0.89, 0.97, 1)
+border_width_bottom = 2
+border_color = Color(0.43, 0.65, 0.76, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+corner_detail = 1
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="NamePlate"]
+content_margin_left = 16.0
+content_margin_right = 6.0
+bg_color = Color(0.008, 0.09, 0.153, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+corner_detail = 1
+anti_aliasing = false
+
+[sub_resource type="ShaderMaterial" id="SelectedSlot"]
+shader = SubResource("SlotPalette")
+shader_parameter/source_weight = 0.0
+shader_parameter/color_bias = Vector3(0.85, 0.96, 1)
+
+[node name="WarehouseItem" type="Control" unique_id=1408464177 node_paths=PackedStringArray("ItemName", "QuantityBadge", "RarityLine", "Rarity", "BG", "itemIcon", "numLabel", "edge", "itemType")]
+texture_filter = 1
+custom_minimum_size = Vector2(166, 166)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 166.0
+offset_bottom = 166.0
+size_flags_horizontal = 0
+mouse_filter = 2
+script = ExtResource("script")
+ItemName = NodePath("TextureButton/ItemName")
+QuantityBadge = NodePath("TextureButton/QuantityBadge")
+RarityLine = NodePath("TextureButton/RarityLine")
+OccupiedSlotMaterial = SubResource("OccupiedSlot")
+Rarity = [NodePath("TextureButton/Common"), NodePath("TextureButton/Uncommon"), NodePath("TextureButton/Rare"), NodePath("TextureButton/Epic")]
+BG = NodePath("TextureButton")
+itemIcon = NodePath("TextureButton/ItemIcon")
+numLabel = NodePath("TextureButton/QuantityBadge/Quantity")
+edge = NodePath("TextureButton/Selection")
+itemType = NodePath("TextureButton/CategoryIcon")
+
+[node name="TextureButton" type="TextureButton" parent="." unique_id=1874426870]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture_normal = ExtResource("slot")
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="ItemIcon" type="TextureRect" parent="TextureButton" unique_id=772556679]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 27.0
+offset_right = 138.0
+offset_bottom = 122.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Common" type="TextureRect" parent="TextureButton" unique_id=960547174]
+layout_mode = 0
+offset_left = 9.0
+offset_top = 9.0
+offset_right = 41.0
+offset_bottom = 41.0
+mouse_filter = 2
+texture = ExtResource("common")
+expand_mode = 1
+
+[node name="Uncommon" type="TextureRect" parent="TextureButton" unique_id=1755604533]
+layout_mode = 0
+offset_left = 9.0
+offset_top = 9.0
+offset_right = 41.0
+offset_bottom = 41.0
+mouse_filter = 2
+texture = ExtResource("uncommon")
+expand_mode = 1
+
+[node name="Rare" type="TextureRect" parent="TextureButton" unique_id=1636984932]
+layout_mode = 0
+offset_left = 9.0
+offset_top = 9.0
+offset_right = 41.0
+offset_bottom = 41.0
+mouse_filter = 2
+texture = ExtResource("rare")
+expand_mode = 1
+
+[node name="Epic" type="TextureRect" parent="TextureButton" unique_id=854128315]
+layout_mode = 0
+offset_left = 9.0
+offset_top = 9.0
+offset_right = 41.0
+offset_bottom = 41.0
+mouse_filter = 2
+texture = ExtResource("epic")
+expand_mode = 1
+
+[node name="CategoryIcon" type="TextureRect" parent="TextureButton" unique_id=559977215]
+layout_mode = 0
+offset_left = 11.0
+offset_top = 11.0
+offset_right = 39.0
+offset_bottom = 39.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="QuantityBadge" type="PanelContainer" parent="TextureButton" unique_id=198547716]
+custom_minimum_size = Vector2(36, 30)
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -45.0
+offset_top = 8.0
+offset_right = -9.0
+offset_bottom = 38.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("QuantityPlate")
+
+[node name="Quantity" type="Label" parent="TextureButton/QuantityBadge" unique_id=1198647368]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.024, 0.1, 0.157, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ItemName" type="Label" parent="TextureButton" unique_id=195527777]
+layout_mode = 0
+offset_left = 7.0
+offset_top = 123.0
+offset_right = 159.0
+offset_bottom = 159.0
+theme_override_colors/font_color = Color(0.96, 0.98, 0.99, 1)
+theme_override_font_sizes/font_size = 28
+theme_override_styles/normal = SubResource("NamePlate")
+horizontal_alignment = 1
+vertical_alignment = 1
+text_overrun_behavior = 3
+
+[node name="RarityLine" type="ColorRect" parent="TextureButton" unique_id=296101832]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 129.0
+offset_right = 17.0
+offset_bottom = 153.0
+mouse_filter = 2
+
+[node name="Selection" type="TextureRect" parent="TextureButton" unique_id=475489369]
+visible = false
+material = SubResource("SelectedSlot")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("selection")
+expand_mode = 1

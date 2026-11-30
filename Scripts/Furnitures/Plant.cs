@@ -31,7 +31,6 @@ public partial class Plant : Area2D
 	{
 		if (@event is InputEventMouseButton mouseButton && mouseButton.Pressed && mouseButton.ButtonIndex == MouseButton.Left)
 		{
-			if (UIManager.Instance.IsSceneClickBlocked()) return;
 			OpenPlantUI();
 		}
 	}
@@ -47,9 +46,9 @@ public partial class Plant : Area2D
 		RefreshTexture();
 	}
 
-	private void OpenPlantUI()
+	internal void OpenPlantUI()
 	{
-		UIManager.Instance.ShowUI(Paths.PlantUI);
+		if (UIManager.Instance is { } ui && !ui.IsSceneClickBlocked()) ui.ShowUI(Paths.PlantUI);
 	}
 
 	private void OnPlayerDataChanged()

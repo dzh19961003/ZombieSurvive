@@ -1,6 +1,6 @@
-[gd_resource type="LabelSettings" format=3]
+[gd_resource type="LabelSettings" format=3 uid="uid://ckqeqqi2gvohx"]
 
-[ext_resource type="FontFile" path="res://Assets/Fonts/ZLabsRoundPix_16px_M_CN.ttf" id="pixel_font"]
+[ext_resource type="FontFile" uid="uid://4adkwrjg5yg7" path="res://Assets/Fonts/ZLabsRoundPix_16px_M_CN.ttf" id="pixel_font"]
 
 [sub_resource type="FontVariation" id="bold"]
 base_font = ExtResource("pixel_font")
@@ -9,6 +9,5 @@ variation_embolden = 1.15
 [resource]
 font = SubResource("bold")
 font_size = 22
-font_color = Color(1, 1, 1, 1)
 outline_size = 4
 outline_color = Color(0, 0, 0, 1)

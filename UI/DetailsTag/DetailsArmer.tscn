@@ -9,7 +9,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Details/armor_base_row.png" id="base"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Details/armor_effect_panel.png" id="effect"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Details/armor_equip_button.png" id="button"]
-[ext_resource type="PackedScene" path="res://UI/DetailsTag/StateTips.tscn" id="state"]
+[ext_resource type="PackedScene" path="res://UI/DetailsTag/DetailsStateCard.tscn" id="state"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/New/strength.png" id="strength"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/New/speed.png" id="speed"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/New/brain.png" id="brain"]
@@ -596,21 +596,7 @@ vertical_alignment = 1
 
 [node name="StateTips" parent="." unique_id=571347170 instance=ExtResource("state")]
 visible = false
-layout_mode = 0
-anchors_preset = 0
-anchor_right = 0.0
-anchor_bottom = 0.0
-offset_left = 2.5
 offset_top = 598.0
-offset_right = 2.5
-offset_bottom = 598.0
-grow_horizontal = 1
-grow_vertical = 1
-
-
-[node name="Bg" parent="StateTips"]
-material = ExtResource("opaque")
+offset_bottom = 712.0
 
 [connection signal="pressed" from="CloseButton" to="Bg2" method="emit_signal" binds= ["pressed"]]
-
-[editable path="StateTips"]

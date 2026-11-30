@@ -1,4 +1,4 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://ckvvdnlakf0t4"]
 
 [sub_resource type="Shader" id="disabled_action"]
 code = "shader_type canvas_item;

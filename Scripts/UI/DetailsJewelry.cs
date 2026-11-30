@@ -9,6 +9,5 @@ public partial class DetailsJewelry : EquipmentDetails
     {
         nameLable.Text = item.Name;
         effectLable.Text = string.IsNullOrWhiteSpace(equipment.EffectDes) ? "无特殊效果" : equipment.EffectDes;
-        ShowEquipmentState(equipment.HasState == 1 ? equipment.StateID : item.BuffID);
     }
 }

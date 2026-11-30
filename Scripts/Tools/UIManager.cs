@@ -26,19 +26,6 @@ public partial class UIManager : Node
         SetSpwanPosition(anchor, details);
     }
 
-    internal static string GetItemDetailsPath(int itemId)
-    {
-        if (!ConfigManager.Instance.itemDic.TryGetValue(itemId, out var item)) return null;
-        return item.Type switch
-        {
-            1 => "res://UI/DetailsTag/DetailsFood.tscn",
-            2 => "res://UI/DetailsTag/DetailsMedic.tscn",
-            3 when PlayerManager.TryGetEquipment(itemId, out var equipment) => GetEquipmentDetailsPath((EquipmentSlot)equipment.Type),
-            4 or 5 => "res://UI/DetailsTag/DetailsMaterial.tscn",
-            _ => null,
-        };
-    }
-
     private static string GetEquipmentDetailsPath(EquipmentSlot slot) => slot switch
     {
         EquipmentSlot.Weapon => "res://UI/DetailsTag/DetailsWeapon.tscn",
@@ -491,11 +478,6 @@ public partial class UIManager : Node
     //前面的Control参数一般就是脚本挂在的地方的Control，一般在调用时直接写"this"即可
     //后面的Control参数是标签，需要生成后在脚本里获取到标签并传入
 
-    /*示例代码：
-     DetailsFood foodTips = (DetailsFood)UIManager.Instance.ShowUI("res://UI/DetailsTag/DetailsFood.tscn");
-     foodTips.InitialTips(ID);
-     UIManager.Instance.SetSpwanPosition(this, foodTips);
-    */
     public void SetSpwanPosition(Control item, Control tag)
     {
 

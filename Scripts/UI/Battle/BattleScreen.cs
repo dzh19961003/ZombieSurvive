@@ -9,6 +9,8 @@ public partial class BattleScreen : Control
     public const string ScenePath = "res://UI/Battle/BattleMain.tscn";
     private const string ArtPath = "res://Assets/Images/UI/Battle/";
     private const string DebugLoadoutPanelPath = "res://UI/Battle/Components/BattleDebugLoadoutPanel.tscn";
+    private const string WaitForPlayerTurnTip = "还没到你出手的时候！";
+    private const string ChooseAttackModeTip = "在下面选择一种攻击方式";
     private const int DebugMedicineItemId = 2;
     private const double StepDelay = 1.0;
     private const double HitFlashDuration = 0.26;
@@ -79,6 +81,7 @@ public partial class BattleScreen : Control
     private IEnumerator<double> resolutionSteps;
 
     private bool OverlayOpen => bag != null || debugLoadoutPanel?.Visible == true;
+    private bool WaitingForPlayerTurn => phase is Phase.Advancing or Phase.Resolving;
 
     internal void Initialize(Enemy enemyData, BattleSession battleSession, Action returnToExplore,
         BattleDebugLoadout loadout = null, Action returnAfterDefeat = null)
@@ -133,6 +136,8 @@ public partial class BattleScreen : Control
         statusDisplay = stage.GetNode<BattleStatusDisplay>("StatusDisplay");
         randomButton.Pressed += RandomAttack;
         precisionButton.Pressed += ToggleTargeting;
+        randomButton.GuiInput += input => ShowAttackInputTip(input);
+        precisionButton.GuiInput += input => ShowAttackInputTip(input);
         speedTwo.Pressed += () => SelectSpeed(2);
         speedFour.Pressed += () => SelectSpeed(4);
         detailsToggle.Pressed += ToggleDetails;
@@ -461,6 +466,7 @@ public partial class BattleScreen : Control
             var limb = new LimbCard(target, displayName, card, health, bleed, brokenLimb);
             limbs.Add(limb);
             card.Pressed += () => PrecisionAttack(limb);
+            card.GuiInput += input => ShowAttackInputTip(input, isLimb: true);
         }
     }
 
@@ -629,6 +635,17 @@ public partial class BattleScreen : Control
         GetViewport().SetInputAsHandled();
     }
 
+    private void ShowAttackInputTip(InputEvent input, bool isLimb = false)
+    {
+        if (OverlayOpen || input is not InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left })
+            return;
+
+        if (WaitingForPlayerTurn)
+            UIManager.Instance?.ShowCommonTips2(WaitForPlayerTurnTip, allowClickThrough: true);
+        else if (isLimb && phase == Phase.Player)
+            UIManager.Instance?.ShowCommonTips2(ChooseAttackModeTip, allowClickThrough: true);
+    }
+
     private void RandomAttack()
     {
         double total = weights.Sum();
@@ -758,13 +775,15 @@ public partial class BattleScreen : Control
 
     private void OpenBag()
     {
-        if (OverlayOpen || phase == Phase.Closed || player == null || GameManager.Instance == null)
+        if (OverlayOpen || phase == Phase.Closed)
             return;
-        if (phase is not (Phase.Player or Phase.Targeting))
+        if (WaitingForPlayerTurn)
         {
-            UIManager.Instance?.ShowCommonTips2("当前没有到你的回合", allowClickThrough: true);
+            UIManager.Instance?.ShowCommonTips2(WaitForPlayerTurnTip, allowClickThrough: true);
             return;
         }
+        if (player == null || GameManager.Instance == null)
+            return;
         if (usedItemThisTurn)
         {
             UIManager.Instance?.ShowCommonTips2("一回合只能用一次物品", allowClickThrough: true);

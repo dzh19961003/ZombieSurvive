@@ -136,13 +136,7 @@ public partial class BattleStatusDisplay : Control
     private void SetBrokenLimbStatus(BattleEncounter encounter, BaseButton badge, BattlePart part, int stacks)
     {
         var status = encounter.GetBrokenLimbStatus(part);
-        SetStatus(badge, stacks, StatusName(status), status, encounter.BrokenLimbPenaltyPerStack(part));
-    }
-
-    private static string StatusName(BattleStatus status)
-    {
-        string name = status?.Description?.Split('：', 2)[0];
-        return string.IsNullOrWhiteSpace(name) ? "战斗状态" : name;
+        SetStatus(badge, stacks, BattleDescription.StatusName(status), status, encounter.BrokenLimbPenaltyPerStack(part));
     }
 
     private void SetStatus(BaseButton button, int amount, string name, BattleStatus status, double? value)
@@ -243,7 +237,7 @@ public partial class BattleStatusDisplay : Control
         }
 
         foreach (var (status, badge) in playerStatusButtons)
-            SetStatus(badge, encounter.PlayerStatuses.GetValueOrDefault(status), StatusName(status), status, status.TickDamagePerStack);
+            SetStatus(badge, encounter.PlayerStatuses.GetValueOrDefault(status), BattleDescription.StatusName(status), status, status.TickDamagePerStack);
     }
 
     private BaseButton AddButton(Container row, string name, string glyphPath, Texture2D frame)

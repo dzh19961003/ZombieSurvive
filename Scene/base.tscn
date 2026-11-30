@@ -37,7 +37,7 @@ size = Vector2(298.78125, 253.19531)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_1udy3"]
 size = Vector2(436.48312, 315.2644)
 
-[node name="Base" type="Node2D" unique_id=1002387130]
+[node name="Base" type="Node2D" unique_id=1002387130 groups=["base_facility_anchors"]]
 script = ExtResource("1_ktgr2")
 
 [node name="Bg" type="Sprite2D" parent="." unique_id=508625364]
@@ -58,6 +58,9 @@ texture = ExtResource("2_7lj54")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Warehouse" unique_id=462998327]
 position = Vector2(-26, 28)
 shape = SubResource("RectangleShape2D_hu5nu")
+
+[node name="EntryAnchor" type="Marker2D" parent="Warehouse"]
+position = Vector2(-50, -8)
 
 [node name="Door" type="Area2D" parent="." unique_id=1354858665]
 position = Vector2(794, 446)
@@ -85,6 +88,9 @@ texture = ExtResource("7_ma5s7")
 position = Vector2(-4.5, 27.25)
 shape = SubResource("RectangleShape2D_abi3o")
 
+[node name="EntryAnchor" type="Marker2D" parent="Train"]
+position = Vector2(0, -97)
+
 [node name="Tent" type="Area2D" parent="." unique_id=1209265791]
 script = ExtResource("9_c8v0p")
 
@@ -96,6 +102,9 @@ texture = ExtResource("8_ma5s7")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Tent" unique_id=317707842]
 position = Vector2(565, 880)
 shape = SubResource("RectangleShape2D_xmqyn")
+
+[node name="EntryAnchor" type="Marker2D" parent="Tent"]
+position = Vector2(565, 871)
 
 [node name="Clothes" type="Sprite2D" parent="." unique_id=1990894983]
 position = Vector2(371.00003, 1123.0001)
@@ -114,6 +123,9 @@ texture = ExtResource("10_fo3oa")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Workstation" unique_id=241018785]
 position = Vector2(3, 0)
 shape = SubResource("RectangleShape2D_ifow5")
+
+[node name="EntryAnchor" type="Marker2D" parent="Workstation"]
+position = Vector2(-12, -111)
 
 [node name="Plant" type="Area2D" parent="." unique_id=14437050 node_paths=PackedStringArray("_tipBg", "_tipIcon")]
 script = ExtResource("12_b3m1k")
@@ -136,6 +148,9 @@ scale = Vector2(1.0435685, 1.0435685)
 shape = SubResource("RectangleShape2D_1udy3")
 
 [node name="MatureTip" parent="Plant" unique_id=1744062073 instance=ExtResource("22_mtip")]
+
+[node name="EntryAnchor" type="Marker2D" parent="Plant"]
+position = Vector2(326, 1341)
 
 [node name="Clothes2" type="Sprite2D" parent="." unique_id=426100670]
 position = Vector2(829, 1730)

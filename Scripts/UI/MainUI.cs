@@ -1,6 +1,6 @@
 using Godot;
 using System;
-using MyProject;
+using System.Collections.Generic;
 
 namespace MyProject
 {
@@ -9,9 +9,16 @@ namespace MyProject
         [Export] public Button propertyBtn;
         [Export] public TextureButton sleepBtn;
 
+        private const string FacilityAssets = "res://Assets/Images/UI/Main/";
+        private static readonly Vector2I FacilityIconSize = new(52, 48);
+        private readonly List<(TextureButton Button, Marker2D Anchor)> _entries = new();
+        private Control _entryLayer;
+        private Control[] _fixedHud;
+
         // Called when the node enters the scene tree for the first time.
         public override void _Ready()
         {
+            CreateFacilityEntries();
             propertyBtn.Pressed += EnterPro;
             sleepBtn.Pressed += () =>
             {
@@ -43,6 +50,80 @@ namespace MyProject
                         SaveManager.Instance.Save();
                     };
             };
+        }
+
+        private void CreateFacilityEntries()
+        {
+            _entryLayer = GetNode<Control>("FacilityEntries");
+            _fixedHud = [propertyBtn, sleepBtn, GetNode<Control>("Sta_Hun"), GetNode<Control>("Clock")];
+            var rooftop = GetTree().GetFirstNodeInGroup("base_facility_anchors");
+            if (rooftop == null) return;
+
+            var entryScene = GD.Load<PackedScene>("res://UI/FacilityEntry.tscn");
+            var icons = GD.Load<Texture2D>(FacilityAssets + "facility_entry_icons.png");
+            using var plate = GD.Load<Texture2D>(FacilityAssets + "facility_entry.png").GetImage();
+            var hitArea = new Bitmap();
+            hitArea.CreateFromImageAlpha(plate);
+
+            var warehouse = rooftop.GetNode<Warehouse>("Warehouse");
+            var tent = rooftop.GetNode<Tent>("Tent");
+            var workstation = rooftop.GetNode<Workstation>("Workstation");
+            var plant = rooftop.GetNode<Plant>("Plant");
+            var train = rooftop.GetNode<Train>("Train");
+            AddEntry(warehouse, "仓库", 0, warehouse.OpenWarehouse);
+            AddEntry(tent, "帐篷", 1, tent.OpenTentUI);
+            AddEntry(workstation, "工作台", 2, workstation.OpenWorkstation);
+            AddEntry(plant, "种植区", 3, plant.OpenPlantUI);
+            AddEntry(train, "自律区", 4, train.OpenTrainUI);
+
+            void AddEntry(Node2D facility, string label, int iconIndex, Action open)
+            {
+                var button = entryScene.Instantiate<TextureButton>();
+                button.Name = facility.Name;
+                button.GetNode<Label>("Label").Text = label;
+                button.GetNode<TextureRect>("Icon").Texture = new AtlasTexture
+                {
+                    Atlas = icons,
+                    Region = new Rect2(iconIndex * FacilityIconSize.X, 0, FacilityIconSize.X, FacilityIconSize.Y),
+                    FilterClip = true,
+                };
+                button.TextureClickMask = hitArea;
+                if (label.Length == 2) button.Size = button.CustomMinimumSize;
+                button.Pressed += open;
+                _entryLayer.AddChild(button);
+                _entries.Add((button, facility.GetNode<Marker2D>("EntryAnchor")));
+            }
+        }
+
+        public override void _Process(double delta)
+        {
+            if (_entries.Count == 0 || !IsVisibleInTree()) return;
+
+            _entryLayer.Visible = !UIManager.Instance.IsSceneClickBlocked();
+            if (!_entryLayer.Visible) return;
+
+            var screen = new Rect2(Vector2.Zero, _entryLayer.Size);
+            var toEntryLayer = _entryLayer.GetGlobalTransformWithCanvas().AffineInverse();
+            foreach (var (button, anchor) in _entries)
+            {
+                if (!IsInstanceValid(anchor) || !anchor.IsVisibleInTree())
+                {
+                    button.Hide();
+                    continue;
+                }
+
+                Vector2 tip = toEntryLayer * anchor.GetGlobalTransformWithCanvas().Origin;
+                button.Position = (tip - new Vector2(button.Size.X / 2, button.Size.Y)).Round();
+                var bounds = button.GetRect();
+                button.Visible = screen.Encloses(bounds) && !OverlapsFixedHud(bounds);
+            }
+        }
+
+        private bool OverlapsFixedHud(Rect2 bounds)
+        {
+            foreach (var panel in _fixedHud)
+                if (panel.IsVisibleInTree() && panel.GetRect().Intersects(bounds)) return true;
+            return false;
         }
 
         private void EnterPro()

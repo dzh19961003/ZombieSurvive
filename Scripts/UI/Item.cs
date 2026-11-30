@@ -7,7 +7,7 @@ public partial class Item : Control
 	public int ID;
     public int num;
 
-    // 外部可以覆盖点击行为（出门装物品界面用它把"打开详情"改成"装进背包"）
+    // 由所在列表处理点击，例如查看详情或转移物品。
     public Action<Item> OnClickOverride;
 
 	[Export] public TextureRect[] Rarity;
@@ -15,7 +15,6 @@ public partial class Item : Control
     [Export] public TextureRect itemIcon;
     [Export] public Label numLabel;
     [Export] public TextureRect edge;
-    [Export] public TextureRect numBg;
     [Export] public TextureRect itemType;
     public override void _Ready()
 	{
@@ -23,11 +22,12 @@ public partial class Item : Control
         InitialItem();
     }
 
-	public void InitialItem() 
+	public virtual void InitialItem()
 	{       
         if (ID == 0)
 		{          
             itemIcon.Visible = false;
+            itemType.Hide();
             for (int i = 0; i < Rarity.Length; i++)
             {
                 Rarity[i].Visible = false;
@@ -36,7 +36,6 @@ public partial class Item : Control
         }
 		else
 		{
-            numBg.Visible = true;
             itemType.Visible = true;
             itemIcon.Visible = true;
             //读取物品图标
@@ -71,97 +70,8 @@ public partial class Item : Control
             numLabel.Text = num.ToString();
         }		       
     }
-	private void OnItemClick()
-	{
-        if (ID==0)
-        {
-            return;
-        }
-        // 有覆盖回调时只执行回调，不打开物品详情面板
-        if (OnClickOverride != null)
-        {
-            OnClickOverride(this);
-            return;
-        }
-        int type = ConfigManager.Instance.itemDic[ID].Type;
-        if (type == 3)
-        {
-            UIManager.Instance.ShowEquipmentDetails(ID, this, false);
-            return;
-        }
-
-        string path = UIManager.GetItemDetailsPath(ID);
-        if (path == null) return;
-
-        var details = UIManager.Instance.ShowUI(path);
-        switch (details)
-        {
-            case DetailsFood consumable:
-                consumable.InitialTips(ID);
-                break;
-            case DetailsMaterial material:
-                material.InitialTips(ID);
-                break;
-            default:
-                return;
-        }
-
-        edge.Show();
-        details.Connect(Control.SignalName.VisibilityChanged, Callable.From(() =>
-        {
-            if (IsInstanceValid(this)) edge.Hide();
-        }), (uint)ConnectFlags.OneShot);
-        if (type == 1)
-            UIManager.Instance.SetSpwanPosition(this, details);
-        else
-            SetSpwanPosition(details);
-    }
-
-    //设置标签位置的方法
-    private void SetSpwanPosition(Control control) 
+    private void OnItemClick()
     {
-
-        Vector2 itemGlobalPos = this.GlobalPosition;    
-        
-        float itemRight = itemGlobalPos.X + Size.X;  
-        float itemTop = itemGlobalPos.Y; 
-
-
-        Vector2 controlSize = control.Size;
-        if (controlSize == Vector2.Zero) 
-        { 
-            controlSize = new Vector2(400, 500);
-        }
-            
-
-        float controlX, controlY;
-
-        // 屏幕宽度
-        float screenWidth = GetViewport().GetVisibleRect().Size.X;
-
-        // 右侧放得下
-        if (itemRight + controlSize.X <= screenWidth)
-        {
-            controlX = itemRight;
-        }
-        //放不下
-        else
-        {
-            controlX = itemGlobalPos.X - controlSize.X;
-        }
-
-        // 竖直方向：
-        controlY = itemTop;
-        if (controlY < 0)
-        { 
-            controlY = 0;
-        } 
-        if (controlY + controlSize.Y > GetViewport().GetVisibleRect().Size.Y)
-        { 
-            controlY = GetViewport().GetVisibleRect().Size.Y - controlSize.Y;
-        }
-
-        // 4) 赋值
-        control.Position = new Vector2(controlX, controlY);
+        if (ID != 0) OnClickOverride?.Invoke(this);
     }
 }

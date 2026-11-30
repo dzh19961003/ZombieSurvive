@@ -22,10 +22,7 @@ public partial class DetailsWeapon : EquipmentDetails
         weaponDes.Visible = isWeapon;
         armorDes.Visible = !isWeapon;
         baseDamageLable.Text = (isWeapon ? equipment.Damage : equipment.Defence).ToString();
-        double total = isWeapon ? player.GetWeaponDamage(equipment) : equipment.Defence
-            + player.Strength * equipment.StrongAdd
-            + player.Agility * equipment.SpeedAdd
-            + player.Intelligence * equipment.BrainAdd;
+        double total = isWeapon ? player.GetWeaponDamage(equipment) : player.GetEquipmentDefence(equipment);
         damageLable.Text = Math.Round(total, 1).ToString();
 
         strongAddLabel.Text = $"x{equipment.StrongAdd}";
@@ -35,6 +32,5 @@ public partial class DetailsWeapon : EquipmentDetails
         effectLabel.Text = equipment.EffectDes ?? "";
         effectLabel.Visible = !string.IsNullOrWhiteSpace(effectLabel.Text);
         noEffectLabel.Visible = !effectLabel.Visible;
-        ShowEquipmentState(equipment.HasState == 1 ? equipment.StateID : 0);
     }
 }
