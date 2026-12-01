@@ -20,7 +20,8 @@ public partial class CommonTips : Control
     public Action OnCancel;    // 点击“取消”按钮时执行
     public Action OnBag;       // 点击“背包”按钮时执行（外出探索准备用）
 
-    [Export] public TextureButton bagBtn;
+    [Export] private HBoxContainer actionRow;
+    [Export] public BaseButton bagBtn;
 
     public override void _Ready()
 	{
@@ -80,12 +81,15 @@ public partial class CommonTips : Control
         confirmBtn.CallDeferred("grab_focus");
     }
 
-    // 控制右下角背包按钮是否显示（默认隐藏，只在外出探索等需要装物品的确认框打开）
+    // 显示弹窗下方的背包入口时，保持确认和取消按钮原来的宽度，并让它们居中。
     public void SetBagBtnVisible(bool visible)
     {
         if (bagBtn != null)
         {
             bagBtn.Visible = visible;
+            float actionInset = visible ? 121.0f : 48.0f;
+            actionRow.OffsetLeft = actionInset;
+            actionRow.OffsetRight = -actionInset;
         }
     }
 

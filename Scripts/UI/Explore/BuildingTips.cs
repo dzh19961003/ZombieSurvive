@@ -4,6 +4,8 @@ using MyProject;
 public partial class BuildingTips : Control
 {
     private const string ScenePath = "res://UI/Explore/BuildingTips.tscn";
+    private static readonly Color DifficultyFull = new("#FFB442");
+    private static readonly Color DifficultyEmpty = new("#567487");
     private static readonly Color SupplyFull = new Color(0.29f, 0.70f, 0.91f);
     private static readonly Color SupplyEmpty = new Color(0.11f, 0.27f, 0.36f);
 
@@ -25,6 +27,15 @@ public partial class BuildingTips : Control
 
     public override void _Ready()
     {
+        var font = (FontFile)Theme.DefaultFont.Duplicate();
+        font.Antialiasing = TextServer.FontAntialiasing.None;
+        font.SubpixelPositioning = TextServer.SubpixelPositioning.Disabled;
+        font.KeepRoundingRemainders = false;
+        // 在弹窗主题中使用对齐像素的字体副本。
+        var popupTheme = (Theme)Theme.Duplicate();
+        popupTheme.DefaultFont = font;
+        Theme = popupTheme;
+
         cancelBtn.Pressed += Close;
         confirmBtn.Pressed += Confirm;
         VisibilityChanged += () =>
@@ -79,7 +90,7 @@ public partial class BuildingTips : Control
     {
         int value = Mathf.Clamp(rating, 0, 5);
         for (int i = 0; i < star.GetChildCount(); i++)
-            ((TextureRect)star.GetChild(i)).Modulate = new Color(1, 1, 1, i < value ? 1f : 0.16f);
+            star.GetChild<Control>(i).Modulate = i < value ? DifficultyFull : DifficultyEmpty;
     }
 
     private static void SetSupply(HBoxContainer row, int rating)

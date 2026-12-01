@@ -4,9 +4,9 @@
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Common/dialog_panel.png" id="2_panel"]
 [ext_resource type="Theme" path="res://Assets/Images/UI/Common/common_tips_theme.tres" id="3_theme"]
 [ext_resource type="Texture2D" uid="uid://cnwymxlj1c1mn" path="res://Assets/Images/UI/Details/close.svg" id="4_close"]
-[ext_resource type="Texture2D" uid="uid://q2xr74a8wr0" path="res://Assets/Images/UI/Battle/bag.png" id="5_bag"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Common/dialog_bag_icon.png" id="5_bag"]
 
-[node name="CommonTips" type="Control" unique_id=1772226433 node_paths=PackedStringArray("closeBtn", "confirmBtn", "cancelBtn", "titleLabel", "tipsLabel", "bodyScroll", "bagBtn")]
+[node name="CommonTips" type="Control" unique_id=1772226433 node_paths=PackedStringArray("closeBtn", "confirmBtn", "cancelBtn", "titleLabel", "tipsLabel", "bodyScroll", "actionRow", "bagBtn")]
 texture_filter = 1
 layout_mode = 3
 anchors_preset = 15
@@ -22,7 +22,8 @@ cancelBtn = NodePath("Dialog/ActionRow/cancelButton")
 titleLabel = NodePath("Dialog/title")
 tipsLabel = NodePath("Dialog/BodyScroll/BodyContent/tips")
 bodyScroll = NodePath("Dialog/BodyScroll")
-bagBtn = NodePath("Dialog/ActionRow/bagButton")
+actionRow = NodePath("Dialog/ActionRow")
+bagBtn = NodePath("Dialog/bagButton")
 
 [node name="bg" type="ColorRect" parent="." unique_id=258506919]
 layout_mode = 1
@@ -120,10 +121,11 @@ text = "这里显示提示内容。
 autowrap_mode = 3
 
 [node name="ActionRow" type="HBoxContainer" parent="Dialog" unique_id=586152876]
-layout_mode = 0
+layout_mode = 1
+anchor_right = 1.0
 offset_left = 48.0
 offset_top = 438.0
-offset_right = 936.0
+offset_right = -48.0
 offset_bottom = 556.0
 mouse_filter = 2
 theme_override_constants/separation = 28
@@ -143,12 +145,31 @@ mouse_default_cursor_shape = 2
 theme_type_variation = &"CommonConfirm"
 text = "确定"
 
-[node name="bagButton" type="TextureButton" parent="Dialog/ActionRow" unique_id=2102121881]
+[node name="bagButton" type="Button" parent="Dialog" unique_id=2102121881]
 visible = false
-custom_minimum_size = Vector2(118, 118)
-layout_mode = 2
-tooltip_text = "整理背包"
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -200.0
+offset_top = 12.0
+offset_right = 200.0
+offset_bottom = 124.0
+grow_horizontal = 2
+grow_vertical = 0
 mouse_default_cursor_shape = 2
-texture_normal = ExtResource("5_bag")
-ignore_texture_size = true
+theme_type_variation = &"CommonBag"
+text = "收拾背包"
+
+[node name="Icon" type="TextureRect" parent="Dialog/bagButton"]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 1.0
+offset_right = 118.0
+offset_bottom = 111.0
+mouse_filter = 2
+texture = ExtResource("5_bag")
+expand_mode = 1
 stretch_mode = 5

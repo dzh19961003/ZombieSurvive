@@ -49,6 +49,47 @@ modulate_color = Color(0.86, 0.9, 0.94, 1)
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_4hkte"]
 
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_bag_normal"]
+content_margin_left = 120.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+texture = ExtResource("1_see6r")
+texture_margin_left = 14.0
+texture_margin_top = 14.0
+texture_margin_right = 14.0
+texture_margin_bottom = 14.0
+expand_margin_top = -18.0
+expand_margin_bottom = -18.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_bag_hover"]
+content_margin_left = 120.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+texture = ExtResource("1_see6r")
+texture_margin_left = 14.0
+texture_margin_top = 14.0
+texture_margin_right = 14.0
+texture_margin_bottom = 14.0
+expand_margin_top = -18.0
+expand_margin_bottom = -18.0
+modulate_color = Color(1.10, 1.10, 1.10, 1)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_bag_pressed"]
+content_margin_left = 120.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+texture = ExtResource("1_see6r")
+texture_margin_left = 14.0
+texture_margin_top = 14.0
+texture_margin_right = 14.0
+texture_margin_bottom = 14.0
+expand_margin_top = -18.0
+expand_margin_bottom = -18.0
+modulate_color = Color(0.86, 0.9, 0.94, 1)
+
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_3tgbs"]
 content_margin_left = 24.0
 content_margin_top = 12.0
@@ -105,6 +146,11 @@ Button/styles/focus = SubResource("StyleBoxEmpty_b5ka2")
 Button/styles/hover = SubResource("StyleBoxTexture_s4djv")
 Button/styles/normal = SubResource("StyleBoxTexture_10175")
 Button/styles/pressed = SubResource("StyleBoxTexture_6uufl")
+CommonBag/base_type = &"Button"
+CommonBag/font_sizes/font_size = 44
+CommonBag/styles/hover = SubResource("StyleBoxTexture_bag_hover")
+CommonBag/styles/normal = SubResource("StyleBoxTexture_bag_normal")
+CommonBag/styles/pressed = SubResource("StyleBoxTexture_bag_pressed")
 CommonClose/base_type = &"Button"
 CommonClose/styles/focus = SubResource("StyleBoxEmpty_7i86v")
 CommonClose/styles/hover = SubResource("StyleBoxEmpty_djap7")
