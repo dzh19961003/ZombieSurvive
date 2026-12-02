@@ -1,12 +1,11 @@
 [gd_scene format=3]
 
-[node name="DifficultyStar" type="Control"]
-custom_minimum_size = Vector2(48, 48)
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/building_tips_difficulty_star.png" id="1_texture"]
+
+[node name="DifficultyStar" type="TextureRect"]
+texture_filter = 2
+custom_minimum_size = Vector2(80, 76)
 mouse_filter = 2
-
-[node name="Silhouette" type="Polygon2D" parent="."]
-color = Color(0.08, 0.12, 0.16, 1)
-polygon = PackedVector2Array(24, 1, 30, 16, 47, 18, 34, 29, 38, 46, 24, 37, 10, 46, 14, 29, 1, 18, 18, 16)
-
-[node name="Fill" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(24, 4, 29, 18, 43, 20, 32, 29, 35, 42, 24, 34, 13, 42, 16, 29, 5, 20, 19, 18)
+texture = ExtResource("1_texture")
+expand_mode = 1
+stretch_mode = 5
