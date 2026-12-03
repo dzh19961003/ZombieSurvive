@@ -366,6 +366,9 @@ public static class TextTyper
         // 从第1个字开始，到最后一个字结束
         for (int i = 1; i <= totalChars; i++)
         {
+            if (!GodotObject.IsInstanceValid(label) || !label.IsInsideTree() || label.IsQueuedForDeletion())
+                return;
+
             // 更新 Label 显示当前已打印的部分
             label.Text = fullText.Substring(0, i);
 
@@ -374,6 +377,9 @@ public static class TextTyper
             int waitedMs = 0;
             while (waitedMs < intervalMs)
             {
+                if (!GodotObject.IsInstanceValid(label) || !label.IsInsideTree() || label.IsQueuedForDeletion())
+                    return;
+
                 // 每帧检查一次是否有跳过输入
                 if (CheckSkipInput())
                 {
@@ -390,6 +396,9 @@ public static class TextTyper
         }
 
         // ===== 打印完毕，确保显示完整文本 =====
+        if (!GodotObject.IsInstanceValid(label) || !label.IsInsideTree() || label.IsQueuedForDeletion())
+            return;
+
         label.Text = fullText;
         OnTypeEnd?.Invoke();
     }

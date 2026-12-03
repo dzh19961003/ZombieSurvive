@@ -15,6 +15,7 @@ public partial class WarehouseUI : Control
     private const string TabIconDirectory = "res://Assets/Images/UI/building/warehouse/";
     private static readonly string[] TabIcons = { "all", "food", "medicine", "equip", "tools" };
     private static readonly PackedScene ItemScene = GD.Load<PackedScene>("res://UI/WarehouseItem.tscn");
+    private readonly InventoryItemActions _actions = new(InventoryItemSource.Warehouse);
 
     private PlayerManager _player;
     private ScrollContainer _scroll;
@@ -154,7 +155,7 @@ public partial class WarehouseUI : Control
         var item = ItemScene.Instantiate<WarehouseItem>();
         item.ID = itemId;
         item.num = count;
-        item.OnClickOverride = _pickerSlot.HasValue ? PickEquipment : selected => _details.Open((WarehouseItem)selected);
+        item.OnClickOverride = _pickerSlot.HasValue ? PickEquipment : selected => _details.Open((WarehouseItem)selected, _actions);
         ItemList.AddChild(item);
         item.edge.Visible = _details.Visible && itemId == _details.ItemId;
     }

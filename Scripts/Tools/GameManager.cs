@@ -44,6 +44,7 @@ public partial class GameManager : Node2D,ISaveable
     //局内探索背包物品（不接入存档，只在一次外出探索中使用）
     //key=物品ID，value=数量；一格放一种，数量不限
     public Dictionary<int, int> BagItemDic = new Dictionary<int, int>();
+    public event Action BagItemsChanged;
 
     //各房间剩余可探索次数（key=房间ID），接入存档
     //房间第一次被读到时会初始化成 room 表里的 exploreNum
@@ -277,27 +278,30 @@ public partial class GameManager : Node2D,ISaveable
             return false;
         }
         BagItemDic[itemID] = GetBagItemCount(itemID) + amount;
+        BagItemsChanged?.Invoke();
         return true;
     }
 
     // 从背包移除物品，数量不足则移除全部并返回实际移除量
     public int RemoveBagItem(int itemID, int amount)
     {
-        if (!BagItemDic.ContainsKey(itemID)) return 0;
-        int have = BagItemDic[itemID];
+        if (amount <= 0 || !BagItemDic.TryGetValue(itemID, out int have)) return 0;
         int remove = Mathf.Min(have, amount);
         BagItemDic[itemID] = have - remove;
         if (BagItemDic[itemID] <= 0)
         {
             BagItemDic.Remove(itemID);
         }
+        BagItemsChanged?.Invoke();
         return remove;
     }
 
     // 清空背包（探索结束把东西放回仓库前调用）
     public void ClearBag()
     {
+        if (BagItemDic.Count == 0) return;
         BagItemDic.Clear();
+        BagItemsChanged?.Invoke();
     }
     #endregion
 

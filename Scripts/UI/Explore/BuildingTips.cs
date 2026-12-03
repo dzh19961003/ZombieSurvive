@@ -10,6 +10,7 @@ public partial class BuildingTips : Control
     private static readonly Color SupplyEmpty = new Color(0.11f, 0.27f, 0.36f);
 
     [Export] private Label nameLabel;
+    [Export] private TextureRect buildingPortrait;
     [Export] private HBoxContainer star;
     [Export] private Label desLabel;
     [Export] private BaseButton confirmBtn;
@@ -38,6 +39,7 @@ public partial class BuildingTips : Control
         if (ConfigManager.Instance == null || GameManager.Instance == null)
         {
             nameLabel.Text = "实验小学";
+            buildingPortrait.Texture = Buildings.LoadPortrait("building_school");
             desLabel.Text = "旧日的教学楼依然矗立，教室与库房中可能留有可用物资，探索时请保持警惕。";
             SetDifficulty(5);
             SetSupply(foodStars, 5);
@@ -55,6 +57,7 @@ public partial class BuildingTips : Control
 
         buildingID = ID;
         nameLabel.Text = building.Name;
+        buildingPortrait.Texture = Buildings.LoadPortrait(building.Image);
         desLabel.Text = building.Des;
         descriptionScroll.ScrollVertical = 0;
         SetDifficulty(building.Stars);

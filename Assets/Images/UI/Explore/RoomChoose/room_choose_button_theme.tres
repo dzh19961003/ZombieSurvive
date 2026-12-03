@@ -1,0 +1,38 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/ActionButton/action_button.png" id="skin"]
+[ext_resource type="FontVariation" path="res://Assets/Fonts/font_bold.tres" id="font"]
+
+[sub_resource type="StyleBoxTexture" id="normal"]
+texture = ExtResource("skin")
+texture_margin_left = 42.0
+texture_margin_top = 42.0
+texture_margin_right = 42.0
+texture_margin_bottom = 42.0
+
+[sub_resource type="StyleBoxTexture" id="hover"]
+texture = ExtResource("skin")
+texture_margin_left = 42.0
+texture_margin_top = 42.0
+texture_margin_right = 42.0
+texture_margin_bottom = 42.0
+modulate_color = Color(1.08, 1.08, 1.08, 1)
+
+[sub_resource type="StyleBoxTexture" id="pressed"]
+texture = ExtResource("skin")
+texture_margin_left = 42.0
+texture_margin_top = 42.0
+texture_margin_right = 42.0
+texture_margin_bottom = 42.0
+modulate_color = Color(0.86, 0.9, 0.94, 1)
+
+[sub_resource type="StyleBoxEmpty" id="focus"]
+
+[resource]
+default_font = ExtResource("font")
+Button/styles/disabled = SubResource("normal")
+Button/styles/focus = SubResource("focus")
+Button/styles/hover = SubResource("hover")
+Button/styles/hover_pressed = SubResource("pressed")
+Button/styles/normal = SubResource("normal")
+Button/styles/pressed = SubResource("pressed")

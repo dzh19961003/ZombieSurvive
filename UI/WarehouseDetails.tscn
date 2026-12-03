@@ -121,7 +121,7 @@ corner_radius_bottom_right = 7
 corner_detail = 1
 anti_aliasing = false
 
-[sub_resource type="StyleBoxFlat" id="Equip"]
+[sub_resource type="StyleBoxFlat" id="Action"]
 bg_color = Color(0.99, 0.68, 0.35, 1)
 border_width_left = 2
 border_width_top = 2
@@ -135,7 +135,7 @@ corner_radius_bottom_right = 7
 corner_detail = 1
 anti_aliasing = false
 
-[sub_resource type="StyleBoxFlat" id="EquipHover"]
+[sub_resource type="StyleBoxFlat" id="ActionHover"]
 bg_color = Color(1, 0.77, 0.45, 1)
 border_width_left = 2
 border_width_top = 2
@@ -149,7 +149,7 @@ corner_radius_bottom_right = 7
 corner_detail = 1
 anti_aliasing = false
 
-[sub_resource type="StyleBoxFlat" id="EquipPressed"]
+[sub_resource type="StyleBoxFlat" id="ActionPressed"]
 bg_color = Color(0.90, 0.57, 0.27, 1)
 border_width_left = 2
 border_width_top = 2
@@ -163,13 +163,13 @@ corner_radius_bottom_right = 7
 corner_detail = 1
 anti_aliasing = false
 
-[sub_resource type="StyleBoxFlat" id="EquipDisabled"]
-bg_color = Color(0.11, 0.19, 0.25, 1)
+[sub_resource type="StyleBoxFlat" id="ActionDisabled"]
+bg_color = Color(0.33, 0.22, 0.15, 1)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.24, 0.38, 0.47, 1)
+border_color = Color(0.51, 0.36, 0.24, 1)
 corner_radius_top_left = 7
 corner_radius_top_right = 7
 corner_radius_bottom_left = 7
@@ -599,11 +599,11 @@ theme_override_colors/font_color = Color(0.15, 0.09, 0.05, 1)
 theme_override_colors/font_hover_color = Color(0.15, 0.09, 0.05, 1)
 theme_override_colors/font_focus_color = Color(0.15, 0.09, 0.05, 1)
 theme_override_colors/font_pressed_color = Color(0.15, 0.09, 0.05, 1)
-theme_override_colors/font_disabled_color = Color(0.74, 0.83, 0.91, 1)
-theme_override_styles/normal = SubResource("Equip")
-theme_override_styles/hover = SubResource("EquipHover")
-theme_override_styles/pressed = SubResource("EquipPressed")
-theme_override_styles/disabled = SubResource("EquipDisabled")
+theme_override_colors/font_disabled_color = Color(0.78, 0.65, 0.54, 1)
+theme_override_styles/normal = SubResource("Action")
+theme_override_styles/hover = SubResource("ActionHover")
+theme_override_styles/pressed = SubResource("ActionPressed")
+theme_override_styles/disabled = SubResource("ActionDisabled")
 theme_override_styles/focus = SubResource("Focus")
 text = "装备"
 

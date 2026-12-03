@@ -4,6 +4,8 @@ using System;
 
 public partial class RoomCard : Control
 {
+    public const float DesignWidth = 326;
+    private const float DesignHeight = 352;
     [Export] public Label nameLabel;
     [Export] public Label progressLabel;
     [Export] public HBoxContainer supplyRow;
@@ -28,14 +30,14 @@ public partial class RoomCard : Control
         clickBtn.Pressed += () => OnCardClicked?.Invoke(RoomID);
     }
 
-    // 三个以上房间时等比缩小整张卡，避免文字、图标和点击区域各自缩放而错位。
+    // 如有更多房间，整张卡片一起缩放，底边仍与路线箭头对齐。
     public void SetDisplayWidth(float width)
     {
-        CustomMinimumSize = new Vector2(width, 539);
+        CustomMinimumSize = new Vector2(width, DesignHeight);
         var visual = GetNode<Control>("Visual");
-        float scale = width / 394f;
+        float scale = width / DesignWidth;
         visual.Scale = Vector2.One * scale;
-        visual.Position = new Vector2(0, (539 - 539 * scale) / 2);
+        visual.Position = new Vector2(0, DesignHeight * (1 - scale));
     }
 
     // room = 房间配置，left = 该房间剩余可探索次数
@@ -59,19 +61,41 @@ public partial class RoomCard : Control
 
         // 四种物资，配置里数量不为 0 才显示图标
         int[] amounts = { room.Medic, room.Food, room.Equip, room.Material };
-        supplyRow.AddThemeConstantOverride("separation", Array.FindAll(amounts, amount => amount != 0).Length > 3 ? 20 : 38);
+        var tileStyle = new StyleBoxFlat
+        {
+            BgColor = new Color("#092b40"),
+            BorderColor = new Color("#629cbc"),
+            BorderWidthLeft = 2,
+            BorderWidthTop = 2,
+            BorderWidthRight = 2,
+            BorderWidthBottom = 2,
+            CornerRadiusTopLeft = 5,
+            CornerRadiusTopRight = 5,
+            CornerRadiusBottomLeft = 5,
+            CornerRadiusBottomRight = 5,
+            AntiAliasing = false
+        };
         for (int i = 0; i < amounts.Length; i++)
         {
             if (amounts[i] == 0) continue;
 
-            var icon = new TextureRect();
-            icon.Texture = GD.Load<Texture2D>(IconDir + SupplyIcons[i]);
-            // 物资图都是128x128原图，必须允许缩放，否则按原尺寸直出会撑爆卡片
-            icon.ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize;
-            icon.StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered;
-            icon.CustomMinimumSize = new Vector2(64, 64);
-            icon.MouseFilter = MouseFilterEnum.Ignore;
-            supplyRow.AddChild(icon);
+            var tile = new Panel
+            {
+                CustomMinimumSize = new Vector2(62, 62),
+                MouseFilter = MouseFilterEnum.Ignore
+            };
+            tile.AddThemeStyleboxOverride("panel", tileStyle);
+            var icon = new TextureRect
+            {
+                Texture = GD.Load<Texture2D>(IconDir + SupplyIcons[i]),
+                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+                MouseFilter = MouseFilterEnum.Ignore,
+                Position = new Vector2(7, 7),
+                Size = new Vector2(48, 48)
+            };
+            supplyRow.AddChild(tile);
+            tile.AddChild(icon);
         }
     }
 }

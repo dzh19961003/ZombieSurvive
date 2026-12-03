@@ -5,7 +5,7 @@ using System.Globalization;
 
 public partial class WarehouseDetails : Control
 {
-    internal int ItemId { get; private set; }
+    internal int ItemId => _item?.ID ?? 0;
 
     private static readonly Color RecoveryColor = Color.FromHtml("#A2E5B1");
     private static readonly Color NegativeStateColor = Color.FromHtml("#FFABA0");
@@ -14,9 +14,10 @@ public partial class WarehouseDetails : Control
     private ScrollContainer _scroll;
     private Button _close;
     private Button _action;
-    private Action _onAction;
+    private MyProject.Item _item;
+    private InventoryItemActions _actions;
+    private Action _onUsed;
     private Label _stock;
-    private EquipmentSlot? _equipmentSlot;
 
     public override void _Ready()
     {
@@ -26,7 +27,7 @@ public partial class WarehouseDetails : Control
         _stock = GetNode<Label>("%Stock");
         GetNode<Button>("Dismiss").Pressed += Hide;
         _close.Pressed += Hide;
-        _action.Pressed += () => _onAction?.Invoke();
+        _action.Pressed += UseItem;
     }
 
     public override void _Input(InputEvent input)
@@ -36,17 +37,19 @@ public partial class WarehouseDetails : Control
         Hide();
     }
 
-    internal bool Open(WarehouseItem cell, bool inBag = false, Action useItem = null, bool canUseItem = false)
+    internal bool Open(WarehouseItem cell, InventoryItemActions actions, Action onUsed = null)
     {
         var config = ConfigManager.Instance;
         if (!config.itemDic.TryGetValue(cell.ID, out var item)) return false;
         PlayerManager.TryGetEquipment(cell.ID, out var equipment);
         if (item.Type == 3 && equipment == null) return false;
 
-        ItemId = cell.ID;
-        _equipmentSlot = equipment == null ? null : (EquipmentSlot)equipment.Type;
+        _item = item;
+        _actions = actions;
+        _onUsed = onUsed;
+        EquipmentSlot? equipmentSlot = equipment == null ? null : (EquipmentSlot)equipment.Type;
         var (rarity, accent) = cell.RarityStyle;
-        GetNode<Label>("%Category").Text = $"{GetCategory(item.Type, _equipmentSlot)}详情";
+        GetNode<Label>("%Category").Text = $"{GetCategory(item.Type, equipmentSlot)}详情";
         GetNode<TextureRect>("%CategoryIcon").Texture = cell.itemType.Texture;
         GetNode<TextureRect>("%Art").Texture = cell.itemIcon.Texture;
         GetNode<ColorRect>("%Accent").Color = accent;
@@ -62,7 +65,7 @@ public partial class WarehouseDetails : Control
         var modifiers = GetNode<Control>("%Modifiers");
         var description = GetNode<Control>("%Description");
         bool consumable = item.Type is 1 or 2;
-        bool hasEquipmentStats = _equipmentSlot.HasValue && _equipmentSlot != EquipmentSlot.Accessory;
+        bool hasEquipmentStats = equipmentSlot.HasValue && equipmentSlot != EquipmentSlot.Accessory;
         stats.Visible = consumable || hasEquipmentStats;
         baseStat.Visible = hasEquipmentStats;
         modifiers.Visible = hasEquipmentStats;
@@ -77,7 +80,7 @@ public partial class WarehouseDetails : Control
         else if (hasEquipmentStats)
         {
             var player = PlayerManager.Instance;
-            bool weapon = _equipmentSlot == EquipmentSlot.Weapon;
+            bool weapon = equipmentSlot == EquipmentSlot.Weapon;
             GetNode<Label>("%StatLabel").Text = weapon ? "总伤害" : "总护甲";
             GetNode<Label>("%BaseLabel").Text = weapon ? "基础伤害" : "基础护甲";
             value.Text = Number(weapon ? player.GetWeaponDamage(equipment) : player.GetEquipmentDefence(equipment));
@@ -126,43 +129,46 @@ public partial class WarehouseDetails : Control
             GetNode<Label>("%StateEffect").Text = isBattleStatus ? battleStatus.Des : state.Effect;
         }
 
-        _onAction = inBag ? useItem : _equipmentSlot.HasValue ? EquipItem : null;
-        _action.Visible = _onAction != null;
-        _action.Text = inBag ? "使用" : "装备";
-        _action.Disabled = inBag && !canUseItem;
-        if (inBag) _stock.Text = $"背包 {cell.num.ToString("N0", CultureInfo.InvariantCulture)}";
+        _action.Text = item.Type switch
+        {
+            1 => "食用",
+            2 => "使用",
+            3 => "装备",
+            _ => ""
+        };
+        _action.Visible = _action.Text.Length > 0;
 
         _scroll.ScrollVertical = 0;
         Show();
-        if (!inBag) RefreshInventory();
+        RefreshInventory();
         if (Visible) _close.GrabFocus();
         return Visible;
     }
 
     internal void RefreshInventory()
     {
-        var player = PlayerManager.Instance;
-        int count = player.GetItemCount(ItemId);
+        int count = _actions.GetCount(ItemId);
         if (count <= 0)
         {
             Hide();
             return;
         }
 
-        _stock.Text = $"库存 {count.ToString("N0", CultureInfo.InvariantCulture)}";
-        if (_equipmentSlot is EquipmentSlot slot)
-        {
-            _action.Disabled = !player.CanEquipItem(ItemId, slot);
-            _action.Text = player.GetEquippedItem(slot) == ItemId ? "已装备" : "装备";
-        }
+        _stock.Text = $"{_actions.StockLabel} {count.ToString("N0", CultureInfo.InvariantCulture)}";
+        _action.Disabled = !_actions.CanUse(_item);
     }
 
-    private void EquipItem()
+    private void UseItem()
     {
-        if (_equipmentSlot is EquipmentSlot slot && PlayerManager.Instance.TryEquipItem(ItemId, slot))
-            Hide();
-        else
+        if (!IsVisibleInTree() || _item == null) return;
+        if (!_actions.TryUse(_item))
+        {
             RefreshInventory();
+            return;
+        }
+
+        Hide();
+        _onUsed?.Invoke();
     }
 
     private static string Number(double value) => value.ToString("#,0.#", CultureInfo.InvariantCulture);

@@ -1,7 +1,7 @@
 using Godot;
 using System;
 
-// 探索详情界面里的一条选项（eventAble / eventDisable 两种底图）
+// 探索详情界面里的一条选项
 public partial class EventOptionBar : Control
 {
     [Export] public TextureRect bg;
@@ -26,7 +26,6 @@ public partial class EventOptionBar : Control
         textLabel.Text = text;
         onChosen = onClick;
 
-        // 未达标：换成灰底 + 整行变暗，按钮禁用
         bg.Texture = GD.Load<Texture2D>(IconDir + (enough ? "eventAble.png" : "eventDisable.png"));
         Modulate = Colors.White;
         textLabel.AddThemeColorOverride("font_color", enough

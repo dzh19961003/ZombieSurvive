@@ -34,6 +34,7 @@ public partial class Door : Area2D
             tips.OnConfirm = () =>
             {
                 GameManager.Instance.BeginExplorationBattleSession();
+                UIManager.Instance.HideUI(Paths.MainUI);
                 UIManager.Instance.ShowUI("res://UI/Explore/ExploreMap.tscn");
                 GameManager.Instance.AdvanceTime();
             };

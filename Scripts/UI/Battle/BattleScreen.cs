@@ -141,7 +141,7 @@ public partial class BattleScreen : Control
         speedTwo.Pressed += () => SelectSpeed(2);
         speedFour.Pressed += () => SelectSpeed(4);
         detailsToggle.Pressed += ToggleDetails;
-        stage.GetNode<TextureButton>("PlayerHUD/Backpack").Pressed += OpenBag;
+        stage.GetNode<Button>("PlayerHUD/Backpack").Pressed += OpenBag;
 
         CreateReadouts();
         CreateDebugButtons();
@@ -342,15 +342,10 @@ public partial class BattleScreen : Control
             Text = text,
             Position = new Vector2(27, top),
             Size = new Vector2(151, 48),
+            ThemeTypeVariation = "BattleSpeed",
             FocusMode = FocusModeEnum.None,
             MouseDefaultCursorShape = CursorShape.PointingHand
         };
-        var white = new StyleBoxFlat { BgColor = Colors.White, CornerRadiusTopLeft = 6, CornerRadiusTopRight = 6,
-            CornerRadiusBottomLeft = 6, CornerRadiusBottomRight = 6 };
-        foreach (string state in new[] { "normal", "hover", "pressed" })
-            button.AddThemeStyleboxOverride(state, white);
-        foreach (string state in new[] { "font_color", "font_hover_color", "font_pressed_color" })
-            button.AddThemeColorOverride(state, new Color("#292929"));
         button.AddThemeFontSizeOverride("font_size", 23);
         button.Pressed += action;
         stage.AddChild(button);
@@ -448,6 +443,8 @@ public partial class BattleScreen : Control
             card.Name = $"{part}{index + 1}";
             partContainer.AddChild(card);
             card.Size = new Vector2(192, 200);
+            card.Scale = Vector2.One * fit;
+            card.PivotOffset = card.Size / 2;
             int row = index / cols;
             int itemsInRow = Math.Min(cols, count - row * cols);
             float separation = part == BattlePart.Arm && count == 2 ? 560 : columnWidth * fit;
@@ -550,9 +547,9 @@ public partial class BattleScreen : Control
         string suffix = available ? "" : "_disabled";
         button.GetNode<TextureRect>("Symbol").SelfModulate = available ? Colors.White : new Color("#92959c");
         button.GetNode<TextureRect>("DamageIcon").Texture = GD.Load<Texture2D>($"{ArtPath}battle_main_swords{suffix}.png");
-        Color text = available ? Colors.White : new Color("#939da6");
-        button.GetNode<Label>("ActionName").AddThemeColorOverride("font_color", text);
-        button.GetNode<Label>("DamageValue").AddThemeColorOverride("font_color", text);
+        var muted = new Color("#939da6");
+        button.GetNode<Label>("ActionName").AddThemeColorOverride("font_color", available ? Gold : muted);
+        button.GetNode<Label>("DamageValue").AddThemeColorOverride("font_color", available ? new Color("#f5ead1") : muted);
     }
 
     private void RenderLimb(LimbCard limb, bool selectable)
@@ -560,12 +557,9 @@ public partial class BattleScreen : Control
         var button = limb.Card;
         var target = limb.Target;
         bool missing = !target.Alive;
-        float fit = (float)button.GetMeta("fit");
         button.Disabled = !selectable;
         button.ThemeTypeVariation = selectable ? "BattlePartSelectable" : missing ? "BattlePartMissing" : "BattlePartUnavailable";
-        button.Scale = Vector2.One * fit * (selectable ? 1.04f : 1);
         button.RotationDegrees = 0;
-        button.PivotOffset = button.Size / 2;
         button.GetNode<Control>("MissingBadge").Visible = missing;
         statusDisplay.RefreshLimbStatuses(encounter, target, limb.Bleed, limb.BrokenLimb);
         const string column = "Content/Column/";
@@ -579,15 +573,16 @@ public partial class BattleScreen : Control
 
     private void AnimateTargets()
     {
+        var targets = limbs.Where(CanTarget).ToArray();
+        if (targets.Length == 0)
+            return;
+
         targetingTween = CreateTween().SetLoops();
         foreach (float angle in new[] { -5f, 5f, -5f, 5f, 0f })
         {
-            bool first = true;
-            foreach (var limb in limbs.Where(CanTarget))
-            {
-                (first ? targetingTween : targetingTween.Parallel()).TweenProperty(limb.Card, "rotation_degrees", angle, 0.12);
-                first = false;
-            }
+            targetingTween.TweenProperty(targets[0].Card, "rotation_degrees", angle, 0.12);
+            foreach (var limb in targets.Skip(1))
+                targetingTween.Parallel().TweenProperty(limb.Card, "rotation_degrees", angle, 0.12);
         }
         targetingTween.TweenInterval(0.19);
     }
@@ -604,7 +599,7 @@ public partial class BattleScreen : Control
         details = !details;
         detailsToggle.Text = details ? "▲ 详情" : "▼ 详情";
         var backdrop = stage.GetNode<Control>("DetailBackdrop");
-        backdrop.Size = new Vector2(backdrop.Size.X, details ? 309 : 293);
+        backdrop.OffsetBottom += details ? 16 : -16;
         foreach (var label in weightLabels.Concat(cooldownLabels))
             label.Visible = details;
     }

@@ -7,19 +7,7 @@ using System.Collections.Generic;
 // 一次搜索后抽出一个事件：描述逐字打印 → 发奖励(飘字) → 生成选项 → 点选项后跳转到下一个事件或收尾
 public partial class ExploreChooseUI : Control
 {
-    // 顶部状态栏（和第三、四大点完全一样）
-    [Export] public Label hpLabel;
-    [Export] public Label armorLabel;
-    [Export] public Label staminaLabel;
-    [Export] public Label bagLabel;
-    [Export] public Label titleLabel;
-    [Export] public HBoxContainer layerDots;
-
-    // 房间信息框：房间名、剩余次数、噪音
-    [Export] public Label roomNameLabel;
-    [Export] public Label roomLeftLabel;
-    [Export] public Label noiseLabel;
-    [Export] public TextureProgressBar noiseBar;
+    [Export] public ExploreRoomHeader roomHeader;
 
     // 事件区：大图、描述、选项容器、物品飘字层
     [Export] public TextureRect eventImage;
@@ -33,9 +21,6 @@ public partial class ExploreChooseUI : Control
     private const string EventImageDir = "res://Assets/Images/UI/Explore/ExploreChoose/";
     private const string OptionPath = "res://UI/Explore/eventOptionBar.tscn";
     private const string StrategyPath = "res://UI/Explore/ExploreStrategyUI.tscn";
-
-    private static readonly Color NormalColor = new Color(0.91f, 0.89f, 0.78f);
-    private static readonly Color WarnColor = new Color(1f, 0.35f, 0.3f);
 
     // 事件结束后回到下面那层探索策略界面，直接刷新它，不重新创建
     public ExploreStrategyUI strategy;
@@ -82,60 +67,35 @@ public partial class ExploreChooseUI : Control
     {
         var gm = GameManager.Instance;
         Building building = ConfigManager.Instance.buildingDic[gm.currentBuildingID];
-        titleLabel.Text = building.Name;
-        SpawnLayerDots(building.LayerNum, gm.exploreLayer);
-        RefreshNumbers();
-
         currentRoom = ConfigManager.Instance.roomDic[gm.roomID];
-        roomNameLabel.Text = currentRoom.Name;
-        roomLeftLabel.Text = gm.GetRoomExploreNum(currentRoom.ID, currentRoom.ExploreNum).ToString();
-        RefreshNoise();
+        roomHeader.SetLocation(building.Name, currentRoom.Name);
+        RefreshNumbers();
+        RefreshRoomProgress();
+        roomHeader.SetNoise(gm.exploreNoise);
         ShowBuildingBg(building);
     }
 
     public void RefreshNumbers()
     {
-        var pm = PlayerManager.Instance;
-        var gm = GameManager.Instance;
-        hpLabel.Text = pm.Hp.ToString();
-        armorLabel.Text = pm.Armor.ToString();
-        staminaLabel.Text = pm.ExploreStamina.ToString();
-
-        int kinds = gm.BagItemDic.Count;
-        bagLabel.Text = $"{kinds}/{pm.BagNum}";
-        bagLabel.AddThemeColorOverride("font_color", kinds > pm.BagNum ? WarnColor : Colors.White);
+        roomHeader.RefreshStats();
     }
 
-    private void RefreshNoise()
+    private void RefreshRoomProgress()
     {
-        int noise = Mathf.Clamp(GameManager.Instance.exploreNoise, 0, 100);
-        noiseBar.Value = noise;
-        noiseLabel.Text = noise + "%";
-    }
-
-    private void SpawnLayerDots(int total, int current)
-    {
-        ClearChildren(layerDots);
-        for (int i = 1; i <= total; i++)
-        {
-            string file = i <= current ? "progressIn.png" : "progressOut.png";
-            var dot = new TextureRect();
-            dot.Texture = GD.Load<Texture2D>(IconDir + file);
-            dot.ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize;
-            dot.StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered;
-            dot.CustomMinimumSize = new Vector2(30, 30);
-            dot.MouseFilter = MouseFilterEnum.Ignore;
-            layerDots.AddChild(dot);
-        }
+        int total = currentRoom.ExploreNum;
+        int remaining = GameManager.Instance.GetRoomExploreNum(currentRoom.ID, total);
+        roomHeader.SetProgress(remaining, total);
     }
 
     private void ShowBuildingBg(Building building)
     {
-        // 以后补了建筑背景图，按 building 表 image 字段放进 BuildingBg 目录会自动显示
+        // 与探索策略界面使用相同的建筑背景优先顺序。
         string path = $"res://Assets/Images/BuildingBg/{building.Image}.png";
-        if (!ResourceLoader.Exists(path)) return;
+        if (!ResourceLoader.Exists(path))
+            path = building.Image == "building_netbar"
+                ? "res://Assets/Images/UI/Explore/Strategy/strategy_netbar.webp"
+                : "res://Assets/Images/UI/Explore/RoomChoose/room_choose_corridor.webp";
         bgImage.Texture = GD.Load<Texture2D>(path);
-        bgImage.Visible = true;
     }
     #endregion
 
@@ -205,7 +165,7 @@ public partial class ExploreChooseUI : Control
         GD.Print($"[ExploreChooseUI] 支线 {subID} 标记完成");
     }
 
-    // 关键支线(103)没走完时，剩余次数为 0 也强行留一次，界面会显示 1/8
+    // 关键支线(103)没走完时，收尾后额外保留一次探索机会。
     private bool HasUnfinishedKeySubTask()
     {
         if (currentRoom.SubTask == null) return false;
@@ -246,7 +206,7 @@ public partial class ExploreChooseUI : Control
         ClearChildren(floatLayer);
 
         RefreshNumbers();
-        roomLeftLabel.Text = GameManager.Instance.GetRoomExploreNum(currentRoom.ID, currentRoom.ExploreNum).ToString();
+        RefreshRoomProgress();
 
         // 描述逐字打印；打完才出选项和奖励
         TextTyper.OnTypeEnd -= OnDesTyped;
@@ -367,16 +327,19 @@ public partial class ExploreChooseUI : Control
             {
                 if (!ConfigManager.Instance.itemPoolDic.TryGetValue(id, out ItemPool pool)) continue;
                 // 同一个物品抽到多次就合并成一格显示
-                var got = new Dictionary<int, int>();
+                var drawn = new Dictionary<int, int>();
                 for (int j = 0; j < num; j++)
                 {
                     int itemID = Tools.GetRandomNumber(pool.Item);
-                    if (!gm.AddBagItem(itemID, 1))
-                        GD.Print($"[ExploreChooseUI] 背包已满，物品 {itemID} 待丢弃逻辑处理");
-                    got[itemID] = got.ContainsKey(itemID) ? got[itemID] + 1 : 1;
+                    drawn[itemID] = drawn.GetValueOrDefault(itemID) + 1;
                 }
-                foreach (var kv in got)
-                    SpawnFloat(UIManager.Instance.GetItemIcon(kv.Key), kv.Value, order++);
+                foreach (var (itemID, count) in drawn)
+                {
+                    if (gm.AddBagItem(itemID, count))
+                        SpawnFloat(UIManager.Instance.GetItemIcon(itemID), count, order++);
+                    else
+                        GD.Print($"[ExploreChooseUI] 背包已满，未加入物品 {itemID} ×{count}");
+                }
             }
         }
 
@@ -496,7 +459,7 @@ public partial class ExploreChooseUI : Control
         if (keySubTaskDone && gm.currentSubTask > 0)
             MarkSubTaskDone(gm.currentSubTask);
 
-        // 关键支线没完成，剩余次数用尽也强行留一次（房间上会显示 1/8）
+        // 关键支线没完成，剩余次数用尽也强行留一次。
         int left = gm.GetRoomExploreNum(currentRoom.ID, currentRoom.ExploreNum);
         if (left == 0 && HasUnfinishedKeySubTask())
         {
@@ -522,17 +485,6 @@ public partial class ExploreChooseUI : Control
     #region F6 单跑预览（假数据，不读项目单例）
     private void ShowPreview()
     {
-        hpLabel.Text = "100";
-        armorLabel.Text = "120";
-        staminaLabel.Text = "25";
-        bagLabel.Text = "1/20";
-        titleLabel.Text = "渔网网咖";
-        SpawnLayerDots(4, 2);
-        roomNameLabel.Text = "网吧大厅";
-        roomLeftLabel.Text = "8";
-        noiseBar.Value = 80;
-        noiseLabel.Text = "80%";
-
         eventImage.Texture = GD.Load<Texture2D>(EventImagePath("material_image"));
         desLabel.Text = "一堆散落的木板和碎石堵在通道中。\n交错的钉子让搬运变得麻烦，\n但里面可能还藏着可用的材料。\n你打算如何处理这堆杂物？";
 
@@ -550,9 +502,12 @@ public partial class ExploreChooseUI : Control
             bar.Setup(texts[i], enough[i], isExit[i], tex, 10, () => { });
         }
 
-        var cola = GD.Load<Texture2D>("res://Assets/Images/Items/cola_icon.png");
-        SpawnFloat(cola, 1, 0, previewAnimateRewards);
-        SpawnFloat(cola, 1, 1, previewAnimateRewards);
+        if (previewAnimateRewards)
+        {
+            var cola = GD.Load<Texture2D>("res://Assets/Images/Items/cola_icon.png");
+            SpawnFloat(cola, 1, 0);
+            SpawnFloat(cola, 1, 1);
+        }
     }
     #endregion
 }

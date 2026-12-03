@@ -1,10 +1,25 @@
 [gd_scene format=3 uid="uid://drqmpbxor5vvu"]
 
-[ext_resource type="Script" uid="uid://btewfj7m5rqcb" path="res://Scripts/UI/Explore/ExploreMap.cs" id="1_c2mnl"]
-[ext_resource type="Texture2D" uid="uid://p3ijubs4t40d" path="res://Assets/Images/Building/map.png" id="2_pq7w7"]
-[ext_resource type="PackedScene" uid="uid://cdsukhiue3pa7" path="res://UI/Explore/buildings.tscn" id="3_vnod4"]
-[ext_resource type="Texture2D" uid="uid://bludht7kno3s5" path="res://Assets/Images/UI/New/confirmBtn.png" id="4_pq7w7"]
-[ext_resource type="PackedScene" uid="uid://2rhn2jmv0o1k" path="res://UI/time.tscn" id="5_pq7w7"]
+[ext_resource type="Script" uid="uid://btewfj7m5rqcb" path="res://Scripts/UI/Explore/ExploreMap.cs" id="1_map"]
+[ext_resource type="Shader" path="res://Assets/Images/UI/Explore/explore_map_blur.gdshader" id="2_blur"]
+[ext_resource type="Texture2D" path="res://Assets/Images/Building/explore_city_paper.png" id="3_paper"]
+[ext_resource type="PackedScene" uid="uid://cdsukhiue3pa7" path="res://UI/Explore/buildings.tscn" id="4_building"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/ExploreNew/locationBg.png" id="5_title"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/RoomChoose/room_choose_exit_button.png" id="6_back"]
+[ext_resource type="PackedScene" uid="uid://2rhn2jmv0o1k" path="res://UI/time.tscn" id="7_clock"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_blur"]
+shader = ExtResource("2_blur")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_paper_shadow"]
+bg_color = Color(0, 0, 0, 0)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_left = 20
+corner_radius_bottom_right = 20
+shadow_color = Color(0.013, 0.026, 0.028, 0.52)
+shadow_size = 22
+shadow_offset = Vector2(4, 13)
 
 [node name="ExploreMap" type="Control" unique_id=1816427421 node_paths=PackedStringArray("buildings", "backBtn")]
 layout_mode = 3
@@ -13,98 +28,166 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_c2mnl")
-buildings = [NodePath("building5"), NodePath("building4"), NodePath("building3"), NodePath("building2"), NodePath("building1")]
-backBtn = NodePath("backBtn")
+script = ExtResource("1_map")
+buildings = [NodePath("Stage/building5"), NodePath("Stage/building4"), NodePath("Stage/building3"), NodePath("Stage/building2"), NodePath("Stage/building1")]
+backBtn = NodePath("Stage/backBtn")
 
-[node name="mapBG" type="TextureRect" parent="." unique_id=1778814364]
+[node name="BaseScreenCopy" type="BackBufferCopy" parent="."]
+copy_mode = 2
+
+[node name="BaseBlur" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_blur")
 layout_mode = 1
-anchors_preset = -1
-offset_left = -91.0
-offset_top = -65.0
-offset_right = 1149.0
-offset_bottom = 1968.6001
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-texture = ExtResource("2_pq7w7")
+mouse_filter = 2
+
+[node name="Stage" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -540.0
+offset_top = -960.0
+offset_right = 540.0
+offset_bottom = 960.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="PaperShadow" type="Panel" parent="Stage"]
+layout_mode = 0
+offset_left = 64.0
+offset_top = 205.0
+offset_right = 1016.0
+offset_bottom = 1698.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_paper_shadow")
+
+[node name="mapBG" type="TextureRect" parent="Stage" unique_id=1778814364]
+layout_mode = 0
+offset_left = 61.0
+offset_top = 202.0
+offset_right = 1019.0
+offset_bottom = 1701.0
+texture_filter = 2
+mouse_filter = 2
+texture = ExtResource("3_paper")
 expand_mode = 1
 
-[node name="building1" parent="." unique_id=746730931 instance=ExtResource("3_vnod4")]
+[node name="building1" parent="Stage" unique_id=746730931 instance=ExtResource("4_building")]
 layout_mode = 0
-offset_left = 733.0
-offset_top = 1308.0
-offset_right = 733.0
-offset_bottom = 1308.0
-scale = Vector2(1.1, 1.1)
+offset_left = 795.64
+offset_top = 1582.44
+offset_right = 795.64
+offset_bottom = 1582.44
+scale = Vector2(0.943, 0.943)
 
-[node name="building2" parent="." unique_id=1233884665 instance=ExtResource("3_vnod4")]
+[node name="building2" parent="Stage" unique_id=1233884665 instance=ExtResource("4_building")]
 layout_mode = 0
-offset_left = 88.0
-offset_top = 1197.0
-offset_right = 88.0
-offset_bottom = 1197.0
-scale = Vector2(1.1, 1.1)
+offset_left = 316.30
+offset_top = 1305.28
+offset_right = 316.30
+offset_bottom = 1305.28
+scale = Vector2(0.943, 0.943)
+discovered = false
 
-[node name="building3" parent="." unique_id=64728160 instance=ExtResource("3_vnod4")]
+[node name="building3" parent="Stage" unique_id=64728160 instance=ExtResource("4_building")]
 layout_mode = 0
-offset_left = 745.0
-offset_top = 808.0
-offset_right = 745.0
-offset_bottom = 808.0
-scale = Vector2(1.1, 1.1)
+offset_left = 475.76
+offset_top = 1040.37
+offset_right = 475.76
+offset_bottom = 1040.37
+scale = Vector2(0.943, 0.943)
+discovered = false
 
-[node name="building4" parent="." unique_id=1432139497 instance=ExtResource("3_vnod4")]
+[node name="building4" parent="Stage" unique_id=1432139497 instance=ExtResource("4_building")]
 layout_mode = 0
-offset_left = 31.0
-offset_top = 543.0
-offset_right = 31.0
-offset_bottom = 543.0
-scale = Vector2(1.1, 1.1)
+offset_left = 302.87
+offset_top = 733.45
+offset_right = 302.87
+offset_bottom = 733.45
+scale = Vector2(0.943, 0.943)
+discovered = false
 
-[node name="building5" parent="." unique_id=1032576674 instance=ExtResource("3_vnod4")]
+[node name="building5" parent="Stage" unique_id=1032576674 instance=ExtResource("4_building")]
 layout_mode = 0
-offset_left = 421.0
-offset_top = 193.0
-offset_right = 421.0
-offset_bottom = 193.0
-scale = Vector2(1.1, 1.1)
+offset_left = 735.83
+offset_top = 511.01
+offset_right = 735.83
+offset_bottom = 511.01
+scale = Vector2(0.943, 0.943)
+discovered = false
 
-[node name="backBtn" type="TextureButton" parent="." unique_id=1209917913]
+[node name="Title" type="TextureRect" parent="Stage"]
+layout_mode = 0
+offset_left = 301.0
+offset_top = 66.0
+offset_right = 779.0
+offset_bottom = 170.0
+mouse_filter = 2
+texture = ExtResource("5_title")
+expand_mode = 1
+
+[node name="Label" type="Label" parent="Stage/Title"]
 layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
+anchors_preset = 15
+anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -202.0
-offset_top = -181.0
-offset_right = 202.21051
-offset_bottom = -37.0
 grow_horizontal = 2
-grow_vertical = 0
-texture_normal = ExtResource("4_pq7w7")
-stretch_mode = 0
-
-[node name="Label" type="Label" parent="backBtn" unique_id=1463719439]
-layout_mode = 0
-offset_top = 7.0
-offset_right = 405.0
-offset_bottom = 134.0
-theme_override_colors/font_color = Color(0.9137255, 0.8862745, 0.7764706, 1)
-theme_override_constants/line_spacing = 3
-theme_override_constants/outline_size = 10
-theme_override_font_sizes/font_size = 48
-text = "返回基地"
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.925, 0.929, 0.875, 1)
+theme_override_font_sizes/font_size = 49
+text = "探索地图"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Clock" parent="." unique_id=1599589682 instance=ExtResource("5_pq7w7")]
-layout_mode = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -289.0
-offset_top = 21.0
-offset_right = -17.0
-offset_bottom = 180.0
-ignore_texture_size = false
-stretch_mode = 2
+[node name="Clock" parent="Stage" unique_id=1599589682 instance=ExtResource("7_clock")]
+layout_mode = 0
+offset_left = 813.0
+offset_top = 59.0
+offset_right = 1081.0
+offset_bottom = 221.0
+scale = Vector2(0.82, 0.76)
+
+[node name="backBtn" type="TextureButton" parent="Stage" unique_id=1209917913]
+layout_mode = 0
+offset_left = 342.0
+offset_top = 1745.0
+offset_right = 738.0
+offset_bottom = 1869.0
+texture_normal = ExtResource("6_back")
+ignore_texture_size = true
+stretch_mode = 0
+
+[node name="Arrow" type="Label" parent="Stage/backBtn"]
+layout_mode = 0
+offset_left = 63.0
+offset_top = 2.0
+offset_right = 110.0
+offset_bottom = 122.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.78, 0.45, 1)
+theme_override_font_sizes/font_size = 42
+text = "←"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Label" type="Label" parent="Stage/backBtn" unique_id=1463719439]
+layout_mode = 0
+offset_left = 112.0
+offset_top = 2.0
+offset_right = 336.0
+offset_bottom = 122.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.925, 0.929, 0.875, 1)
+theme_override_font_sizes/font_size = 42
+text = "返回基地"
+horizontal_alignment = 1
+vertical_alignment = 1

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c14docuityyfx"
-path="res://.godot/imported/battle_main_part_arm.png-0a740c5ba3a8251e156221b2a6592ee1.ctex"
+uid="uid://dx6eigrea67mr"
+path="res://.godot/imported/strategy_progress_map.png-06ae1d353c37b5b8f8b4e201534cb8f9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Images/UI/Battle/battle_main_part_arm.png"
-dest_files=["res://.godot/imported/battle_main_part_arm.png-0a740c5ba3a8251e156221b2a6592ee1.ctex"]
+source_file="res://Assets/Images/UI/Explore/Strategy/strategy_progress_map.png"
+dest_files=["res://.godot/imported/strategy_progress_map.png-06ae1d353c37b5b8f8b4e201534cb8f9.ctex"]
 
 [params]
 
@@ -36,5 +36,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=256
+process/size_limit=0
 detect_3d/compress_to=1

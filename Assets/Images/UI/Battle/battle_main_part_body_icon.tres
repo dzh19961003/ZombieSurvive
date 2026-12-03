@@ -1,8 +1,8 @@
 [gd_resource type="AtlasTexture" format=3]
 
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_main_part_body.png" id="1_5hfor"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_main_icon_atlas.png" id="atlas"]
 
 [resource]
-atlas = ExtResource("1_5hfor")
-region = Rect2(35, 41, 185, 163)
+atlas = ExtResource("atlas")
+region = Rect2(97, 164, 112, 98)
 filter_clip = true

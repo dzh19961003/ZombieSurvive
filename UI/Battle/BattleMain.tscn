@@ -1,24 +1,23 @@
 [gd_scene format=3 uid="uid://bqetaqbp5ra6b"]
 
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_main_part_arm_icon.tres" id="arm"]
-[ext_resource type="Texture2D" uid="uid://colmv4fearh77" path="res://Assets/Images/UI/Battle/armer_icon.png" id="armor"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_vital_armor.tres" id="armor"]
 [ext_resource type="PackedScene" path="res://UI/Battle/Components/AttackButtons/RandomAvailable.tscn" id="attack"]
-[ext_resource type="Texture2D" uid="uid://q2xr74a8wr0" path="res://Assets/Images/UI/Battle/bag.png" id="bag"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_main_backpack_icon.tres" id="bag"]
 [ext_resource type="Script" uid="uid://c8r70f0vag5bs" path="res://Scripts/UI/Battle/BattleScreen.cs" id="battle_script"]
 [ext_resource type="Script" path="res://Scripts/UI/Battle/BattleDamageBar.cs" id="damage_bar"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_main_part_body_icon.tres" id="body"]
-[ext_resource type="Texture2D" uid="uid://dinq6omf1s78b" path="res://Assets/Images/UI/Battle/battle_detail_backdrop.svg" id="detail_backdrop"]
 [ext_resource type="Texture2D" uid="uid://dnsrokbej6snc" path="res://Assets/Images/UI/Battle/enemy.png" id="enemy_marker"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_main_part_head_icon.tres" id="head"]
-[ext_resource type="Texture2D" uid="uid://c8k0t5p74rjus" path="res://Assets/Images/UI/Battle/enemy_bg.png" id="header"]
-[ext_resource type="Texture2D" uid="uid://blarvcfdxxu8i" path="res://Assets/Images/UI/Battle/hp_icon.png" id="heart"]
-[ext_resource type="Texture2D" uid="uid://cqddwuogebcqm" path="res://Assets/Images/UI/Battle/player_bg.png" id="hud"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/ExploreNew/locationBg.png" id="header"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_vital_health.tres" id="health"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/ExploreNew/desBg.png" id="panel"]
 [ext_resource type="Texture2D" uid="uid://drsriaqdmuyu1" path="res://Assets/Images/UI/Battle/player.png" id="player_marker"]
 [ext_resource type="PackedScene" path="res://UI/Battle/Components/AttackButtons/PrecisionAvailable.tscn" id="precision"]
 [ext_resource type="Texture2D" uid="uid://bfkadl5si6jq2" path="res://Assets/Images/UI/Battle/battle_readout_tile.svg" id="readout_tile"]
 [ext_resource type="Texture2D" uid="uid://d2o0gj7jcfb8n" path="res://Assets/Images/UI/Battle/battle_main_shadow.png" id="shadow"]
 [ext_resource type="PackedScene" path="res://UI/Battle/Components/BattleStatusDisplay.tscn" id="status_display"]
-[ext_resource type="Texture2D" uid="uid://dv08rcxb6mjaq" path="res://Assets/Images/UI/Battle/battle_main_street_placeholder.png" id="street"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_main_ruined_street.png" id="street"]
 [ext_resource type="Theme" uid="uid://dn8lwoij4qegf" path="res://Assets/Images/UI/Battle/battle_main_png_theme.tres" id="theme"]
 [ext_resource type="Texture2D" uid="uid://d3rrr3hkl5l06" path="res://Assets/Images/UI/Battle/time.png" id="time"]
 [ext_resource type="Texture2D" uid="uid://cgr03410dgaey" path="res://Assets/Images/UI/Battle/timeProgress.png" id="timeline"]
@@ -96,10 +95,11 @@ stretch_mode = 5
 [node name="DetailBackdrop" type="NinePatchRect" parent="." unique_id=1539597339]
 layout_mode = 0
 offset_left = 28.0
-offset_top = 1360.0
+offset_top = 1474.0
 offset_right = 1052.0
 offset_bottom = 1653.0
-texture = ExtResource("detail_backdrop")
+mouse_filter = 2
+texture = ExtResource("panel")
 patch_margin_left = 22
 patch_margin_top = 22
 patch_margin_right = 22
@@ -109,7 +109,7 @@ patch_margin_bottom = 22
 layout_mode = 0
 anchor_bottom = 1.0
 offset_left = 68.0
-offset_top = 168.0
+offset_top = 54.0
 offset_right = 196.0
 offset_bottom = -6.0
 mouse_filter = 2
@@ -119,7 +119,7 @@ theme_override_styles/panel = SubResource("StyleBoxTexture_readout_tile")
 layout_mode = 0
 anchor_bottom = 1.0
 offset_left = 208.0
-offset_top = 168.0
+offset_top = 54.0
 offset_right = 336.0
 offset_bottom = -6.0
 mouse_filter = 2
@@ -129,7 +129,7 @@ theme_override_styles/panel = SubResource("StyleBoxTexture_readout_tile")
 layout_mode = 0
 anchor_bottom = 1.0
 offset_left = 348.0
-offset_top = 168.0
+offset_top = 54.0
 offset_right = 476.0
 offset_bottom = -6.0
 mouse_filter = 2
@@ -139,7 +139,7 @@ theme_override_styles/panel = SubResource("StyleBoxTexture_readout_tile")
 layout_mode = 0
 anchor_bottom = 1.0
 offset_left = 568.0
-offset_top = 168.0
+offset_top = 54.0
 offset_right = 696.0
 offset_bottom = -6.0
 mouse_filter = 2
@@ -149,7 +149,7 @@ theme_override_styles/panel = SubResource("StyleBoxTexture_readout_tile")
 layout_mode = 0
 anchor_bottom = 1.0
 offset_left = 708.0
-offset_top = 168.0
+offset_top = 54.0
 offset_right = 836.0
 offset_bottom = -6.0
 mouse_filter = 2
@@ -159,7 +159,7 @@ theme_override_styles/panel = SubResource("StyleBoxTexture_readout_tile")
 layout_mode = 0
 anchor_bottom = 1.0
 offset_left = 848.0
-offset_top = 168.0
+offset_top = 54.0
 offset_right = 976.0
 offset_bottom = -6.0
 mouse_filter = 2
@@ -172,7 +172,6 @@ offset_top = 66.0
 offset_right = 810.0
 offset_bottom = 154.0
 texture = ExtResource("header")
-region_rect = Rect2(5, 5, 581, 87)
 patch_margin_left = 20
 patch_margin_top = 20
 patch_margin_right = 20
@@ -184,7 +183,7 @@ offset_left = 24.0
 offset_top = 9.0
 offset_right = 230.0
 offset_bottom = 77.0
-theme_override_colors/font_color = Color(0.98, 0.98, 0.96, 1)
+theme_override_colors/font_color = Color(0.96, 0.92, 0.82, 1)
 theme_override_font_sizes/font_size = 42
 text = "普通丧尸"
 horizontal_alignment = 1
@@ -315,16 +314,15 @@ offset_bottom = 309.0
 
 [node name="DetailsToggle" type="Button" parent="." unique_id=2140213165]
 layout_mode = 0
-offset_left = 40.0
+offset_left = 28.0
 offset_top = 1415.0
-offset_right = 143.0
+offset_right = 136.0
 offset_bottom = 1462.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
-theme_override_colors/font_color = Color(0.86, 0.9, 0.94, 1)
-theme_override_font_sizes/font_size = 27
+theme_type_variation = &"BattleSpeed"
+theme_override_font_sizes/font_size = 23
 text = "▼ 详情"
-flat = true
 
 [node name="ChanceTitle" type="Label" parent="." unique_id=1083039285]
 layout_mode = 0
@@ -494,7 +492,7 @@ offset_left = 26.0
 offset_top = 1672.0
 offset_right = 1054.0
 offset_bottom = 1878.0
-texture = ExtResource("hud")
+texture = ExtResource("panel")
 patch_margin_left = 24
 patch_margin_top = 24
 patch_margin_right = 24
@@ -507,7 +505,7 @@ offset_top = 30.0
 offset_right = 114.0
 offset_bottom = 102.0
 mouse_filter = 2
-texture = ExtResource("heart")
+texture = ExtResource("health")
 expand_mode = 1
 stretch_mode = 5
 
@@ -594,7 +592,7 @@ text = "100/100"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Backpack" type="TextureButton" parent="PlayerHUD" unique_id=318606274]
+[node name="Backpack" type="Button" parent="PlayerHUD" unique_id=318606274]
 layout_mode = 0
 offset_left = 818.0
 offset_top = 27.0
@@ -602,8 +600,20 @@ offset_right = 998.0
 offset_bottom = 179.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
-texture_normal = ExtResource("bag")
-ignore_texture_size = true
+theme_type_variation = &"BattleSpeed"
+
+[node name="Icon" type="TextureRect" parent="PlayerHUD/Backpack"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 23.0
+offset_top = 22.0
+offset_right = -23.0
+offset_bottom = -22.0
+mouse_filter = 2
+texture = ExtResource("bag")
+expand_mode = 1
 stretch_mode = 5
 
 [editable path="RandomAttack"]

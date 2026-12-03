@@ -1,5 +1,4 @@
 using Godot;
-using MyProject;
 using System;
 using System.Collections.Generic;
 
@@ -13,13 +12,16 @@ public partial class BagUI : Control
     private const int Columns = 4;
     private BagItemSlot selectedSlot;
     private WarehouseDetails detailsPopup;
+    private GameManager game;
+    private InventoryItemActions actions = new(InventoryItemSource.ExplorationBag);
     private Action onBattleItemUsed;
-    internal int TemporaryMedicineId { get; private set; }
+    internal event Action ConsumableUsed;
+    internal int TemporaryMedicineId => actions.TemporaryMedicineId;
 
     internal void EnableBattleMedicine(int temporaryMedicineId, Action itemUsed)
     {
         onBattleItemUsed = itemUsed;
-        TemporaryMedicineId = FindMedicine(temporaryMedicineId)?.ID ?? 0;
+        actions = new InventoryItemActions(InventoryItemSource.BattleBag, temporaryMedicineId);
     }
 
     public override void _Ready()
@@ -27,7 +29,16 @@ public partial class BagUI : Control
         closeBtn.Pressed += () => UIManager.Instance.DeleteUI(this);
         detailsPopup = GetNode<WarehouseDetails>("WarehouseDetails");
         detailsPopup.VisibilityChanged += OnDetailVisibilityChanged;
+        game = GameManager.Instance;
+        if (onBattleItemUsed == null)
+            game.BagItemsChanged += Refresh;
         Refresh();
+    }
+
+    public override void _ExitTree()
+    {
+        if (game != null)
+            game.BagItemsChanged -= Refresh;
     }
 
     // 刷新背包物品格子（4列一行，格子数读取 BagNum）
@@ -42,7 +53,7 @@ public partial class BagUI : Control
 
         int bagNum = PlayerManager.Instance.BagNum;
         int rows = (bagNum + Columns - 1) / Columns;
-        var bagItems = GameManager.Instance.BagItemDic;
+        var bagItems = game.BagItemDic;
         var ids = new List<int>(bagItems.Keys);
         if (TemporaryMedicineId > 0 && !bagItems.ContainsKey(TemporaryMedicineId))
             ids.Add(TemporaryMedicineId);
@@ -57,8 +68,7 @@ public partial class BagUI : Control
             if (i < ids.Count)
             {
                 int id = ids[i];
-                int count = GameManager.Instance.GetBagItemCount(id) + (id == TemporaryMedicineId ? 1 : 0);
-                slot.SetItem(id, count);
+                slot.SetItem(id, actions.GetCount(id));
             }
             itemList.AddChild(slot);
         }
@@ -67,11 +77,7 @@ public partial class BagUI : Control
     private void OnSlotClicked(BagItemSlot slot)
     {
         detailsPopup.Hide();
-        var medicine = onBattleItemUsed != null ? FindMedicine(slot.ItemID) : null;
-        var player = PlayerManager.Instance;
-        Action useItem = medicine == null ? null : () => UseMedicine(medicine);
-        bool canUseItem = medicine != null && player.Hp < player.MaxHp;
-        if (!detailsPopup.Open(slot, inBag: true, useItem: useItem, canUseItem: canUseItem)) return;
+        if (!detailsPopup.Open(slot, actions, onBattleItemUsed ?? ConsumableUsed)) return;
 
         selectedSlot = slot;
         slot.SetSelected(true);
@@ -82,27 +88,5 @@ public partial class BagUI : Control
         if (detailsPopup.IsVisibleInTree()) return;
         if (IsInstanceValid(selectedSlot)) selectedSlot.SetSelected(false);
         selectedSlot = null;
-    }
-
-    private static MyProject.Item FindMedicine(int id)
-    {
-        return id > 0 && ConfigManager.Instance.itemDic.TryGetValue(id, out var item)
-            && item.Type == 2 && item.EffectType == 10001 && item.Num > 0 ? item : null;
-    }
-
-    private void UseMedicine(MyProject.Item medicine)
-    {
-        var player = PlayerManager.Instance;
-        if (player.Hp >= player.MaxHp)
-            return;
-
-        if (medicine.ID == TemporaryMedicineId)
-            TemporaryMedicineId = 0;
-        else if (GameManager.Instance.RemoveBagItem(medicine.ID, 1) != 1)
-            return;
-
-        detailsPopup.Hide();
-        player.AddItem(medicine.EffectType, medicine.Num);
-        onBattleItemUsed();
     }
 }
