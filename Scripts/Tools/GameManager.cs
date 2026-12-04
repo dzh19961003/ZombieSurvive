@@ -32,11 +32,9 @@ public partial class GameManager : Node2D,ISaveable
     // 当前剧本ID（游戏开始前随机 1~4，随存档保存/读取）
     public int currentScriptID = 0;
 
-    //各建筑已触发支线
-    public Dictionary<int, Array<int>> subTaskDic = new Dictionary<int, Array<int>>();
-
-    //当前直线
-    public int currentSubTask=0;
+    // 普通支线只在本次外出记录；关键支线的完成记录随房间进度保存。
+    private readonly Dictionary<int, Array<int>> subTaskDic = new();
+    private readonly Dictionary<int, Array<int>> completedKeySubTasks = new();
 
     //建筑探索噪音值
     public int exploreNoise=0;
@@ -79,8 +77,7 @@ public partial class GameManager : Node2D,ISaveable
     }
 
     #region 存档相关
-    // 保存：剧本ID、当前天数、各房间剩余探索次数。
-    // 时段固定回到"早晨"；除 roomExploreNum 外的探索流程状态不保存。
+    // 保存剧本、天数、房间剩余次数和已完成的关键支线。房间内暂时跳过的支线不保存。
     public string SaveKey => GetPath();
 
     public Dictionary GetSaveData()
@@ -91,12 +88,16 @@ public partial class GameManager : Node2D,ISaveable
         {
             roomSave[kv.Key.ToString()] = kv.Value;
         }
+        var keyTaskSave = new Godot.Collections.Dictionary();
+        foreach (var kv in completedKeySubTasks)
+            keyTaskSave[kv.Key.ToString()] = kv.Value;
 
         return new Dictionary
         {
             { "dayCount", dayCount },
             { "currentScriptID", currentScriptID },
-            { "roomExploreNum", roomSave }
+            { "roomExploreNum", roomSave },
+            { "completedKeySubTasks", keyTaskSave }
         };
     }
 
@@ -113,6 +114,33 @@ public partial class GameManager : Node2D,ISaveable
             {
                 roomExploreNum[int.Parse(key.ToString())] = (int)roomSave[key];
             }
+        }
+        completedKeySubTasks.Clear();
+        bool hasKeyTaskSave = data.TryGetValue("completedKeySubTasks", out Variant savedKeyTasks);
+        if (hasKeyTaskSave)
+        {
+            var keyTaskSave = savedKeyTasks.AsGodotDictionary();
+            foreach (var key in keyTaskSave.Keys)
+            {
+                var done = new Array<int>();
+                foreach (var id in keyTaskSave[key].AsGodotArray())
+                    done.Add(id.AsInt32());
+                completedKeySubTasks[int.Parse(key.ToString())] = done;
+            }
+        }
+
+        // 旧档没有关键支线完成 ID。保留已经清空的房间，给尚未清空的房间补足预留次数。
+        var rooms = ConfigManager.Instance?.roomDic;
+        if (rooms == null) return;
+        foreach (int id in roomExploreNum.Keys)
+        {
+            if (!rooms.TryGetValue(id, out Room room) || room.SubTask == null) continue;
+            if (!hasKeyTaskSave && roomExploreNum[id] <= 0)
+            {
+                foreach (int subID in room.SubTask)
+                    if (IsKeySubTask(subID)) MarkRoomSubTaskDone(id, subID);
+            }
+            roomExploreNum[id] = Mathf.Max(roomExploreNum[id], CountUnfinishedKeySubTasks(room));
         }
     }
     #endregion
@@ -280,10 +308,63 @@ public partial class GameManager : Node2D,ISaveable
         roomExploreNum[roomID] = Mathf.Max(0, roomExploreNum[roomID] - 1);
     }
 
-    // 直接设定剩余次数（关键支线保留一次探索机会时会用到）
+    // 直接设定剩余次数。
     public void SetRoomExploreNum(int roomID, int value)
     {
         roomExploreNum[roomID] = Mathf.Max(0, value);
+    }
+
+    internal bool IsKeySubTask(int id) =>
+        ConfigManager.Instance.exploreEventDic.TryGetValue(id, out ExploreEvent ev) && ev.EventType == 103;
+
+    private bool IsRoomSubTaskDone(int roomId, int subId)
+    {
+        var completed = IsKeySubTask(subId) ? completedKeySubTasks : subTaskDic;
+        return completed.TryGetValue(roomId, out var done) && done.Contains(subId);
+    }
+
+    internal bool MarkRoomSubTaskDone(int roomId, int subId)
+    {
+        var completed = IsKeySubTask(subId) ? completedKeySubTasks : subTaskDic;
+        if (!completed.TryGetValue(roomId, out var done))
+            completed[roomId] = done = new Array<int>();
+        if (done.Contains(subId)) return false;
+        done.Add(subId);
+        return true;
+    }
+
+    internal int CountUnfinishedKeySubTasks(Room room)
+    {
+        if (room.SubTask == null) return 0;
+        var pending = new System.Collections.Generic.HashSet<int>();
+        foreach (int id in room.SubTask)
+            if (IsKeySubTask(id) && !IsRoomSubTaskDone(room.ID, id)) pending.Add(id);
+        return pending.Count;
+    }
+
+    internal int GetForcedRoomSubTask(Room room, System.Collections.Generic.ISet<int> skippedKeySubTasks)
+    {
+        if (room.SubTask == null) return 0;
+        int remaining = GetRoomExploreNum(room.ID, room.ExploreNum);
+        bool onlyReservedAttempts = remaining <= CountUnfinishedKeySubTasks(room);
+        // 当前这次搜索也用于判断触发阈值，但只有结算成功后才计入关键支线进度。
+        int projectedProgress = room.ExploreNum - remaining + 1;
+        for (int i = 0; i < room.SubTask.Count; i++)
+        {
+            int id = room.SubTask[i];
+            if (!ConfigManager.Instance.exploreEventDic.ContainsKey(id) || IsRoomSubTaskDone(room.ID, id)) continue;
+            bool key = IsKeySubTask(id);
+            if (key && skippedKeySubTasks.Contains(id)) continue;
+            if (onlyReservedAttempts)
+            {
+                if (key) return id;
+                continue;
+            }
+            int trigger = room.TriggerProgress != null && i < room.TriggerProgress.Count ? room.TriggerProgress[i] : 0;
+            if (trigger > 0 && projectedProgress >= Mathf.CeilToInt(room.ExploreNum * trigger / 100f))
+                return id;
+        }
+        return 0;
     }
     #endregion
 
@@ -396,6 +477,7 @@ public partial class GameManager : Node2D,ISaveable
         // 清空探索进度与支线（新游戏从零开始，房间探索次数也要重置）
         exploreProgress.Clear();
         subTaskDic.Clear();
+        completedKeySubTasks.Clear();
         finishedEvent.Clear();
         roomExploreNum.Clear();
 
@@ -423,7 +505,6 @@ public partial class GameManager : Node2D,ISaveable
         currentEventID = 1;
         roomID = 1;
         exploreNoise = 0;
-        currentSubTask = 0;
         carefulEventArray = new Array<int>();
         quickEventArray = new Array<int>();
 

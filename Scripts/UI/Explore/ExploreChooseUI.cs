@@ -27,6 +27,7 @@ public partial class ExploreChooseUI : Control
 
     private Room currentRoom;
     private ExploreEvent currentEvent;
+    private int keySubTaskId;
     private readonly List<int> eventPool = new List<int>();
 
     public override void _Ready()
@@ -46,19 +47,24 @@ public partial class ExploreChooseUI : Control
     }
 
     // 由 ExploreStrategyUI 在 CreateUI 之后调用；searchType: 1=快速 2=仔细
-    public void Init(int searchType, ExploreStrategyUI owner)
+    public void Init(int searchType, ExploreStrategyUI owner, int forcedSubTask)
     {
         strategy = owner;
         RefreshAll();
 
-        BuildEventPool(searchType);
-        int eventID = PickEventID();
+        int eventID = forcedSubTask;
+        if (eventID == 0)
+        {
+            BuildEventPool(searchType);
+            if (eventPool.Count > 0) eventID = Tools.GetRandomNumber(eventPool);
+        }
         if (eventID == 0)
         {
             GD.PrintErr("[ExploreChooseUI] 事件池为空，本次不出事件");
             BackToStrategy();
             return;
         }
+        keySubTaskId = GameManager.Instance.IsKeySubTask(forcedSubTask) ? forcedSubTask : 0;
         EnterEvent(eventID);
     }
 
@@ -121,63 +127,6 @@ public partial class ExploreChooseUI : Control
         }
     }
 
-    // 已探索次数 = 最大次数 - 剩余次数；ceil(exploreNum × triggerProgress / 100) 到了就必定触发支线
-    private int PickEventID()
-    {
-        var gm = GameManager.Instance;
-        int used = currentRoom.ExploreNum - gm.GetRoomExploreNum(currentRoom.ID, currentRoom.ExploreNum);
-        var done = GetDoneSubTasks();
-
-        if (currentRoom.SubTask != null)
-        {
-            for (int i = 0; i < currentRoom.SubTask.Count; i++)
-            {
-                int subID = currentRoom.SubTask[i];
-                if (done.Contains(subID)) continue;
-                int trigger = (currentRoom.TriggerProgress != null && i < currentRoom.TriggerProgress.Count)
-                    ? currentRoom.TriggerProgress[i] : 0;
-                int threshold = Mathf.CeilToInt(currentRoom.ExploreNum * trigger / 100f);
-                if (threshold <= 0 || used < threshold) continue;
-                if (!ConfigManager.Instance.exploreEventDic.ContainsKey(subID)) continue;
-
-                gm.currentSubTask = subID;
-                GD.Print($"[ExploreChooseUI] 已探索 {used} 次 ≥ 阈值 {threshold}，强制触发支线 {subID}");
-                return subID;
-            }
-        }
-
-        if (eventPool.Count == 0) return 0;
-        return Tools.GetRandomNumber(eventPool);
-    }
-
-    private Godot.Collections.Array<int> GetDoneSubTasks()
-    {
-        var gm = GameManager.Instance;
-        if (!gm.subTaskDic.ContainsKey(gm.roomID))
-            gm.subTaskDic[gm.roomID] = new Godot.Collections.Array<int>();
-        return gm.subTaskDic[gm.roomID];
-    }
-
-    private void MarkSubTaskDone(int subID)
-    {
-        var done = GetDoneSubTasks();
-        if (!done.Contains(subID)) done.Add(subID);
-        GD.Print($"[ExploreChooseUI] 支线 {subID} 标记完成");
-    }
-
-    // 关键支线(103)没走完时，收尾后额外保留一次探索机会。
-    private bool HasUnfinishedKeySubTask()
-    {
-        if (currentRoom.SubTask == null) return false;
-        var done = GetDoneSubTasks();
-        foreach (int subID in currentRoom.SubTask)
-        {
-            if (done.Contains(subID)) continue;
-            if (ConfigManager.Instance.exploreEventDic.TryGetValue(subID, out ExploreEvent ev) && ev.EventType == 103)
-                return true;
-        }
-        return false;
-    }
     #endregion
 
     #region 展示一个事件
@@ -193,8 +142,7 @@ public partial class ExploreChooseUI : Control
         GameManager.Instance.currentEventID = eventID;
 
         // 普通支线(102)触发即算完成；关键支线(103)要走到 9998 才标记
-        if (ev.EventType == 102) MarkSubTaskDone(eventID);
-        if (ev.EventType == 103) GameManager.Instance.currentSubTask = eventID;
+        if (ev.EventType == 102) GameManager.Instance.MarkRoomSubTaskDone(currentRoom.ID, eventID);
 
         // 事件大图，读 explore_event 表 image 字段
         string imgPath = EventImagePath(ev.Image);
@@ -409,6 +357,7 @@ public partial class ExploreChooseUI : Control
     #region 选项点击与收尾
     private void OnOptionClicked(int rank)
     {
+        if (IsQueuedForDeletion()) return;
         var ev = currentEvent;
         var gm = GameManager.Instance;
 
@@ -455,16 +404,18 @@ public partial class ExploreChooseUI : Control
 
     private void FinishEvent(bool keySubTaskDone)
     {
-        var gm = GameManager.Instance;
-        if (keySubTaskDone && gm.currentSubTask > 0)
-            MarkSubTaskDone(gm.currentSubTask);
-
-        // 关键支线没完成，剩余次数用尽也强行留一次。
-        int left = gm.GetRoomExploreNum(currentRoom.ID, currentRoom.ExploreNum);
-        if (left == 0 && HasUnfinishedKeySubTask())
+        if (keySubTaskId > 0)
         {
-            gm.SetRoomExploreNum(currentRoom.ID, 1);
-            GD.Print("[ExploreChooseUI] 关键支线未完成，保留一次探索机会");
+            var gm = GameManager.Instance;
+            if (keySubTaskDone)
+            {
+                if (gm.MarkRoomSubTaskDone(currentRoom.ID, keySubTaskId))
+                    gm.CostRoomExploreNum(currentRoom.ID);
+            }
+            else if (GodotObject.IsInstanceValid(strategy))
+            {
+                strategy.SkipKeySubTask(keySubTaskId);
+            }
         }
 
         BackToStrategy();

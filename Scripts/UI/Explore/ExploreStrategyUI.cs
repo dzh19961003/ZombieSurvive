@@ -1,5 +1,6 @@
 using Godot;
 using MyProject;
+using System.Collections.Generic;
 
 public partial class ExploreStrategyUI : Control
 {
@@ -23,14 +24,19 @@ public partial class ExploreStrategyUI : Control
     private const string RoomChoosePath = "res://UI/Explore/RoomChooseUI.tscn";
     private const string ExploreChoosePath = "res://UI/Explore/ExploreChooseUI.tscn";
     private const string FinishedTip = "这里已经没有什么好探索的了。";
+    private const string VisitExhaustedTip = "本次搜索已结束，离开区域后可继续未完成的关键支线。";
     private const int QuickCost = 1;
     private const int CarefulCost = 2;
 
     private static readonly Color NormalColor = new("#f4e7cd");
 
     private Room currentRoom;
+    private readonly HashSet<int> skippedKeySubTasks = new();
     private bool desTyped = false;
-    private bool finished = false;     // 探索次数用完：会改描述框和退出按钮
+    private bool finished;
+    private bool visitExhausted;
+
+    internal void SkipKeySubTask(int id) => skippedKeySubTasks.Add(id);
 
     public override void _Ready()
     {
@@ -65,7 +71,7 @@ public partial class ExploreStrategyUI : Control
         RefreshNumbers();
 
         // 描述只在进界面时打印一次，后面刷新不重复打字；探索完毕时显示固定文案，不打印房间描述
-        if (!finished && !desTyped)
+        if (!finished && !visitExhausted && !desTyped)
         {
             TextTyper.TypeText(desLabel, currentRoom.Des);
             desTyped = true;
@@ -86,6 +92,9 @@ public partial class ExploreStrategyUI : Control
         Building building = ConfigManager.Instance.buildingDic[gm.currentBuildingID];
         if (!gm.IsExploreLayerFinished(building, gm.exploreLayer)) return false;
 
+        if (gm.GetBuildingExploreProgress(building.ID) == 100)
+            PlayerManager.Instance.FillExplorationArmor();
+
         if (gm.exploreLayer < building.LayerNum)
             gm.exploreLayer++;
         BackToRoomChoose();
@@ -96,11 +105,14 @@ public partial class ExploreStrategyUI : Control
     {
         var gm = GameManager.Instance;
         if (gm == null || currentRoom == null) return;
-        bool nowFinished = gm.GetRoomExploreNum(currentRoom.ID, currentRoom.ExploreNum) <= 0;
-        if (nowFinished != finished)
+        int remaining = gm.GetRoomExploreNum(currentRoom.ID, currentRoom.ExploreNum);
+        bool nowFinished = remaining <= 0;
+        bool nowVisitExhausted = !nowFinished && remaining <= skippedKeySubTasks.Count;
+        if (nowFinished != finished || nowVisitExhausted != visitExhausted)
         {
             finished = nowFinished;
-            ApplyFinishedLook(finished);
+            visitExhausted = nowVisitExhausted;
+            ApplyFinishedLook();
         }
     }
 
@@ -112,24 +124,24 @@ public partial class ExploreStrategyUI : Control
 
     private void SetSearchAvailability(bool canSearchQuickly, bool canSearchCarefully)
     {
-        quickBtn.Disabled = finished || !canSearchQuickly;
-        carefulBtn.Disabled = finished || !canSearchCarefully;
-        quickMaskBtn.Visible = finished;
-        carefulMaskBtn.Visible = finished;
+        bool blocked = finished || visitExhausted;
+        quickBtn.Disabled = blocked || !canSearchQuickly;
+        carefulBtn.Disabled = blocked || !canSearchCarefully;
+        quickMaskBtn.Visible = blocked;
+        carefulMaskBtn.Visible = blocked;
     }
 
-    // 只有「探索次数用完」才切换描述文案和退出按钮文字
-    private void ApplyFinishedLook(bool value)
+    private void ApplyFinishedLook()
     {
-        desLabel.Text = value ? FinishedTip : (currentRoom != null ? currentRoom.Des : "");
-        desLabel.AddThemeColorOverride("font_color", value ? Colors.White : NormalColor);
-        desLabel.AddThemeFontSizeOverride("font_size", value ? 36 : 30);
-        if (value) desTyped = true;   // 别让打字机把固定文案盖掉
-
-        leaveBtn.Text = value ? "离开区域" : "中断探索";
+        bool blocked = finished || visitExhausted;
+        desLabel.Text = blocked ? (finished ? FinishedTip : VisitExhaustedTip) : (currentRoom?.Des ?? "");
+        desLabel.AddThemeColorOverride("font_color", blocked ? Colors.White : NormalColor);
+        desLabel.AddThemeFontSizeOverride("font_size", blocked ? 36 : 30);
+        if (blocked) desTyped = true;
+        leaveBtn.Text = blocked ? "离开区域" : "中断探索";
     }
 
-    private void OnMaskClicked() => UIManager.Instance?.ShowCommonTips2(FinishedTip);
+    private void OnMaskClicked() => UIManager.Instance?.ShowCommonTips2(finished ? FinishedTip : VisitExhaustedTip);
 
     public void RefreshNumbers()
     {
@@ -158,11 +170,17 @@ public partial class ExploreStrategyUI : Control
             return;
         }
 
-        if (finished)
+        if (finished || visitExhausted)
         {
             OnMaskClicked();
             return;
         }
+
+        int forcedSubTask = gm.GetForcedRoomSubTask(currentRoom, skippedKeySubTasks);
+        bool keySearch = gm.IsKeySubTask(forcedSubTask);
+        int remaining = gm.GetRoomExploreNum(currentRoom.ID, currentRoom.ExploreNum);
+        if (!keySearch && remaining <= gm.CountUnfinishedKeySubTasks(currentRoom))
+            return;
 
         int cost = type == 1 ? QuickCost : CarefulCost;
         if (!pm.CostExploreStamina(cost))
@@ -171,22 +189,23 @@ public partial class ExploreStrategyUI : Control
             return;
         }
 
-        // 一次搜索 = 一次探索，点下去立刻扣掉房间剩余次数
-        gm.CostRoomExploreNum(gm.roomID);
+        // 普通搜索立即扣次数；关键支线只在 9998 结算时扣次数。
+        if (!keySearch)
+            gm.CostRoomExploreNum(currentRoom.ID);
 
         int addNoise = Tools.GetRandomNumber(type == 1 ? Consts.quickNoiseProgress : Consts.carefulNoiseProgress);
         gm.exploreNoise += addNoise;
         if (gm.exploreNoise >= 100)
         {
             gm.exploreNoise -= 100;   // 满100减100，多余部分不保留
-            if (TriggerBattle(() => ContinueSearch(type)))
+            if (TriggerBattle(() => ContinueSearch(type, forcedSubTask)))
                 return;
         }
 
-        ContinueSearch(type);
+        ContinueSearch(type, forcedSubTask);
     }
 
-    private void ContinueSearch(int type)
+    private void ContinueSearch(int type, int forcedSubTask)
     {
         Show();
         RefreshNumbers();
@@ -196,7 +215,7 @@ public partial class ExploreStrategyUI : Control
         // 五、探索详情界面：抽事件、逐字打描述、发奖励、生成选项
         // 本界面不销毁，事件链走完删掉详情界面后直接露出来并 RefreshAll
         var ui = UIManager.Instance.CreateUI(ExploreChoosePath);
-        if (ui is ExploreChooseUI choose) choose.Init(type, this);
+        if (ui is ExploreChooseUI choose) choose.Init(type, this, forcedSubTask);
     }
 
     private bool TriggerBattle(System.Action resume)
@@ -215,8 +234,8 @@ public partial class ExploreStrategyUI : Control
     {
         if (UIManager.Instance == null) return;
 
-        // 探索完毕：不弹风险提示，直接返回房间选择界面
-        if (finished)
+        // 真清空才可能自动进下一层；本次预留次数用尽也可直接离开区域。
+        if (finished || visitExhausted)
         {
             if (!TryLeaveCompletedLayer())
                 BackToRoomChoose();
@@ -273,7 +292,7 @@ public partial class ExploreStrategyUI : Control
         if (previewFinished)
         {
             finished = true;
-            ApplyFinishedLook(true);
+            ApplyFinishedLook();
             SetSearchAvailability(false, false);
         }
         else if (previewNoStamina)

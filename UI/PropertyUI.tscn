@@ -8,9 +8,9 @@
 
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Details/close.svg" id="close"]
 
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/hp_icon.png" id="hp"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_vital_health.tres" id="hp"]
 
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/armer_icon.png" id="armor"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_vital_armor.tres" id="armor"]
 
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/New/strength.png" id="strength"]
 
@@ -191,44 +191,38 @@ offset_right = -2.0
 mouse_filter = 2
 theme_override_constants/separation = 9
 
-[node name="Health" type="Control" parent="Panel/Content/Sections/Profile/Stats"]
+[node name="Vitals" type="GridContainer" parent="Panel/Content/Sections/Profile/Stats"]
 layout_mode = 2
 mouse_filter = 2
-custom_minimum_size = Vector2(0, 48)
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 9
+columns = 4
 
-[node name="Icon" type="TextureRect" parent="Panel/Content/Sections/Profile/Stats/Health"]
-layout_mode = 0
-offset_left = 9.0
-offset_top = -1.0
-offset_right = 62.0
-offset_bottom = 49.0
+[node name="HealthIcon" type="TextureRect" parent="Panel/Content/Sections/Profile/Stats/Vitals"]
+custom_minimum_size = Vector2(53, 48)
+layout_mode = 2
 mouse_filter = 2
 texture = ExtResource("hp")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Caption" type="Label" parent="Panel/Content/Sections/Profile/Stats/Health"]
-layout_mode = 0
-offset_left = 72.0
-offset_right = 148.0
-offset_bottom = 48.0
+[node name="HealthCaption" type="Label" parent="Panel/Content/Sections/Profile/Stats/Vitals"]
+custom_minimum_size = Vector2(76, 48)
+layout_mode = 2
 mouse_filter = 2
 theme_override_font_sizes/font_size = 32
 text = "生命"
-horizontal_alignment = 0
 vertical_alignment = 1
 
-[node name="Track" type="Panel" parent="Panel/Content/Sections/Profile/Stats/Health"]
-layout_mode = 1
-anchor_right = 1.0
-offset_left = 151.0
-offset_top = 5.0
-offset_right = -148.0
-offset_bottom = 43.0
+[node name="HealthTrack" type="Panel" parent="Panel/Content/Sections/Profile/Stats/Vitals"]
+custom_minimum_size = Vector2(120, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"PropertyTrack"
 
-[node name="HealthBar" type="ProgressBar" parent="Panel/Content/Sections/Profile/Stats/Health/Track"]
+[node name="HealthBar" type="ProgressBar" parent="Panel/Content/Sections/Profile/Stats/Vitals/HealthTrack"]
 unique_name_in_owner = true
 layout_mode = 1
 anchor_right = 1.0
@@ -241,59 +235,41 @@ mouse_filter = 2
 theme_type_variation = &"PropertyHealth"
 show_percentage = false
 
-[node name="HealthText" type="Label" parent="Panel/Content/Sections/Profile/Stats/Health"]
+[node name="HealthText" type="Label" parent="Panel/Content/Sections/Profile/Stats/Vitals"]
 unique_name_in_owner = true
-layout_mode = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -144.0
-offset_right = -7.0
-offset_bottom = 48.0
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
 mouse_filter = 2
 theme_override_font_sizes/font_size = 30
 text = "0 / 100"
 horizontal_alignment = 2
 vertical_alignment = 1
-text_overrun_behavior = 3
 
-[node name="Armor" type="Control" parent="Panel/Content/Sections/Profile/Stats"]
+[node name="ArmorIcon" type="TextureRect" parent="Panel/Content/Sections/Profile/Stats/Vitals"]
+custom_minimum_size = Vector2(53, 48)
 layout_mode = 2
-mouse_filter = 2
-custom_minimum_size = Vector2(0, 48)
-
-[node name="Icon" type="TextureRect" parent="Panel/Content/Sections/Profile/Stats/Armor"]
-layout_mode = 0
-offset_left = 9.0
-offset_top = -1.0
-offset_right = 62.0
-offset_bottom = 49.0
 mouse_filter = 2
 texture = ExtResource("armor")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Caption" type="Label" parent="Panel/Content/Sections/Profile/Stats/Armor"]
-layout_mode = 0
-offset_left = 72.0
-offset_right = 148.0
-offset_bottom = 48.0
+[node name="ArmorCaption" type="Label" parent="Panel/Content/Sections/Profile/Stats/Vitals"]
+custom_minimum_size = Vector2(76, 48)
+layout_mode = 2
 mouse_filter = 2
 theme_override_font_sizes/font_size = 32
 text = "护甲"
-horizontal_alignment = 0
 vertical_alignment = 1
 
-[node name="Track" type="Panel" parent="Panel/Content/Sections/Profile/Stats/Armor"]
-layout_mode = 1
-anchor_right = 1.0
-offset_left = 151.0
-offset_top = 5.0
-offset_right = -148.0
-offset_bottom = 43.0
+[node name="ArmorTrack" type="Panel" parent="Panel/Content/Sections/Profile/Stats/Vitals"]
+custom_minimum_size = Vector2(120, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"PropertyTrack"
 
-[node name="ArmorBar" type="ProgressBar" parent="Panel/Content/Sections/Profile/Stats/Armor/Track"]
+[node name="ArmorBar" type="ProgressBar" parent="Panel/Content/Sections/Profile/Stats/Vitals/ArmorTrack"]
 unique_name_in_owner = true
 layout_mode = 1
 anchor_right = 1.0
@@ -306,20 +282,15 @@ mouse_filter = 2
 theme_type_variation = &"PropertyArmor"
 show_percentage = false
 
-[node name="ArmorText" type="Label" parent="Panel/Content/Sections/Profile/Stats/Armor"]
+[node name="ArmorText" type="Label" parent="Panel/Content/Sections/Profile/Stats/Vitals"]
 unique_name_in_owner = true
-layout_mode = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -144.0
-offset_right = -7.0
-offset_bottom = 48.0
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
 mouse_filter = 2
 theme_override_font_sizes/font_size = 30
 text = "0 / 100"
 horizontal_alignment = 2
 vertical_alignment = 1
-text_overrun_behavior = 3
 
 [node name="Attributes" type="HBoxContainer" parent="Panel/Content/Sections/Profile/Stats"]
 layout_mode = 2

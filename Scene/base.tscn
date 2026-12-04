@@ -17,6 +17,7 @@
 [ext_resource type="Texture2D" uid="uid://dyhcsu0nefpc5" path="res://Assets/Images/Base/plant_1.png" id="12_fo3oa"]
 [ext_resource type="Texture2D" uid="uid://3aw1gjstj8nr" path="res://Assets/Images/Base/clothes.png" id="13_2blmx"]
 [ext_resource type="Texture2D" uid="uid://pukei8e6q0tx" path="res://Assets/Images/Base/clothes_2.png" id="14_fo3oa"]
+[ext_resource type="Shader" uid="uid://gaxb0cedrgmf" path="res://Assets/Images/Base/clothes_wind.gdshader" id="15_clothes_wind"]
 [ext_resource type="PackedScene" uid="uid://diqjof7ffrcgr" path="res://UI/Plant/MatureTip.tscn" id="22_mtip"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hu5nu"]
@@ -30,6 +31,50 @@ size = Vector2(401, 277.5)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_xmqyn"]
 size = Vector2(438, 292)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_clothes_wind"]
+resource_local_to_scene = true
+shader = ExtResource("15_clothes_wind")
+shader_parameter/wind_phase = 0.0
+shader_parameter/wind_strength = 1.0
+
+[sub_resource type="Animation" id="Animation_clothes_reset"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:material:shader_parameter/wind_phase")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+
+[sub_resource type="Animation" id="Animation_clothes_wind"]
+resource_name = "wind"
+length = 6.0
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:material:shader_parameter/wind_phase")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 6),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 1.0]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_clothes_wind"]
+_data = {
+&"RESET": SubResource("Animation_clothes_reset"),
+&"wind": SubResource("Animation_clothes_wind")
+}
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ifow5"]
 size = Vector2(298.78125, 253.19531)
@@ -59,7 +104,7 @@ texture = ExtResource("2_7lj54")
 position = Vector2(-26, 28)
 shape = SubResource("RectangleShape2D_hu5nu")
 
-[node name="EntryAnchor" type="Marker2D" parent="Warehouse"]
+[node name="EntryAnchor" type="Marker2D" parent="Warehouse" unique_id=718426064]
 position = Vector2(-50, -8)
 
 [node name="Door" type="Area2D" parent="." unique_id=1354858665]
@@ -80,15 +125,15 @@ position = Vector2(811, 1554)
 script = ExtResource("6_4pfap")
 
 [node name="Train" type="Sprite2D" parent="Train" unique_id=1318569492]
-position = Vector2(-3.7519798, 25.50007)
-scale = Vector2(1.2346154, 1.2346156)
+position = Vector2(6.355591, 37.49997)
+scale = Vector2(1.1423085, 1.1423086)
 texture = ExtResource("7_ma5s7")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Train" unique_id=1262376385]
 position = Vector2(-4.5, 27.25)
 shape = SubResource("RectangleShape2D_abi3o")
 
-[node name="EntryAnchor" type="Marker2D" parent="Train"]
+[node name="EntryAnchor" type="Marker2D" parent="Train" unique_id=112041392]
 position = Vector2(0, -97)
 
 [node name="Tent" type="Area2D" parent="." unique_id=1209265791]
@@ -103,28 +148,33 @@ texture = ExtResource("8_ma5s7")
 position = Vector2(565, 880)
 shape = SubResource("RectangleShape2D_xmqyn")
 
-[node name="EntryAnchor" type="Marker2D" parent="Tent"]
+[node name="EntryAnchor" type="Marker2D" parent="Tent" unique_id=1064328828]
 position = Vector2(565, 871)
 
 [node name="Clothes" type="Sprite2D" parent="." unique_id=1990894983]
+material = SubResource("ShaderMaterial_clothes_wind")
 position = Vector2(371.00003, 1123.0001)
 scale = Vector2(0.83635545, 0.954942)
 texture = ExtResource("13_2blmx")
+
+[node name="WindAnimation" type="AnimationPlayer" parent="Clothes" unique_id=1363661112]
+libraries/ = SubResource("AnimationLibrary_clothes_wind")
+autoplay = &"wind"
 
 [node name="Workstation" type="Area2D" parent="." unique_id=1116499795]
 position = Vector2(845, 1256)
 script = ExtResource("6_p35hx")
 
 [node name="Workstation" type="Sprite2D" parent="Workstation" unique_id=1460951273]
-position = Vector2(4.9999766, 2.000022)
-scale = Vector2(0.93997264, 0.93997264)
+position = Vector2(4.527481, 5.0330963)
+scale = Vector2(0.8614456, 0.86144555)
 texture = ExtResource("10_fo3oa")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Workstation" unique_id=241018785]
 position = Vector2(3, 0)
 shape = SubResource("RectangleShape2D_ifow5")
 
-[node name="EntryAnchor" type="Marker2D" parent="Workstation"]
+[node name="EntryAnchor" type="Marker2D" parent="Workstation" unique_id=1451284946]
 position = Vector2(-12, -111)
 
 [node name="Plant" type="Area2D" parent="." unique_id=14437050 node_paths=PackedStringArray("_tipBg", "_tipIcon")]
@@ -133,13 +183,13 @@ _tipBg = NodePath("MatureTip/Bg")
 _tipIcon = NodePath("MatureTip/Bg/Icon")
 
 [node name="Plant" type="Sprite2D" parent="Plant" unique_id=1864073692]
-position = Vector2(334, 1336)
-scale = Vector2(1.0435684, 1.0435685)
+position = Vector2(325.32208, 1340.875)
+scale = Vector2(1.003112, 1.003112)
 texture = ExtResource("12_fo3oa")
 
 [node name="Plant2" type="Sprite2D" parent="Plant" unique_id=330770684]
-position = Vector2(332, 1505.0001)
-scale = Vector2(1.0859386, 1.0859387)
+position = Vector2(319.668, 1511.9279)
+scale = Vector2(1.0284467, 1.0284469)
 texture = ExtResource("12_fo3oa")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Plant" unique_id=1044431585]
@@ -149,7 +199,7 @@ shape = SubResource("RectangleShape2D_1udy3")
 
 [node name="MatureTip" parent="Plant" unique_id=1744062073 instance=ExtResource("22_mtip")]
 
-[node name="EntryAnchor" type="Marker2D" parent="Plant"]
+[node name="EntryAnchor" type="Marker2D" parent="Plant" unique_id=988560203]
 position = Vector2(326, 1341)
 
 [node name="Clothes2" type="Sprite2D" parent="." unique_id=426100670]

@@ -213,12 +213,18 @@ public partial class RoomChooseUI : Control
 
         if (lastLayerCleared)
         {
-            UIManager.Instance.DeleteUI(this);
+            ExitBuilding();
             return;
         }
 
         CommonTips tips = UIManager.Instance.ShowCommonTips("离开地点", $"是否要离开{titleLabel.Text}？");
-        tips.OnConfirm = () => UIManager.Instance.DeleteUI(this);
+        tips.OnConfirm = ExitBuilding;
+    }
+
+    private void ExitBuilding()
+    {
+        PlayerManager.Instance?.FillExplorationArmor();
+        UIManager.Instance.DeleteUI(this);
     }
 
     private void ShowPreview()
