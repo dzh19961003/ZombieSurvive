@@ -1,18 +1,19 @@
 [gd_scene format=3 uid="uid://bl03ovy2cj0kr"]
 
-[ext_resource type="Script" path="res://Scripts/UI/Explore/RoomChooseUI.cs" id="ui"]
-[ext_resource type="Script" path="res://Scripts/UI/Explore/RoomChooseRoute.cs" id="route"]
-[ext_resource type="Script" path="res://Scripts/UI/Explore/ExploreLayerDots.cs" id="dots"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_vital_health.tres" id="hp"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_vital_armor.tres" id="armor"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_main_backpack_icon.tres" id="bag"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Strategy/strategy_stamina.png" id="stamina"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/ExploreNew/locationBg.png" id="location"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/ExploreNew/desBg.png" id="panel"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/ExploreNew/leaveBtn.png" id="stat"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/RoomChoose/room_choose_corridor.webp" id="corridor"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/RoomChoose/room_choose_exit_button.png" id="exit_plate"]
+[ext_resource type="PackedScene" uid="uid://bagu1yak3mq7t" path="res://UI/Explore/BagUI.tscn" id="bag_scene"]
 [ext_resource type="Theme" path="res://Assets/Images/UI/Explore/RoomChoose/room_choose_button_theme.tres" id="button"]
+[ext_resource type="Texture2D" uid="uid://draxc02qryab6" path="res://Assets/Images/UI/Explore/RoomChoose/room_choose_corridor.webp" id="corridor"]
+[ext_resource type="Script" uid="uid://w3vs4mritl5" path="res://Scripts/UI/Explore/ExploreLayerDots.cs" id="dots"]
+[ext_resource type="Texture2D" uid="uid://bosac8ul6f6ts" path="res://Assets/Images/UI/Explore/RoomChoose/room_choose_exit_button.png" id="exit_plate"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_vital_health.tres" id="hp"]
+[ext_resource type="Texture2D" uid="uid://dp5dqke28mdy0" path="res://Assets/Images/UI/Explore/ExploreNew/locationBg.png" id="location"]
+[ext_resource type="Texture2D" uid="uid://cb4dpgvm2bub5" path="res://Assets/Images/UI/Explore/ExploreNew/desBg.png" id="panel"]
+[ext_resource type="Script" uid="uid://cbafhsv3ykw0x" path="res://Scripts/UI/Explore/RoomChooseRoute.cs" id="route"]
+[ext_resource type="Texture2D" uid="uid://bye0opgyoqb5p" path="res://Assets/Images/UI/Explore/Strategy/strategy_stamina.png" id="stamina"]
+[ext_resource type="Texture2D" uid="uid://w6i3u6pcdd75" path="res://Assets/Images/UI/Explore/ExploreNew/leaveBtn.png" id="stat"]
+[ext_resource type="Script" uid="uid://c43h2b64rdxv7" path="res://Scripts/UI/Explore/RoomChooseUI.cs" id="ui"]
 
 [sub_resource type="Gradient" id="background_fade"]
 offsets = PackedFloat32Array(0, 0.55, 1)
@@ -24,32 +25,36 @@ width = 4
 height = 256
 fill_to = Vector2(0, 1)
 
+[sub_resource type="StyleBoxEmpty" id="bag_button"]
+
 [sub_resource type="StyleBoxTexture" id="exit_normal"]
 texture = ExtResource("exit_plate")
-
-[sub_resource type="StyleBoxTexture" id="exit_hover"]
-texture = ExtResource("exit_plate")
-modulate_color = Color(1.08, 1.08, 1.08, 1)
 
 [sub_resource type="StyleBoxTexture" id="exit_pressed"]
 texture = ExtResource("exit_plate")
 modulate_color = Color(0.86, 0.9, 0.94, 1)
 
-[node name="RoomChooseUI" type="Control" unique_id=3200001 node_paths=PackedStringArray("hpLabel", "armorLabel", "staminaLabel", "bagLabel", "titleLabel", "hintLabel", "desLabel", "route", "layerDots", "layerCounter", "roomRow", "leaveBtn", "bgImage", "nextLayerBtn")]
+[sub_resource type="StyleBoxTexture" id="exit_hover"]
+texture = ExtResource("exit_plate")
+modulate_color = Color(1.08, 1.08, 1.08, 1)
+
+[node name="RoomChooseUI" type="Control" unique_id=3200001 node_paths=PackedStringArray("hpLabel", "armorLabel", "staminaLabel", "bagLabel", "bagButton", "titleLabel", "layerFinishedLabel", "desLabel", "route", "layerDots", "layerCounter", "roomRow", "leaveBtn", "bgImage")]
+texture_filter = 1
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-texture_filter = 1
 script = ExtResource("ui")
 hpLabel = NodePath("Stage/HPLabel")
 armorLabel = NodePath("Stage/ArmorLabel")
 staminaLabel = NodePath("Stage/StaminaLabel")
 bagLabel = NodePath("Stage/BagLabel")
+bagButton = NodePath("Stage/BagButton")
+bagScene = ExtResource("bag_scene")
 titleLabel = NodePath("Stage/TitleLabel")
-hintLabel = NodePath("Stage/HintLabel")
+layerFinishedLabel = NodePath("Stage/LayerFinishedLabel")
 desLabel = NodePath("Stage/DesLabel")
 route = NodePath("Stage/Route")
 layerDots = NodePath("Stage/LayerDots")
@@ -57,17 +62,18 @@ layerCounter = NodePath("Stage/LayerCounter")
 roomRow = NodePath("Stage/RoomRow")
 leaveBtn = NodePath("Stage/LeaveBtn")
 bgImage = NodePath("Stage/BgImage")
-nextLayerBtn = NodePath("Stage/NextLayerBtn")
 
-[node name="BgColor" type="ColorRect" parent="."]
+[node name="BgColor" type="ColorRect" parent="." unique_id=722104963]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
-color = Color(0.020, 0.125, 0.190, 1)
+color = Color(0.02, 0.125, 0.19, 1)
 
-[node name="Stage" type="Control" parent="."]
+[node name="Stage" type="Control" parent="." unique_id=93891362]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -82,10 +88,8 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="BgImage" type="TextureRect" parent="Stage"]
+[node name="BgImage" type="TextureRect" parent="Stage" unique_id=1292570267]
 layout_mode = 0
-offset_left = 0.0
-offset_top = 0.0
 offset_right = 1080.0
 offset_bottom = 758.0
 mouse_filter = 2
@@ -93,31 +97,29 @@ texture = ExtResource("corridor")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="BackgroundFade" type="TextureRect" parent="Stage"]
+[node name="BackgroundFade" type="TextureRect" parent="Stage" unique_id=1535105923]
+texture_filter = 2
 layout_mode = 0
-offset_left = 0.0
 offset_top = 578.0
 offset_right = 1080.0
 offset_bottom = 758.0
 mouse_filter = 2
-texture_filter = 2
 texture = SubResource("fade")
 expand_mode = 1
 
-[node name="HPPlate" type="NinePatchRect" parent="Stage"]
+[node name="HPPlate" type="NinePatchRect" parent="Stage" unique_id=1157433334]
 layout_mode = 0
 offset_left = 24.0
 offset_top = 17.0
 offset_right = 202.0
 offset_bottom = 84.0
-mouse_filter = 2
 texture = ExtResource("stat")
 patch_margin_left = 15
 patch_margin_top = 15
 patch_margin_right = 15
 patch_margin_bottom = 15
 
-[node name="HPIcon" type="TextureRect" parent="Stage"]
+[node name="HPIcon" type="TextureRect" parent="Stage" unique_id=1679433487]
 layout_mode = 0
 offset_left = 40.0
 offset_top = 27.0
@@ -128,33 +130,31 @@ texture = ExtResource("hp")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="HPLabel" type="Label" parent="Stage"]
+[node name="HPLabel" type="Label" parent="Stage" unique_id=1549934835]
 layout_mode = 0
 offset_left = 89.0
 offset_top = 18.0
 offset_right = 189.0
 offset_bottom = 83.0
-mouse_filter = 2
 theme_override_colors/font_color = Color(0.957, 0.906, 0.804, 1)
 theme_override_font_sizes/font_size = 36
 text = "100"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="ArmorPlate" type="NinePatchRect" parent="Stage"]
+[node name="ArmorPlate" type="NinePatchRect" parent="Stage" unique_id=481722855]
 layout_mode = 0
 offset_left = 228.0
 offset_top = 17.0
 offset_right = 416.0
 offset_bottom = 84.0
-mouse_filter = 2
 texture = ExtResource("stat")
 patch_margin_left = 15
 patch_margin_top = 15
 patch_margin_right = 15
 patch_margin_bottom = 15
 
-[node name="ArmorIcon" type="TextureRect" parent="Stage"]
+[node name="ArmorIcon" type="TextureRect" parent="Stage" unique_id=748316403]
 layout_mode = 0
 offset_left = 244.0
 offset_top = 27.0
@@ -165,33 +165,31 @@ texture = ExtResource("armor")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="ArmorLabel" type="Label" parent="Stage"]
+[node name="ArmorLabel" type="Label" parent="Stage" unique_id=219027953]
 layout_mode = 0
 offset_left = 293.0
 offset_top = 18.0
 offset_right = 403.0
 offset_bottom = 83.0
-mouse_filter = 2
 theme_override_colors/font_color = Color(0.957, 0.906, 0.804, 1)
 theme_override_font_sizes/font_size = 36
 text = "120"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="StaminaPlate" type="NinePatchRect" parent="Stage"]
+[node name="StaminaPlate" type="NinePatchRect" parent="Stage" unique_id=1632898400]
 layout_mode = 0
 offset_left = 663.0
 offset_top = 17.0
 offset_right = 828.0
 offset_bottom = 84.0
-mouse_filter = 2
 texture = ExtResource("stat")
 patch_margin_left = 15
 patch_margin_top = 15
 patch_margin_right = 15
 patch_margin_bottom = 15
 
-[node name="StaminaIcon" type="TextureRect" parent="Stage"]
+[node name="StaminaIcon" type="TextureRect" parent="Stage" unique_id=2127210656]
 layout_mode = 0
 offset_left = 679.0
 offset_top = 27.0
@@ -202,33 +200,31 @@ texture = ExtResource("stamina")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="StaminaLabel" type="Label" parent="Stage"]
+[node name="StaminaLabel" type="Label" parent="Stage" unique_id=568813278]
 layout_mode = 0
 offset_left = 728.0
 offset_top = 18.0
 offset_right = 815.0
 offset_bottom = 83.0
-mouse_filter = 2
 theme_override_colors/font_color = Color(0.957, 0.906, 0.804, 1)
 theme_override_font_sizes/font_size = 36
 text = "25"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="BagPlate" type="NinePatchRect" parent="Stage"]
+[node name="BagPlate" type="NinePatchRect" parent="Stage" unique_id=2116572945]
 layout_mode = 0
 offset_left = 854.0
 offset_top = 17.0
 offset_right = 1056.0
 offset_bottom = 84.0
-mouse_filter = 2
 texture = ExtResource("stat")
 patch_margin_left = 15
 patch_margin_top = 15
 patch_margin_right = 15
 patch_margin_bottom = 15
 
-[node name="BagIcon" type="TextureRect" parent="Stage"]
+[node name="BagIcon" type="TextureRect" parent="Stage" unique_id=306728660]
 layout_mode = 0
 offset_left = 870.0
 offset_top = 27.0
@@ -239,190 +235,191 @@ texture = ExtResource("bag")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="BagLabel" type="Label" parent="Stage"]
+[node name="BagLabel" type="Label" parent="Stage" unique_id=1329452433]
 layout_mode = 0
 offset_left = 919.0
 offset_top = 18.0
 offset_right = 1043.0
 offset_bottom = 83.0
-mouse_filter = 2
 theme_override_colors/font_color = Color(0.957, 0.906, 0.804, 1)
 theme_override_font_sizes/font_size = 36
 text = "1/20"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="LocationBg" type="NinePatchRect" parent="Stage"]
+[node name="BagButton" type="Button" parent="Stage" unique_id=585215423]
+layout_mode = 0
+offset_left = 854.0
+offset_top = 17.0
+offset_right = 1056.0
+offset_bottom = 84.0
+tooltip_text = "打开探索背包"
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("bag_button")
+theme_override_styles/pressed = SubResource("bag_button")
+theme_override_styles/hover = SubResource("bag_button")
+theme_override_styles/disabled = SubResource("bag_button")
+flat = true
+
+[node name="LocationBg" type="NinePatchRect" parent="Stage" unique_id=2007506298]
 layout_mode = 0
 offset_left = 232.0
 offset_top = 99.0
 offset_right = 848.0
 offset_bottom = 187.0
-mouse_filter = 2
 texture = ExtResource("location")
 patch_margin_left = 24
 patch_margin_top = 24
 patch_margin_right = 24
 patch_margin_bottom = 24
 
-[node name="TitleLabel" type="Label" parent="Stage"]
+[node name="TitleLabel" type="Label" parent="Stage" unique_id=721517433]
 layout_mode = 0
 offset_left = 244.0
 offset_top = 100.0
 offset_right = 836.0
 offset_bottom = 184.0
-mouse_filter = 2
 theme_override_colors/font_color = Color(0.957, 0.906, 0.804, 1)
 theme_override_font_sizes/font_size = 55
 text = "渔网网咖"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="HintLabel" type="Label" parent="Stage"]
+[node name="HintLabel" type="Label" parent="Stage" unique_id=1020983708]
 layout_mode = 0
-offset_left = 0.0
-offset_top = 737.0
+offset_top = 647.0
 offset_right = 1080.0
-offset_bottom = 834.0
-mouse_filter = 2
+offset_bottom = 744.0
 theme_override_colors/font_color = Color(0.957, 0.906, 0.804, 1)
+theme_override_colors/font_shadow_color = Color(0.014, 0.063, 0.106, 1)
+theme_override_constants/shadow_offset_x = 3
+theme_override_constants/shadow_offset_y = 4
 theme_override_font_sizes/font_size = 78
 text = "选择前进方向"
 horizontal_alignment = 1
 vertical_alignment = 1
-theme_override_colors/font_shadow_color = Color(0.014, 0.063, 0.106, 1)
-theme_override_constants/shadow_offset_x = 3
-theme_override_constants/shadow_offset_y = 4
 
-[node name="LeftRule" type="ColorRect" parent="Stage/HintLabel"]
+[node name="LeftRule" type="ColorRect" parent="Stage/HintLabel" unique_id=1716301396]
 layout_mode = 0
 offset_left = 115.0
 offset_top = 49.0
 offset_right = 238.0
 offset_bottom = 54.0
 mouse_filter = 2
-color = Color(0.44, 0.66, 0.80, 1)
+color = Color(0.44, 0.66, 0.8, 1)
 
-[node name="RightRule" type="ColorRect" parent="Stage/HintLabel"]
+[node name="RightRule" type="ColorRect" parent="Stage/HintLabel" unique_id=1276093638]
 layout_mode = 0
 offset_left = 842.0
 offset_top = 49.0
 offset_right = 965.0
 offset_bottom = 54.0
 mouse_filter = 2
-color = Color(0.44, 0.66, 0.80, 1)
+color = Color(0.44, 0.66, 0.8, 1)
 
-[node name="NextLayerBtn" type="Button" parent="Stage"]
-layout_mode = 0
-offset_left = 380.0
-offset_top = 742.0
-offset_right = 700.0
-offset_bottom = 830.0
-visible = false
-focus_mode = 0
-mouse_default_cursor_shape = 2
-theme = ExtResource("button")
-theme_override_colors/font_color = Color(1, 0.69, 0.25, 1)
-theme_override_colors/font_hover_color = Color(1, 0.83, 0.48, 1)
-theme_override_colors/font_pressed_color = Color(1, 0.69, 0.25, 1)
-theme_override_font_sizes/font_size = 42
-text = "继续前进"
-
-[node name="Route" type="Control" parent="Stage"]
-layout_mode = 0
-offset_left = 0.0
+[node name="Route" type="Control" parent="Stage" unique_id=985555462]
+anchors_preset = 0
 offset_top = 1218.0
 offset_right = 1080.0
 offset_bottom = 1528.0
 mouse_filter = 2
 script = ExtResource("route")
 
-[node name="RoomRow" type="HBoxContainer" parent="Stage"]
+[node name="RoomRow" type="HBoxContainer" parent="Stage" unique_id=26400183]
 layout_mode = 0
 offset_left = 24.0
-offset_top = 866.0
+offset_top = 778.0
 offset_right = 1056.0
 offset_bottom = 1218.0
 mouse_filter = 2
 theme_override_constants/separation = 24
 alignment = 1
 
-[node name="LayerDots" type="Control" parent="Stage"]
+[node name="LayerFinishedLabel" type="Label" parent="Stage" unique_id=1647640845]
+visible = false
 layout_mode = 0
-offset_top = 1460.0
+offset_top = 1355.0
+offset_right = 1080.0
+offset_bottom = 1442.0
+theme_override_colors/font_color = Color(0.957, 0.906, 0.804, 1)
+theme_override_colors/font_shadow_color = Color(0.014, 0.063, 0.106, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 3
+theme_override_font_sizes/font_size = 58
+text = "这层已经探索完了。"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="LayerDots" type="Control" parent="Stage" unique_id=1211340542]
+anchors_preset = 0
+offset_top = 1446.0
 offset_right = 1080.0
 offset_bottom = 1532.0
 mouse_filter = 2
 script = ExtResource("dots")
 
-[node name="LocationBadge" type="NinePatchRect" parent="Stage"]
+[node name="LocationBadge" type="NinePatchRect" parent="Stage" unique_id=123333434]
 layout_mode = 0
 offset_left = 410.0
 offset_top = 1534.0
 offset_right = 670.0
 offset_bottom = 1596.0
-mouse_filter = 2
 texture = ExtResource("location")
 patch_margin_left = 21
 patch_margin_top = 21
 patch_margin_right = 21
 patch_margin_bottom = 21
 
-[node name="LocationLabel" type="Label" parent="Stage"]
+[node name="LocationLabel" type="Label" parent="Stage" unique_id=2385243]
 layout_mode = 0
 offset_left = 418.0
 offset_top = 1535.0
 offset_right = 662.0
 offset_bottom = 1594.0
-mouse_filter = 2
 theme_override_colors/font_color = Color(0.957, 0.906, 0.804, 1)
 theme_override_font_sizes/font_size = 38
 text = "当前位置"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="LayerCounter" type="Label" parent="Stage"]
+[node name="LayerCounter" type="Label" parent="Stage" unique_id=1721230534]
 layout_mode = 0
 offset_left = 445.0
 offset_top = 1601.0
 offset_right = 635.0
 offset_bottom = 1654.0
-mouse_filter = 2
 theme_override_colors/font_color = Color(0.957, 0.906, 0.804, 1)
 theme_override_font_sizes/font_size = 34
 text = "3/4"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="DesBg" type="NinePatchRect" parent="Stage"]
+[node name="DesBg" type="NinePatchRect" parent="Stage" unique_id=2015442065]
 layout_mode = 0
 offset_left = 18.0
 offset_top = 1668.0
 offset_right = 1062.0
 offset_bottom = 1890.0
-mouse_filter = 2
 texture = ExtResource("panel")
 patch_margin_left = 24
 patch_margin_top = 24
 patch_margin_right = 24
 patch_margin_bottom = 24
 
-[node name="DesLabel" type="Label" parent="Stage"]
+[node name="DesLabel" type="Label" parent="Stage" unique_id=2093262101]
 layout_mode = 0
 offset_left = 53.0
 offset_top = 1686.0
 offset_right = 778.0
 offset_bottom = 1872.0
-mouse_filter = 2
 theme_override_colors/font_color = Color(0.957, 0.906, 0.804, 1)
-theme_override_font_sizes/font_size = 30
+theme_override_constants/line_spacing = 3
+theme_override_font_sizes/font_size = 36
 text = "走廊一片寂静，两侧的门半掩着。"
-horizontal_alignment = 0
 vertical_alignment = 1
 autowrap_mode = 3
-theme_override_constants/line_spacing = 3
 
-[node name="LeaveBtn" type="Button" parent="Stage"]
+[node name="LeaveBtn" type="Button" parent="Stage" unique_id=1843226935]
 layout_mode = 0
 offset_left = 799.0
 offset_top = 1730.0
@@ -432,12 +429,12 @@ focus_mode = 0
 mouse_default_cursor_shape = 2
 theme = ExtResource("button")
 theme_override_colors/font_color = Color(1, 0.69, 0.25, 1)
-theme_override_colors/font_hover_color = Color(1, 0.83, 0.48, 1)
 theme_override_colors/font_pressed_color = Color(1, 0.69, 0.25, 1)
+theme_override_colors/font_hover_color = Color(1, 0.83, 0.48, 1)
 theme_override_font_sizes/font_size = 42
-theme_override_styles/disabled = SubResource("exit_normal")
-theme_override_styles/hover = SubResource("exit_hover")
-theme_override_styles/hover_pressed = SubResource("exit_pressed")
 theme_override_styles/normal = SubResource("exit_normal")
 theme_override_styles/pressed = SubResource("exit_pressed")
+theme_override_styles/hover = SubResource("exit_hover")
+theme_override_styles/hover_pressed = SubResource("exit_pressed")
+theme_override_styles/disabled = SubResource("exit_normal")
 text = "离开地点"

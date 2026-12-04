@@ -517,9 +517,11 @@ public partial class PlayerManager : Node, ISaveable
     }
 
     //探索时扣探索体力：够扣返回true，不够返回false（快速搜索-1、仔细搜索-2）
+    internal bool CanAffordExploreStamina(int cost) => ExploreStamina >= cost && exploreStamina >= cost;
+
     public bool CostExploreStamina(int cost)
     {
-        if (exploreStamina < cost) return false;
+        if (!CanAffordExploreStamina(cost)) return false;
         exploreStamina -= cost;
         return true;
     }

@@ -50,10 +50,6 @@ public partial class GameManager : Node2D,ISaveable
     //房间第一次被读到时会初始化成 room 表里的 exploreNum
     public Dictionary<int, int> roomExploreNum = new Dictionary<int, int>();
 
-    //末层所有房间都探索完毕后置位，用于房间选择界面显示"这次已经探索完毕了"
-    //不进存档，只在一次外出探索流程内有效（早晨恢复时清空）
-    public bool lastLayerFinished = false;
-
     //当前事件
     public Array<int> carefulEventArray = new Array<int>();
     public Array<int> quickEventArray = new Array<int>();
@@ -241,6 +237,42 @@ public partial class GameManager : Node2D,ISaveable
         return roomExploreNum[roomID];
     }
 
+    // 用建筑自己的房间进度推导解锁层数，退出建筑或读取存档后也适用。
+    public int GetHighestUnlockedLayer(Building building)
+    {
+        if (building.LayerNum < 1) return 0;
+        var hasFinishedRoom = new bool[building.LayerNum];
+        var rooms = ConfigManager.Instance.roomDic;
+        foreach (int id in building.RoomID)
+        {
+            if (rooms.TryGetValue(id, out Room room)
+                && room.RoomLayer >= 1 && room.RoomLayer < building.LayerNum
+                && IsRoomExplored(room))
+                hasFinishedRoom[room.RoomLayer - 1] = true;
+        }
+
+        int unlocked = 1;
+        while (unlocked < building.LayerNum && hasFinishedRoom[unlocked - 1])
+            unlocked++;
+        return unlocked;
+    }
+
+    public bool IsExploreLayerFinished(Building building, int layer)
+    {
+        var rooms = ConfigManager.Instance.roomDic;
+        bool hasRooms = false;
+        foreach (int id in building.RoomID)
+        {
+            if (!rooms.TryGetValue(id, out Room room) || room.RoomLayer != layer) continue;
+            hasRooms = true;
+            if (!IsRoomExplored(room)) return false;
+        }
+        return hasRooms;
+    }
+
+    private bool IsRoomExplored(Room room) =>
+        (roomExploreNum.TryGetValue(room.ID, out int remaining) ? remaining : room.ExploreNum) <= 0;
+
     // 每完成一次探索，剩余次数减 1（最低到 0，不会变负）
     public void CostRoomExploreNum(int roomID)
     {
@@ -366,7 +398,6 @@ public partial class GameManager : Node2D,ISaveable
         subTaskDic.Clear();
         finishedEvent.Clear();
         roomExploreNum.Clear();
-        lastLayerFinished = false;
 
         GD.Print("[GameManager] 新游戏初始化完成");
     }
@@ -395,7 +426,6 @@ public partial class GameManager : Node2D,ISaveable
         currentSubTask = 0;
         carefulEventArray = new Array<int>();
         quickEventArray = new Array<int>();
-        lastLayerFinished = false;
 
         GD.Print($"[GameManager] 已恢复到第{dayCount}天早晨（剧本 {currentScriptID}）");
     }

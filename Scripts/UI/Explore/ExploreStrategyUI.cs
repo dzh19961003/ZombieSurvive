@@ -12,10 +12,8 @@ public partial class ExploreStrategyUI : Control
     [Export] public Button leaveBtn;
     [Export] public TextureRect bgImage;
 
-    // 探索完毕后要切换的节点
-    [Export] public Control quickMask;
+    // 完成房间后仍允许点击整张卡以提示已探索完毕。
     [Export] public Button quickMaskBtn;
-    [Export] public Control carefulMask;
     [Export] public Button carefulMaskBtn;
 
     // F6 单跑这个场景时，勾选其中一个可以看对应的禁用样式
@@ -25,15 +23,14 @@ public partial class ExploreStrategyUI : Control
     private const string RoomChoosePath = "res://UI/Explore/RoomChooseUI.tscn";
     private const string ExploreChoosePath = "res://UI/Explore/ExploreChooseUI.tscn";
     private const string FinishedTip = "这里已经没有什么好探索的了。";
-    private const string NoStaminaTip = "已经没有体力了，今天先回去休息吧。";
+    private const int QuickCost = 1;
+    private const int CarefulCost = 2;
 
     private static readonly Color NormalColor = new("#f4e7cd");
 
     private Room currentRoom;
     private bool desTyped = false;
     private bool finished = false;     // 探索次数用完：会改描述框和退出按钮
-    private bool noStamina = false;    // 体力归零：只遮住两个搜索卡，别的行为都不变
-    private bool blocked = false;      // 上面任意一个成立，两张卡就不可点
 
     public override void _Ready()
     {
@@ -42,6 +39,7 @@ public partial class ExploreStrategyUI : Control
         leaveBtn.Pressed += OnLeaveClicked;
         quickMaskBtn.Pressed += OnMaskClicked;
         carefulMaskBtn.Pressed += OnMaskClicked;
+        roomHeader.StatsRefreshed += RefreshSearchAvailability;
 
         // F6 单跑这个场景时单例都不存在，用假数据把界面画出来
         if (GameManager.Instance == null || PlayerManager.Instance == null || ConfigManager.Instance == null)
@@ -59,12 +57,12 @@ public partial class ExploreStrategyUI : Control
         Building building = ConfigManager.Instance.buildingDic[gm.currentBuildingID];
         currentRoom = ConfigManager.Instance.roomDic[gm.roomID];
         roomHeader.SetLocation(building.Name, currentRoom.Name);
-        RefreshNumbers();
         RefreshRoomProgress();
         RefreshNoise();
         ShowBuildingBg(building);
 
         RefreshBlockState();
+        RefreshNumbers();
 
         // 描述只在进界面时打印一次，后面刷新不重复打字；探索完毕时显示固定文案，不打印房间描述
         if (!finished && !desTyped)
@@ -74,46 +72,50 @@ public partial class ExploreStrategyUI : Control
         }
     }
 
-    // 每次刷新判定一次：两个搜索卡要不要被遮罩禁用
-    // 两种情况：房间探索次数用完（探索完毕）、体力归零
+    // 事件结算（含关键支线保留次数）之后才判断是否清空整层。
+    public void ReturnFromSearch()
+    {
+        RefreshAll();
+        TryLeaveCompletedLayer();
+    }
+
+    private bool TryLeaveCompletedLayer()
+    {
+        if (!finished) return false;
+        var gm = GameManager.Instance;
+        Building building = ConfigManager.Instance.buildingDic[gm.currentBuildingID];
+        if (!gm.IsExploreLayerFinished(building, gm.exploreLayer)) return false;
+
+        if (gm.exploreLayer < building.LayerNum)
+            gm.exploreLayer++;
+        BackToRoomChoose();
+        return true;
+    }
+
     private void RefreshBlockState()
     {
         var gm = GameManager.Instance;
-        var pm = PlayerManager.Instance;
-        if (gm == null || pm == null || currentRoom == null) return;
-
-        // 次数用完是「终局」，优先级最高；两者同时成立时按探索完毕处理，避免两套文案打架
+        if (gm == null || currentRoom == null) return;
         bool nowFinished = gm.GetRoomExploreNum(currentRoom.ID, currentRoom.ExploreNum) <= 0;
-        bool nowNoStamina = !nowFinished && pm.ExploreStamina <= 0;
-
-        // 1.遮罩和搜索按钮：两种情况都只是不能点搜索
-        bool nowBlocked = nowFinished || nowNoStamina;
-        if (nowBlocked != blocked)
-        {
-            blocked = nowBlocked;
-            SetMasksVisible(blocked);
-        }
-
-        // 2.描述框和退出按钮：只有「探索完毕」才改，体力归零完全不碰
         if (nowFinished != finished)
         {
             finished = nowFinished;
             ApplyFinishedLook(finished);
         }
-
-        // 3.记下来当前该弹哪句提示（点遮罩时用）
-        noStamina = nowNoStamina;
     }
 
-    // 两张卡盖黑色半透明遮罩，遮罩上的透明按钮负责接点击
-    private void SetMasksVisible(bool value)
+    private void RefreshSearchAvailability()
     {
-        quickMask.Visible = value;
-        quickMaskBtn.Visible = value;
-        carefulMask.Visible = value;
-        carefulMaskBtn.Visible = value;
-        quickBtn.Disabled = value;
-        carefulBtn.Disabled = value;
+        var player = PlayerManager.Instance;
+        SetSearchAvailability(player.CanAffordExploreStamina(QuickCost), player.CanAffordExploreStamina(CarefulCost));
+    }
+
+    private void SetSearchAvailability(bool canSearchQuickly, bool canSearchCarefully)
+    {
+        quickBtn.Disabled = finished || !canSearchQuickly;
+        carefulBtn.Disabled = finished || !canSearchCarefully;
+        quickMaskBtn.Visible = finished;
+        carefulMaskBtn.Visible = finished;
     }
 
     // 只有「探索次数用完」才切换描述文案和退出按钮文字
@@ -127,12 +129,7 @@ public partial class ExploreStrategyUI : Control
         leaveBtn.Text = value ? "离开区域" : "中断探索";
     }
 
-    // 点遮罩只弹一条浮动提示，不做任何搜索；体力归零和探索完毕文案不同
-    private void OnMaskClicked()
-    {
-        string tip = noStamina ? NoStaminaTip : FinishedTip;
-        UIManager.Instance?.ShowCommonTips2(tip);
-    }
+    private void OnMaskClicked() => UIManager.Instance?.ShowCommonTips2(FinishedTip);
 
     public void RefreshNumbers()
     {
@@ -161,17 +158,16 @@ public partial class ExploreStrategyUI : Control
             return;
         }
 
-        // 卡片已被遮罩盖住（次数用完或体力归零）；这里再兜一层，防止别的代码路径绕过遮罩
-        if (blocked)
+        if (finished)
         {
             OnMaskClicked();
             return;
         }
 
-        int cost = type == 1 ? 1 : 2;
+        int cost = type == 1 ? QuickCost : CarefulCost;
         if (!pm.CostExploreStamina(cost))
         {
-            UIManager.Instance.ShowCommonTips("体力不足", "当前体力不足，无法继续搜索。");
+            RefreshNumbers();
             return;
         }
 
@@ -222,7 +218,8 @@ public partial class ExploreStrategyUI : Control
         // 探索完毕：不弹风险提示，直接返回房间选择界面
         if (finished)
         {
-            BackToRoomChoose();
+            if (!TryLeaveCompletedLayer())
+                BackToRoomChoose();
             return;
         }
 
@@ -243,23 +240,13 @@ public partial class ExploreStrategyUI : Control
         };
     }
 
-    // 中断/探索完毕后的去向：非末层进入下一层，末层保持当前层并标记"从末层房间出来"
+    // 中断或离开单个房间时，返回选房。只有整层探索完毕才推进楼层。
     private void BackToRoomChoose()
     {
         var gm = GameManager.Instance;
         if (gm == null) return;
 
-        Building building = ConfigManager.Instance.buildingDic[gm.currentBuildingID];
-        if (gm.exploreLayer >= building.LayerNum)
-        {
-            // 末层：不再 +1，标记后重建末层房间选择界面，显示"这次已经探索完毕了"全遮罩
-            gm.lastLayerFinished = true;
-        }
-        else
-        {
-            gm.exploreLayer++;
-        }
-
+        gm.exploreState = 1;
         UIManager.Instance.DeleteUI(this);
         UIManager.Instance.CreateUI(RoomChoosePath);
     }
@@ -286,16 +273,13 @@ public partial class ExploreStrategyUI : Control
         if (previewFinished)
         {
             finished = true;
-            blocked = true;
             ApplyFinishedLook(true);
-            SetMasksVisible(true);
+            SetSearchAvailability(false, false);
         }
         else if (previewNoStamina)
         {
             roomHeader.SetStamina(0);
-            noStamina = true;
-            blocked = true;
-            SetMasksVisible(true);   // 描述和退出按钮保持正常态不动
+            SetSearchAvailability(false, false);
         }
     }
 }

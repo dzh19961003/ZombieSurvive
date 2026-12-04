@@ -19,7 +19,7 @@ public partial class ExploreRoomHeader : Control
     private static readonly Color NormalColor = new("#f4e7cd");
     private static readonly Color WarnColor = new(1f, 0.35f, 0.3f);
     private GameManager game;
-    private BagUI openBag;
+    internal event System.Action StatsRefreshed;
 
     public override void _Ready()
     {
@@ -45,6 +45,7 @@ public partial class ExploreRoomHeader : Control
         armorLabel.Text = player.Armor.ToString();
         SetStamina(player.ExploreStamina);
         RefreshBagUsage();
+        StatsRefreshed?.Invoke();
     }
 
     private void RefreshBagUsage()
@@ -55,16 +56,7 @@ public partial class ExploreRoomHeader : Control
         bagLabel.AddThemeColorOverride("font_color", usedSlots * 10L > capacity * 9L ? WarnColor : NormalColor);
     }
 
-    private void OpenBag()
-    {
-        if (IsInstanceValid(openBag)) return;
-
-        openBag = bagScene.Instantiate<BagUI>();
-        openBag.ConsumableUsed += RefreshStats;
-        GetParent().AddChild(openBag);
-        openBag.closeBtn.FocusMode = FocusModeEnum.All;
-        openBag.closeBtn.GrabFocus();
-    }
+    private void OpenBag() => BagUI.OpenFor(GetParent(), bagScene, RefreshStats);
 
     public void SetLocation(string buildingName, string roomName)
     {

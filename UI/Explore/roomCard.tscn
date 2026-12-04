@@ -1,15 +1,22 @@
 [gd_scene format=3 uid="uid://cdrlh6qioqrpp"]
 
 [ext_resource type="Script" path="res://Scripts/UI/Explore/RoomCard.cs" id="card"]
-[ext_resource type="Theme" path="res://Assets/Images/UI/Explore/RoomChoose/room_choose_button_theme.tres" id="theme"]
 [ext_resource type="Script" path="res://Scripts/UI/Explore/ExploreActionButton.cs" id="feedback"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/ActionButton/action_button.png" id="skin"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/RoomChoose/room_category_icons.png" id="categories"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/ExploreNew/enter.png" id="enter"]
 
-[node name="RoomCard" type="Control" node_paths=PackedStringArray("nameLabel", "progressLabel", "supplyRow", "clickBtn", "mask")]
-custom_minimum_size = Vector2(326, 352)
+[sub_resource type="StyleBoxEmpty" id="empty"]
+
+[sub_resource type="AtlasTexture" id="example_category"]
+atlas = ExtResource("categories")
+region = Rect2(0, 0, 16, 16)
+filter_clip = true
+
+[node name="RoomCard" type="Control" node_paths=PackedStringArray("nameLabel", "progressLabel", "supplyRow", "clickBtn", "mask", "categoryIcon", "rarityUnderline")]
+custom_minimum_size = Vector2(326, 440)
 layout_mode = 3
 offset_right = 326.0
-offset_bottom = 352.0
+offset_bottom = 440.0
 mouse_filter = 2
 script = ExtResource("card")
 nameLabel = NodePath("Visual/ClickBtn/Content/NameLabel")
@@ -17,66 +24,88 @@ progressLabel = NodePath("Visual/ClickBtn/Content/Progress/Value")
 supplyRow = NodePath("Visual/ClickBtn/Content/SupplyRow")
 clickBtn = NodePath("Visual/ClickBtn")
 mask = NodePath("Visual/Mask")
+categoryIcons = ExtResource("categories")
+categoryIcon = NodePath("Visual/ClickBtn/Content/CategoryIcon")
+rarityUnderline = NodePath("Visual/ClickBtn/Content/RarityUnderline")
 
 [node name="Visual" type="Control" parent="."]
 layout_mode = 0
-offset_left = 0.0
-offset_top = 0.0
 offset_right = 326.0
-offset_bottom = 352.0
+offset_bottom = 440.0
 mouse_filter = 2
 
 [node name="ClickBtn" type="Button" parent="Visual" node_paths=PackedStringArray("content", "blockedOverlay")]
 layout_mode = 0
-offset_left = 0.0
-offset_top = 0.0
 offset_right = 326.0
-offset_bottom = 352.0
+offset_bottom = 440.0
 texture_filter = 1
 focus_mode = 0
 mouse_default_cursor_shape = 2
-theme = ExtResource("theme")
+theme_override_styles/normal = SubResource("empty")
+theme_override_styles/hover = SubResource("empty")
+theme_override_styles/hover_pressed = SubResource("empty")
+theme_override_styles/pressed = SubResource("empty")
+theme_override_styles/disabled = SubResource("empty")
 script = ExtResource("feedback")
 content = NodePath("Content")
 blockedOverlay = NodePath("../Mask")
 
 [node name="Content" type="Control" parent="Visual/ClickBtn"]
 layout_mode = 0
-offset_left = 0.0
-offset_top = 0.0
 offset_right = 326.0
-offset_bottom = 352.0
+offset_bottom = 440.0
 mouse_filter = 2
+
+[node name="CategoryIcon" type="TextureRect" parent="Visual/ClickBtn/Content"]
+self_modulate = Color(0.22, 0.14, 0.055, 1)
+layout_mode = 0
+offset_left = 45.0
+offset_top = 53.0
+offset_right = 106.0
+offset_bottom = 114.0
+mouse_filter = 2
+texture = SubResource("example_category")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="NameLabel" type="Label" parent="Visual/ClickBtn/Content"]
 layout_mode = 0
-offset_left = 13.0
-offset_top = 23.0
-offset_right = 313.0
-offset_bottom = 91.0
+offset_left = 125.0
+offset_top = 44.0
+offset_right = 303.0
+offset_bottom = 104.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.957, 0.906, 0.804, 1)
-theme_override_font_sizes/font_size = 49
+theme_override_font_sizes/font_size = 38
 text = "网吧大厅"
-horizontal_alignment = 1
 vertical_alignment = 1
 clip_text = true
+text_overrun_behavior = 3
+
+[node name="RarityUnderline" type="ColorRect" parent="Visual/ClickBtn/Content"]
+layout_mode = 0
+offset_left = 125.0
+offset_top = 117.0
+offset_right = 303.0
+offset_bottom = 123.0
+mouse_filter = 2
+color = Color(0.467, 0.796, 0.863, 1)
 
 [node name="Progress" type="HBoxContainer" parent="Visual/ClickBtn/Content"]
 layout_mode = 0
-offset_left = 14.0
-offset_top = 96.0
-offset_right = 312.0
-offset_bottom = 147.0
+offset_left = 44.0
+offset_top = 168.0
+offset_right = 303.0
+offset_bottom = 217.0
 mouse_filter = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 9
 alignment = 1
 
 [node name="Caption" type="Label" parent="Visual/ClickBtn/Content/Progress"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.585, 0.768, 0.873, 1)
-theme_override_font_sizes/font_size = 35
+theme_override_colors/font_color = Color(0.957, 0.906, 0.804, 1)
+theme_override_font_sizes/font_size = 32
 text = "剩余探索"
 vertical_alignment = 1
 
@@ -84,53 +113,62 @@ vertical_alignment = 1
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.957, 0.906, 0.804, 1)
-theme_override_font_sizes/font_size = 31
+theme_override_font_sizes/font_size = 32
 text = "8/8"
 vertical_alignment = 1
 
 [node name="SupplyRow" type="HBoxContainer" parent="Visual/ClickBtn/Content"]
 layout_mode = 0
-offset_left = 16.0
-offset_top = 168.0
-offset_right = 310.0
-offset_bottom = 232.0
+offset_left = 44.0
+offset_top = 243.0
+offset_right = 303.0
+offset_bottom = 298.0
 mouse_filter = 2
 theme_override_constants/separation = 9
 alignment = 1
 
-[node name="Divider" type="ColorRect" parent="Visual/ClickBtn/Content"]
+[node name="ActionPlate" type="Polygon2D" parent="Visual/ClickBtn/Content"]
+color = Color(1, 0.68, 0.23, 1)
+polygon = PackedVector2Array(48, 344, 282, 344, 306, 369, 282, 394, 48, 394, 44, 390, 44, 348)
+
+[node name="DoorIcon" type="TextureRect" parent="Visual/ClickBtn/Content"]
+self_modulate = Color(0, 0.035, 0.06, 1)
 layout_mode = 0
-offset_left = 33.0
-offset_top = 254.0
-offset_right = 293.0
-offset_bottom = 256.0
+offset_left = 61.0
+offset_top = 349.0
+offset_right = 105.0
+offset_bottom = 390.0
 mouse_filter = 2
-color = Color(0.44, 0.66, 0.80, 1)
+texture = ExtResource("enter")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="ActionText" type="Label" parent="Visual/ClickBtn/Content"]
 layout_mode = 0
-offset_left = 30.0
-offset_top = 263.0
-offset_right = 296.0
-offset_bottom = 332.0
+offset_left = 116.0
+offset_top = 344.0
+offset_right = 230.0
+offset_bottom = 394.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.69, 0.25, 1)
-theme_override_font_sizes/font_size = 58
+theme_override_colors/font_color = Color(0.027, 0.118, 0.176, 1)
+theme_override_font_sizes/font_size = 37
 text = "进入"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Mask" type="NinePatchRect" parent="Visual"]
+[node name="Chevron" type="Polygon2D" parent="Visual/ClickBtn/Content"]
+color = Color(0.027, 0.118, 0.176, 1)
+polygon = PackedVector2Array(244, 354, 253, 354, 267, 369, 253, 384, 244, 384, 258, 369)
+
+[node name="Chevron2" type="Polygon2D" parent="Visual/ClickBtn/Content"]
+position = Vector2(15, 0)
+color = Color(0.027, 0.118, 0.176, 1)
+polygon = PackedVector2Array(244, 354, 253, 354, 267, 369, 253, 384, 244, 384, 258, 369)
+
+[node name="Mask" type="ColorRect" parent="Visual"]
 layout_mode = 0
-offset_left = 0.0
-offset_top = 0.0
 offset_right = 326.0
-offset_bottom = 352.0
+offset_bottom = 440.0
 visible = false
 mouse_filter = 2
-self_modulate = Color(0, 0, 0, 0.56)
-texture = ExtResource("skin")
-patch_margin_left = 42
-patch_margin_top = 42
-patch_margin_right = 42
-patch_margin_bottom = 42
+color = Color(0, 0, 0, 0.56)

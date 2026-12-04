@@ -1,7 +1,44 @@
-[gd_resource type="Theme" format=3]
+[gd_resource type="Theme" format=3 uid="uid://c8acti6ciucqk"]
 
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Common/dialog_confirm.png" id="ConfirmTexture"]
+[ext_resource type="Texture2D" uid="uid://c54a7glrhx26j" path="res://Assets/Images/UI/Common/dialog_confirm.png" id="ConfirmTexture"]
 [ext_resource type="FontVariation" uid="uid://c1sbqb3crvk3a" path="res://Assets/Fonts/font_bold.tres" id="UIFont"]
+
+[sub_resource type="StyleBoxFlat" id="DescriptionPanel"]
+bg_color = Color(0.055, 0.208, 0.306, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.27, 0.55, 0.73, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+corner_detail = 2
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="DifficultyPanel"]
+bg_color = Color(0.047, 0.208, 0.302, 1)
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_right = 11
+corner_radius_bottom_left = 11
+corner_detail = 1
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="ProgressFrame"]
+bg_color = Color(0.037, 0.153, 0.225, 1)
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+border_color = Color(0.28, 0.57, 0.76, 1)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
+corner_detail = 1
+anti_aliasing = false
 
 [sub_resource type="StyleBoxEmpty" id="Empty"]
 
@@ -40,45 +77,8 @@ texture_margin_right = 18.0
 texture_margin_bottom = 18.0
 modulate_color = Color(0.92, 0.88, 0.83, 1)
 
-[sub_resource type="StyleBoxFlat" id="DifficultyPanel"]
-bg_color = Color(0.047, 0.208, 0.302, 1)
-corner_radius_top_left = 11
-corner_radius_top_right = 11
-corner_radius_bottom_right = 11
-corner_radius_bottom_left = 11
-corner_detail = 1
-anti_aliasing = false
-
-[sub_resource type="StyleBoxFlat" id="DescriptionPanel"]
-bg_color = Color(0.055, 0.208, 0.306, 1)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(0.27, 0.55, 0.73, 1)
-corner_radius_top_left = 16
-corner_radius_top_right = 16
-corner_radius_bottom_right = 16
-corner_radius_bottom_left = 16
-corner_detail = 2
-anti_aliasing = false
-
-[sub_resource type="StyleBoxFlat" id="ProgressFrame"]
-bg_color = Color(0.037, 0.153, 0.225, 1)
-border_width_left = 5
-border_width_top = 5
-border_width_right = 5
-border_width_bottom = 5
-border_color = Color(0.28, 0.57, 0.76, 1)
-corner_radius_top_left = 9
-corner_radius_top_right = 9
-corner_radius_bottom_right = 9
-corner_radius_bottom_left = 9
-corner_detail = 1
-anti_aliasing = false
-
 [sub_resource type="StyleBoxFlat" id="ProgressFill"]
-bg_color = Color(0.30, 0.70, 0.92, 1)
+bg_color = Color(0.3, 0.7, 0.92, 1)
 border_width_top = 2
 border_color = Color(0.36, 0.73, 0.94, 1)
 
@@ -95,7 +95,14 @@ bg_color = Color(0.06, 0.19, 0.26, 0.5)
 [resource]
 default_font = ExtResource("UIFont")
 default_font_size = 44
-Label/colors/font_color = Color(0.96, 0.99, 1, 1)
+BuildingDescriptionPanel/base_type = &"Panel"
+BuildingDescriptionPanel/styles/panel = SubResource("DescriptionPanel")
+BuildingDifficultyPanel/base_type = &"Panel"
+BuildingDifficultyPanel/styles/panel = SubResource("DifficultyPanel")
+BuildingProgressFrame/base_type = &"Panel"
+BuildingProgressFrame/styles/panel = SubResource("ProgressFrame")
+BuildingSupplyLabel/base_type = &"Label"
+BuildingSupplyLabel/font_sizes/font_size = 48
 Button/colors/font_color = Color(0.84, 0.95, 1, 1)
 Button/colors/font_focus_color = Color(1, 1, 1, 1)
 Button/colors/font_hover_color = Color(1, 1, 1, 1)
@@ -112,14 +119,7 @@ CommonConfirm/font_sizes/font_size = 68
 CommonConfirm/styles/hover = SubResource("ConfirmHover")
 CommonConfirm/styles/normal = SubResource("ConfirmNormal")
 CommonConfirm/styles/pressed = SubResource("ConfirmPressed")
-BuildingSupplyLabel/base_type = &"Label"
-BuildingSupplyLabel/font_sizes/font_size = 48
-BuildingProgressFrame/base_type = &"Panel"
-BuildingProgressFrame/styles/panel = SubResource("ProgressFrame")
-BuildingDifficultyPanel/base_type = &"Panel"
-BuildingDifficultyPanel/styles/panel = SubResource("DifficultyPanel")
-BuildingDescriptionPanel/base_type = &"Panel"
-BuildingDescriptionPanel/styles/panel = SubResource("DescriptionPanel")
+Label/colors/font_color = Color(0.96, 0.99, 1, 1)
 ProgressBar/styles/background = SubResource("Empty")
 ProgressBar/styles/fill = SubResource("ProgressFill")
 VScrollBar/styles/grabber = SubResource("ScrollGrabber")

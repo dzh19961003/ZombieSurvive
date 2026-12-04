@@ -1,7 +1,7 @@
-[gd_resource type="Theme" format=3]
+[gd_resource type="Theme" format=3 uid="uid://cm1di7jpyw35h"]
 
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/ActionButton/action_button.png" id="skin"]
-[ext_resource type="FontVariation" path="res://Assets/Fonts/font_bold.tres" id="font"]
+[ext_resource type="FontVariation" uid="uid://c1sbqb3crvk3a" path="res://Assets/Fonts/font_bold.tres" id="font"]
+[ext_resource type="Texture2D" uid="uid://c8ulvhf7oi1m1" path="res://Assets/Images/UI/Explore/ActionButton/action_button.png" id="skin"]
 
 [sub_resource type="StyleBoxTexture" id="normal"]
 texture = ExtResource("skin")
@@ -9,6 +9,8 @@ texture_margin_left = 42.0
 texture_margin_top = 42.0
 texture_margin_right = 42.0
 texture_margin_bottom = 42.0
+
+[sub_resource type="StyleBoxEmpty" id="focus"]
 
 [sub_resource type="StyleBoxTexture" id="hover"]
 texture = ExtResource("skin")
@@ -25,8 +27,6 @@ texture_margin_top = 42.0
 texture_margin_right = 42.0
 texture_margin_bottom = 42.0
 modulate_color = Color(0.86, 0.9, 0.94, 1)
-
-[sub_resource type="StyleBoxEmpty" id="focus"]
 
 [resource]
 default_font = ExtResource("font")

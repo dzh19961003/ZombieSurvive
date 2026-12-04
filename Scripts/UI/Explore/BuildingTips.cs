@@ -136,8 +136,6 @@ public partial class BuildingTips : Control
         game.currentBuildingID = buildingID;
         game.exploreState = 1;
         game.exploreLayer = 1;
-        game.lastLayerFinished = false;
-        var roomChoose = (RoomChooseUI)ui.CreateUI("res://UI/Explore/RoomChooseUI.tscn");
-        roomChoose.RefreshAll();
+        ui.CreateUI("res://UI/Explore/RoomChooseUI.tscn");
     }
 }

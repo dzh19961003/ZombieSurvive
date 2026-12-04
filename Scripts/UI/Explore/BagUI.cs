@@ -18,6 +18,18 @@ public partial class BagUI : Control
     internal event Action ConsumableUsed;
     internal int TemporaryMedicineId => actions.TemporaryMedicineId;
 
+    internal static void OpenFor(Node owner, PackedScene scene, Action refreshStats)
+    {
+        foreach (Node child in owner.GetChildren())
+            if (child is BagUI) return;
+
+        var bag = scene.Instantiate<BagUI>();
+        bag.ConsumableUsed += refreshStats;
+        owner.AddChild(bag);
+        bag.closeBtn.FocusMode = FocusModeEnum.All;
+        bag.closeBtn.GrabFocus();
+    }
+
     internal void EnableBattleMedicine(int temporaryMedicineId, Action itemUsed)
     {
         onBattleItemUsed = itemUsed;

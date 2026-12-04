@@ -7,8 +7,10 @@ public partial class RoomChooseUI : Control
     [Export] public Label armorLabel;
     [Export] public Label staminaLabel;
     [Export] public Label bagLabel;
+    [Export] private Button bagButton;
+    [Export] private PackedScene bagScene;
     [Export] public Label titleLabel;
-    [Export] public Label hintLabel;
+    [Export] private Label layerFinishedLabel;
     [Export] public Label desLabel;
     [Export] public RoomChooseRoute route;
     [Export] public ExploreLayerDots layerDots;
@@ -16,37 +18,50 @@ public partial class RoomChooseUI : Control
     [Export] public HBoxContainer roomRow;
     [Export] public Button leaveBtn;
     [Export] public TextureRect bgImage;
-    [Export] public Button nextLayerBtn;
 
     [Export] public bool previewAllFinished;
     [Export] public bool previewLastLayer;
     [Export(PropertyHint.Range, "1,3")] public int previewRoomCount = 3;
-    [Export(PropertyHint.Range, "1,4")] public int previewLayer = 3;
+    [Export(PropertyHint.Range, "1,4")] public int previewLayer = 1;
 
     private const string CardPath = "res://UI/Explore/roomCard.tscn";
-    private const string RoomChoosePath = "res://UI/Explore/RoomChooseUI.tscn";
     private const string RoomFinishedTip = "这里已经没有什么好探索的了。";
-    private const string LastLayerTip = "这次已经探索完毕了，下次再来吧。";
+    private const string LockedLayerTip = "你还没有到达过这里。";
     private static readonly Color NormalColor = new("#f4e7cd");
     private static readonly Color WarnColor = new(1f, 0.35f, 0.3f);
 
     private bool desTyped;
-    private bool lastLayerMasked;
+    private bool lastLayerCleared;
+    private int highestUnlockedLayer;
     private Texture2D fallbackBackground;
+    private GameManager game;
 
     public override void _Ready()
     {
         leaveBtn.Pressed += OnLeaveClicked;
-        nextLayerBtn.Pressed += OnNextLayerClicked;
+        layerDots.LayerSelected += OnLayerSelected;
         fallbackBackground = bgImage.Texture;
 
-        if (GameManager.Instance == null || PlayerManager.Instance == null || ConfigManager.Instance == null)
+        game = GameManager.Instance;
+        bagButton.Disabled = true;
+        if (game == null || PlayerManager.Instance == null || ConfigManager.Instance == null)
         {
             ShowPreview();
             return;
         }
+        bagButton.Disabled = UIManager.Instance == null;
+        bagButton.Pressed += OpenBag;
+        game.BagItemsChanged += RefreshBagUsage;
         RefreshAll();
     }
+
+    public override void _ExitTree()
+    {
+        if (game != null)
+            game.BagItemsChanged -= RefreshBagUsage;
+    }
+
+    private void OpenBag() => BagUI.OpenFor(this, bagScene, RefreshNumbers);
 
     public void RefreshAll()
     {
@@ -54,10 +69,8 @@ public partial class RoomChooseUI : Control
         var gm = GameManager.Instance;
         Building building = ConfigManager.Instance.buildingDic[gm.currentBuildingID];
         titleLabel.Text = building.Name;
-        ShowLayer(building.LayerNum, gm.exploreLayer);
-        SpawnRooms(building, gm.exploreLayer);
+        RefreshFloor(building);
         ShowBuildingBg(building);
-        CheckLayerState(building);
 
         if (!desTyped)
         {
@@ -66,39 +79,21 @@ public partial class RoomChooseUI : Control
         }
     }
 
-    private void CheckLayerState(Building building)
+    private void RefreshFloor(Building building)
     {
         var gm = GameManager.Instance;
-        bool allFinished = true;
-        foreach (Node node in roomRow.GetChildren())
-        {
-            if (node is RoomCard card && !card.IsFinished)
-            {
-                allFinished = false;
-                break;
-            }
-        }
-
-        bool isLastLayer = gm.exploreLayer >= building.LayerNum;
-        SetNavigationState(allFinished && !isLastLayer, isLastLayer && (allFinished || gm.lastLayerFinished));
+        int unlocked = gm.GetHighestUnlockedLayer(building);
+        gm.exploreLayer = Mathf.Clamp(gm.exploreLayer, 1, Mathf.Max(1, unlocked));
+        ShowLayer(building.LayerNum, gm.exploreLayer, unlocked);
+        SpawnRooms(building, gm.exploreLayer);
+        SetNavigationState(gm.IsExploreLayerFinished(building, gm.exploreLayer), gm.exploreLayer == building.LayerNum);
     }
 
-    private void SetNavigationState(bool showNext, bool maskAll)
+    private void SetNavigationState(bool layerFinished, bool isLastLayer)
     {
-        hintLabel.Visible = !showNext && !maskAll;
-        nextLayerBtn.Visible = showNext;
-        route.SetArrowsVisible(!showNext && !maskAll);
-        lastLayerMasked = maskAll;
-
-        foreach (Node node in roomRow.GetChildren())
-            if (node is RoomCard card)
-                card.mask.Visible = maskAll || card.IsFinished;
-
-        if (maskAll)
-        {
-            desLabel.Text = LastLayerTip;
-            desTyped = true;
-        }
+        layerFinishedLabel.Visible = layerFinished;
+        route.SetArrowsVisible(!layerFinished);
+        lastLayerCleared = layerFinished && isLastLayer;
     }
 
     private void ShowBuildingBg(Building building)
@@ -110,22 +105,25 @@ public partial class RoomChooseUI : Control
     public void RefreshNumbers()
     {
         var pm = PlayerManager.Instance;
-        var gm = GameManager.Instance;
-
         hpLabel.Text = pm.Hp.ToString();
         armorLabel.Text = pm.Armor.ToString();
         staminaLabel.Text = pm.ExploreStamina.ToString();
+        RefreshBagUsage();
+    }
 
-        int kinds = gm.BagItemDic.Count;
-        int cap = pm.BagNum;
+    private void RefreshBagUsage()
+    {
+        int kinds = game.BagItemDic.Count;
+        int cap = PlayerManager.Instance.BagNum;
         bagLabel.Text = $"{kinds}/{cap}";
         bagLabel.AddThemeColorOverride("font_color", kinds > cap ? WarnColor : NormalColor);
     }
 
-    private void ShowLayer(int total, int current)
+    private void ShowLayer(int total, int current, int unlocked)
     {
         int active = total > 0 ? Mathf.Clamp(current, 1, total) : 0;
-        layerDots.SetLayer(total, active);
+        highestUnlockedLayer = unlocked;
+        layerDots.SetLayer(total, active, unlocked);
         layerCounter.Text = total > 0 ? $"{active}/{total}" : "";
     }
 
@@ -135,8 +133,7 @@ public partial class RoomChooseUI : Control
         var cardScene = GD.Load<PackedScene>(CardPath);
         foreach (int id in building.RoomID)
         {
-            Room room = ConfigManager.Instance.roomDic[id];
-            if (room.RoomLayer == layer)
+            if (ConfigManager.Instance.roomDic.TryGetValue(id, out Room room) && room.RoomLayer == layer)
                 AddRoomCard(cardScene, room, GameManager.Instance.GetRoomExploreNum(id, room.ExploreNum));
         }
         LayoutRoomCards();
@@ -180,12 +177,6 @@ public partial class RoomChooseUI : Control
         if (gm == null)
             return;
 
-        if (lastLayerMasked)
-        {
-            UIManager.Instance?.ShowCommonTips2(LastLayerTip);
-            return;
-        }
-
         foreach (Node node in roomRow.GetChildren())
         {
             if (node is RoomCard card && card.RoomID == roomID && card.IsFinished)
@@ -201,15 +192,18 @@ public partial class RoomChooseUI : Control
         UIManager.Instance.DeleteUI(this);
     }
 
-    private void OnNextLayerClicked()
+    private void OnLayerSelected(int layer)
     {
-        var gm = GameManager.Instance;
-        if (gm == null)
+        if (layer > highestUnlockedLayer)
+        {
+            UIManager.Instance?.ShowCommonTips2(LockedLayerTip, allowClickThrough: true);
             return;
+        }
 
-        gm.exploreLayer++;
-        UIManager.Instance.DeleteUI(this);
-        UIManager.Instance.CreateUI(RoomChoosePath);
+        var gm = GameManager.Instance;
+        if (gm == null || gm.exploreLayer == layer) return;
+        gm.exploreLayer = layer;
+        RefreshFloor(ConfigManager.Instance.buildingDic[gm.currentBuildingID]);
     }
 
     private void OnLeaveClicked()
@@ -217,7 +211,7 @@ public partial class RoomChooseUI : Control
         if (UIManager.Instance == null)
             return;
 
-        if (lastLayerMasked)
+        if (lastLayerCleared)
         {
             UIManager.Instance.DeleteUI(this);
             return;
@@ -234,22 +228,25 @@ public partial class RoomChooseUI : Control
         staminaLabel.Text = "25";
         bagLabel.Text = "1/20";
         titleLabel.Text = "渔网网咖";
-        ShowLayer(4, previewLastLayer ? 4 : Mathf.Clamp(previewLayer, 1, previewAllFinished ? 3 : 4));
+        int active = previewLastLayer ? 4 : Mathf.Clamp(previewLayer, 1, 4);
+        bool layerFinished = previewAllFinished || previewLastLayer;
+        ShowLayer(4, active, Mathf.Min(4, active + (layerFinished ? 1 : 0)));
         desLabel.Text = "走廊一片寂静，两侧的门半掩着。";
 
         Room[] rooms =
         {
-            new() { ID = 9, Name = "网吧大厅", ExploreNum = 8, Medic = 1, Food = 2, Equip = 1 },
-            new() { ID = 11, Name = "散座区", ExploreNum = 8, Medic = 1, Food = 2 },
-            new() { ID = 10, Name = "包间区", ExploreNum = 16, Medic = 1, Food = 2 }
+            // 单独运行场景时，预览物资最高值为 3、4、5 的分档边界。
+            new() { ID = 9, Name = "网吧大厅", ExploreNum = 8, Medic = 1, Food = 2, Equip = 3 },
+            new() { ID = 10, Name = "散座区", ExploreNum = 8, Medic = 1, Food = 4 },
+            new() { ID = 11, Name = "包间区", ExploreNum = 16, Medic = 4, Food = 5 }
         };
 
         var cardScene = GD.Load<PackedScene>(CardPath);
         int[] remaining = { 8, 6, 12 };
         int[] indices = previewRoomCount switch { 1 => new[] { 1 }, 2 => new[] { 0, 2 }, _ => new[] { 0, 1, 2 } };
         foreach (int index in indices)
-            AddRoomCard(cardScene, rooms[index], previewAllFinished || previewLastLayer ? 0 : remaining[index]);
+            AddRoomCard(cardScene, rooms[index], layerFinished ? 0 : remaining[index]);
         LayoutRoomCards();
-        SetNavigationState(previewAllFinished && !previewLastLayer, previewLastLayer);
+        SetNavigationState(layerFinished, active == 4);
     }
 }

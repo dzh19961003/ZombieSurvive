@@ -476,7 +476,7 @@ public partial class ExploreChooseUI : Control
         var ui = UIManager.Instance;
         ui.DeleteUI(this);
         if (strategy != null && GodotObject.IsInstanceValid(strategy))
-            strategy.RefreshAll();
+            strategy.ReturnFromSearch();
         else
             ui.CreateUI(StrategyPath);
     }
