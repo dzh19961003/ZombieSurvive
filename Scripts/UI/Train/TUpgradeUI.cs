@@ -7,7 +7,6 @@ public partial class TUpgradeUI : Control
 	[Export] TextureButton upgrade;
 	[Export] private ShaderMaterial _disabledActionMaterial;
 
-	private const int MaxTextureLevel = 5;
 	private const int RunningmachineUnlockLevel = 2;
 	private const int BookshelfUnlockLevel = 3;
 	private const int MaxLevel = 5;
@@ -19,7 +18,7 @@ public partial class TUpgradeUI : Control
 
 	private int currentLevel = 1;
 
-	private TextureRect _trainTexture;
+	private FacilityUpgradePreview _preview;
 	private Label _lvCur;
 	private Label _lvNext;
 	private TextureRect _levelArrow;
@@ -44,7 +43,7 @@ public partial class TUpgradeUI : Control
 
 	public override void _Ready()
 	{
-		_trainTexture      = GetNode<TextureRect>("TrainTexture");
+		_preview           = GetNode<FacilityUpgradePreview>("TrainTexture");
 		_lvCur             = GetNode<Label>("Info/LevelRow/LvCur");
 		_lvNext            = GetNode<Label>("Info/LevelRow/LvNext");
 		_levelArrow        = GetNode<TextureRect>("Info/LevelRow/LevelArrow");
@@ -149,7 +148,7 @@ public partial class TUpgradeUI : Control
 		var curCfg = FindUpgradeConfig();
 		var nextCfg = FindNextUpgradeConfig();
 
-		RefreshTrainTexture();
+		_preview.ShowLevel(currentLevel);
 		RefreshFeatureUnlock();
 		RefreshLevel(curCfg, nextCfg, isUnlockStep, isMaxLevel);
 		RefreshRequirements(isUnlockStep ? curCfg : nextCfg, isUnlockStep, isMaxLevel);
@@ -211,18 +210,6 @@ public partial class TUpgradeUI : Control
 		double bonus = PlayerManager.Instance.Intelligence * Consts.expPerIntellect
 		             + (PlayerManager.Instance.Exp_acq_rate - 1.0) * 100.0;
 		return (int)Math.Round(bonus);
-	}
-
-	private void RefreshTrainTexture()
-	{
-		if (_trainTexture == null || PlayerManager.Instance == null) return;
-
-		int level = Mathf.Clamp(PlayerManager.Instance.TrainLevel, 1, MaxTextureLevel);
-		var tex = GD.Load<Texture2D>($"res://Assets/Images/Base/train_{level}.png");
-		if (tex != null)
-		{
-			_trainTexture.Texture = tex;
-		}
 	}
 
 	// 额外功能解锁：名称保持白色，状态文字显示已解锁/解锁等级

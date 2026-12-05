@@ -18,19 +18,21 @@
 [ext_resource type="Texture2D" uid="uid://3aw1gjstj8nr" path="res://Assets/Images/Base/clothes.png" id="13_2blmx"]
 [ext_resource type="Texture2D" uid="uid://pukei8e6q0tx" path="res://Assets/Images/Base/clothes_2.png" id="14_fo3oa"]
 [ext_resource type="Shader" uid="uid://gaxb0cedrgmf" path="res://Assets/Images/Base/clothes_wind.gdshader" id="15_clothes_wind"]
+[ext_resource type="Texture2D" uid="uid://deshg72xd18xb" path="res://Assets/Images/Base/radio_table.png" id="16_radio"]
+[ext_resource type="Script" uid="uid://binbdhb7nqmnm" path="res://Scripts/Furnitures/NightLightSprite.cs" id="21_night_light"]
 [ext_resource type="PackedScene" uid="uid://diqjof7ffrcgr" path="res://UI/Plant/MatureTip.tscn" id="22_mtip"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hu5nu"]
 size = Vector2(390, 363.25)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wvhbo"]
-size = Vector2(268, 322.5)
+size = Vector2(252, 327)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_abi3o"]
-size = Vector2(401, 277.5)
+size = Vector2(365, 296)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_xmqyn"]
-size = Vector2(438, 292)
+size = Vector2(438, 272)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_clothes_wind"]
 resource_local_to_scene = true
@@ -80,7 +82,7 @@ _data = {
 size = Vector2(298.78125, 253.19531)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_1udy3"]
-size = Vector2(436.48312, 315.2644)
+size = Vector2(398.63223, 315.2644)
 
 [node name="Base" type="Node2D" unique_id=1002387130 groups=["base_facility_anchors"]]
 script = ExtResource("1_ktgr2")
@@ -99,42 +101,60 @@ script = ExtResource("2_0ce0i")
 position = Vector2(6.9999847, 36.000015)
 scale = Vector2(1.03719, 1.03719)
 texture = ExtResource("2_7lj54")
+script = ExtResource("21_night_light")
+_strength = 0.68
+_phase = 1.2
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Warehouse" unique_id=462998327]
 position = Vector2(-26, 28)
 shape = SubResource("RectangleShape2D_hu5nu")
 
 [node name="EntryAnchor" type="Marker2D" parent="Warehouse" unique_id=718426064]
-position = Vector2(-50, -8)
+position = Vector2(-55, -35)
+
+[node name="Radio" type="Node2D" parent="." unique_id=690284915]
+position = Vector2(279, 706)
+
+[node name="Table" type="Sprite2D" parent="Radio" unique_id=702497851]
+texture = ExtResource("16_radio")
+
+[node name="EntryAnchor" type="Marker2D" parent="Radio" unique_id=801762483]
+position = Vector2(0, -66)
 
 [node name="Door" type="Area2D" parent="." unique_id=1354858665]
 position = Vector2(794, 446)
 script = ExtResource("4_vtgk1")
 
 [node name="Door" type="Sprite2D" parent="Door" unique_id=76872662]
-position = Vector2(14.500019, 17.657684)
-scale = Vector2(0.94427246, 1.0158981)
+position = Vector2(30.999992, 25.000015)
+scale = Vector2(0.92483115, 0.92483115)
 texture = ExtResource("5_grk85")
+script = ExtResource("21_night_light")
+_strength = 0.7
+_phase = 9.1
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Door" unique_id=404287943]
-position = Vector2(22, 15)
+position = Vector2(29, 20)
 shape = SubResource("RectangleShape2D_wvhbo")
+
+[node name="EntryAnchor" type="Marker2D" parent="Door" unique_id=524079989]
+position = Vector2(33, -68)
 
 [node name="Train" type="Area2D" parent="." unique_id=333867531]
 position = Vector2(811, 1554)
 script = ExtResource("6_4pfap")
 
 [node name="Train" type="Sprite2D" parent="Train" unique_id=1318569492]
-position = Vector2(6.355591, 37.49997)
-scale = Vector2(1.1423085, 1.1423086)
+position = Vector2(16.422934, 44.999996)
+scale = Vector2(1.084616, 1.0846161)
 texture = ExtResource("7_ma5s7")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Train" unique_id=1262376385]
-position = Vector2(-4.5, 27.25)
+position = Vector2(13.5, 41)
 shape = SubResource("RectangleShape2D_abi3o")
 
 [node name="EntryAnchor" type="Marker2D" parent="Train" unique_id=112041392]
-position = Vector2(0, -97)
+position = Vector2(27, -97)
 
 [node name="Tent" type="Area2D" parent="." unique_id=1209265791]
 script = ExtResource("9_c8v0p")
@@ -143,13 +163,15 @@ script = ExtResource("9_c8v0p")
 position = Vector2(569.409, 827.5)
 scale = Vector2(1.0668203, 1.0668203)
 texture = ExtResource("8_ma5s7")
+script = ExtResource("21_night_light")
+_phase = 3.7
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Tent" unique_id=317707842]
-position = Vector2(565, 880)
+position = Vector2(565, 890)
 shape = SubResource("RectangleShape2D_xmqyn")
 
 [node name="EntryAnchor" type="Marker2D" parent="Tent" unique_id=1064328828]
-position = Vector2(565, 871)
+position = Vector2(565, 807)
 
 [node name="Clothes" type="Sprite2D" parent="." unique_id=1990894983]
 material = SubResource("ShaderMaterial_clothes_wind")
@@ -169,13 +191,16 @@ script = ExtResource("6_p35hx")
 position = Vector2(4.527481, 5.0330963)
 scale = Vector2(0.8614456, 0.86144555)
 texture = ExtResource("10_fo3oa")
+script = ExtResource("21_night_light")
+_strength = 0.82
+_phase = 6.4
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Workstation" unique_id=241018785]
 position = Vector2(3, 0)
 shape = SubResource("RectangleShape2D_ifow5")
 
 [node name="EntryAnchor" type="Marker2D" parent="Workstation" unique_id=1451284946]
-position = Vector2(-12, -111)
+position = Vector2(-7, -114)
 
 [node name="Plant" type="Area2D" parent="." unique_id=14437050 node_paths=PackedStringArray("_tipBg", "_tipIcon")]
 script = ExtResource("12_b3m1k")
@@ -193,14 +218,14 @@ scale = Vector2(1.0284467, 1.0284469)
 texture = ExtResource("12_fo3oa")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Plant" unique_id=1044431585]
-position = Vector2(326.75, 1447.0001)
+position = Vector2(307, 1447.0001)
 scale = Vector2(1.0435685, 1.0435685)
 shape = SubResource("RectangleShape2D_1udy3")
 
 [node name="MatureTip" parent="Plant" unique_id=1744062073 instance=ExtResource("22_mtip")]
 
 [node name="EntryAnchor" type="Marker2D" parent="Plant" unique_id=988560203]
-position = Vector2(326, 1341)
+position = Vector2(307, 1341)
 
 [node name="Clothes2" type="Sprite2D" parent="." unique_id=426100670]
 position = Vector2(829, 1730)

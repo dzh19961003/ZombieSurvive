@@ -1,10 +1,10 @@
 [gd_resource type="Theme" format=3 uid="uid://dn8lwoij4qegf"]
 
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/ActionButton/action_button.png" id="gold_plate"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/ExploreNew/desBg.png" id="blue_plate"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/ExploreNew/leaveBtn.png" id="compact_plate"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_main_part_frame_selectable.png" id="limb_selected"]
+[ext_resource type="Texture2D" uid="uid://cb4dpgvm2bub5" path="res://Assets/Images/UI/Explore/ExploreNew/desBg.png" id="blue_plate"]
+[ext_resource type="Texture2D" uid="uid://w6i3u6pcdd75" path="res://Assets/Images/UI/Explore/ExploreNew/leaveBtn.png" id="compact_plate"]
 [ext_resource type="FontVariation" uid="uid://c1sbqb3crvk3a" path="res://Assets/Fonts/font_bold.tres" id="font"]
+[ext_resource type="Texture2D" uid="uid://c8ulvhf7oi1m1" path="res://Assets/Images/UI/Explore/ActionButton/action_button.png" id="gold_plate"]
+[ext_resource type="Texture2D" uid="uid://osbw0dphvr8c" path="res://Assets/Images/UI/Battle/battle_main_part_frame_selectable.png" id="limb_selected"]
 
 [sub_resource type="StyleBoxFlat" id="track"]
 bg_color = Color(0.022, 0.072, 0.11, 1)
@@ -12,30 +12,17 @@ bg_color = Color(0.022, 0.072, 0.11, 1)
 [sub_resource type="StyleBoxFlat" id="armor"]
 bg_color = Color(0.22, 0.54, 0.78, 1)
 
-[sub_resource type="StyleBoxFlat" id="health"]
-bg_color = Color(0.78, 0.22, 0.17, 1)
-
-[sub_resource type="StyleBoxFlat" id="missing_track"]
-bg_color = Color(0.21, 0.26, 0.29, 1)
-
-[sub_resource type="StyleBoxFlat" id="missing_tag"]
-bg_color = Color(0.70, 0.75, 0.78, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.13, 0.15, 0.16, 1)
-
-[sub_resource type="StyleBoxTexture" id="active"]
+[sub_resource type="StyleBoxTexture" id="disabled"]
 content_margin_left = 0.0
 content_margin_top = 0.0
 content_margin_right = 0.0
 content_margin_bottom = 0.0
-texture = ExtResource("gold_plate")
-texture_margin_left = 38.0
-texture_margin_top = 38.0
-texture_margin_right = 38.0
-texture_margin_bottom = 38.0
+texture = ExtResource("blue_plate")
+texture_margin_left = 24.0
+texture_margin_top = 24.0
+texture_margin_right = 24.0
+texture_margin_bottom = 24.0
+modulate_color = Color(0.63, 0.71, 0.77, 1)
 
 [sub_resource type="StyleBoxTexture" id="active_hover"]
 content_margin_left = 0.0
@@ -61,6 +48,31 @@ texture_margin_right = 38.0
 texture_margin_bottom = 38.0
 modulate_color = Color(0.86, 0.9, 0.94, 1)
 
+[sub_resource type="StyleBoxTexture" id="active"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("gold_plate")
+texture_margin_left = 38.0
+texture_margin_top = 38.0
+texture_margin_right = 38.0
+texture_margin_bottom = 38.0
+
+[sub_resource type="StyleBoxFlat" id="health"]
+bg_color = Color(0.78, 0.22, 0.17, 1)
+
+[sub_resource type="StyleBoxFlat" id="missing_track"]
+bg_color = Color(0.21, 0.26, 0.29, 1)
+
+[sub_resource type="StyleBoxFlat" id="missing_tag"]
+bg_color = Color(0.7, 0.75, 0.78, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.13, 0.15, 0.16, 1)
+
 [sub_resource type="StyleBoxTexture" id="limb_selected"]
 texture = ExtResource("limb_selected")
 
@@ -82,18 +94,6 @@ texture_margin_left = 24.0
 texture_margin_top = 24.0
 texture_margin_right = 24.0
 texture_margin_bottom = 24.0
-
-[sub_resource type="StyleBoxTexture" id="disabled"]
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-texture = ExtResource("blue_plate")
-texture_margin_left = 24.0
-texture_margin_top = 24.0
-texture_margin_right = 24.0
-texture_margin_bottom = 24.0
-modulate_color = Color(0.63, 0.71, 0.77, 1)
 
 [sub_resource type="StyleBoxTexture" id="compact"]
 content_margin_left = 8.0
@@ -137,14 +137,6 @@ default_font = ExtResource("font")
 BattleArmor/base_type = &"ProgressBar"
 BattleArmor/styles/background = SubResource("track")
 BattleArmor/styles/fill = SubResource("armor")
-BattleHealth/base_type = &"ProgressBar"
-BattleHealth/styles/background = SubResource("track")
-BattleHealth/styles/fill = SubResource("health")
-BattleMissingHealth/base_type = &"ProgressBar"
-BattleMissingHealth/styles/background = SubResource("missing_track")
-BattleMissingHealth/styles/fill = SubResource("health")
-BattleMissingTag/base_type = &"Panel"
-BattleMissingTag/styles/panel = SubResource("missing_tag")
 BattleAttack/base_type = &"Button"
 BattleAttack/styles/disabled = SubResource("disabled")
 BattleAttack/styles/hover = SubResource("active_hover")
@@ -157,6 +149,14 @@ BattleAttackUnavailable/styles/hover = SubResource("disabled")
 BattleAttackUnavailable/styles/hover_pressed = SubResource("disabled")
 BattleAttackUnavailable/styles/normal = SubResource("disabled")
 BattleAttackUnavailable/styles/pressed = SubResource("disabled")
+BattleHealth/base_type = &"ProgressBar"
+BattleHealth/styles/background = SubResource("track")
+BattleHealth/styles/fill = SubResource("health")
+BattleMissingHealth/base_type = &"ProgressBar"
+BattleMissingHealth/styles/background = SubResource("missing_track")
+BattleMissingHealth/styles/fill = SubResource("health")
+BattleMissingTag/base_type = &"Panel"
+BattleMissingTag/styles/panel = SubResource("missing_tag")
 BattlePartMissing/base_type = &"Button"
 BattlePartMissing/styles/disabled = SubResource("disabled")
 BattlePartMissing/styles/hover = SubResource("disabled")

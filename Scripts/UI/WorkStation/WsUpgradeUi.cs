@@ -21,6 +21,7 @@ public partial class WsUpgradeUi : Control
 	private int currentLevel = 1;
 	private int _makeValueFontSize;
 
+	private FacilityUpgradePreview _preview;
 	private Label _lvCur;
 	private Label _lvNext;
 	private TextureRect _levelArrow;
@@ -49,6 +50,7 @@ public partial class WsUpgradeUi : Control
 
 	public override void _Ready()
 	{
+		_preview = GetNode<FacilityUpgradePreview>("WSTexture");
 		_lvCur = GetNode<Label>("LvCur");
 		_lvNext = GetNode<Label>("LvNext");
 		_levelArrow = GetNode<TextureRect>("LevelArrow");
@@ -150,6 +152,7 @@ public partial class WsUpgradeUi : Control
 
 		//工作台实际等级
 		currentLevel = PlayerManager.Instance.WorkStationLevel;
+		_preview.ShowLevel(currentLevel);
 		//玩家制作等级
 		int playerMakeLevel = PlayerManager.Instance.PlayerMakeLevel;
 		int sumLevel = currentLevel + playerMakeLevel;

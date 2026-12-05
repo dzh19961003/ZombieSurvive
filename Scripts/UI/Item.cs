@@ -38,38 +38,36 @@ public partial class Item : Control
 		{
             itemType.Visible = true;
             itemIcon.Visible = true;
-            //读取物品图标
-            itemIcon.Texture = ResourceLoader.Load<Texture2D>("res://Assets/Images/Items/" + ConfigManager.Instance.itemDic[ID].Icon + ".png");
-            switch (ConfigManager.Instance.itemDic[ID].Type)
-            {
-                case 1:
-                    itemType.Texture = ResourceLoader.Load<Texture2D>("res://Assets/Images/UI/New/itemType_1_1.png");
-                    break;
-                case 2:
-                    itemType.Texture = ResourceLoader.Load<Texture2D>("res://Assets/Images/UI/New/itemType_3_1.png");
-                    break;
-                case 3:
-                    itemType.Texture = ResourceLoader.Load<Texture2D>("res://Assets/Images/UI/New/itemType_2_1.png");
-                    break;
-                case 4:
-                    itemType.Texture = ResourceLoader.Load<Texture2D>("res://Assets/Images/UI/New/itemType_5_1.png");
-                    break;
-                case 5:
-                    itemType.Texture = ResourceLoader.Load<Texture2D>("res://Assets/Images/UI/New/itemType_4_1.png");
-                    break;
-                default:
-                    break;
-            }
+            var item = ConfigManager.Instance.itemDic[ID];
+            itemIcon.Texture = GetIcon(item);
+            itemType.Texture = GetTypeIcon(item.Type) ?? itemType.Texture;
             
             //读取稀有度
             for (int i = 0; i < Rarity.Length; i++)
             {
                 Rarity[i].Visible = false;
             }
-            Rarity[ConfigManager.Instance.itemDic[ID].Rarity - 1].Visible = true;
+            Rarity[item.Rarity - 1].Visible = true;
             numLabel.Text = num.ToString();
         }		       
     }
+    internal static Texture2D GetIcon(MyProject.Item item) =>
+        ResourceLoader.Load<Texture2D>($"res://Assets/Images/Items/{item.Icon}.png");
+
+    internal static Texture2D GetTypeIcon(int type)
+    {
+        int icon = type switch
+        {
+            1 => 1,
+            2 => 3,
+            3 => 2,
+            4 => 5,
+            5 => 4,
+            _ => 0,
+        };
+        return icon == 0 ? null : ResourceLoader.Load<Texture2D>($"res://Assets/Images/UI/New/itemType_{icon}_1.png");
+    }
+
     private void OnItemClick()
     {
         if (ID != 0) OnClickOverride?.Invoke(this);

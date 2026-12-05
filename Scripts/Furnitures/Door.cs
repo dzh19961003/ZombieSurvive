@@ -25,7 +25,7 @@ public partial class Door : Area2D
     }
 
 
-    private void OpenDoor()
+    public void OpenDoor()
     {
         if (GameManager.Instance.CurrentTimePeriod!=3)
         {

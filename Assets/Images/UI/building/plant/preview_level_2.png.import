@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cs8cwipabkq8e"
-path="res://.godot/imported/state_bg.png-64c5edb1d586c521a7c8af46fb089976.ctex"
+uid="uid://hnk24dfi3ub1"
+path="res://.godot/imported/preview_level_2.png-a526815d3797683624ac18e54020c9e6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Images/UI/New/state_bg.png"
-dest_files=["res://.godot/imported/state_bg.png-64c5edb1d586c521a7c8af46fb089976.ctex"]
+source_file="res://Assets/Images/UI/building/plant/preview_level_2.png"
+dest_files=["res://.godot/imported/preview_level_2.png-a526815d3797683624ac18e54020c9e6.ctex"]
 
 [params]
 

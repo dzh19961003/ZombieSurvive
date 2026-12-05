@@ -16,23 +16,6 @@ public partial class UIManager : Node
     private BattleScreen activeBattle;
     private const int DebugTalentCount = 2;
 
-    public void ShowEquipmentDetails(int itemId, Control anchor, bool unequip)
-    {
-        if (!PlayerManager.TryGetEquipment(itemId, out var equipment)) return;
-
-        string path = GetEquipmentDetailsPath((EquipmentSlot)equipment.Type);
-        if (ShowUI(path) is not EquipmentDetails details) return;
-        details.InitializeEquipment(itemId, unequip, anchor as Item);
-        SetSpwanPosition(anchor, details);
-    }
-
-    private static string GetEquipmentDetailsPath(EquipmentSlot slot) => slot switch
-    {
-        EquipmentSlot.Weapon => "res://UI/DetailsTag/DetailsWeapon.tscn",
-        EquipmentSlot.Accessory => "res://UI/DetailsTag/DetailsJewelry.tscn",
-        _ => "res://UI/DetailsTag/DetailsArmer.tscn",
-    };
-
     public override void _Ready()
     {
         Instance = this;

@@ -17,6 +17,7 @@ public partial class WarehouseDetails : Control
     private MyProject.Item _item;
     private InventoryItemActions _actions;
     private Action _onUsed;
+    private EquipmentSlot? _equippedSlot;
     private Label _stock;
 
     public override void _Ready()
@@ -37,21 +38,29 @@ public partial class WarehouseDetails : Control
         Hide();
     }
 
-    internal bool Open(WarehouseItem cell, InventoryItemActions actions, Action onUsed = null)
+    internal bool Open(WarehouseItem cell, InventoryItemActions actions, Action onUsed = null) =>
+        Open(cell.ID, actions, onUsed);
+
+    internal void OpenEquipped(EquipmentSlot slot, int itemId) => Open(itemId, null, null, slot);
+
+    private bool Open(int itemId, InventoryItemActions actions, Action onUsed, EquipmentSlot? equippedSlot = null)
     {
         var config = ConfigManager.Instance;
-        if (!config.itemDic.TryGetValue(cell.ID, out var item)) return false;
-        PlayerManager.TryGetEquipment(cell.ID, out var equipment);
+        if (!config.itemDic.TryGetValue(itemId, out var item)) return false;
+        PlayerManager.TryGetEquipment(itemId, out var equipment);
         if (item.Type == 3 && equipment == null) return false;
+
+        EquipmentSlot? equipmentSlot = equipment == null ? null : (EquipmentSlot)equipment.Type;
+        if (equippedSlot.HasValue && equippedSlot != equipmentSlot) return false;
 
         _item = item;
         _actions = actions;
         _onUsed = onUsed;
-        EquipmentSlot? equipmentSlot = equipment == null ? null : (EquipmentSlot)equipment.Type;
-        var (rarity, accent) = cell.RarityStyle;
+        _equippedSlot = equippedSlot;
+        var (rarity, accent) = WarehouseItem.GetRarityStyle(item.Rarity);
         GetNode<Label>("%Category").Text = $"{GetCategory(item.Type, equipmentSlot)}详情";
-        GetNode<TextureRect>("%CategoryIcon").Texture = cell.itemType.Texture;
-        GetNode<TextureRect>("%Art").Texture = cell.itemIcon.Texture;
+        GetNode<TextureRect>("%CategoryIcon").Texture = Item.GetTypeIcon(item.Type);
+        GetNode<TextureRect>("%Art").Texture = WarehouseItem.GetFittedIcon(Item.GetIcon(item));
         GetNode<ColorRect>("%Accent").Color = accent;
         GetNode<Label>("%ItemName").Text = item.Name;
 
@@ -129,7 +138,7 @@ public partial class WarehouseDetails : Control
             GetNode<Label>("%StateEffect").Text = isBattleStatus ? battleStatus.Des : state.Effect;
         }
 
-        _action.Text = item.Type switch
+        _action.Text = equippedSlot.HasValue ? "脱下装备" : item.Type switch
         {
             1 => "食用",
             2 => "使用",
@@ -147,6 +156,19 @@ public partial class WarehouseDetails : Control
 
     internal void RefreshInventory()
     {
+        if (_equippedSlot is EquipmentSlot slot)
+        {
+            if (PlayerManager.Instance?.GetEquippedItem(slot) != ItemId)
+            {
+                Hide();
+                return;
+            }
+
+            _stock.Text = "已装备";
+            _action.Disabled = false;
+            return;
+        }
+
         int count = _actions.GetCount(ItemId);
         if (count <= 0)
         {
@@ -161,7 +183,10 @@ public partial class WarehouseDetails : Control
     private void UseItem()
     {
         if (!IsVisibleInTree() || _item == null) return;
-        if (!_actions.TryUse(_item))
+        bool changed = _equippedSlot is EquipmentSlot slot
+            ? PlayerManager.Instance?.TryUnequipItem(slot, ItemId) == true
+            : _actions.TryUse(_item);
+        if (!changed)
         {
             RefreshInventory();
             return;

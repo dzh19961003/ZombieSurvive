@@ -24,6 +24,7 @@ public partial class Base : Node2D
         RegisterStaticSwap("Bg", "bg_expanded.png", "night_bg_expanded.png");
         RegisterStaticSwap("Door/Door", "door.png", "night_door.png");
         RegisterStaticSwap("Warehouse/Warehouse", "warehouse.png", "night_warehouse.png");
+        RegisterStaticSwap("Radio/Table", "radio_table.png", "night_radio_table.png");
         RegisterStaticSwap("Clothes", "clothes.png", "night_clothes.png");
         RegisterStaticSwap("Clothes2", "clothes_2.png", "night_clothes_2.png");
         _train = GetNodeOrNull<Train>("Train");

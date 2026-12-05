@@ -10,8 +10,6 @@ public partial class WarehouseItem : Item
     [Export] public ColorRect RarityLine;
     [Export] public ShaderMaterial OccupiedSlotMaterial;
 
-    internal (string Name, Color Accent) RarityStyle { get; private set; }
-
     private const int NameFontSize = 28;
     private const int MinimumNameFontSize = 21;
     private const int QuantityFontSize = 31;
@@ -45,8 +43,7 @@ public partial class WarehouseItem : Item
         }
 
         var item = ConfigManager.Instance.itemDic[ID];
-        RarityStyle = RarityStyles[item.Rarity - 1];
-        RarityLine.Color = RarityStyle.Accent;
+        RarityLine.Color = GetRarityStyle(item.Rarity).Accent;
         BG.TooltipText = item.Name;
         itemIcon.Texture = GetFittedIcon(itemIcon.Texture);
 
@@ -68,7 +65,9 @@ public partial class WarehouseItem : Item
         label.Text = text;
     }
 
-    private static Texture2D GetFittedIcon(Texture2D texture)
+    internal static (string Name, Color Accent) GetRarityStyle(int rarity) => RarityStyles[rarity - 1];
+
+    internal static Texture2D GetFittedIcon(Texture2D texture)
     {
         if (texture == null) return null;
         if (FittedIcons.TryGetValue(texture, out var fitted)) return fitted;

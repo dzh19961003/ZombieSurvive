@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://15kqr0hmpuqy"]
 
 [ext_resource type="Script" path="res://Scripts/UI/PropertyUi.cs" id="script"]
+[ext_resource type="PackedScene" path="res://UI/WarehouseDetails.tscn" id="details"]
 
 [ext_resource type="Theme" path="res://Assets/Images/UI/Property/property_theme.tres" id="theme"]
 
@@ -1077,3 +1078,7 @@ mouse_filter = 2
 texture = SubResource("RingIcon")
 expand_mode = 1
 stretch_mode = 5
+
+[node name="WarehouseDetails" parent="." instance=ExtResource("details")]
+visible = false
+layout_mode = 1

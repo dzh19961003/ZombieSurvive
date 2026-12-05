@@ -1,7 +1,11 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Scripts/UI/Plant/PlantUpgradeUI.cs" id="script"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/building/plant/garden_level_2.png" id="garden"]
+[ext_resource type="PackedScene" path="res://UI/FacilityUpgradePreview.tscn" id="preview"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/building/plant/preview_level_1.png" id="preview_1"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/building/plant/preview_level_2.png" id="preview_2"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/building/plant/preview_level_3.png" id="preview_3"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/building/plant/preview_level_4.png" id="preview_4"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/building/plant/arrow.png" id="arrow"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/building/plant/wood.png" id="wood"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/building/plant/parts.png" id="parts"]
@@ -27,16 +31,13 @@ script = ExtResource("script")
 upgrade = NodePath("UpgradeBtn")
 _disabledActionMaterial = ExtResource("disabled_button")
 
-[node name="PlantTexture" type="TextureRect" parent="."]
+[node name="PlantPreview" parent="." instance=ExtResource("preview")]
 layout_mode = 0
 offset_left = 75.0
 offset_top = 477.0
 offset_right = 598.0
 offset_bottom = 1012.0
-mouse_filter = 2
-texture = ExtResource("garden")
-expand_mode = 1
-stretch_mode = 5
+_levelTextures = Array[Texture2D]([ExtResource("preview_1"), ExtResource("preview_2"), ExtResource("preview_3"), ExtResource("preview_4")])
 
 [node name="Info" type="Control" parent="."]
 layout_mode = 0

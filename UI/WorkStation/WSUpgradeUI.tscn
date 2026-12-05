@@ -6,7 +6,12 @@
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/building/workstation_cook.png" id="cook"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/building/workstation_apart.png" id="apart"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/building/lock.png" id="lock"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/building/workstation/workbench_upgrade.png" id="bench"]
+[ext_resource type="PackedScene" path="res://UI/FacilityUpgradePreview.tscn" id="preview"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/building/workstation/preview_level_1.png" id="preview_1"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/building/workstation/preview_level_2.png" id="preview_2"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/building/workstation/preview_level_3.png" id="preview_3"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/building/workstation/preview_level_4.png" id="preview_4"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/building/workstation/preview_level_5.png" id="preview_5"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/building/plant/wood.png" id="wood"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/building/plant/parts.png" id="parts"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/stamina.png" id="stamina"]
@@ -25,16 +30,13 @@ script = ExtResource("script")
 upgrade = NodePath("UpgradeBtn")
 _disabledActionMaterial = ExtResource("disabled_button")
 
-[node name="WSTexture" type="TextureRect" parent="."]
+[node name="WSTexture" parent="." instance=ExtResource("preview")]
 layout_mode = 0
-offset_left = 69.0
-offset_top = 444.0
-offset_right = 592.0
-offset_bottom = 926.0
-mouse_filter = 2
-texture = ExtResource("bench")
-expand_mode = 1
-stretch_mode = 5
+offset_left = 86.0
+offset_top = 437.0
+offset_right = 568.0
+offset_bottom = 917.0
+_levelTextures = Array[Texture2D]([ExtResource("preview_1"), ExtResource("preview_2"), ExtResource("preview_3"), ExtResource("preview_4"), ExtResource("preview_5")])
 
 [node name="LvTitle" type="Label" parent="."]
 layout_mode = 0

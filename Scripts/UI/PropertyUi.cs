@@ -21,6 +21,7 @@ namespace MyProject
         private (Label Value, ProgressBar Bar, Label Experience) _strength;
         private (Label Value, ProgressBar Bar, Label Experience) _agility;
         private (Label Value, ProgressBar Bar, Label Experience) _intelligence;
+        private WarehouseDetails _equipmentDetails;
         private (EquipmentSlot Slot, Button HitArea, TextureRect Icon, TextureRect Plus, Label Name)[] _equipmentSlots;
 
         public override void _Ready()
@@ -32,6 +33,7 @@ namespace MyProject
             _strength = FindAttribute("Strength");
             _agility = FindAttribute("Agility");
             _intelligence = FindAttribute("Intelligence");
+            _equipmentDetails = GetNode<WarehouseDetails>("WarehouseDetails");
 
             close_button.Pressed += Hide;
 
@@ -69,6 +71,7 @@ namespace MyProject
         private void RefreshWhenVisible()
         {
             if (IsVisibleInTree()) RefreshPanel();
+            else _equipmentDetails.Hide();
         }
 
         private void RefreshPanel()
@@ -92,19 +95,18 @@ namespace MyProject
                 var label = card.GetNode<Label>("Name");
                 _equipmentSlots[i] = (slot, button, card.GetNode<TextureRect>("Icon"),
                     card.GetNode<TextureRect>("Plus"), label);
-                button.Pressed += () => OnEquipmentSlotPressed(slot, button, label.Text);
+                button.Pressed += () => OnEquipmentSlotPressed(slot, label.Text);
             }
         }
 
-        private void OnEquipmentSlotPressed(EquipmentSlot slot, Button button, string slotName)
+        private void OnEquipmentSlotPressed(EquipmentSlot slot, string slotName)
         {
-            var ui = UIManager.Instance;
             int itemId = _player.GetEquippedItem(slot);
             if (itemId != 0)
             {
-                ui.ShowEquipmentDetails(itemId, button, true);
+                _equipmentDetails.OpenEquipped(slot, itemId);
             }
-            else if (ui.ShowUI(Paths.WarehouseUI) is WarehouseUI warehouse)
+            else if (UIManager.Instance.ShowUI(Paths.WarehouseUI) is WarehouseUI warehouse)
             {
                 warehouse.OpenEquipmentPicker(slot, slotName);
             }
@@ -122,6 +124,8 @@ namespace MyProject
                     ? ConfigManager.Instance.itemDic[itemId].Name
                     : $"选择{label.Text}";
             }
+
+            if (_equipmentDetails.Visible) _equipmentDetails.RefreshInventory();
         }
 
         public void RefreshAttributes()

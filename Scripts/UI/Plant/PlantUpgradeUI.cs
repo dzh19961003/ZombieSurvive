@@ -15,6 +15,7 @@ public partial class PlantUpgradeUI : Control
     private int currentLevel = 1;
     private int _statFontSize;
 
+    private FacilityUpgradePreview _preview;
     private Label _lvCur;
     private Label _lvNext;
     private TextureRect _levelArrow;
@@ -38,6 +39,7 @@ public partial class PlantUpgradeUI : Control
 
     public override void _Ready()
     {
+        _preview        = GetNode<FacilityUpgradePreview>("PlantPreview");
         _lvCur          = GetNode<Label>("Info/LevelRow/LvCur");
         _lvNext         = GetNode<Label>("Info/LevelRow/LvNext");
         _levelArrow     = GetNode<TextureRect>("Info/LevelRow/LevelArrow");
@@ -145,6 +147,8 @@ public partial class PlantUpgradeUI : Control
         if (PlantManager.Instance == null || ConfigManager.Instance == null) return;
 
         currentLevel = PlantManager.Instance.PlantLevel;
+        _preview.ShowLevel(currentLevel);
+
         bool isUnlockStep = currentLevel == 1 && !PlantManager.Instance.PlantUnlocked;
         bool isMaxLevel = currentLevel >= MaxLevel && PlantManager.Instance.PlantUnlocked;
 

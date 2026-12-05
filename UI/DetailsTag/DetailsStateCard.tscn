@@ -1,79 +1,74 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cogemvnrapmtu"]
 
 [ext_resource type="Material" path="res://Assets/Images/UI/Details/details_opaque.tres" id="opaque"]
-
-[ext_resource type="PackedScene" path="res://UI/DetailsTag/StateTips.tscn" id="base"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Details/armor_panel.png" id="panel"]
+[ext_resource type="Texture2D" uid="uid://bww5cnqvv63gt" path="res://Assets/Images/UI/Details/armor_panel.png" id="panel"]
 [ext_resource type="Theme" path="res://Assets/Images/UI/Details/details_theme.tres" id="theme"]
 
-
-[node name="StateTips" instance=ExtResource("base")]
+[node name="StateTips" unique_id=1639947991]
 texture_filter = 1
-layout_mode = 0
 anchors_preset = 0
 anchor_right = 0.0
 anchor_bottom = 0.0
 offset_right = 396.0
 offset_bottom = 114.0
-theme = ExtResource("theme")
+grow_horizontal = 1
+grow_vertical = 1
 mouse_filter = 2
+theme = ExtResource("theme")
 
-[node name="Bg" parent="."]
-visible = false
-
-[node name="Bg2" parent="."]
-visible = false
-
-[node name="Name" parent="."]
-offset_left = 18.0
-offset_top = 31.0
-offset_right = 378.0
-offset_bottom = 60.0
-theme_override_colors/font_color = Color(0.96, 0.98, 1, 1)
-theme_override_constants/outline_size = 0
-theme_override_font_sizes/font_size = 24
-clip_text = true
-text_overrun_behavior = 3
-vertical_alignment = 1
-
-[node name="Des" parent="."]
-offset_left = 18.0
-offset_top = 62.0
-offset_right = 378.0
-offset_bottom = 104.0
-theme_override_colors/font_color = Color(0.5, 0.76, 0.91, 1)
-theme_override_constants/outline_size = 0
-theme_override_constants/line_spacing = 0
-theme_override_font_sizes/font_size = 14
-autowrap_mode = 3
-clip_text = true
-vertical_alignment = 1
-
-[node name="Time" parent="."]
-visible = false
-
-[node name="Time2" parent="."]
-visible = false
-
-[node name="DetailsPanel" type="NinePatchRect" parent="." index=0]
+[node name="DetailsPanel" type="NinePatchRect" parent="." index="0" unique_id=135714794]
 material = ExtResource("opaque")
 layout_mode = 0
 offset_right = 396.0
 offset_bottom = 114.0
-mouse_filter = 2
 texture = ExtResource("panel")
 patch_margin_left = 28
 patch_margin_top = 28
 patch_margin_right = 28
 patch_margin_bottom = 28
 
-[node name="DesTitle" type="Label" parent="."]
+[node name="Bg" parent="." index="1" unique_id=1903480493]
+visible = false
+
+[node name="Bg2" parent="." index="2" unique_id=1817517766]
+visible = false
+
+[node name="Name" parent="." index="3" unique_id=710659455]
+offset_left = 18.0
+offset_top = 31.0
+offset_right = 378.0
+offset_bottom = 60.0
+theme_override_colors/font_color = Color(0.96, 0.98, 1, 1)
+theme_override_constants/outline_size = 0
+vertical_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="Time" parent="." index="4" unique_id=344716445]
+visible = false
+
+[node name="Time2" parent="." index="5" unique_id=2114034603]
+visible = false
+
+[node name="Des" parent="." index="6" unique_id=479162960]
+offset_left = 18.0
+offset_top = 62.0
+offset_right = 378.0
+offset_bottom = 104.0
+theme_override_colors/font_color = Color(0.5, 0.76, 0.91, 1)
+theme_override_constants/line_spacing = 0
+theme_override_constants/outline_size = 0
+theme_override_font_sizes/font_size = 14
+vertical_alignment = 1
+autowrap_mode = 3
+clip_text = true
+
+[node name="DesTitle" type="Label" parent="." index="7" unique_id=1883921664]
 layout_mode = 0
 offset_left = 18.0
 offset_top = 9.0
 offset_right = 378.0
 offset_bottom = 30.0
-mouse_filter = 2
 theme_override_colors/font_color = Color(0.5, 0.76, 0.91, 1)
 theme_override_font_sizes/font_size = 16
 text = "效果说明"

@@ -70,28 +70,49 @@ namespace MyProject
             var workstation = rooftop.GetNode<Workstation>("Workstation");
             var plant = rooftop.GetNode<Plant>("Plant");
             var train = rooftop.GetNode<Train>("Train");
-            AddEntry(warehouse, "仓库", 0, warehouse.OpenWarehouse);
-            AddEntry(tent, "帐篷", 1, tent.OpenTentUI);
-            AddEntry(workstation, "工作台", 2, workstation.OpenWorkstation);
-            AddEntry(plant, "种植区", 3, plant.OpenPlantUI);
-            AddEntry(train, "自律区", 4, train.OpenTrainUI);
+            AddEntry(warehouse, "仓库", GetAtlasIcon(0), warehouse.OpenWarehouse);
+            AddEntry(tent, "帐篷", GetAtlasIcon(1), tent.OpenTentUI);
+            AddEntry(workstation, "工作台", GetAtlasIcon(2), workstation.OpenWorkstation);
+            AddEntry(plant, "种植区", GetAtlasIcon(3), plant.OpenPlantUI);
+            AddEntry(train, "自律区", GetAtlasIcon(4), train.OpenTrainUI);
+            AddEntry(rooftop.GetNode<Node2D>("Radio"), "收音机",
+                GD.Load<Texture2D>(FacilityAssets + "facility_radio.png"));
 
-            void AddEntry(Node2D facility, string label, int iconIndex, Action open)
+            var door = rooftop.GetNode<Door>("Door");
+            var exploreEntry = AddEntry(door, "外出探索",
+                GD.Load<Texture2D>("res://Assets/Images/UI/Explore/RoomChoose/enter.png"), door.OpenDoor);
+            exploreEntry.Size = new Vector2(260, exploreEntry.Size.Y);
+
+            AtlasTexture GetAtlasIcon(int index) => new()
+            {
+                Atlas = icons,
+                Region = new Rect2(index * FacilityIconSize.X, 0, FacilityIconSize.X, FacilityIconSize.Y),
+                FilterClip = true,
+            };
+
+            TextureButton AddEntry(Node2D facility, string label, Texture2D icon, Action open = null)
             {
                 var button = entryScene.Instantiate<TextureButton>();
                 button.Name = facility.Name;
-                button.GetNode<Label>("Label").Text = label;
-                button.GetNode<TextureRect>("Icon").Texture = new AtlasTexture
+                var title = button.GetNode<Label>("Label");
+                title.Text = label;
+                button.GetNode<TextureRect>("Icon").Texture = icon;
+                if (label.Length == 2 || open == null) button.Size = button.CustomMinimumSize;
+                if (open == null)
                 {
-                    Atlas = icons,
-                    Region = new Rect2(iconIndex * FacilityIconSize.X, 0, FacilityIconSize.X, FacilityIconSize.Y),
-                    FilterClip = true,
-                };
-                button.TextureClickMask = hitArea;
-                if (label.Length == 2) button.Size = button.CustomMinimumSize;
-                button.Pressed += open;
+                    button.MouseFilter = MouseFilterEnum.Ignore;
+                    button.FocusMode = FocusModeEnum.None;
+                    button.GetNode<TextureRect>("Arrow").Hide();
+                    title.OffsetRight = -14;
+                }
+                else
+                {
+                    button.TextureClickMask = hitArea;
+                    button.Pressed += open;
+                }
                 _entryLayer.AddChild(button);
                 _entries.Add((button, facility.GetNode<Marker2D>("EntryAnchor")));
+                return button;
             }
         }
 
