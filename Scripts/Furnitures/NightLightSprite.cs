@@ -11,7 +11,7 @@ public partial class NightLightSprite : Sprite2D
     private static readonly Dictionary<string, LightAreas> AreasByTexture = new()
     {
         ["night_warehouse.png"] = new(new(187, 209, 44, 37), new(186, 266, 84, 116)),
-        ["night_door.png"] = new(new(162, 170, 47, 39), new(163, 221, 63, 76)),
+        ["night_door.png"] = new(new(170, 183, 47, 39), new(171, 234, 63, 76)),
         ["night_tent_1.png"] = new(new(283, 364, 110, 82), new(280, 330, 91, 123),
             new(65, 374, 53, 60), new(501, 373, 58, 66)),
         ["night_tent_2.png"] = new(new(293, 407, 117, 99), new(295, 330, 77, 112),

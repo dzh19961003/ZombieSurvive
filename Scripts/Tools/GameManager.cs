@@ -69,11 +69,7 @@ public partial class GameManager : Node2D,ISaveable
 
     public void EndExplorationBattleSession()
     {
-        if (ExplorationBattle == null)
-            return;
-
         ExplorationBattle = null;
-        SaveManager.Instance?.Save();
     }
 
     #region 存档相关

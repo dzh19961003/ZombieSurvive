@@ -257,6 +257,12 @@ public partial class PlayerManager : Node, ISaveable
     //获得状态：状态唯一，重复获得时重置为初始天数而非叠加
     public void GetState(int ID)
     {
+        if (IsHungerState(ID))
+        {
+            RefreshHungerState();
+            return;
+        }
+
         if (!ConfigManager.Instance.stateDic.ContainsKey(ID))
         {
             GD.PrintErr($"[PlayerManager] 状态ID不存在：{ID}");
@@ -273,11 +279,12 @@ public partial class PlayerManager : Node, ISaveable
             StateTimeDic.Add(ID, initTime);
             stateArray.Add(ID);
         }
-        GetItem?.Invoke();
-        GetItem2?.Invoke(stateArray);
+        NotifyStatesChanged();
     }
     public void RemoveState(int ID)
     {
+        if (IsHungerState(ID)) return;
+
         if (StateTimeDic.ContainsKey(ID))
         {
             StateTimeDic.Remove(ID);
@@ -317,7 +324,7 @@ public partial class PlayerManager : Node, ISaveable
         foreach (var id in keys)
         {
             
-            if (id >= 5 && id <= 8)
+            if (IsHungerState(id))
             {
                 continue;
             }
@@ -361,8 +368,7 @@ public partial class PlayerManager : Node, ISaveable
 
         if (keys.Count > 0 || trainTimesReset)
         {
-            GetItem?.Invoke();
-            GetItem2?.Invoke(stateArray);
+            NotifyStatesChanged();
         }
 
         //作物每日生长，进度+growSpeed
@@ -624,29 +630,38 @@ public partial class PlayerManager : Node, ISaveable
         }
         return 0;
     }
-    private void SyncHungerState(int hunger)
+    private static bool IsHungerState(int id) => System.Array.IndexOf(HungerStateIDs, id) >= 0;
+
+    private void SyncHungerState()
     {
-        // 1. 移除所有饥饿类状态（避免多个饥饿状态同时存在）
-        foreach (var sid in HungerStateIDs)
+        int targetId = HungerStateIDs[hunger];
+        if (ConfigManager.Instance?.stateDic.TryGetValue(targetId, out var state) != true)
         {
-            if (StateTimeDic.ContainsKey(sid))
-            {
-                RemoveState(sid);
-            }
+            GD.PrintErr($"[PlayerManager] 无法同步饱食状态：状态表找不到 ID={targetId}");
+            return;
         }
-        // 2. 施加当前 hunger 对应的状态
-        int idx = Mathf.Clamp(hunger, 0, MaxHunger);
-        int targetID = HungerStateIDs[idx];
-        if (ConfigManager.Instance != null &&
-            ConfigManager.Instance.stateDic.ContainsKey(targetID))
+
+        // 旧档中的状态列表和计时表可能不一致，分别清理后再添加唯一的饱食状态。
+        for (int i = stateArray.Count - 1; i >= 0; i--)
         {
-            GetState(targetID);
-            GD.Print($"[PlayerManager] 饥饿状态同步：hunger={hunger} → 施加状态 ID={targetID}（{ConfigManager.Instance.stateDic[targetID].Name}）");
+            if (IsHungerState(stateArray[i])) stateArray.RemoveAt(i);
         }
-        else
-        {
-            GD.PrintErr($"[PlayerManager] SyncHungerState 失败：状态表找不到 ID={targetID}");
-        }
+        foreach (int id in HungerStateIDs) StateTimeDic.Remove(id);
+
+        stateArray.Add(targetId);
+        StateTimeDic[targetId] = state.Time;
+    }
+
+    private void RefreshHungerState()
+    {
+        SyncHungerState();
+        NotifyStatesChanged();
+    }
+
+    private void NotifyStatesChanged()
+    {
+        GetItem?.Invoke();
+        GetItem2?.Invoke(stateArray);
     }
     //增加基础属性值
     public void AddItem(int id,double amount)
@@ -737,10 +752,9 @@ public partial class PlayerManager : Node, ISaveable
                 exploreStamina = Mathf.Min(exploreStamina, MaxexploreStamina);
                 break;
             case 10019:
-
                 hunger = Mathf.Clamp(hunger + (int)amount, 0, MaxHunger);
-                SyncHungerState(hunger);
-                break;
+                RefreshHungerState();
+                return;
             case 10020:
                 playerMakeLevel += (int)amount;
                 break;
@@ -788,9 +802,6 @@ public partial class PlayerManager : Node, ISaveable
         }
         Instance = this;
         AddToGroup("Save");
-        // 测试残留：启动时自动存/读档会覆盖你睡觉存的存档，导致"继续游戏"读回第1天
-        // SaveManager.Instance.Save();
-        // SaveManager.Instance.Load();
         CallDeferred(nameof(DeferredInitHungerState));
         // 测试残留：状态ID=2 在 state.json 里不存在，GetState(2) 塞进 StateTimeDic 后，
         // 跨天 OnDayEnd 做 StateTimeDic[id]-=1 和查 stateDic[id].Name 时会 KeyNotFoundException。
@@ -817,7 +828,7 @@ public partial class PlayerManager : Node, ISaveable
             GD.PrintErr("[PlayerManager] ConfigManager 未就绪，饥饿状态初始化失败");
             return;
         }
-        SyncHungerState(hunger);
+        RefreshHungerState();
     }
     public override void _Process(double delta)
     {
@@ -920,7 +931,7 @@ public partial class PlayerManager : Node, ISaveable
         maxBaseStamina      = data.ContainsKey("maxBaseStamina")      ? (int)data["maxBaseStamina"]      : 10;
         maxexploreStamina   = data.ContainsKey("maxexploreStamina")   ? (int)data["maxexploreStamina"]   : 10;
         bagNum              = data.ContainsKey("bagNum")              ? (int)data["bagNum"]              : 20;
-        hunger              = data.ContainsKey("hunger")              ? (int)data["hunger"]              : 3;
+        hunger = Mathf.Clamp(data.ContainsKey("hunger") ? (int)data["hunger"] : MaxHunger, 0, MaxHunger);
         dmg      = data.ContainsKey("dmg")      ? (int)data["dmg"]      : 0;
         armTime  = data.ContainsKey("armTime")  ? (int)data["armTime"]  : 3;
         bodyTime = data.ContainsKey("bodyTime") ? (int)data["bodyTime"] : 2;
@@ -983,12 +994,15 @@ public partial class PlayerManager : Node, ISaveable
         _trainUnlocked = data.ContainsKey("trainUnlocked") && (bool)data["trainUnlocked"];
         _tentUnlocked = data.ContainsKey("tentUnlocked") && (bool)data["tentUnlocked"];
 
+        SyncHungerState();
+
         GD.Print($"[PlayerManager] 数据恢复完成：HP={Hp}/{MaxHp}, Str={Strength}({strength_exp}/{ExpMax}), Agi={Agility}({agility_exp}/{ExpMax}), Int={Intelligence}({intelligence_exp}/{ExpMax})");
         GD.Print($"[诊断] 读档后仓库物品种类={ItemDic.Count}，ID1数量={GetItemCount(1)}");
 
         // 延迟校准：确保所有加成生效后，体力值不超过上限
         CallDeferred(nameof(ClampAllStamina));
         NotifyEquipmentChanged();
+        GetItem2?.Invoke(stateArray);
     }
 
     private int LoadEquippedItem(Dictionary data, string key, EquipmentSlot slot)

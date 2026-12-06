@@ -114,9 +114,9 @@ mouse_filter = 2
 [node name="Sta_Hun" parent="." unique_id=960878017 instance=ExtResource("12_i0lr5")]
 layout_mode = 0
 offset_left = 16.0
-offset_top = 20.0
-offset_right = 536.0
-offset_bottom = 280.0
+offset_top = 34.0
+offset_right = 564.0
+offset_bottom = 185.0
 
 [node name="Clock" parent="." unique_id=1599589682 instance=ExtResource("12_r3ckc")]
 layout_mode = 1
