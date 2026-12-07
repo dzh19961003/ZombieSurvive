@@ -39,7 +39,7 @@ public partial class WorkstationUI : Control
     private void OnMakePressed()
     {
         
-        if (PlayerManager.Instance == null || PlayerManager.Instance.WorkStationLevel <= 1)
+        if (PlayerManager.Instance == null || !PlayerManager.Instance.WorkstationUnlocked)
         {
             UIManager.Instance?.ShowCommonTips2("请先解锁工作台");
             return;
