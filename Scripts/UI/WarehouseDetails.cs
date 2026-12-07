@@ -134,7 +134,7 @@ public partial class WarehouseDetails : Control
                 : state.Positive == 0 ? NegativeStateColor : RecoveryColor);
             var duration = GetNode<Label>("%StateDuration");
             duration.Visible = !isBattleStatus;
-            duration.Text = state == null || state.EffctType == 0 ? "" : $"持续 {state.Time} 天";
+            duration.Text = state is { Time: > 0 } ? $"持续 {state.Time} 天" : "";
             GetNode<Label>("%StateEffect").Text = isBattleStatus ? battleStatus.Des : state.Effect;
         }
 

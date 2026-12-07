@@ -22,12 +22,15 @@ namespace MyProject
         public string Effect { get; set; }
 
         /// <summary>原始字段: effctType(int)</summary>
-        public int EffctType { get; set; }
+        public List<int> EffctType { get; set; }
 
         /// <summary>原始字段: effctNum(int)</summary>
-        public int EffctNum { get; set; }
+        public List<int> EffctNum { get; set; }
 
         /// <summary>原始字段: time(int)</summary>
         public int Time { get; set; }
+
+        /// <summary>原始字段: removeState(int)</summary>
+        public List<int> RemoveState { get; set; }
     }
 }

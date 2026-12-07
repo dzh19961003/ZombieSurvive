@@ -65,7 +65,7 @@ public partial class ExploreStrategyUI : Control
         roomHeader.SetLocation(building.Name, currentRoom.Name);
         RefreshRoomProgress();
         RefreshNoise();
-        ShowBuildingBg(building);
+        RefreshBackground(building);
 
         RefreshBlockState();
         RefreshNumbers();
@@ -270,10 +270,11 @@ public partial class ExploreStrategyUI : Control
         UIManager.Instance.CreateUI(RoomChoosePath);
     }
 
-    // 专属建筑背景优先，网咖使用确认稿里的内景，其余建筑使用通用走廊。
-    private void ShowBuildingBg(Building building)
+    private void RefreshBackground(Building building)
     {
-        string path = $"res://Assets/Images/BuildingBg/{building.Image}.png";
+        string path = $"res://Assets/Images/RoomBg/{currentRoom.Image}.png";
+        if (!ResourceLoader.Exists(path))
+            path = $"res://Assets/Images/BuildingBg/{building.Image}.png";
         if (!ResourceLoader.Exists(path))
             path = building.Image == "building_netbar"
                 ? "res://Assets/Images/UI/Explore/Strategy/strategy_netbar.webp"

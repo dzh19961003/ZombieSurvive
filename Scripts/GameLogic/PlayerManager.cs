@@ -229,11 +229,18 @@ public partial class PlayerManager : Node, ISaveable
         {
             int v = 0;
             //状态加成
-            foreach (var item in stateArray)
+            foreach (int id in stateArray)
             {
-                if (statetype == ConfigManager.Instance.stateDic[item].EffctType)
+                if (!ConfigManager.Instance.stateDic.TryGetValue(id, out var state))
+                    continue;
+
+                var types = state.EffctType;
+                var values = state.EffctNum;
+                int effectCount = Math.Min(types?.Count ?? 0, values?.Count ?? 0);
+                for (int i = 0; i < effectCount; i++)
                 {
-                    v += ConfigManager.Instance.stateDic[item].EffctNum;
+                    if (types[i] == statetype)
+                        v += values[i];
                 }
             }
             //天赋加成
@@ -263,36 +270,62 @@ public partial class PlayerManager : Node, ISaveable
             return;
         }
 
-        if (!ConfigManager.Instance.stateDic.ContainsKey(ID))
+        if (!ConfigManager.Instance.stateDic.TryGetValue(ID, out var state))
         {
             GD.PrintErr($"[PlayerManager] 状态ID不存在：{ID}");
             return;
         }
-        int initTime = ConfigManager.Instance.stateDic[ID].Time;
-        if (StateTimeDic.ContainsKey(ID))
-        {
-            //已有该状态，重置为初始天数
-            StateTimeDic[ID] = initTime;
-        }
-        else
-        {
-            StateTimeDic.Add(ID, initTime);
-            stateArray.Add(ID);
-        }
+        if (IsStateBlocked(ID)) return;
+
+        ApplyState(state);
         NotifyStatesChanged();
     }
+
+    private void ApplyState(State state)
+    {
+        StateTimeDic[state.ID] = state.Time;
+        if (!stateArray.Contains(state.ID))
+            stateArray.Add(state.ID);
+
+        RemoveBlockedStates(state);
+    }
+
+    private bool IsStateBlocked(int targetId)
+    {
+        foreach (int id in stateArray)
+        {
+            if (id != targetId && GetStateRemainingDays(id) > 0
+                && ConfigManager.Instance.stateDic.TryGetValue(id, out var state)
+                && state.RemoveState?.Contains(targetId) == true)
+                return true;
+        }
+        return false;
+    }
+
+    private void RemoveBlockedStates(State state)
+    {
+        if (state.RemoveState == null) return;
+
+        foreach (int targetId in state.RemoveState)
+        {
+            if (targetId != state.ID)
+                RemoveActiveState(targetId);
+        }
+    }
+
     public void RemoveState(int ID)
     {
-        if (IsHungerState(ID)) return;
+        if (IsHungerState(ID) || !RemoveActiveState(ID)) return;
 
-        if (StateTimeDic.ContainsKey(ID))
-        {
-            StateTimeDic.Remove(ID);
-        }
-        if (stateArray.Contains(ID))
-        {
-            stateArray.Remove(ID);
-        }
+        if (!stateArray.Contains(HungerStateIDs[hunger]))
+            SyncHungerState();
+        NotifyStatesChanged();
+    }
+
+    private bool RemoveActiveState(int id)
+    {
+        bool hadTimer = StateTimeDic.Remove(id);
+        return stateArray.Remove(id) || hadTimer;
     }
 
     public void OnTimeAdvanced()
@@ -342,12 +375,8 @@ public partial class PlayerManager : Node, ISaveable
         //移除过期状态
         foreach (var id in expired)
         {
-            StateTimeDic.Remove(id);
-            if (stateArray.Contains(id))
-            {
-                stateArray.Remove(id);
-            }
-           
+            RemoveActiveState(id);
+
             if (ConfigManager.Instance.stateDic.ContainsKey(id))
             {
                 GD.Print($"[PlayerManager] 状态到期移除：ID={id} ({ConfigManager.Instance.stateDic[id].Name})");
@@ -357,6 +386,9 @@ public partial class PlayerManager : Node, ISaveable
                 GD.PrintErr($"[PlayerManager] 状态到期移除：ID={id}（state.json 未配置，跳过名称打印）");
             }
         }
+
+        if (expired.Count > 0 && !stateArray.Contains(HungerStateIDs[hunger]))
+            SyncHungerState();
 
         //每日锻炼次数清零，新的一天从 0/x 开始
         bool trainTimesReset = trainTimesDic.Count > 0;
@@ -648,8 +680,8 @@ public partial class PlayerManager : Node, ISaveable
         }
         foreach (int id in HungerStateIDs) StateTimeDic.Remove(id);
 
-        stateArray.Add(targetId);
-        StateTimeDic[targetId] = state.Time;
+        if (!IsStateBlocked(targetId))
+            ApplyState(state);
     }
 
     private void RefreshHungerState()
@@ -803,22 +835,16 @@ public partial class PlayerManager : Node, ISaveable
         Instance = this;
         AddToGroup("Save");
         CallDeferred(nameof(DeferredInitHungerState));
-        // 测试残留：状态ID=2 在 state.json 里不存在，GetState(2) 塞进 StateTimeDic 后，
-        // 跨天 OnDayEnd 做 StateTimeDic[id]-=1 和查 stateDic[id].Name 时会 KeyNotFoundException。
-        // 连同下面那串 AddItem 测试数据一起注释掉，等正式状态配置表接好再放开。
-        // GetState(2);
-        // //测试
-        AddItem(1,25);
-        AddItem(2,25);
-        AddItem(3,25);
-        AddItem(4,25);
-        AddItem(5,25);
-        AddItem(6,25);
-        AddItem(7,25);
-        AddItem(8,25);
-        AddItem(9,25);
-        GD.Print($"[诊断] PM._Ready 完成，仓库物品种类={ItemDic.Count}，ID1数量={GetItemCount(1)}");
-        
+    }
+
+    internal void InitializePreviewInventory()
+    {
+        // 图标验收用，新游戏时仓库内的每件配置物品各放 1 个。
+        ItemDic.Clear();
+        foreach (int itemId in ConfigManager.Instance.itemDic.Keys)
+            ChangeInventoryCount(itemId, 1);
+
+        GetItem?.Invoke();
     }
 
     private void DeferredInitHungerState()
@@ -969,6 +995,13 @@ public partial class PlayerManager : Node, ISaveable
                 StateTimeDic[stateID] = (int)rawDic[key];
             }
         }
+        // 读入旧档后，清掉与仍在持续的免疫状态同时存在的目标状态。
+        foreach (int id in GetStateArray())
+        {
+            if (GetStateRemainingDays(id) > 0 && ConfigManager.Instance.stateDic.TryGetValue(id, out var state))
+                RemoveBlockedStates(state);
+        }
+
         // timePeriodsElapsed 不存不读：它表示"当天已推进的时段数"，
         // 属于"时段/当天进度"，按需求"回到当天早晨"时时段进度本就应为 0，
         // 让它保持字段初始值 0，避免读档把上次推进的进度带回来导致多跨天。

@@ -14,7 +14,6 @@ public partial class RoomChooseUI : Control
     [Export] public Label desLabel;
     [Export] public RoomChooseRoute route;
     [Export] public ExploreLayerDots layerDots;
-    [Export] public Label layerCounter;
     [Export] public HBoxContainer roomRow;
     [Export] public Button leaveBtn;
     [Export] public TextureRect bgImage;
@@ -124,7 +123,6 @@ public partial class RoomChooseUI : Control
         int active = total > 0 ? Mathf.Clamp(current, 1, total) : 0;
         highestUnlockedLayer = unlocked;
         layerDots.SetLayer(total, active, unlocked);
-        layerCounter.Text = total > 0 ? $"{active}/{total}" : "";
     }
 
     private void SpawnRooms(Building building, int layer)

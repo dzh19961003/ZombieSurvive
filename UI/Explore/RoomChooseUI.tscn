@@ -3,7 +3,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_vital_armor.tres" id="armor"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_main_backpack_icon.tres" id="bag"]
 [ext_resource type="PackedScene" uid="uid://bagu1yak3mq7t" path="res://UI/Explore/BagUI.tscn" id="bag_scene"]
-[ext_resource type="Theme" path="res://Assets/Images/UI/Explore/RoomChoose/room_choose_button_theme.tres" id="button"]
+[ext_resource type="Theme" uid="uid://cm1di7jpyw35h" path="res://Assets/Images/UI/Explore/RoomChoose/room_choose_button_theme.tres" id="button"]
 [ext_resource type="Texture2D" uid="uid://draxc02qryab6" path="res://Assets/Images/UI/Explore/RoomChoose/room_choose_corridor.webp" id="corridor"]
 [ext_resource type="Script" uid="uid://w3vs4mritl5" path="res://Scripts/UI/Explore/ExploreLayerDots.cs" id="dots"]
 [ext_resource type="Texture2D" uid="uid://bosac8ul6f6ts" path="res://Assets/Images/UI/Explore/RoomChoose/room_choose_exit_button.png" id="exit_plate"]
@@ -38,7 +38,7 @@ modulate_color = Color(0.86, 0.9, 0.94, 1)
 texture = ExtResource("exit_plate")
 modulate_color = Color(1.08, 1.08, 1.08, 1)
 
-[node name="RoomChooseUI" type="Control" unique_id=3200001 node_paths=PackedStringArray("hpLabel", "armorLabel", "staminaLabel", "bagLabel", "bagButton", "titleLabel", "layerFinishedLabel", "desLabel", "route", "layerDots", "layerCounter", "roomRow", "leaveBtn", "bgImage")]
+[node name="RoomChooseUI" type="Control" unique_id=3200001 node_paths=PackedStringArray("hpLabel", "armorLabel", "staminaLabel", "bagLabel", "bagButton", "titleLabel", "layerFinishedLabel", "desLabel", "route", "layerDots", "roomRow", "leaveBtn", "bgImage")]
 texture_filter = 1
 layout_mode = 3
 anchors_preset = 15
@@ -58,7 +58,6 @@ layerFinishedLabel = NodePath("Stage/LayerFinishedLabel")
 desLabel = NodePath("Stage/DesLabel")
 route = NodePath("Stage/Route")
 layerDots = NodePath("Stage/LayerDots")
-layerCounter = NodePath("Stage/LayerCounter")
 roomRow = NodePath("Stage/RoomRow")
 leaveBtn = NodePath("Stage/LeaveBtn")
 bgImage = NodePath("Stage/BgImage")
@@ -359,11 +358,12 @@ mouse_filter = 2
 script = ExtResource("dots")
 
 [node name="LocationBadge" type="NinePatchRect" parent="Stage" unique_id=123333434]
+visible = false
 layout_mode = 0
 offset_left = 410.0
 offset_top = 1534.0
 offset_right = 670.0
-offset_bottom = 1596.0
+offset_bottom = 1576.0
 texture = ExtResource("location")
 patch_margin_left = 21
 patch_margin_top = 21
@@ -371,35 +371,24 @@ patch_margin_right = 21
 patch_margin_bottom = 21
 
 [node name="LocationLabel" type="Label" parent="Stage" unique_id=2385243]
+visible = false
 layout_mode = 0
 offset_left = 418.0
 offset_top = 1535.0
 offset_right = 662.0
-offset_bottom = 1594.0
+offset_bottom = 1575.0
 theme_override_colors/font_color = Color(0.957, 0.906, 0.804, 1)
-theme_override_font_sizes/font_size = 38
+theme_override_font_sizes/font_size = 32
 text = "当前位置"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="LayerCounter" type="Label" parent="Stage" unique_id=1721230534]
-layout_mode = 0
-offset_left = 445.0
-offset_top = 1601.0
-offset_right = 635.0
-offset_bottom = 1654.0
-theme_override_colors/font_color = Color(0.957, 0.906, 0.804, 1)
-theme_override_font_sizes/font_size = 34
-text = "3/4"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="DesBg" type="NinePatchRect" parent="Stage" unique_id=2015442065]
 layout_mode = 0
 offset_left = 18.0
-offset_top = 1668.0
+offset_top = 1582.0
 offset_right = 1062.0
-offset_bottom = 1890.0
+offset_bottom = 1912.0
 texture = ExtResource("panel")
 patch_margin_left = 24
 patch_margin_top = 24
@@ -409,22 +398,21 @@ patch_margin_bottom = 24
 [node name="DesLabel" type="Label" parent="Stage" unique_id=2093262101]
 layout_mode = 0
 offset_left = 53.0
-offset_top = 1686.0
-offset_right = 778.0
-offset_bottom = 1872.0
+offset_top = 1600.0
+offset_right = 1035.0
+offset_bottom = 1787.0
 theme_override_colors/font_color = Color(0.957, 0.906, 0.804, 1)
 theme_override_constants/line_spacing = 3
 theme_override_font_sizes/font_size = 36
 text = "走廊一片寂静，两侧的门半掩着。"
-vertical_alignment = 1
 autowrap_mode = 3
 
 [node name="LeaveBtn" type="Button" parent="Stage" unique_id=1843226935]
 layout_mode = 0
 offset_left = 799.0
-offset_top = 1730.0
+offset_top = 1796.0
 offset_right = 1041.0
-offset_bottom = 1828.0
+offset_bottom = 1894.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
 theme = ExtResource("button")

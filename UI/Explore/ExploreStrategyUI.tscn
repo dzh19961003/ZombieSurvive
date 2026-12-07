@@ -4,7 +4,7 @@
 [ext_resource type="Theme" uid="uid://cm1di7jpyw35h" path="res://Assets/Images/UI/Explore/RoomChoose/room_choose_button_theme.tres" id="button"]
 [ext_resource type="Texture2D" uid="uid://cb22kwnkxna3h" path="res://Assets/Images/UI/Explore/ExploreNew/search_2.png" id="careful"]
 [ext_resource type="Texture2D" uid="uid://bosac8ul6f6ts" path="res://Assets/Images/UI/Explore/RoomChoose/room_choose_exit_button.png" id="exit"]
-[ext_resource type="Script" path="res://Scripts/UI/Explore/ExploreStrategyButton.cs" id="feedback"]
+[ext_resource type="Script" uid="uid://bpfys5rf1tehn" path="res://Scripts/UI/Explore/ExploreStrategyButton.cs" id="feedback"]
 [ext_resource type="Texture2D" uid="uid://jiwi112rws14" path="res://Assets/Images/UI/Explore/ExploreNew/noiseIcon.png" id="noise"]
 [ext_resource type="Texture2D" uid="uid://cb4dpgvm2bub5" path="res://Assets/Images/UI/Explore/ExploreNew/desBg.png" id="panel"]
 [ext_resource type="Texture2D" uid="uid://0pw7b84xr3jr" path="res://Assets/Images/UI/Explore/ExploreNew/search_1.png" id="quick"]
@@ -104,20 +104,20 @@ layout_mode = 0
 [node name="QuickBtn" type="Button" parent="Stage" unique_id=1812824175 node_paths=PackedStringArray("content")]
 layout_mode = 0
 offset_left = 75.0
-offset_top = 1045.0
+offset_top = 937.0
 offset_right = 525.0
-offset_bottom = 1603.0
+offset_bottom = 1495.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
 theme = ExtResource("button")
 theme_override_styles/normal = SubResource("mask_button")
-theme_override_styles/hover = SubResource("mask_button")
 theme_override_styles/pressed = SubResource("mask_button")
+theme_override_styles/hover = SubResource("mask_button")
 theme_override_styles/hover_pressed = SubResource("mask_button")
 theme_override_styles/disabled = SubResource("mask_button")
 script = ExtResource("feedback")
-content = NodePath("Content")
 Accent = Color(0.42, 0.81, 0.94, 1)
+content = NodePath("Content")
 
 [node name="Content" type="Control" parent="Stage/QuickBtn" unique_id=1914968730]
 anchors_preset = 0
@@ -223,9 +223,8 @@ mouse_filter = 2
 theme_override_constants/separation = 7
 alignment = 1
 
-[node name="Caption" type="Label" parent="Stage/QuickBtn/Content/Cost"]
+[node name="Caption" type="Label" parent="Stage/QuickBtn/Content/Cost" unique_id=1564382070]
 layout_mode = 2
-mouse_filter = 2
 theme_override_colors/font_color = Color(0.025, 0.106, 0.157, 1)
 theme_override_font_sizes/font_size = 38
 text = "花费体力"
@@ -241,7 +240,6 @@ stretch_mode = 5
 
 [node name="Amount" type="Label" parent="Stage/QuickBtn/Content/Cost" unique_id=1140556659]
 layout_mode = 2
-mouse_filter = 2
 theme_override_colors/font_color = Color(0.025, 0.106, 0.157, 1)
 theme_override_font_sizes/font_size = 42
 text = ": 1"
@@ -250,20 +248,20 @@ vertical_alignment = 1
 [node name="CarefulBtn" type="Button" parent="Stage" unique_id=1765499445 node_paths=PackedStringArray("content")]
 layout_mode = 0
 offset_left = 555.0
-offset_top = 1045.0
+offset_top = 937.0
 offset_right = 1005.0
-offset_bottom = 1603.0
+offset_bottom = 1495.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
 theme = ExtResource("button")
 theme_override_styles/normal = SubResource("mask_button")
-theme_override_styles/hover = SubResource("mask_button")
 theme_override_styles/pressed = SubResource("mask_button")
+theme_override_styles/hover = SubResource("mask_button")
 theme_override_styles/hover_pressed = SubResource("mask_button")
 theme_override_styles/disabled = SubResource("mask_button")
 script = ExtResource("feedback")
+Accent = Color(1, 0.6, 0.1, 1)
 content = NodePath("Content")
-Accent = Color(1, 0.60, 0.10, 1)
 
 [node name="Content" type="Control" parent="Stage/CarefulBtn" unique_id=111870577]
 anchors_preset = 0
@@ -391,9 +389,8 @@ mouse_filter = 2
 theme_override_constants/separation = 7
 alignment = 1
 
-[node name="Caption" type="Label" parent="Stage/CarefulBtn/Content/Cost"]
+[node name="Caption" type="Label" parent="Stage/CarefulBtn/Content/Cost" unique_id=222438382]
 layout_mode = 2
-mouse_filter = 2
 theme_override_colors/font_color = Color(0.025, 0.106, 0.157, 1)
 theme_override_font_sizes/font_size = 38
 text = "花费体力"
@@ -409,7 +406,6 @@ stretch_mode = 5
 
 [node name="Amount" type="Label" parent="Stage/CarefulBtn/Content/Cost" unique_id=807902028]
 layout_mode = 2
-mouse_filter = 2
 theme_override_colors/font_color = Color(0.025, 0.106, 0.157, 1)
 theme_override_font_sizes/font_size = 42
 text = ": 2"
@@ -419,9 +415,9 @@ vertical_alignment = 1
 visible = false
 layout_mode = 0
 offset_left = 75.0
-offset_top = 1045.0
+offset_top = 937.0
 offset_right = 525.0
-offset_bottom = 1603.0
+offset_bottom = 1495.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("mask_button")
@@ -434,9 +430,9 @@ theme_override_styles/focus = SubResource("mask_button")
 visible = false
 layout_mode = 0
 offset_left = 555.0
-offset_top = 1045.0
+offset_top = 937.0
 offset_right = 1005.0
-offset_bottom = 1603.0
+offset_bottom = 1495.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("mask_button")
@@ -448,7 +444,7 @@ theme_override_styles/focus = SubResource("mask_button")
 [node name="DesBg" type="NinePatchRect" parent="Stage" unique_id=335742616]
 layout_mode = 0
 offset_left = 18.0
-offset_top = 1668.0
+offset_top = 1560.0
 offset_right = 1062.0
 offset_bottom = 1890.0
 texture = ExtResource("panel")
@@ -460,22 +456,21 @@ patch_margin_bottom = 24
 [node name="DesLabel" type="Label" parent="Stage" unique_id=2102756255]
 layout_mode = 0
 offset_left = 53.0
-offset_top = 1686.0
-offset_right = 778.0
-offset_bottom = 1872.0
+offset_top = 1578.0
+offset_right = 1039.0
+offset_bottom = 1763.0
 theme_override_colors/font_color = Color(0.957, 0.906, 0.804, 1)
 theme_override_constants/line_spacing = 3
 theme_override_font_sizes/font_size = 36
 text = "网吧大厅一片寂静，电脑屏幕早已熄灭。"
-vertical_alignment = 1
 autowrap_mode = 3
 
 [node name="LeaveBtn" type="Button" parent="Stage" unique_id=1107998739]
 layout_mode = 0
 offset_left = 799.0
-offset_top = 1730.0
+offset_top = 1772.0
 offset_right = 1041.0
-offset_bottom = 1828.0
+offset_bottom = 1870.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
 theme = ExtResource("button")

@@ -23,12 +23,8 @@ public partial class StateTips : Control
         }
         
         desLabel.Text = ConfigManager.Instance.stateDic[ID].Effect;
-        timeLabel.Text = ConfigManager.Instance.stateDic[ID].Time.ToString()+"天";
-
-        if (ConfigManager.Instance.stateDic[ID].EffctType == 0)
-        {
-            timeLabel.Text = "-";
-        }
+        int days = ConfigManager.Instance.stateDic[ID].Time;
+        timeLabel.Text = days > 0 ? $"{days}天" : "-";
     }
 
 

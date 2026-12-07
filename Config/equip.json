@@ -273,7 +273,7 @@
 	"effectType(int)": null,
 	"effectNum(int)": null,
 	"battleType(int)": [
-	  103
+	  105
 	],
 	"battleNum(int)": [
 	  4
@@ -294,7 +294,7 @@
 	"effectType(int)": null,
 	"effectNum(int)": null,
 	"battleType(int)": [
-	  103
+	  105
 	],
 	"battleNum(int)": [
 	  3
@@ -315,7 +315,7 @@
 	"effectType(int)": null,
 	"effectNum(int)": null,
 	"battleType(int)": [
-	  103
+	  105
 	],
 	"battleNum(int)": [
 	  2
@@ -336,7 +336,7 @@
 	"effectType(int)": null,
 	"effectNum(int)": null,
 	"battleType(int)": [
-	  103
+	  105
 	],
 	"battleNum(int)": [
 	  1
