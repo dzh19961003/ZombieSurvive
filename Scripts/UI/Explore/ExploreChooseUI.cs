@@ -455,9 +455,13 @@ public partial class ExploreChooseUI : Control
 
         if (previewAnimateRewards)
         {
-            var cola = GD.Load<Texture2D>("res://Assets/Images/Items/cola_icon.png");
-            SpawnFloat(cola, 1, 0);
-            SpawnFloat(cola, 1, 1);
+            var items = ConfigManager.Instance?.itemDic ?? MyProject.Tools.JsonLoader.LoadToDic<MyProject.Item>("item");
+            if (items.TryGetValue(3, out var item))
+            {
+                var icon = Item.GetIcon(item);
+                SpawnFloat(icon, 1, 0);
+                SpawnFloat(icon, 1, 1);
+            }
         }
     }
     #endregion

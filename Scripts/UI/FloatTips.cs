@@ -117,13 +117,11 @@ public partial class FloatTips : Control
         else if( id<10000 ) 
         {
             // ── 左图右文模式 ──
-            // 显示图标，并加载物品图标：res://Assets/Images/Items/{Icon}.png
+            // 按物品配置显示图标。
             icon.Visible = true;
-            if (ConfigManager.Instance.itemDic.ContainsKey(id))
+            if (ConfigManager.Instance.itemDic.TryGetValue(id, out var item))
             {
-                string iconPath = "res://Assets/Images/Items/"
-                                  + ConfigManager.Instance.itemDic[id].Icon + ".png";
-                icon.Texture = ResourceLoader.Load<Texture2D>(iconPath);
+                icon.Texture = Item.GetIcon(item);
             }
             else
             {

@@ -13,7 +13,6 @@
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/building/plant/card.png" id="card"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/building/plant/arrow.png" id="arrow"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/stamina.png" id="stamina"]
-[ext_resource type="Texture2D" path="res://Assets/Images/Items/knife1_icon.png" id="preview_item"]
 
 [sub_resource type="StyleBoxTexture" id="selected_row"]
 texture = ExtResource("card")
@@ -297,7 +296,6 @@ offset_top = 9.0
 offset_right = 136.0
 offset_bottom = 127.0
 mouse_filter = 2
-texture = ExtResource("preview_item")
 expand_mode = 1
 stretch_mode = 5
 
@@ -523,7 +521,6 @@ offset_top = 15.0
 offset_right = 168.0
 offset_bottom = 166.0
 mouse_filter = 2
-texture = ExtResource("preview_item")
 expand_mode = 1
 stretch_mode = 5
 

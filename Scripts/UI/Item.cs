@@ -52,7 +52,8 @@ public partial class Item : Control
         }		       
     }
     internal static Texture2D GetIcon(MyProject.Item item) =>
-        ResourceLoader.Load<Texture2D>($"res://Assets/Images/Items/{item.Icon}.png");
+        string.IsNullOrEmpty(item?.Icon) ? null
+            : ResourceLoader.Load<Texture2D>($"res://Assets/Images/Items/{item.Icon}.png");
 
     internal static Texture2D GetTypeIcon(int type)
     {

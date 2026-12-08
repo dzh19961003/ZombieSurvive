@@ -12,7 +12,7 @@ public partial class DetailsMaterial : Control
     public override void _Ready() => BG.Pressed += Hide;
     public void InitialTips(int ID)
     {
-        itemIcon.Texture = ResourceLoader.Load<Texture2D>("res://Assets/Images/Items/" + ConfigManager.Instance.itemDic[ID].Icon + ".png");
+        itemIcon.Texture = Item.GetIcon(ConfigManager.Instance.itemDic[ID]);
         for (int i = 0; i < Rarity.Length; i++)
         {
             Rarity[i].Visible = false;

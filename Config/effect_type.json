@@ -72,12 +72,12 @@
   {
 	"ID(int)": 10015,
 	"type(string)": "基地体力",
-	"imageIcon(string)": "heart_icon.png"
+	"imageIcon(string)": "stamina.png"
   },
   {
 	"ID(int)": 10016,
 	"type(string)": "探索体力",
-	"imageIcon(string)": "heart_icon.png"
+	"imageIcon(string)": "stamina.png"
   },
   {
 	"ID(int)": 10017,

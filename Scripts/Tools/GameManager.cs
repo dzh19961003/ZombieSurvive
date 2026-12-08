@@ -452,8 +452,12 @@ public partial class GameManager : Node2D,ISaveable
     /// </summary>
     public void NewGameStart()
     {
-        PlayerManager.Instance?.ClearEquipment();
-        PlayerManager.Instance?.InitializePreviewInventory();
+        var player = PlayerManager.Instance;
+        player?.ClearEquipment();
+        player?.InitializePreviewInventory();
+        player?.TryEquipItem(4, EquipmentSlot.Weapon);
+        player?.TryEquipItem(5, EquipmentSlot.Armor);
+        player?.TryEquipItem(6, EquipmentSlot.Helmet);
 
         // 从 scriptList 里取一个随机ID
         if (ConfigManager.Instance.scriptList == null || ConfigManager.Instance.scriptList.Count == 0)

@@ -10,7 +10,6 @@ public partial class PlantPanel : Control
     private VBoxContainer _rowList;
     private Label _levelValue;
     private Label _plantedValue;
-    private const string CropArtPath = "res://Assets/Images/UI/building/";
 
     private static readonly Color InfoColor = new(0.65882355f, 0.83137256f, 0.91764706f, 1f);
     private static readonly Color RipeColor = new(0.48f, 0.92f, 0.51f, 1f);
@@ -122,13 +121,7 @@ public partial class PlantPanel : Control
         harvestBtn.Pressed += () => OnHarvestPressed(cfgID);
 
         //图标、收获数量、名称
-        icon.Texture = cfg.ItemID switch
-        {
-            11 => GD.Load<Texture2D>(CropArtPath + "plant_1.png"),
-            12 => GD.Load<Texture2D>(CropArtPath + "plant_2.png"),
-            13 => GD.Load<Texture2D>(CropArtPath + "plant_3.png"),
-            _ => UIManager.Instance?.GetItemIcon(cfg.ItemID)
-        };
+        icon.Texture = UIManager.GetMaterialIcon(cfg.ItemID);
         yieldLabel.Text = $"×{cfg.Num}";
         nameLabel.Text = ConfigManager.Instance.itemDic.ContainsKey(cfg.ItemID)
             ? ConfigManager.Instance.itemDic[cfg.ItemID].Name

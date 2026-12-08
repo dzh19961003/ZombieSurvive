@@ -41,6 +41,9 @@ namespace MyProject
             if (_player == null) return;
 
             BindEquipmentSlots();
+            var special = GetNode<Control>("Panel/Content/Sections/SpecialItems/Slots");
+            foreach (var (slot, itemId) in new[] { ("Bandage", 2), ("Tools", 9), ("Ring", 8) })
+                special.GetNode<TextureRect>($"{slot}/Icon").Texture = UIManager.GetMaterialIcon(itemId);
             VisibilityChanged += RefreshWhenVisible;
             _player.GetItem += RefreshAttributes;
             _player.GetItem2 += SpawnStateList;

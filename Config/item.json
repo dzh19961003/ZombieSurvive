@@ -38,7 +38,7 @@
   {
 	"ID(int)": 4,
 	"name(string)": "板砖",
-	"icon(string)": "brick_icon",
+	"icon(string)": "knife1_icon",
 	"type(int)": 3,
 	"rarity(int)": 1,
 	"effectType(int)": null,
@@ -110,7 +110,7 @@
   {
 	"ID(int)": 10,
 	"name(string)": "大锤",
-	"icon(string)": "hammer1_icon",
+	"icon(string)": "knife1_icon",
 	"type(int)": 3,
 	"rarity(int)": 2,
 	"effectType(int)": null,

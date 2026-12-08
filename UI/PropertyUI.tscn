@@ -19,11 +19,8 @@
 
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/New/brain.png" id="intelligence"]
 
-[ext_resource type="Texture2D" path="res://Assets/Images/Items/bandage_icon.png" id="bandage"]
 
-[ext_resource type="Texture2D" path="res://Assets/Images/Items/tools_icon.png" id="tools"]
 
-[ext_resource type="Texture2D" path="res://Assets/Images/Items/ring1_icon.png" id="ring"]
 
 [sub_resource type="AtlasTexture" id="Portrait"]
 atlas = ExtResource("skin")
@@ -53,21 +50,6 @@ filter_clip = true
 [sub_resource type="AtlasTexture" id="EmptySlot"]
 atlas = ExtResource("skin")
 region = Rect2(0, 140, 121, 129)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="BandageIcon"]
-atlas = ExtResource("bandage")
-region = Rect2(16, 15, 95, 97)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="ToolsIcon"]
-atlas = ExtResource("tools")
-region = Rect2(0, 0, 116, 116)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="RingIcon"]
-atlas = ExtResource("ring")
-region = Rect2(23, 26, 83, 78)
 filter_clip = true
 
 [node name="PropertyUI" type="Control" unique_id=1276892508 node_paths=PackedStringArray("close_button", "StateAreas", "TalentAreas")]
@@ -1037,7 +1019,6 @@ offset_top = 12.0
 offset_right = -12.0
 offset_bottom = -12.0
 mouse_filter = 2
-texture = SubResource("BandageIcon")
 expand_mode = 1
 stretch_mode = 5
 
@@ -1056,7 +1037,6 @@ offset_top = 12.0
 offset_right = -12.0
 offset_bottom = -12.0
 mouse_filter = 2
-texture = SubResource("ToolsIcon")
 expand_mode = 1
 stretch_mode = 5
 
@@ -1075,7 +1055,6 @@ offset_top = 12.0
 offset_right = -12.0
 offset_bottom = -12.0
 mouse_filter = 2
-texture = SubResource("RingIcon")
 expand_mode = 1
 stretch_mode = 5
 

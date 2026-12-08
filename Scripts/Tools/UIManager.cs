@@ -514,25 +514,18 @@ public partial class UIManager : Node
         Mathf.Clamp(desiredX, margin, Mathf.Max(margin, screenWidth - width - margin));
 
     //通过id找到对应图标，大于10000的是属性，小于10000的是物品
-    public Texture2D GetItemIcon(int ID) 
+    public Texture2D GetItemIcon(int ID)
     {
-        Texture2D texture2D = null;
-        
-        if (ID<10000)
-        {
-            texture2D = ResourceLoader.Load<Texture2D>("res://Assets/Images/Items/" + ConfigManager.Instance.itemDic[ID].Icon + ".png");
-        }
-        else
-        {
-            texture2D = ResourceLoader.Load<Texture2D>("res://Assets/Images/UI/"+ConfigManager.Instance.effectTypeDic[ID].ImageIcon);
-        }
-        return texture2D;
+        var config = ConfigManager.Instance;
+        if (ID < 10000)
+            return config?.itemDic?.TryGetValue(ID, out var item) == true ? Item.GetIcon(item) : null;
+        return config?.effectTypeDic?.TryGetValue(ID, out var effect) == true && !string.IsNullOrEmpty(effect.ImageIcon)
+            ? ResourceLoader.Load<Texture2D>($"res://Assets/Images/UI/{effect.ImageIcon}")
+            : null;
     }
 
     internal static Texture2D GetMaterialIcon(int itemId) =>
-        WarehouseItem.GetFittedIcon(itemId is 10015 or 10016
-            ? GD.Load<Texture2D>("res://Assets/Images/UI/stamina.png")
-            : Instance?.GetItemIcon(itemId));
+        WarehouseItem.GetFittedIcon(Instance?.GetItemIcon(itemId));
 
     // 根据稀有度改变某个 Label 的文字颜色
     // rarity 对应：1=绿, 2=蓝, 3=紫, 4=橙
