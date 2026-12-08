@@ -1,266 +1,132 @@
 using Godot;
-using System;
 using MyProject;
 
 public partial class TentUpgradeUI : Control
 {
-    [Export] TextureButton upgrade;
+    [Export] private ShaderMaterial _disabledActionMaterial;
 
-    private const int MaxLevel = 3;
-    private const int MaxTextureLevel = 3;
-
-    private static readonly Color NormalColor = new(1f, 1f, 1f, 1f);
-
-    private int currentLevel = 1;
-
+    private int currentLevel;
+    private PlayerManager _player;
     private TextureRect _tentTexture;
-    private Label _lvCur;
-    private Label _lvNext;
+    private Label _level;
+    private Label _nextLevel;
     private TextureRect _levelArrow;
-    private Label _curVal1;
-    private Label _nextVal1;
-    private Label _curVal2;
-    private Label _nextVal2;
-    private Label _maxTip;
-    private Label _upgradeLabel;
-    private TextureRect _arrow1;
-    private TextureRect _arrow2;
-    private TextureRect[] _reqIcons;
-    private Label[] _reqNames;
-    private Label[] _reqCounts;
-    private Control _upgradeRequ;
+    private Button _upgrade;
+    private Control _requirements;
+    private readonly (Label Current, Label Next, TextureRect Arrow)[] _stats = new (Label, Label, TextureRect)[3];
+    private readonly (Control Card, TextureRect Icon, Label Name, Label Count)[] _cards = new (Control, TextureRect, Label, Label)[3];
 
     public override void _Ready()
     {
-        _tentTexture = GetNode<TextureRect>("TentTexture");
-        _lvCur = GetNode<Label>("LevelBlock/LevelRow/LvCur");
-        _lvNext = GetNode<Label>("LevelBlock/LevelRow/LvNext");
-        _levelArrow = GetNode<TextureRect>("LevelBlock/LevelRow/LevelArrow");
-        _curVal1 = GetNode<Label>("Stats/Row1/HBox/CurVal1");
-        _nextVal1 = GetNode<Label>("Stats/Row1/HBox/NextVal1");
-        _arrow1 = GetNode<TextureRect>("Stats/Row1/HBox/Arrow1");
-        _curVal2 = GetNode<Label>("Stats/Row2/HBox/CurVal2");
-        _nextVal2 = GetNode<Label>("Stats/Row2/HBox/NextVal2");
-        _arrow2 = GetNode<TextureRect>("Stats/Row2/HBox/Arrow2");
-        _maxTip = GetNode<Label>("MaxTip");
-        _upgradeRequ = GetNode<Control>("UpgradeRequ");
-        string reqRoot = "UpgradeRequ/Pad/Body/ReqList";
-        _reqIcons = new TextureRect[]
-        {
-            GetNode<TextureRect>($"{reqRoot}/Req1/IconWrap/Icon"),
-            GetNode<TextureRect>($"{reqRoot}/Req2/IconWrap/Icon"),
-            GetNode<TextureRect>($"{reqRoot}/Req3/IconWrap/Icon")
-        };
-        _reqNames = new Label[]
-        {
-            GetNode<Label>($"{reqRoot}/Req1/Name"),
-            GetNode<Label>($"{reqRoot}/Req2/Name"),
-            GetNode<Label>($"{reqRoot}/Req3/Name")
-        };
-        _reqCounts = new Label[]
-        {
-            GetNode<Label>($"{reqRoot}/Req1/Count"),
-            GetNode<Label>($"{reqRoot}/Req2/Count"),
-            GetNode<Label>($"{reqRoot}/Req3/Count")
-        };
+        _tentTexture = GetNode<TextureRect>("%TentTexture");
+        _level = GetNode<Label>("%LvCur");
+        _nextLevel = GetNode<Label>("%LvNext");
+        _levelArrow = GetNode<TextureRect>("%LevelArrow");
+        _requirements = GetNode<Control>("%Requirements");
+        _upgrade = GetNode<Button>("%UpgradeBtn");
+        _upgrade.Pressed += OnUpgradePressed;
+        GetNode<Button>("%CloseBtn").Pressed += () => UIManager.Instance.HideUI(Paths.TentUI);
 
-        if (upgrade != null)
+        for (int i = 0; i < _stats.Length; i++)
         {
-            _upgradeLabel = upgrade.GetNodeOrNull<Label>("Label");
-            upgrade.Pressed += OnUpgradePressed;
+            int row = i + 1;
+            _stats[i] = (GetNode<Label>($"%Current{row}"), GetNode<Label>($"%Next{row}"),
+                GetNode<TextureRect>($"%Arrow{row}"));
+            var card = GetNode<Control>($"%Requirement{row}");
+            _cards[i] = (card, card.GetNode<TextureRect>("Icon"), card.GetNode<Label>("Name"), card.GetNode<Label>("Count"));
         }
-
-        var closeBtn = GetNodeOrNull<Button>("CloseBtn");
-        if (closeBtn != null)
-        {
-            closeBtn.Pressed += OnClosePressed;
-        }
-
         CallDeferred(nameof(DeferredInit));
     }
 
     public override void _ExitTree()
     {
-        if (PlayerManager.Instance != null)
-        {
-            PlayerManager.Instance.GetItem -= OnPlayerDataChanged;
-        }
+        if (IsInstanceValid(_player)) _player.GetItem -= OnPlayerDataChanged;
     }
 
     private void DeferredInit()
     {
-        if (PlayerManager.Instance == null || ConfigManager.Instance == null)
-        {
-            GD.PrintErr("[TentUpgradeUI] PlayerManager 或 ConfigManager 未就绪");
-            return;
-        }
-        PlayerManager.Instance.GetItem += OnPlayerDataChanged;
+        _player = PlayerManager.Instance;
+        if (_player == null || ConfigManager.Instance == null) return;
+
+        _player.GetItem += OnPlayerDataChanged;
         RefreshDisplay();
     }
 
     private void OnPlayerDataChanged()
     {
-        CallDeferred(nameof(RefreshDisplay));
+        if (IsVisibleInTree()) CallDeferred(nameof(RefreshDisplay));
     }
 
-    private void OnClosePressed()
-    {
-        UIManager.Instance.HideUI(Paths.TentUI);
-    }
-
-    // 当前等级配置
-    private RoofTent FindConfig()
-    {
-        var dic = ConfigManager.Instance?.roofTentDic;
-        if (dic == null) return null;
-        return dic.ContainsKey(currentLevel) ? dic[currentLevel] : null;
-    }
-
-    // 下一等级配置
-    private RoofTent FindNextConfig()
-    {
-        var dic = ConfigManager.Instance?.roofTentDic;
-        if (dic == null) return null;
-        return dic.ContainsKey(currentLevel + 1) ? dic[currentLevel + 1] : null;
-    }
+    private RoofTent FindConfig() => FindConfigAt(currentLevel);
+    private RoofTent FindNextConfig() => FindConfigAt(currentLevel + 1);
+    private static RoofTent FindConfigAt(int level) =>
+        ConfigManager.Instance?.roofTentList?.Find(tent => tent.Level == level);
 
     private void RefreshDisplay()
     {
-        if (PlayerManager.Instance == null || ConfigManager.Instance == null) return;
+        if (_player == null || ConfigManager.Instance == null) return;
 
-        currentLevel = PlayerManager.Instance.TentLevel;
-        bool isUnlockStep = currentLevel == 1 && !PlayerManager.Instance.TentUnlocked;
-        bool isMaxLevel = currentLevel >= MaxLevel && PlayerManager.Instance.TentUnlocked;
+        currentLevel = _player.TentLevel;
+        RoofTent current = FindConfig();
+        RoofTent target = FindNextConfig();
 
-        var curCfg = FindConfig();
-        var nextCfg = FindNextConfig();
-
-        // 等级标题：Lv.当前 → Lv.下一级
-        _lvCur.Text = $"Lv.{currentLevel}";
-        bool hasNextLevel = !isUnlockStep && !isMaxLevel;
-        _lvNext.Visible = hasNextLevel;
-        _levelArrow.Visible = hasNextLevel;
-        if (hasNextLevel) _lvNext.Text = $"Lv.{currentLevel + 1}";
-
-        RefreshTentTexture();
-        RefreshStamina(curCfg, nextCfg, isUnlockStep, isMaxLevel);
-        RefreshRequirements(isUnlockStep ? curCfg : nextCfg, isUnlockStep, isMaxLevel);
+        _level.Text = $"Lv.{currentLevel}";
+        _nextLevel.Visible = _levelArrow.Visible = target != null;
+        if (target != null) _nextLevel.Text = $"Lv.{target.Level}";
+        _tentTexture.Texture = string.IsNullOrEmpty(current?.Icon) ? null
+            : WarehouseItem.GetFittedIcon(GD.Load<Texture2D>($"res://Assets/Images/Base/{current.Icon}.png"));
+        RefreshStats(current, target);
+        RefreshRequirements(target);
     }
 
-    // 基地体力 / 探索体力 的当前值与升级后数值
-    private void RefreshStamina(RoofTent curCfg, RoofTent nextCfg, bool isUnlockStep, bool isMaxLevel)
+    private void RefreshStats(RoofTent current, RoofTent target)
     {
-        if (isUnlockStep)
-        {
-            // 解锁前不展示具体数值
-            _curVal1.Text = "???";
-            _curVal2.Text = "???";
-            _nextVal1.Visible = false;
-            _nextVal2.Visible = false;
-            _arrow1.Visible = false;
-            _arrow2.Visible = false;
-            return;
-        }
-
-        _curVal1.Text = curCfg != null ? curCfg.RoofStamina.ToString() : "0";
-        _curVal2.Text = curCfg != null ? curCfg.ExploreStamina.ToString() : "0";
-
-        bool hasNext = !isMaxLevel;
-        _nextVal1.Visible = hasNext;
-        _nextVal2.Visible = hasNext;
-        _arrow1.Visible = hasNext;
-        _arrow2.Visible = hasNext;
-        if (hasNext)
-        {
-            _nextVal1.Text = nextCfg != null ? nextCfg.RoofStamina.ToString() : "0";
-            _nextVal2.Text = nextCfg != null ? nextCfg.ExploreStamina.ToString() : "0";
-        }
+        SetStat(0, current?.RoofStamina, target?.RoofStamina);
+        SetStat(1, current?.ExploreStamina, target?.ExploreStamina);
+        SetStat(2, current?.HpRecover, target?.HpRecover, "%");
     }
 
-    private void RefreshTentTexture()
+    private void SetStat(int index, int? current, int? target, string unit = "")
     {
-        if (_tentTexture == null || PlayerManager.Instance == null) return;
+        var row = _stats[index];
+        row.Current.Text = current.HasValue ? $"{current}{unit}" : "—";
+        row.Arrow.Visible = target.HasValue;
+        row.Next.Text = target.HasValue ? $"{target}{unit}" : "最高级";
+    }
 
-        int level = Mathf.Clamp(PlayerManager.Instance.TentLevel, 1, MaxTextureLevel);
-        var tex = GD.Load<Texture2D>($"res://Assets/Images/Base/tent_{level}.png");
-        if (tex != null)
+    private void RefreshRequirements(RoofTent target)
+    {
+        _requirements.Visible = target != null;
+        _upgrade.Disabled = target == null;
+        _upgrade.Material = target == null ? _disabledActionMaterial : null;
+        _upgrade.Text = target == null ? "最高级" : "升级帐篷";
+
+        for (int i = 0; i < _cards.Length; i++)
         {
-            _tentTexture.Texture = tex;
+            var card = _cards[i];
+            int itemId = i < (target?.ItemID?.Count ?? 0) ? target.ItemID[i] : 0;
+            int need = i < (target?.ItemNum?.Count ?? 0) ? target.ItemNum[i] : 0;
+            card.Card.Visible = itemId > 0 && need > 0;
+            if (!card.Card.Visible) continue;
+
+            int have = GetItemHave(itemId);
+            card.Icon.Texture = UIManager.GetMaterialIcon(itemId);
+            card.Name.Text = GetItemName(itemId);
+            card.Count.Text = $"{have} / {need}";
+            card.Count.AddThemeColorOverride("font_color", have < need ? Color.FromHtml("#ffaba0") : Color.FromHtml("#b5d2e9"));
         }
     }
 
-    // 升级需求：图标 + 名称 + 拥有/需求
-    private void RefreshRequirements(RoofTent cfg, bool isUnlockStep, bool isMaxLevel)
+    public override void _Notification(int what)
     {
-        if (isMaxLevel)
-        {
-            _maxTip.Visible = true;
-            _upgradeRequ.Visible = false;
-            if (upgrade != null)
-            {
-                upgrade.Disabled = true;
-                upgrade.Modulate = new Color(1f, 1f, 1f, 0.5f);
-            }
-            if (_upgradeLabel != null) _upgradeLabel.Text = "已满级";
-            return;
-        }
-
-        _maxTip.Visible = false;
-        _upgradeRequ.Visible = true;
-        if (upgrade != null)
-        {
-            upgrade.Disabled = false;
-            upgrade.Modulate = NormalColor;
-        }
-        if (_upgradeLabel != null) _upgradeLabel.Text = isUnlockStep ? "解锁" : "升级";
-
-        if (cfg == null) return;
-
-        int slotCount = Mathf.Min(_reqNames.Length, Mathf.Min(_reqIcons.Length, _reqCounts.Length));
-        for (int i = 0; i < slotCount; i++)
-        {
-            int itemID = (cfg.ItemID != null && i < cfg.ItemID.Count) ? cfg.ItemID[i] : 0;
-            int need = (cfg.ItemNum != null && i < cfg.ItemNum.Count) ? cfg.ItemNum[i] : 0;
-
-            if (itemID == 0 || need == 0)
-            {
-                SetReqVisible(i, false);
-                continue;
-            }
-
-            SetReqVisible(i, true);
-            _reqNames[i].Text = GetItemName(itemID);
-
-            var icon = GetRequirementIcon(itemID);
-            if (icon != null) _reqIcons[i].Texture = icon;
-
-            int have = GetItemHave(itemID);
-            bool insufficient = have < need;
-            _reqCounts[i].Text = $"{have}/{need}";
-            // 资源不足红色，充足白色
-            _reqCounts[i].AddThemeColorOverride("font_color", insufficient ? Colors.Red : Colors.White);
-        }
-    }
-
-    private void SetReqVisible(int index, bool visible)
-    {
-        _reqIcons[index].Visible = visible;
-        _reqNames[index].Visible = visible;
-        _reqCounts[index].Visible = visible;
-    }
-
-    // 需求图标：体力类属性复用黄色闪电图标，其余走通用图标
-    private Texture2D GetRequirementIcon(int itemID)
-    {
-        if (itemID == 10015 || itemID == 10016)
-        {
-            return GD.Load<Texture2D>("res://Assets/Images/UI/stamina.png");
-        }
-        return UIManager.Instance?.GetItemIcon(itemID);
+        if (what == NotificationVisibilityChanged && _player != null && IsVisibleInTree())
+            RefreshDisplay();
     }
 
     private string GetItemName(int itemID)
     {
+        if (itemID == 10015) return "建设体力";
+
         if (itemID < 10000)
         {
             var itemDic = ConfigManager.Instance?.itemDic;
@@ -294,9 +160,8 @@ public partial class TentUpgradeUI : Control
     {
         if (PlayerManager.Instance == null || ConfigManager.Instance == null) return;
 
-        bool isUnlock = currentLevel == 1 && !PlayerManager.Instance.TentUnlocked;
-
-        var cfg = isUnlock ? FindConfig() : FindNextConfig();
+        currentLevel = PlayerManager.Instance.TentLevel;
+        var cfg = FindNextConfig();
         if (cfg == null)
         {
             UIManager.Instance.ShowCommonTips2("帐篷已达最高等级，无法升级");
@@ -312,7 +177,7 @@ public partial class TentUpgradeUI : Control
                 int need = i < cfg.ItemNum.Count ? cfg.ItemNum[i] : 0;
                 if (GetItemHave(itemID) < need)
                 {
-                    UIManager.Instance.ShowCommonTips2(isUnlock ? "解锁材料不足" : "升级材料不足");
+                    UIManager.Instance.ShowCommonTips2("升级材料不足");
                     return;
                 }
             }
@@ -339,17 +204,7 @@ public partial class TentUpgradeUI : Control
             }
         }
 
-        if (isUnlock)
-        {
-            PlayerManager.Instance.SetTentUnlocked(true);
-            GD.Print("[TentUpgradeUI] 帐篷已解锁");
-        }
-        else
-        {
-            int newLevel = currentLevel + 1;
-            PlayerManager.Instance.SetTentLevel(newLevel);
-            GD.Print($"[TentUpgradeUI] 升级成功，当前等级：{newLevel}");
-        }
+        PlayerManager.Instance.SetTentLevel(cfg.Level);
 
         RefreshDisplay();
     }

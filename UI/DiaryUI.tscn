@@ -2,20 +2,14 @@
 
 [ext_resource type="Script" uid="uid://ckb1mx8pii0ll" path="res://Scripts/UI/DiaryUI.cs" id="1_diary"]
 [ext_resource type="Texture2D" uid="uid://c73yxng4uea1l" path="res://Assets/Images/UI/New/closeBtn.png" id="2_l34xf"]
+[ext_resource type="Texture2D" uid="uid://cqhjwih2fd7m5" path="res://Assets/Images/UI/Diary/notebook-page.webp" id="3_notebook"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_diary"]
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_diary"]
 content_margin_left = 12.0
 content_margin_top = 8.0
 content_margin_right = 12.0
 content_margin_bottom = 8.0
-bg_color = Color(0.93, 0.91, 0.84, 1)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(0.45, 0.35, 0.2, 1)
-shadow_color = Color(0, 0, 0, 0.3)
-shadow_size = 12
+texture = ExtResource("3_notebook")
 
 [node name="DiaryUI" type="Control" unique_id=140796564]
 layout_mode = 3
@@ -40,7 +34,7 @@ offset_left = 91.0
 offset_top = 92.0
 offset_right = 1005.0
 offset_bottom = 1787.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_diary")
+theme_override_styles/panel = SubResource("StyleBoxTexture_diary")
 
 [node name="TitleRow" type="HBoxContainer" parent="Panel" unique_id=1571900172]
 layout_mode = 1

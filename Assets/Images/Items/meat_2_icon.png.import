@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cbys63or0j3g1"
-path="res://.godot/imported/wood.png-2ce92f406251be2908b063bd9dd26e3e.ctex"
+uid="uid://drgmmrl5jrsxg"
+path="res://.godot/imported/meat_2_icon.png-240feecac66a9419776e6bfd941fb301.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Images/UI/building/plant/wood.png"
-dest_files=["res://.godot/imported/wood.png-2ce92f406251be2908b063bd9dd26e3e.ctex"]
+source_file="res://Assets/Images/Items/meat_2_icon.png"
+dest_files=["res://.godot/imported/meat_2_icon.png-240feecac66a9419776e6bfd941fb301.ctex"]
 
 [params]
 

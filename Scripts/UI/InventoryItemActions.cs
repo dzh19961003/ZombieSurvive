@@ -38,8 +38,8 @@ internal sealed class InventoryItemActions
         var player = PlayerManager.Instance;
         return item.Type switch
         {
-            1 => source != InventoryItemSource.BattleBag && item.EffectType == 10019
-                && item.Num > 0 && player.Hunger < PlayerManager.MaxHunger,
+            1 => source != InventoryItemSource.BattleBag && IsFillingFood(item)
+                && player.Hunger < PlayerManager.MaxHunger,
             2 => IsHealingMedicine(item) && player.Hp < player.MaxHp,
             3 => source == InventoryItemSource.Warehouse
                 && PlayerManager.TryGetEquipment(item.ID, out var equipment)
@@ -47,6 +47,10 @@ internal sealed class InventoryItemActions
             _ => false
         };
     }
+
+    internal bool IsWarehouseFoodBlockedByFullness(MyProject.Item item) =>
+        source == InventoryItemSource.Warehouse && IsFillingFood(item)
+        && PlayerManager.Instance.Hunger >= PlayerManager.MaxHunger && GetCount(item.ID) > 0;
 
     internal bool TryUse(MyProject.Item item)
     {
@@ -70,6 +74,9 @@ internal sealed class InventoryItemActions
             player.GetState(item.BuffID);
         return true;
     }
+
+    private static bool IsFillingFood(MyProject.Item item) =>
+        item.Type == 1 && item.EffectType == 10019 && item.Num > 0;
 
     private static bool IsHealingMedicine(MyProject.Item item)
     {

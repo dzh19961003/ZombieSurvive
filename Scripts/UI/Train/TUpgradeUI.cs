@@ -7,12 +7,8 @@ public partial class TUpgradeUI : Control
 	[Export] TextureButton upgrade;
 	[Export] private ShaderMaterial _disabledActionMaterial;
 
-	private const int RunningmachineUnlockLevel = 2;
-	private const int BookshelfUnlockLevel = 3;
-	private const int MaxLevel = 5;
 
 	private static readonly Color LockedFunColor = new(0.56f, 0.66f, 0.78f);
-	private static readonly Color LockedNameColor = new(0.68f, 0.83f, 0.96f);
 	private static readonly Color ValueColor = new(1f, 0.97f, 0.89f);
 	private static readonly Color InsufficientColor = new(1f, 0.47f, 0.42f);
 
@@ -26,12 +22,12 @@ public partial class TUpgradeUI : Control
 	private int _expValueFontSize;
 	private Label _expNext;
 	private Label _expCurBreak;
-	private RichTextLabel _expNextBreak;
+	private Label _expNextBreak;
+	private Label _timesCur;
+	private Label _timesNext;
+	private TextureRect _timesArrow;
+	private Label _nextHeading;
 	private TextureRect _expArrow;
-	private Label _featureName1;
-	private Label _featureStatus1;
-	private Label _featureName2;
-	private Label _featureStatus2;
 	private Label _reqTitle;
 	private Control _reqRow;
 	private Label _maxTip;
@@ -47,17 +43,17 @@ public partial class TUpgradeUI : Control
 		_lvCur             = GetNode<Label>("Info/LevelRow/LvCur");
 		_lvNext            = GetNode<Label>("Info/LevelRow/LvNext");
 		_levelArrow        = GetNode<TextureRect>("Info/LevelRow/LevelArrow");
-		_expCur            = GetNode<Label>("Info/ExpRow/ExpCur");
+		_expCur            = GetNode<Label>("Effects/ExpCur");
 		_expValueFontSize  = _expCur.GetThemeFontSize("font_size");
-		_expNext           = GetNode<Label>("Info/ExpRow/ExpNext");
-		_expArrow          = GetNode<TextureRect>("Info/ExpRow/ExpArrow");
-		_expCurBreak       = GetNode<Label>("Info/ExpCurBreak");
-		_expNextBreak      = GetNode<RichTextLabel>("Info/ExpNextBreak");
+		_expNext           = GetNode<Label>("Effects/ExpNext");
+		_expArrow          = GetNode<TextureRect>("Effects/ExpArrow");
+		_expCurBreak       = GetNode<Label>("Effects/ExpCurBreak");
+		_expNextBreak      = GetNode<Label>("Effects/ExpNextBreak");
 
-		_featureName1      = GetNode<Label>("FeatureRow/Feature1/F1Text/F1Name");
-		_featureStatus1    = GetNode<Label>("FeatureRow/Feature1/F1Text/F1Status");
-		_featureName2      = GetNode<Label>("FeatureRow/Feature2/F2Text/F2Name");
-		_featureStatus2    = GetNode<Label>("FeatureRow/Feature2/F2Text/F2Status");
+		_timesCur = GetNode<Label>("Effects/TimesCur");
+		_timesNext = GetNode<Label>("Effects/TimesNext");
+		_timesArrow = GetNode<TextureRect>("Effects/TimesArrow");
+		_nextHeading = GetNode<Label>("Effects/NextHeading");
 
 		_reqTitle = GetNode<Label>("ReqTitle");
 		_reqRow   = GetNode<Control>("ReqRow");
@@ -69,9 +65,9 @@ public partial class TUpgradeUI : Control
 		};
 		_reqIcons = new TextureRect[]
 		{
-			GetNode<TextureRect>("ReqRow/Req1/IconWrap/Icon"),
-			GetNode<TextureRect>("ReqRow/Req2/IconWrap/Icon"),
-			GetNode<TextureRect>("ReqRow/Req3/IconWrap/Icon")
+			GetNode<TextureRect>("ReqRow/Req1/Icon"),
+			GetNode<TextureRect>("ReqRow/Req2/Icon"),
+			GetNode<TextureRect>("ReqRow/Req3/Icon")
 		};
 		_reqNames = new Label[]
 		{
@@ -143,13 +139,12 @@ public partial class TUpgradeUI : Control
 
 		currentLevel = PlayerManager.Instance.TrainLevel;
 		bool isUnlockStep = currentLevel == 1 && !PlayerManager.Instance.TrainUnlocked;
-		bool isMaxLevel = currentLevel >= MaxLevel && PlayerManager.Instance.TrainUnlocked;
 
 		var curCfg = FindUpgradeConfig();
 		var nextCfg = FindNextUpgradeConfig();
+		bool isMaxLevel = !isUnlockStep && nextCfg == null;
 
 		_preview.ShowLevel(currentLevel);
-		RefreshFeatureUnlock();
 		RefreshLevel(curCfg, nextCfg, isUnlockStep, isMaxLevel);
 		RefreshRequirements(isUnlockStep ? curCfg : nextCfg, isUnlockStep, isMaxLevel);
 	}
@@ -164,43 +159,26 @@ public partial class TUpgradeUI : Control
 		_levelArrow.Visible = hasNext;
 		if (hasNext) _lvNext.Text = $"Lv.{currentLevel + 1}";
 
-		// 解锁前不展示经验效率
-		if (isUnlockStep)
-		{
-			_expCur.Text = "解锁后查看";
-			_expCur.AddThemeColorOverride("font_color", LockedFunColor);
-			_expCur.AddThemeFontSizeOverride("font_size", 44);
-			_expNext.Visible = false;
-			_expArrow.Visible = false;
-			_expCurBreak.Visible = false;
-			_expNextBreak.Visible = false;
-			return;
-		}
+		bool showNext = hasNext && nextCfg != null;
+		_nextHeading.Visible = showNext;
+		_expNext.Visible = _expArrow.Visible = _expNextBreak.Visible = showNext;
+		_timesNext.Visible = _timesArrow.Visible = showNext;
 
 		int playerPercent = GetPlayerExpBonusPercent();
+		int curEquipPercent = curCfg?.ExpAdd ?? 0;
+		_expCur.AddThemeColorOverride("font_color", isUnlockStep ? LockedFunColor : ValueColor);
+		_expCur.AddThemeFontSizeOverride("font_size", isUnlockStep ? 32 : _expValueFontSize);
+		_expCur.Text = isUnlockStep ? "修复后查看" : $"+{playerPercent + curEquipPercent}%";
+		_expCurBreak.Visible = !isUnlockStep;
+		_expCurBreak.Text = $"玩家 {playerPercent}% + 器材 {curEquipPercent}%";
+		_timesCur.AddThemeColorOverride("font_color", isUnlockStep ? LockedFunColor : ValueColor);
+		_timesCur.AddThemeFontSizeOverride("font_size", isUnlockStep ? 32 : _expValueFontSize);
+		_timesCur.Text = isUnlockStep ? "修复后查看" : $"{curCfg?.MaxTrainTimes ?? 0} 次";
+		if (!showNext) return;
 
-		// 当前等级：玩家加成 + 器材加成
-		int curEquipPercent = curCfg != null ? curCfg.ExpAdd : 0;
-		_expCur.AddThemeColorOverride("font_color", ValueColor);
-		_expCur.AddThemeFontSizeOverride("font_size", _expValueFontSize);
-		_expCur.Text = $"{playerPercent + curEquipPercent}%";
-		_expCurBreak.Visible = true;
-		_expCurBreak.Text = $"玩家{playerPercent}% +\n器材{curEquipPercent}%";
-
-		if (isMaxLevel)
-		{
-			_expNext.Visible = false;
-			_expArrow.Visible = false;
-			_expNextBreak.Visible = false;
-			return;
-		}
-
-		int nextEquipPercent = nextCfg != null ? nextCfg.ExpAdd : 0;
-		_expNext.Visible = true;
-		_expArrow.Visible = true;
-		_expNextBreak.Visible = true;
-		_expNext.Text = $"{playerPercent + nextEquipPercent}%";
-		_expNextBreak.Text = $"玩家{playerPercent}% +\n器材[color=#ffb35c]{nextEquipPercent}%[/color]";
+		_expNext.Text = $"+{playerPercent + nextCfg.ExpAdd}%";
+		_expNextBreak.Text = $"玩家 {playerPercent}% + 器材 {nextCfg.ExpAdd}%";
+		_timesNext.Text = $"{nextCfg.MaxTrainTimes} 次";
 	}
 
 	// 玩家经验获取效率加成：智力加成 + 状态/天赋等效率加成
@@ -210,24 +188,6 @@ public partial class TUpgradeUI : Control
 		double bonus = PlayerManager.Instance.Intelligence * Consts.expPerIntellect
 		             + (PlayerManager.Instance.Exp_acq_rate - 1.0) * 100.0;
 		return (int)Math.Round(bonus);
-	}
-
-	// 额外功能解锁：名称保持白色，状态文字显示已解锁/解锁等级
-	private void RefreshFeatureUnlock()
-	{
-		RefreshFeature(_featureName1, _featureStatus1, "跑步机", RunningmachineUnlockLevel);
-		RefreshFeature(_featureName2, _featureStatus2, "书柜", BookshelfUnlockLevel);
-	}
-
-	private void RefreshFeature(Label name, Label status, string featureName, int unlockLevel)
-	{
-		if (name == null || status == null) return;
-
-		bool unlocked = PlayerManager.Instance.TrainLevel >= unlockLevel;
-		name.Text = featureName;
-		name.AddThemeColorOverride("font_color", unlocked ? Colors.White : LockedNameColor);
-		status.Text = unlocked ? "已解锁" : $"Lv.{unlockLevel} 解锁";
-		status.AddThemeColorOverride("font_color", unlocked ? new Color(0.4509804f, 0.7882353f, 0.9490196f, 1f) : LockedFunColor);
 	}
 
 	// 升级需求：图标 + 名称 + 拥有/需求
@@ -255,7 +215,8 @@ public partial class TUpgradeUI : Control
 			upgrade.Disabled = false;
 			upgrade.Material = null;
 		}
-		if (_upgradeLabel != null) _upgradeLabel.Text = isUnlockStep ? "解锁" : "升级";
+		_reqTitle.Text = isUnlockStep ? "修复需求" : "升级需求";
+		if (_upgradeLabel != null) _upgradeLabel.Text = isUnlockStep ? "修复" : "升级";
 
 		if (cfg == null) return;
 
@@ -274,12 +235,11 @@ public partial class TUpgradeUI : Control
 			_reqSlots[i].Visible = true;
 			_reqNames[i].Text = GetItemName(itemID);
 
-			var icon = GetRequirementIcon(itemID);
-			if (icon != null) _reqIcons[i].Texture = icon;
+			_reqIcons[i].Texture = UIManager.GetMaterialIcon(itemID);
 
 			int have = GetItemHave(itemID);
 			bool insufficient = have < need;
-			_reqCounts[i].Text = $"{have}/{need}";
+			_reqCounts[i].Text = $"{have} / {need}";
 			_reqCounts[i].AddThemeColorOverride("font_color", insufficient ? InsufficientColor : ValueColor);
 		}
 
@@ -290,18 +250,9 @@ public partial class TUpgradeUI : Control
 		}
 	}
 
-	// 需求图标：体力类属性复用体力图标，其余走通用图标
-	private Texture2D GetRequirementIcon(int itemID)
-	{
-		if (itemID == 10015 || itemID == 10016)
-		{
-			return GD.Load<Texture2D>("res://Assets/Images/UI/stamina.png");
-		}
-		return UIManager.Instance?.GetItemIcon(itemID);
-	}
-
 	private string GetItemName(int itemID)
 	{
+		if (itemID == 10015) return "建设体力";
 		if (itemID < 10000)
 		{
 			var itemDic = ConfigManager.Instance?.itemDic;
@@ -340,7 +291,7 @@ public partial class TUpgradeUI : Control
 		var cfg = isUnlock ? FindUpgradeConfig() : FindNextUpgradeConfig();
 		if (cfg == null)
 		{
-			UIManager.Instance.ShowCommonTips2("自律区已达最高等级，无法升级");
+			UIManager.Instance.ShowCommonTips2("已达最高等级");
 			return;
 		}
 
@@ -353,7 +304,7 @@ public partial class TUpgradeUI : Control
 				int need = i < cfg.ItemNum.Count ? cfg.ItemNum[i] : 0;
 				if (!IsEnough(itemID, need))
 				{
-					UIManager.Instance.ShowCommonTips2(isUnlock ? "解锁材料不足" : "升级材料不足");
+					UIManager.Instance.ShowCommonTips2(isUnlock ? "修复材料不足" : "升级材料不足");
 					return;
 				}
 			}
@@ -383,7 +334,7 @@ public partial class TUpgradeUI : Control
 		if (isUnlock)
 		{
 			PlayerManager.Instance.SetTrainUnlocked(true);
-			GD.Print("[TUpgradeUI] 自律区已解锁");
+			GD.Print("[TUpgradeUI] 自律区已修复");
 		}
 		else
 		{

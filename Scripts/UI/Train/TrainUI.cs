@@ -40,9 +40,9 @@ public partial class TrainUI : Control
     private void OnExercisePressed()
     {
         
-        if (PlayerManager.Instance == null || PlayerManager.Instance.TrainLevel <= 1)
+        if (PlayerManager.Instance?.TrainUnlocked != true)
         {
-            UIManager.Instance?.ShowCommonTips2("请先解锁自律区");
+            UIManager.Instance?.ShowCommonTips2("得先修好才能使用");
             return;
         }
         SwitchToExercise();

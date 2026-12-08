@@ -74,9 +74,9 @@ public partial class WsUpgradeUi : Control
 
 		_reqIcons = new[]
 		{
-			_reqSlots[0].GetNode<TextureRect>("IconWrap/Icon"),
-			_reqSlots[1].GetNode<TextureRect>("IconWrap/Icon"),
-			_reqSlots[2].GetNode<TextureRect>("IconWrap/Icon")
+			_reqSlots[0].GetNode<TextureRect>("Icon"),
+			_reqSlots[1].GetNode<TextureRect>("Icon"),
+			_reqSlots[2].GetNode<TextureRect>("Icon")
 		};
 		_reqNames = new[]
 		{
@@ -175,7 +175,7 @@ public partial class WsUpgradeUi : Control
 		_levelArrow.Visible = hasNext;
 		if (hasNext) _lvNext.Text = $"Lv.{currentLevel + 1}";
 
-		_makeLevelValue.Text = isUnlockStep ? "解锁后查看" : $"{sumLevel}";
+		_makeLevelValue.Text = isUnlockStep ? "修复后查看" : $"{sumLevel}";
 		_makeLevelValue.AddThemeColorOverride("font_color", isUnlockStep ? LockedStatusColor : ValueColor);
 		_makeLevelValue.AddThemeFontSizeOverride("font_size", isUnlockStep ? 40 : _makeValueFontSize);
 		_makeNextLevelValue.Visible = hasNext;
@@ -198,13 +198,13 @@ public partial class WsUpgradeUi : Control
 		bool showRequirements = !isMax && reqCfg != null;
 		_requirements.Visible = showRequirements;
 		_requirementsTitle.Visible = showRequirements;
-		_requirementsTitle.Text = isUnlockStep ? "解锁需求" : "升级需求";
+		_requirementsTitle.Text = isUnlockStep ? "修复需求" : "升级需求";
 		_maxTip.Visible = !showRequirements;
 		if (upgrade != null)
 		{
 			upgrade.Disabled = !showRequirements;
 			upgrade.Material = showRequirements ? null : _disabledActionMaterial;
-			_upgradeLabel.Text = !showRequirements ? "已满级" : isUnlockStep ? "解锁" : "升级";
+			_upgradeLabel.Text = !showRequirements ? "已满级" : isUnlockStep ? "修复" : "升级";
 		}
 		if (!showRequirements) return;
 
@@ -219,11 +219,11 @@ public partial class WsUpgradeUi : Control
 			if (!hasRequirement) continue;
 			_reqNames[i].Text = GetItemName(itemID);
 
-			_reqIcons[i].Texture = WorkstationUI.GetMaterialIcon(itemID);
+			_reqIcons[i].Texture = UIManager.GetMaterialIcon(itemID);
 
 			int have = GetItemHave(itemID);
 			bool insufficient = have < need;
-			_reqCounts[i].Text = $"{have}/{need}";
+			_reqCounts[i].Text = $"{have} / {need}";
 			//资源不足红色，充足白色
 			_reqCounts[i].AddThemeColorOverride("font_color", insufficient ? InsufficientColor : ValueColor);
 		}
@@ -237,7 +237,7 @@ public partial class WsUpgradeUi : Control
 			return itemDic != null && itemDic.ContainsKey(itemID) ? itemDic[itemID].Name : "";
 		}
 
-		if (itemID == 10015) return "基地体力";
+		if (itemID == 10015) return "建设体力";
 
 		var effectDic = ConfigManager.Instance?.effectTypeDic;
 		return effectDic != null && effectDic.ContainsKey(itemID) ? effectDic[itemID].Type : "";
@@ -300,7 +300,7 @@ public partial class WsUpgradeUi : Control
 				int need = i < cfg.ItemNum.Count ? cfg.ItemNum[i] : 0;
 				if (GetItemHave(itemID) < need)
 				{
-					UIManager.Instance.ShowCommonTips2(isUnlock ? "解锁材料不足" : "升级材料不足");
+					UIManager.Instance.ShowCommonTips2(isUnlock ? "修复材料不足" : "材料不足");
 					return;
 				}
 			}
@@ -330,7 +330,7 @@ public partial class WsUpgradeUi : Control
 		if (isUnlock)
 		{
 			PlayerManager.Instance.SetWorkstationUnlocked(true);
-			GD.Print("[WsUpgradeUi] 工作台已解锁");
+			GD.Print("[WsUpgradeUi] 工作台已修复");
 		}
 		else
 		{

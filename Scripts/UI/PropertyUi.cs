@@ -133,8 +133,8 @@ namespace MyProject
             if (_player == null) return;
 
             UpdateVital(_health, _player.Hp, _player.MaxHp);
-            // 属性页展示满额护甲，探索界面仍读取实际剩余护甲。
-            UpdateVital(_armor, _player.MaxArmor, _player.MaxArmor);
+            UpdateVital(_armor, _player.Armor, _player.MaxArmor);
+            _armor.Bar.Visible = _player.Armor > 0;
             UpdateAttribute(_strength, _player.Strength, _player.Strength_exp);
             UpdateAttribute(_agility, _player.Agility, _player.Agility_exp);
             UpdateAttribute(_intelligence, _player.Intelligence, _player.Intelligence_exp);

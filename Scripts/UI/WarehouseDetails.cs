@@ -177,7 +177,7 @@ public partial class WarehouseDetails : Control
         }
 
         _stock.Text = $"{_actions.StockLabel} {count.ToString("N0", CultureInfo.InvariantCulture)}";
-        _action.Disabled = !_actions.CanUse(_item);
+        _action.Disabled = !_actions.CanUse(_item) && !_actions.IsWarehouseFoodBlockedByFullness(_item);
     }
 
     private void UseItem()
@@ -188,6 +188,8 @@ public partial class WarehouseDetails : Control
             : _actions.TryUse(_item);
         if (!changed)
         {
+            if (_actions?.IsWarehouseFoodBlockedByFullness(_item) == true)
+                UIManager.Instance?.ShowCommonTips2("已经吃不下东西了");
             RefreshInventory();
             return;
         }

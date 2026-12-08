@@ -1,34 +1,35 @@
 [
   {
 	"ID(int)": 1,
-	"name(string)": "水果刀",
+	"name(string)": "板砖",
 	"type(int)": 1,
 	"damage(double)": 4.8,
 	"defence(double)": null,
 	"strongAdd(double)": 0.1,
 	"speedAdd(double)": 0.2,
 	"brainAdd(double)": null,
-	"effectDes(string)": "攻击时施加1层流血，攻击身体时额外施加1层",
-	"hasState(int)": 1,
-	"stateID(int)": 101,
+	"effectDes(string)": "攻击头部时额外造成10%伤害",
+	"hasState(int)": null,
+	"stateID(int)": null,
 	"effectType(int)": null,
 	"effectNum(int)": null,
 	"battleType(int)": [
-	  6,
-	  6
+	  101
 	],
-	"battleNum(int)": []
+	"battleNum(int)": [
+	  10
+	]
   },
   {
 	"ID(int)": 2,
-	"name(string)": "牛仔外套",
+	"name(string)": "短袖",
 	"type(int)": 2,
 	"damage(double)": null,
 	"defence(double)": 10.4,
 	"strongAdd(double)": 0.2,
 	"speedAdd(double)": 0.3,
 	"brainAdd(double)": null,
-	"effectDes(string)": "攻击四肢时，回复1点护甲",
+	"effectDes(string)": null,
 	"hasState(int)": null,
 	"stateID(int)": null,
 	"effectType(int)": null,
@@ -38,14 +39,14 @@
   },
   {
 	"ID(int)": 3,
-	"name(string)": "宁李跑鞋",
+	"name(string)": "跑鞋",
 	"type(int)": 3,
 	"damage(double)": null,
 	"defence(double)": 7.8,
 	"strongAdd(double)": null,
 	"speedAdd(double)": 0.3,
 	"brainAdd(double)": null,
-	"effectDes(string)": "攻击四肢时，回合条+10%",
+	"effectDes(string)": null,
 	"hasState(int)": null,
 	"stateID(int)": null,
 	"effectType(int)": null,
@@ -79,15 +80,12 @@
 	"strongAdd(double)": 0.3,
 	"speedAdd(double)": null,
 	"brainAdd(double)": null,
-	"effectDes(string)": "攻击身体时伤害+40%",
+	"effectDes(string)": null,
 	"hasState(int)": null,
 	"stateID(int)": null,
 	"effectType(int)": null,
 	"effectNum(int)": null,
-	"battleType(int)": [
-	  1,
-	  1
-	],
+	"battleType(int)": [],
 	"battleNum(int)": []
   },
   {
@@ -108,7 +106,7 @@
 	  101
 	],
 	"battleNum(int)": [
-	  40
+	  50
 	]
   },
   {
@@ -129,7 +127,7 @@
 	  101
 	],
 	"battleNum(int)": [
-	  30
+	  40
 	]
   },
   {
@@ -150,7 +148,7 @@
 	  101
 	],
 	"battleNum(int)": [
-	  20
+	  30
 	]
   },
   {
@@ -171,7 +169,7 @@
 	  101
 	],
 	"battleNum(int)": [
-	  10
+	  20
 	]
   },
   {

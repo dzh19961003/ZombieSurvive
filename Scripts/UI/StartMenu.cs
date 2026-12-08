@@ -89,14 +89,11 @@ public partial class StartMenu : Control
         // 2. 把 GameManager 重置为"当前天的早晨"（探索流程清空重来）
         GameManager.Instance.RestoreToMorning();
 
-        // 3. 补满体力，和"睡了一夜醒来"的状态一致
-        PlayerManager.Instance.SleepRefillAll();
-
-        // 4. 关掉开始菜单，进入主界面
+        // 3. 关掉开始菜单，进入主界面
         UIManager.Instance.HideUI(Paths.StartMenu);
         UIManager.Instance.ShowUI(Paths.MainUI);
 
-        // 5. 弹当天日记（逐字打印）
+        // 4. 弹当天日记（逐字打印）
         OpenDiary();
     }
 

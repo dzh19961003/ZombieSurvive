@@ -4,6 +4,7 @@
     "level(int)": 1,
     "roofStamina(int)": 10,
     "exploreStamina(int)": 30,
+    "hpRecover(int)": 40,
     "icon(string)": "tent_1",
     "itemID(int)": [
       7,
@@ -20,7 +21,8 @@
     "ID(int)": 2,
     "level(int)": 2,
     "roofStamina(int)": 20,
-    "exploreStamina(int)": 35,
+    "exploreStamina(int)": 50,
+    "hpRecover(int)": 60,
     "icon(string)": "tent_2",
     "itemID(int)": [
       7,
@@ -37,7 +39,8 @@
     "ID(int)": 3,
     "level(int)": 3,
     "roofStamina(int)": 30,
-    "exploreStamina(int)": 40,
+    "exploreStamina(int)": 70,
+    "hpRecover(int)": 80,
     "icon(string)": "tent_3",
     "itemID(int)": [
       7,

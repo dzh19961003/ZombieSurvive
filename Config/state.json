@@ -284,6 +284,120 @@
 	"removeState(int)": []
   },
   {
+	"ID(int)": 21,
+	"name(string)": "宫保鸡丁",
+	"positive(int)": 1,
+	"effect(string)": "吃了热菜宫保鸡丁，智力+6",
+	"effctType(int)": [
+	  10005
+	],
+	"effctNum(int)": [
+	  6
+	],
+	"time(int)": 3,
+	"removeState(int)": []
+  },
+  {
+	"ID(int)": 22,
+	"name(string)": "回锅肉",
+	"positive(int)": 1,
+	"effect(string)": "吃了热菜回锅肉，速度经验获取效率+60%",
+	"effctType(int)": [
+	  10007
+	],
+	"effctNum(int)": [
+	  60
+	],
+	"time(int)": 3,
+	"removeState(int)": []
+  },
+  {
+	"ID(int)": 23,
+	"name(string)": "鱼香肉丝",
+	"positive(int)": 1,
+	"effect(string)": "吃了热菜鱼香肉丝，速度+6",
+	"effctType(int)": [
+	  10004
+	],
+	"effctNum(int)": [
+	  6
+	],
+	"time(int)": 3,
+	"removeState(int)": []
+  },
+  {
+	"ID(int)": 24,
+	"name(string)": "清炖牛腩",
+	"positive(int)": 1,
+	"effect(string)": "吃了热菜清炖牛腩，强健经验获取效率+60%",
+	"effctType(int)": [
+	  10006
+	],
+	"effctNum(int)": [
+	  60
+	],
+	"time(int)": 3,
+	"removeState(int)": []
+  },
+  {
+	"ID(int)": 25,
+	"name(string)": "青椒牛肉丝",
+	"positive(int)": 1,
+	"effect(string)": "吃了热菜青椒牛肉丝，强健+6",
+	"effctType(int)": [
+	  10003
+	],
+	"effctNum(int)": [
+	  6
+	],
+	"time(int)": 3,
+	"removeState(int)": []
+  },
+  {
+	"ID(int)": 26,
+	"name(string)": "黄焖鸡",
+	"positive(int)": 1,
+	"effect(string)": "吃了热菜黄焖鸡，智力经验获取效率+60%",
+	"effctType(int)": [
+	  10008
+	],
+	"effctNum(int)": [
+	  60
+	],
+	"time(int)": 3,
+	"removeState(int)": []
+  },
+  {
+	"ID(int)": 27,
+	"name(string)": "土豆烧牛肉",
+	"positive(int)": 1,
+	"effect(string)": "吃了热菜土豆烧牛肉，最大生命值+60",
+	"effctType(int)": [
+	  10002
+	],
+	"effctNum(int)": [
+	  60
+	],
+	"time(int)": 3,
+	"removeState(int)": []
+  },
+  {
+	"ID(int)": 28,
+	"name(string)": "可乐鸡翅",
+	"positive(int)": 1,
+	"effect(string)": "吃了热菜可乐鸡翅，最大探索体力+10，最大基地体力+10",
+	"effctType(int)": [
+	  10017,
+	  10018
+	],
+	"effctNum(int)": [
+	  10,
+	  10
+	],
+	"time(int)": 3,
+	"removeState(int)": []
+  },
+  {
 	"ID(int)": 101,
 	"name(string)": "轻度感染",
 	"positive(int)": 0,

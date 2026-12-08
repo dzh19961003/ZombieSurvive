@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c5emli6w182a7"
-path="res://.godot/imported/expStamina.png-bc8367289a63b031dff8b0ba9c7dd92a.ctex"
+uid="uid://cnqeksny0wgsq"
+path="res://.godot/imported/material_20_icon.png-f6036f2e21ad4dc88c5026330ae98d98.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Images/UI/Explore/ExploreNew/expStamina.png"
-dest_files=["res://.godot/imported/expStamina.png-bc8367289a63b031dff8b0ba9c7dd92a.ctex"]
+source_file="res://Assets/Images/Items/material_20_icon.png"
+dest_files=["res://.godot/imported/material_20_icon.png-f6036f2e21ad4dc88c5026330ae98d98.ctex"]
 
 [params]
 

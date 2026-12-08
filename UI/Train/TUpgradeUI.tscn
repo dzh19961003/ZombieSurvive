@@ -8,15 +8,12 @@
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/building/train/preview_level_4.png" id="preview_4"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/building/train/preview_level_5.png" id="preview_5"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/building/plant/arrow.png" id="3_arrow"]
-[ext_resource type="Texture2D" uid="uid://dcjv07tjyt8mg" path="res://Assets/Images/UI/building/train_2.png" id="4_treadmill"]
-[ext_resource type="Texture2D" uid="uid://v16h7dc264wv" path="res://Assets/Images/UI/building/train_3.png" id="5_bookshelf"]
-[ext_resource type="Texture2D" uid="uid://b0f54t58kd7u3" path="res://Assets/Images/Items/wood_icon.png" id="6_wood"]
-[ext_resource type="Texture2D" uid="uid://bwawwv5xw4hp7" path="res://Assets/Images/Items/tools_icon.png" id="7_tools"]
-[ext_resource type="Texture2D" uid="uid://bp3pjvwaw4enf" path="res://Assets/Images/UI/stamina.png" id="8_stamina"]
 [ext_resource type="Texture2D" uid="uid://bjudc2el10ort" path="res://Assets/Images/UI/building/06-primary-button.png" id="9_button"]
 
 [ext_resource type="Theme" path="res://Assets/Images/UI/building/furniture_theme.tres" id="theme"]
 [ext_resource type="ShaderMaterial" path="res://Assets/Images/UI/building/furniture_action_disabled.tres" id="disabled_button"]
+[ext_resource type="PackedScene" path="res://UI/FacilityRequirementCards.tscn" id="requirement_cards"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/building/train/preview_stage_no_tray.png" id="train_stage"]
 
 [node name="TUpgradeUi" type="Control" unique_id=187382351 node_paths=PackedStringArray("upgrade")]
 layout_mode = 3
@@ -31,410 +28,301 @@ _disabledActionMaterial = ExtResource("disabled_button")
 
 [node name="TrainTexture" parent="." unique_id=641362899 instance=ExtResource("preview")]
 layout_mode = 0
-offset_left = 86.0
-offset_top = 437.0
-offset_right = 568.0
-offset_bottom = 917.0
+offset_left = 81.0
+offset_top = 401.0
+offset_right = 586.0
+offset_bottom = 890.0
+texture = ExtResource("train_stage")
 _levelTextures = Array[Texture2D]([ExtResource("preview_1"), ExtResource("preview_2"), ExtResource("preview_3"), ExtResource("preview_4"), ExtResource("preview_5")])
+_centerArt = true
 
-[node name="Info" type="Control" parent="." unique_id=618748081]
-anchors_preset = 0
-offset_left = 609.0
-offset_top = 465.0
-offset_right = 982.0
-offset_bottom = 887.0
+[node name="Info" type="Control" parent="."]
+layout_mode = 0
+offset_left = 626.0
+offset_top = 516.0
+offset_right = 978.0
+offset_bottom = 736.0
 mouse_filter = 2
 
-[node name="LvTitle" type="Label" parent="Info" unique_id=927126410]
+[node name="LvTitle" type="Label" parent="Info"]
 layout_mode = 0
-offset_right = 373.0
-offset_bottom = 56.0
-theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
-theme_override_font_sizes/font_size = 40
-text = "自律区等级"
-vertical_alignment = 1
 offset_left = 0.0
 offset_top = 0.0
-
-[node name="LevelRow" type="HBoxContainer" parent="Info" unique_id=1763962982]
-layout_mode = 0
-offset_top = 54.0
-offset_right = 373.0
-offset_bottom = 144.0
-theme_override_constants/separation = 16
-offset_left = 0.0
-
-[node name="LvCur" type="Label" parent="Info/LevelRow" unique_id=1648089011]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.97, 0.89, 1)
-theme_override_font_sizes/font_size = 68
-text = "Lv.2"
+offset_right = 335.0
+offset_bottom = 62.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 42
+theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
+text = "自律区等级"
 vertical_alignment = 1
-custom_minimum_size = Vector2(146, 0)
-
-[node name="LevelArrow" type="TextureRect" parent="Info/LevelRow" unique_id=1000324145]
-custom_minimum_size = Vector2(49, 44)
-layout_mode = 2
-size_flags_vertical = 4
-texture = ExtResource("3_arrow")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="LvNext" type="Label" parent="Info/LevelRow" unique_id=40467060]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.68, 0.34, 1)
-theme_override_font_sizes/font_size = 68
-text = "Lv.3"
-vertical_alignment = 1
-custom_minimum_size = Vector2(142, 0)
 
 [node name="InfoDivider" type="ColorRect" parent="Info"]
 layout_mode = 0
-offset_left = 0.0
-offset_top = 163.0
-offset_right = 373.0
-offset_bottom = 167.0
+offset_left = 2.0
+offset_top = 69.0
+offset_right = 347.0
+offset_bottom = 72.0
 mouse_filter = 2
-color = Color(0.095, 0.30, 0.46, 1)
+color = Color(0.14, 0.38, 0.55, 1)
 
-[node name="ExpTitle" type="Label" parent="Info" unique_id=826631583]
+[node name="LevelRow" type="Control" parent="Info"]
 layout_mode = 0
-offset_top = 182.0
-offset_right = 373.0
-offset_bottom = 238.0
+offset_left = 0.0
+offset_top = 109.0
+offset_right = 352.0
+offset_bottom = 198.0
+mouse_filter = 2
+
+[node name="LvCur" type="Label" parent="Info/LevelRow"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 136.0
+offset_bottom = 89.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 59
 theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
-theme_override_font_sizes/font_size = 40
-text = "经验获取效率"
+text = "Lv.2"
 vertical_alignment = 1
-offset_left = 0.0
 
-[node name="ExpRow" type="HBoxContainer" parent="Info" unique_id=183360644]
+[node name="LevelArrow" type="TextureRect" parent="Info/LevelRow"]
 layout_mode = 0
-offset_top = 233.0
-offset_right = 373.0
-offset_bottom = 325.0
-theme_override_constants/separation = 16
-offset_left = 0.0
-
-[node name="ExpCur" type="Label" parent="Info/ExpRow" unique_id=864369450]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.97, 0.89, 1)
-theme_override_font_sizes/font_size = 68
-text = "30%"
-vertical_alignment = 1
-custom_minimum_size = Vector2(146, 0)
-
-[node name="ExpArrow" type="TextureRect" parent="Info/ExpRow" unique_id=1563432195]
-custom_minimum_size = Vector2(49, 44)
-layout_mode = 2
-size_flags_vertical = 4
+offset_left = 141.0
+offset_top = 21.0
+offset_right = 190.0
+offset_bottom = 65.0
+mouse_filter = 2
 texture = ExtResource("3_arrow")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="ExpNext" type="Label" parent="Info/ExpRow" unique_id=638911686]
-layout_mode = 2
+[node name="LvNext" type="Label" parent="Info/LevelRow"]
+layout_mode = 0
+offset_left = 209.0
+offset_top = 0.0
+offset_right = 352.0
+offset_bottom = 89.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 59
 theme_override_colors/font_color = Color(1, 0.68, 0.34, 1)
-theme_override_font_sizes/font_size = 68
-text = "40%"
-vertical_alignment = 1
-custom_minimum_size = Vector2(142, 0)
-
-[node name="ExpCurBreak" type="Label" parent="Info" unique_id=2035437262]
-layout_mode = 0
-offset_top = 334.0
-offset_right = 184.0
-offset_bottom = 418.0
-theme_override_colors/font_color = Color(0.68, 0.83, 0.96, 1)
-theme_override_font_sizes/font_size = 30
-text = "玩家10% +
-器材25%"
-vertical_alignment = 1
-offset_left = 8.0
-
-[node name="ExpNextBreak" type="RichTextLabel" parent="Info" unique_id=2132807746]
-layout_mode = 0
-offset_left = 221.0
-offset_top = 334.0
-offset_right = 377.0
-offset_bottom = 418.0
-theme_override_colors/default_color = Color(0.68, 0.83, 0.96, 1)
-theme_override_font_sizes/normal_font_size = 30
-mouse_filter = 2
-bbcode_enabled = true
-text = "玩家10% +
-器材[color=#ffb35c]30%[/color]"
-scroll_active = false
-autowrap_mode = 0
+text = "Lv.3"
 vertical_alignment = 1
 
-[node name="FeatureCard" type="Panel" parent="."]
+[node name="Effects" type="Panel" parent="."]
 layout_mode = 0
 offset_left = 73.0
-offset_top = 929.0
+offset_top = 913.0
 offset_right = 1007.0
-offset_bottom = 1202.0
+offset_bottom = 1229.0
 mouse_filter = 2
 
-[node name="FeatureRule" type="ColorRect" parent="."]
+[node name="EffectsTitle" type="Label" parent="Effects"]
 layout_mode = 0
-offset_left = 291.0
-offset_top = 980.0
-offset_right = 982.0
-offset_bottom = 984.0
+offset_left = 35.0
+offset_top = 13.0
+offset_right = 379.0
+offset_bottom = 72.0
 mouse_filter = 2
-color = Color(0.095, 0.30, 0.46, 1)
-
-[node name="FeatureDivider" type="ColorRect" parent="."]
-layout_mode = 0
-offset_left = 538.0
-offset_top = 1026.0
-offset_right = 542.0
-offset_bottom = 1167.0
-mouse_filter = 2
-color = Color(0.095, 0.30, 0.46, 1)
-
-[node name="FeatureTitle" type="Label" parent="." unique_id=225450638]
-layout_mode = 0
-offset_left = 99.0
-offset_top = 941.0
-offset_right = 279.0
-offset_bottom = 1000.0
-theme_override_colors/font_color = Color(0.68, 0.83, 0.96, 1)
-theme_override_font_sizes/font_size = 40
-text = "功能解锁"
+theme_override_font_sizes/font_size = 39
+theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
+text = "升级效果"
 vertical_alignment = 1
 
-[node name="FeatureRow" type="Control" parent="." unique_id=1647489023]
+[node name="CurrentHeading" type="Label" parent="Effects"]
 layout_mode = 0
-offset_left = 139.0
-offset_top = 1023.0
-offset_right = 982.0
-offset_bottom = 1178.0
+offset_left = 414.0
+offset_top = 15.0
+offset_right = 598.0
+offset_bottom = 72.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 29
+theme_override_colors/font_color = Color(0.68, 0.83, 0.96, 1)
+text = "当前"
+vertical_alignment = 1
+horizontal_alignment = 1
 
-[node name="Feature1" type="HBoxContainer" parent="FeatureRow" unique_id=615940689]
+[node name="NextHeading" type="Label" parent="Effects"]
 layout_mode = 0
-theme_override_constants/separation = 37
-offset_left = 0.0
-offset_top = 0.0
-offset_right = 385.0
-offset_bottom = 155.0
+offset_left = 724.0
+offset_top = 15.0
+offset_right = 885.0
+offset_bottom = 72.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 29
+theme_override_colors/font_color = Color(1, 0.68, 0.34, 1)
+text = "升级后"
+vertical_alignment = 1
+horizontal_alignment = 1
 
-[node name="IconFrame" type="Panel" parent="FeatureRow/Feature1" unique_id=573831520]
-custom_minimum_size = Vector2(155, 155)
-layout_mode = 2
-size_flags_vertical = 4
-theme_type_variation = &"FurnitureIconTile"
+[node name="HeadingRule" type="ColorRect" parent="Effects"]
+layout_mode = 0
+offset_left = 35.0
+offset_top = 79.0
+offset_right = 901.0
+offset_bottom = 82.0
+mouse_filter = 2
+color = Color(0.14, 0.38, 0.55, 1)
 
-[node name="IconWrap" type="CenterContainer" parent="FeatureRow/Feature1/IconFrame" unique_id=786980943]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="ExpTitle" type="Label" parent="Effects"]
+layout_mode = 0
+offset_left = 35.0
+offset_top = 85.0
+offset_right = 401.0
+offset_bottom = 178.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 39
+theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
+text = "经验获取效率"
+vertical_alignment = 1
 
-[node name="F1Icon" type="TextureRect" parent="FeatureRow/Feature1/IconFrame/IconWrap" unique_id=131859039]
-custom_minimum_size = Vector2(133, 133)
-layout_mode = 2
-texture = ExtResource("4_treadmill")
+[node name="ExpCur" type="Label" parent="Effects"]
+layout_mode = 0
+offset_left = 414.0
+offset_top = 85.0
+offset_right = 598.0
+offset_bottom = 178.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 51
+theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
+text = "+35%"
+vertical_alignment = 1
+horizontal_alignment = 1
+
+[node name="ExpArrow" type="TextureRect" parent="Effects"]
+layout_mode = 0
+offset_left = 635.0
+offset_top = 108.0
+offset_right = 684.0
+offset_bottom = 153.0
+mouse_filter = 2
+texture = ExtResource("3_arrow")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="F1Text" type="VBoxContainer" parent="FeatureRow/Feature1" unique_id=1560508067]
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_constants/separation = 4
-
-[node name="F1Name" type="Label" parent="FeatureRow/Feature1/F1Text" unique_id=1413779760]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 38
-text = "跑步机"
-
-[node name="F1Status" type="Label" parent="FeatureRow/Feature1/F1Text" unique_id=914427142]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.4509804, 0.7882353, 0.9490196, 1)
-theme_override_font_sizes/font_size = 34
-text = "已解锁"
-
-[node name="Feature2" type="HBoxContainer" parent="FeatureRow" unique_id=1601513078]
+[node name="ExpNext" type="Label" parent="Effects"]
 layout_mode = 0
-theme_override_constants/separation = 39
-offset_left = 462.0
-offset_top = 0.0
-offset_right = 843.0
-offset_bottom = 155.0
+offset_left = 724.0
+offset_top = 85.0
+offset_right = 885.0
+offset_bottom = 178.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 51
+theme_override_colors/font_color = Color(1, 0.68, 0.34, 1)
+text = "+60%"
+vertical_alignment = 1
+horizontal_alignment = 1
 
-[node name="IconFrame" type="Panel" parent="FeatureRow/Feature2" unique_id=393799969]
-custom_minimum_size = Vector2(155, 155)
-layout_mode = 2
-size_flags_vertical = 4
-theme_type_variation = &"FurnitureIconTile"
+[node name="TimesTitle" type="Label" parent="Effects"]
+layout_mode = 0
+offset_left = 35.0
+offset_top = 211.0
+offset_right = 401.0
+offset_bottom = 304.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 39
+theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
+text = "每日最大锻炼次数"
+vertical_alignment = 1
 
-[node name="IconWrap" type="CenterContainer" parent="FeatureRow/Feature2/IconFrame" unique_id=850833914]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="TimesCur" type="Label" parent="Effects"]
+layout_mode = 0
+offset_left = 414.0
+offset_top = 211.0
+offset_right = 598.0
+offset_bottom = 304.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 51
+theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
+text = "2 次"
+vertical_alignment = 1
+horizontal_alignment = 1
 
-[node name="F2Icon" type="TextureRect" parent="FeatureRow/Feature2/IconFrame/IconWrap" unique_id=773790063]
-custom_minimum_size = Vector2(133, 133)
-layout_mode = 2
-texture = ExtResource("5_bookshelf")
+[node name="TimesArrow" type="TextureRect" parent="Effects"]
+layout_mode = 0
+offset_left = 635.0
+offset_top = 234.0
+offset_right = 684.0
+offset_bottom = 279.0
+mouse_filter = 2
+texture = ExtResource("3_arrow")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="F2Text" type="VBoxContainer" parent="FeatureRow/Feature2" unique_id=1908600967]
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_constants/separation = 4
-
-[node name="F2Name" type="Label" parent="FeatureRow/Feature2/F2Text" unique_id=436153427]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 38
-text = "书柜"
-
-[node name="F2Status" type="Label" parent="FeatureRow/Feature2/F2Text" unique_id=60289563]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.4509804, 0.7882353, 0.9490196, 1)
-theme_override_font_sizes/font_size = 34
-text = "Lv.3 解锁"
-
-[node name="RequirementCard" type="Panel" parent="."]
+[node name="TimesNext" type="Label" parent="Effects"]
 layout_mode = 0
-offset_left = 73.0
-offset_top = 1216.0
-offset_right = 1007.0
-offset_bottom = 1599.0
+offset_left = 724.0
+offset_top = 211.0
+offset_right = 885.0
+offset_bottom = 304.0
 mouse_filter = 2
+theme_override_font_sizes/font_size = 51
+theme_override_colors/font_color = Color(1, 0.68, 0.34, 1)
+text = "3 次"
+vertical_alignment = 1
+horizontal_alignment = 1
 
-[node name="ReqTitle" type="Label" parent="." unique_id=2073485548]
+[node name="ExpCurBreak" type="Label" parent="Effects"]
 layout_mode = 0
-offset_left = 99.0
-offset_top = 1230.0
-offset_right = 982.0
-offset_bottom = 1291.0
+offset_left = 383.0
+offset_top = 158.0
+offset_right = 629.0
+offset_bottom = 201.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 23
 theme_override_colors/font_color = Color(0.68, 0.83, 0.96, 1)
+text = "玩家 10% + 器材 25%"
+vertical_alignment = 1
+horizontal_alignment = 1
+
+[node name="ExpNextBreak" type="Label" parent="Effects"]
+layout_mode = 0
+offset_left = 679.0
+offset_top = 158.0
+offset_right = 929.0
+offset_bottom = 201.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(0.68, 0.83, 0.96, 1)
+text = "玩家 10% + 器材 50%"
+vertical_alignment = 1
+horizontal_alignment = 1
+
+[node name="EffectsRule" type="ColorRect" parent="Effects"]
+layout_mode = 0
+offset_left = 35.0
+offset_top = 205.0
+offset_right = 901.0
+offset_bottom = 207.0
+mouse_filter = 2
+color = Color(0.10, 0.27, 0.38, 1)
+
+[node name="ReqTitle" type="Label" parent="."]
+layout_mode = 0
+offset_left = 78.0
+offset_top = 1242.0
+offset_right = 1007.0
+offset_bottom = 1309.0
+mouse_filter = 2
 theme_override_font_sizes/font_size = 40
+theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
 text = "升级需求"
 vertical_alignment = 1
 
 [node name="Divider" type="ColorRect" parent="ReqTitle"]
 layout_mode = 0
-offset_left = 192.0
-offset_top = 34.0
-offset_right = 883.0
+offset_left = 203.0
+offset_top = 35.0
+offset_right = 929.0
 offset_bottom = 38.0
 mouse_filter = 2
-color = Color(0.095, 0.30, 0.46, 1)
+color = Color(0.14, 0.38, 0.55, 1)
 
-[node name="ReqRow" type="HBoxContainer" parent="." unique_id=341784767]
+[node name="ReqRow" parent="." instance=ExtResource("requirement_cards")]
 layout_mode = 0
-offset_left = 105.0
-offset_top = 1290.0
-offset_right = 975.0
-offset_bottom = 1580.0
-theme_override_constants/separation = 0
-
-[node name="Req1" type="VBoxContainer" parent="ReqRow" unique_id=108545776]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 6
-alignment = 1
-
-[node name="IconWrap" type="CenterContainer" parent="ReqRow/Req1" unique_id=2126920057]
-custom_minimum_size = Vector2(0, 170)
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="Icon" type="TextureRect" parent="ReqRow/Req1/IconWrap" unique_id=1730563353]
-custom_minimum_size = Vector2(160, 160)
-layout_mode = 2
-texture = ExtResource("6_wood")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Name" type="Label" parent="ReqRow/Req1" unique_id=1688722920]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
-theme_override_font_sizes/font_size = 34
-text = "木板"
-horizontal_alignment = 1
-
-[node name="Count" type="Label" parent="ReqRow/Req1" unique_id=1726661363]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.97, 0.89, 1)
-theme_override_font_sizes/font_size = 44
-text = "0/0"
-horizontal_alignment = 1
-
-[node name="Req2" type="VBoxContainer" parent="ReqRow" unique_id=602134771]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 6
-alignment = 1
-
-[node name="IconWrap" type="CenterContainer" parent="ReqRow/Req2" unique_id=1248716202]
-custom_minimum_size = Vector2(0, 170)
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="Icon" type="TextureRect" parent="ReqRow/Req2/IconWrap" unique_id=1524690608]
-custom_minimum_size = Vector2(160, 160)
-layout_mode = 2
-texture = ExtResource("7_tools")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Name" type="Label" parent="ReqRow/Req2" unique_id=962078346]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
-theme_override_font_sizes/font_size = 34
-text = "零件"
-horizontal_alignment = 1
-
-[node name="Count" type="Label" parent="ReqRow/Req2" unique_id=1353215307]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.97, 0.89, 1)
-theme_override_font_sizes/font_size = 44
-text = "0/0"
-horizontal_alignment = 1
-
-[node name="Req3" type="VBoxContainer" parent="ReqRow" unique_id=1656004183]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 6
-alignment = 1
-
-[node name="IconWrap" type="CenterContainer" parent="ReqRow/Req3" unique_id=396929502]
-custom_minimum_size = Vector2(0, 170)
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="Icon" type="TextureRect" parent="ReqRow/Req3/IconWrap" unique_id=1785948348]
-custom_minimum_size = Vector2(160, 160)
-layout_mode = 2
-texture = ExtResource("8_stamina")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Name" type="Label" parent="ReqRow/Req3" unique_id=932237059]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
-theme_override_font_sizes/font_size = 34
-text = "基地体力"
-horizontal_alignment = 1
-
-[node name="Count" type="Label" parent="ReqRow/Req3" unique_id=1261665347]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.97, 0.89, 1)
-theme_override_font_sizes/font_size = 44
-text = "0/0"
-horizontal_alignment = 1
+offset_left = 73.0
+offset_top = 1320.0
+offset_right = 1007.0
+offset_bottom = 1571.0
 
 [node name="MaxTip" type="Label" parent="." unique_id=1644201944]
 visible = false
@@ -451,10 +339,10 @@ vertical_alignment = 1
 
 [node name="UpgradeBtn" type="TextureButton" parent="." unique_id=2095121836]
 layout_mode = 0
-offset_left = 105.0
-offset_top = 1612.0
-offset_right = 975.0
-offset_bottom = 1746.0
+offset_left = 204.0
+offset_top = 1621.0
+offset_right = 876.0
+offset_bottom = 1734.0
 texture_normal = ExtResource("9_button")
 ignore_texture_size = true
 stretch_mode = 0
@@ -467,7 +355,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 56
+theme_override_font_sizes/font_size = 48
 text = "升级"
 horizontal_alignment = 1
 vertical_alignment = 1

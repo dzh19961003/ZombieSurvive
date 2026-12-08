@@ -2,6 +2,7 @@
 
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Main/facility_entry.png" id="plate"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Main/facility_entry_icons.png" id="icons"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Main/facility_entry_lock.png" id="lock"]
 
 [sub_resource type="AtlasTexture" id="Arrow"]
 atlas = ExtResource("icons")
@@ -49,5 +50,19 @@ offset_top = 10.0
 offset_bottom = 58.0
 mouse_filter = 2
 texture = SubResource("Arrow")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Lock" type="TextureRect" parent="."]
+visible = false
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -43.0
+offset_top = 15.0
+offset_right = -12.0
+offset_bottom = 53.0
+mouse_filter = 2
+texture = ExtResource("lock")
 expand_mode = 1
 stretch_mode = 5

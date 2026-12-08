@@ -41,7 +41,7 @@ public partial class WorkstationUI : Control
         
         if (PlayerManager.Instance == null || !PlayerManager.Instance.WorkstationUnlocked)
         {
-            UIManager.Instance?.ShowCommonTips2("请先解锁工作台");
+            UIManager.Instance?.ShowCommonTips2("得先修好才能使用");
             return;
         }
         SwitchToMake();
@@ -73,14 +73,4 @@ public partial class WorkstationUI : Control
         tab.GetNode<Label>("Label").AddThemeColorOverride("font_color", active ? ActiveTabColor : InactiveTabColor);
     }
 
-    internal static Texture2D GetMaterialIcon(int itemID)
-    {
-        return itemID switch
-        {
-            7 => GD.Load<Texture2D>("res://Assets/Images/UI/building/plant/wood.png"),
-            9 => GD.Load<Texture2D>("res://Assets/Images/UI/building/plant/parts.png"),
-            10015 or 10016 => GD.Load<Texture2D>("res://Assets/Images/UI/stamina.png"),
-            _ => UIManager.Instance?.GetItemIcon(itemID)
-        };
-    }
 }

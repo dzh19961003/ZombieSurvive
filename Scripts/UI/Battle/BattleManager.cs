@@ -166,8 +166,8 @@ public partial class BattleManager : Control
         playerHP.Value = pm.Hp;
         playerHP.MaxValue = pm.MaxHp;
         playerHPLabel.Text = Math.Round(pm.Hp, 1) + "/" + Math.Round(pm.MaxHp, 1);
-        playerArmor.Value = pm.Armor;
         playerArmor.MaxValue = pm.MaxArmor;
+        playerArmor.Value = pm.Armor;
         playerArmorLabel.Text = Math.Round(pm.Armor, 1) + "/" + Math.Round(pm.MaxArmor, 1);
         //刷新战斗按钮相关
         RefreshAttackBtnUI();

@@ -500,6 +500,7 @@ public partial class BattleScreen : Control
         }
         SetVital(playerHealthBar, player?.Hp ?? 100, player?.MaxHp ?? 100);
         SetVital(playerArmorBar, encounter.PlayerArmor, player?.MaxArmor ?? 100);
+        playerArmorBar.Visible = playerArmorBar.Value > 0;
         string damageText = player == null ? "—" : $"{encounter.BaseAttackDamage:0.#}";
         randomButton.GetNode<Label>("DamageValue").Text = damageText;
         precisionButton.GetNode<Label>("DamageValue").Text = damageText;

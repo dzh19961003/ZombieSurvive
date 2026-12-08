@@ -21,12 +21,13 @@ public partial class PlantManager : Node, ISaveable
 
     public void SetPlantLevel(int level)
     {
-        _plantLevel = Mathf.Max(1, level);
+        _plantLevel = Math.Max(_plantUnlocked ? 2 : 1, level);
         NotifyChanged();
     }
     public void SetPlantUnlocked(bool value)
     {
         _plantUnlocked = value;
+        if (value) _plantLevel = Math.Max(2, _plantLevel);
         NotifyChanged();
     }
 
@@ -190,8 +191,9 @@ public partial class PlantManager : Node, ISaveable
     }
     public void LoadSaveData(Dictionary data)
     {
-        _plantLevel = data.ContainsKey("plantLevel") ? (int)data["plantLevel"] : 1;
         _plantUnlocked = data.ContainsKey("plantUnlocked") && (bool)data["plantUnlocked"];
+        _plantLevel = Math.Max(_plantUnlocked ? 2 : 1,
+            data.TryGetValue("plantLevel", out var savedLevel) ? savedLevel.AsInt32() : 1);
 
         // 注意：JSON 序列化后字典 key 会变成 string，需要手动转回 int
         plantSlotDic = new Dictionary<int, int>();

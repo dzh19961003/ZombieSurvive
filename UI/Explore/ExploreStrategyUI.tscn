@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://c76ypdmqg862"]
 
-[ext_resource type="Texture2D" uid="uid://bv11hdsqbfydt" path="res://Assets/Images/UI/Explore/Strategy/strategy_netbar.webp" id="background"]
+[ext_resource type="Texture2D" uid="uid://cst5vqu0c54b6" path="res://Assets/Images/RoomBg/room_1.png" id="2_t1rjy"]
 [ext_resource type="Theme" uid="uid://cm1di7jpyw35h" path="res://Assets/Images/UI/Explore/RoomChoose/room_choose_button_theme.tres" id="button"]
 [ext_resource type="Texture2D" uid="uid://cb22kwnkxna3h" path="res://Assets/Images/UI/Explore/ExploreNew/search_2.png" id="careful"]
 [ext_resource type="Texture2D" uid="uid://bosac8ul6f6ts" path="res://Assets/Images/UI/Explore/RoomChoose/room_choose_exit_button.png" id="exit"]
@@ -84,7 +84,7 @@ layout_mode = 0
 offset_right = 1080.0
 offset_bottom = 770.0
 mouse_filter = 2
-texture = ExtResource("background")
+texture = ExtResource("2_t1rjy")
 expand_mode = 1
 stretch_mode = 6
 

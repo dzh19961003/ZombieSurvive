@@ -25,14 +25,12 @@ public partial class PlantUpgradeUI : Control
     private Label _speedCur;
     private Label _speedNext;
     private TextureRect _speedArrow;
-    private Label _speedUnit;
-    private Label _upgradeHint;
+    private Label _nextHeading;
     private Label _reqTitle;
     private Control _reqRow;
     private Label _maxTip;
     private Label _upgradeLabel;
     private Control[] _reqSlots;
-    private Control[] _reqDividers;
     private TextureRect[] _reqIcons;
     private Label[] _reqNames;
     private Label[] _reqCounts;
@@ -43,15 +41,14 @@ public partial class PlantUpgradeUI : Control
         _lvCur          = GetNode<Label>("Info/LevelRow/LvCur");
         _lvNext         = GetNode<Label>("Info/LevelRow/LvNext");
         _levelArrow     = GetNode<TextureRect>("Info/LevelRow/LevelArrow");
-        _countCur       = GetNode<Label>("Info/CountRow/CountCur");
-        _countNext      = GetNode<Label>("Info/CountRow/CountNext");
-        _countArrow     = GetNode<TextureRect>("Info/CountRow/CountArrow");
-        _speedCur       = GetNode<Label>("Info/SpeedRow/SpeedCur");
-        _speedNext      = GetNode<Label>("Info/SpeedRow/SpeedNext");
-        _speedArrow     = GetNode<TextureRect>("Info/SpeedRow/SpeedArrow");
-        _speedUnit      = GetNode<Label>("Info/SpeedUnit");
+        _countCur       = GetNode<Label>("Effects/CountCur");
+        _countNext      = GetNode<Label>("Effects/CountNext");
+        _countArrow     = GetNode<TextureRect>("Effects/CountArrow");
+        _speedCur       = GetNode<Label>("Effects/SpeedCur");
+        _speedNext      = GetNode<Label>("Effects/SpeedNext");
+        _speedArrow     = GetNode<TextureRect>("Effects/SpeedArrow");
+        _nextHeading    = GetNode<Label>("Effects/NextHeading");
         _statFontSize   = _countCur.GetThemeFontSize("font_size");
-        _upgradeHint    = GetNode<Label>("UpgradeHint");
         _reqTitle       = GetNode<Label>("ReqTitle");
         _reqRow         = GetNode<Control>("ReqRow");
         _maxTip         = GetNode<Label>("MaxTip");
@@ -62,16 +59,11 @@ public partial class PlantUpgradeUI : Control
             GetNode<Control>("ReqRow/Req2"),
             GetNode<Control>("ReqRow/Req3")
         };
-        _reqDividers = new Control[]
-        {
-            GetNode<Control>("ReqRow/ReqDivider1"),
-            GetNode<Control>("ReqRow/ReqDivider2")
-        };
         _reqIcons = new TextureRect[]
         {
-            GetNode<TextureRect>("ReqRow/Req1/IconWrap/Icon"),
-            GetNode<TextureRect>("ReqRow/Req2/IconWrap/Icon"),
-            GetNode<TextureRect>("ReqRow/Req3/IconWrap/Icon")
+            GetNode<TextureRect>("ReqRow/Req1/Icon"),
+            GetNode<TextureRect>("ReqRow/Req2/Icon"),
+            GetNode<TextureRect>("ReqRow/Req3/Icon")
         };
         _reqNames = new Label[]
         {
@@ -158,8 +150,6 @@ public partial class PlantUpgradeUI : Control
 
         RefreshLevel(showNext);
         RefreshStats(curCfg, nextCfg, isUnlockStep, showNext);
-        _upgradeHint.Visible = !isMaxLevel;
-        _upgradeHint.Text = isUnlockStep ? "解锁后即可升级种植区。" : "升级可增加种植位并加快生长。";
         RefreshRequirements(isUnlockStep ? curCfg : nextCfg, isUnlockStep, isMaxLevel);
     }
 
@@ -177,11 +167,12 @@ public partial class PlantUpgradeUI : Control
     {
         _countCur.AddThemeColorOverride("font_color", isUnlockStep ? LockedFunColor : ValueColor);
         _speedCur.AddThemeColorOverride("font_color", isUnlockStep ? LockedFunColor : ValueColor);
-        _countCur.AddThemeFontSizeOverride("font_size", isUnlockStep ? 42 : _statFontSize);
-        _speedCur.AddThemeFontSizeOverride("font_size", isUnlockStep ? 42 : _statFontSize);
-        _countCur.Text = isUnlockStep ? "解锁后查看" : (curCfg?.GrowNum ?? 0).ToString();
-        _speedCur.Text = isUnlockStep ? "解锁后查看" : (curCfg?.GrowSpeed ?? 0).ToString();
+        _countCur.AddThemeFontSizeOverride("font_size", isUnlockStep ? 32 : _statFontSize);
+        _speedCur.AddThemeFontSizeOverride("font_size", isUnlockStep ? 32 : _statFontSize);
+        _countCur.Text = isUnlockStep ? "修复后查看" : $"{curCfg?.GrowNum ?? 0} 位";
+        _speedCur.Text = isUnlockStep ? "修复后查看" : (curCfg?.GrowSpeed ?? 0).ToString();
 
+        _nextHeading.Visible = showNext;
         _countNext.Visible = showNext;
         _countArrow.Visible = showNext;
         _speedNext.Visible = showNext;
@@ -189,11 +180,9 @@ public partial class PlantUpgradeUI : Control
 
         if (showNext)
         {
-            _countNext.Text = (nextCfg?.GrowNum ?? 0).ToString();
+            _countNext.Text = $"{nextCfg?.GrowNum ?? 0} 位";
             _speedNext.Text = (nextCfg?.GrowSpeed ?? 0).ToString();
         }
-
-        _speedUnit.Visible = !isUnlockStep;
     }
 
     // 升级需求：图标 + 名称 + 拥有/需求
@@ -216,17 +205,16 @@ public partial class PlantUpgradeUI : Control
         _maxTip.Visible = false;
         _reqTitle.Visible = true;
         _reqRow.Visible = true;
-        _reqTitle.Text = isUnlockStep ? "解锁需求" : "升级需求";
+        _reqTitle.Text = isUnlockStep ? "修复需求" : "升级需求";
         if (upgrade != null)
         {
             upgrade.Disabled = false;
             upgrade.Material = null;
         }
-        if (_upgradeLabel != null) _upgradeLabel.Text = isUnlockStep ? "解锁" : "升级";
+        if (_upgradeLabel != null) _upgradeLabel.Text = isUnlockStep ? "修复" : "升级";
 
         if (cfg == null) return;
 
-        bool hasPreviousRequirement = false;
         for (int i = 0; i < _reqSlots.Length; i++)
         {
             int itemID = (cfg.ItemID != null && i < cfg.ItemID.Count) ? cfg.ItemID[i] : 0;
@@ -234,36 +222,23 @@ public partial class PlantUpgradeUI : Control
 
             bool hasRequirement = itemID != 0 && need != 0;
             _reqSlots[i].Visible = hasRequirement;
-            if (i > 0)
-                _reqDividers[i - 1].Visible = hasRequirement && hasPreviousRequirement;
             if (!hasRequirement) continue;
 
-            hasPreviousRequirement = true;
             _reqNames[i].Text = GetItemName(itemID);
 
-            var icon = GetRequirementIcon(itemID);
-            if (icon != null) _reqIcons[i].Texture = icon;
+            _reqIcons[i].Texture = UIManager.GetMaterialIcon(itemID);
 
             int have = GetItemHave(itemID);
-            _reqCounts[i].Text = $"{have}/{need}";
+            _reqCounts[i].Text = $"{have} / {need}";
             _reqCounts[i].AddThemeColorOverride("font_color",
                 have < need ? InsufficientColor : ValueColor);
         }
     }
 
-    private Texture2D GetRequirementIcon(int itemID)
-    {
-        return itemID switch
-        {
-            7 => GD.Load<Texture2D>("res://Assets/Images/UI/building/plant/wood.png"),
-            9 => GD.Load<Texture2D>("res://Assets/Images/UI/building/plant/parts.png"),
-            10015 or 10016 => GD.Load<Texture2D>("res://Assets/Images/UI/stamina.png"),
-            _ => UIManager.Instance?.GetItemIcon(itemID)
-        };
-    }
-
     private string GetItemName(int itemID)
     {
+        if (itemID == 10015) return "建设体力";
+
         if (itemID < 10000)
         {
             var itemDic = ConfigManager.Instance?.itemDic;
@@ -302,7 +277,7 @@ public partial class PlantUpgradeUI : Control
         var cfg = isUnlock ? FindConfig() : FindNextConfig();
         if (cfg == null)
         {
-            UIManager.Instance.ShowCommonTips2("种植区已达最高等级，无法升级");
+            UIManager.Instance.ShowCommonTips2("已达最高等级");
             return;
         }
 
@@ -315,7 +290,7 @@ public partial class PlantUpgradeUI : Control
                 int need = i < cfg.ItemNum.Count ? cfg.ItemNum[i] : 0;
                 if (!IsEnough(itemID, need))
                 {
-                    UIManager.Instance.ShowCommonTips2(isUnlock ? "解锁材料不足" : "升级材料不足");
+                    UIManager.Instance.ShowCommonTips2(isUnlock ? "修复材料不足" : "升级材料不足");
                     return;
                 }
             }
@@ -345,7 +320,7 @@ public partial class PlantUpgradeUI : Control
         if (isUnlock)
         {
             PlantManager.Instance.SetPlantUnlocked(true);
-            GD.Print("[PlantUpgradeUI] 种植区已解锁");
+            GD.Print("[PlantUpgradeUI] 种植区已修复");
         }
         else
         {

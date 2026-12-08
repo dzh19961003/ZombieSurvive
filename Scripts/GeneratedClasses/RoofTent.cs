@@ -21,6 +21,9 @@ namespace MyProject
         /// <summary>原始字段: exploreStamina(int)</summary>
         public int ExploreStamina { get; set; }
 
+        /// <summary>原始字段: hpRecover(int)</summary>
+        public int HpRecover { get; set; }
+
         /// <summary>原始字段: icon(string)</summary>
         public string Icon { get; set; }
 

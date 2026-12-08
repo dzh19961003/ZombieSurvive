@@ -18,6 +18,9 @@ namespace MyProject
         /// <summary>原始字段: expAdd(int)</summary>
         public int ExpAdd { get; set; }
 
+        /// <summary>原始字段: maxTrainTimes(int)</summary>
+        public int MaxTrainTimes { get; set; }
+
         /// <summary>原始字段: icon(string)</summary>
         public string Icon { get; set; }
 

@@ -529,6 +529,11 @@ public partial class UIManager : Node
         return texture2D;
     }
 
+    internal static Texture2D GetMaterialIcon(int itemId) =>
+        WarehouseItem.GetFittedIcon(itemId is 10015 or 10016
+            ? GD.Load<Texture2D>("res://Assets/Images/UI/stamina.png")
+            : Instance?.GetItemIcon(itemId));
+
     // 根据稀有度改变某个 Label 的文字颜色
     // rarity 对应：1=绿, 2=蓝, 3=紫, 4=橙
     // 用法示例：

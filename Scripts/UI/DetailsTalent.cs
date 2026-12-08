@@ -1,11 +1,9 @@
 using Godot;
 using MyProject;
-using System;
-using System.Diagnostics;
 
 public partial class DetailsTalent : Control
 {
-    [Export] public TextureRect[] Rarity;
+    [Export] public Panel[] Rarity;
     [Export] public Label nameLable;
     [Export] public Label descriptino;
     [Export] public Button BG;
@@ -24,13 +22,15 @@ public partial class DetailsTalent : Control
     }
     public void InitialTips(int ID)
     {
+        var talent = ConfigManager.Instance.talentDic[ID];
+        int rarityIndex = Mathf.Clamp(talent.Rarity, 1, Rarity.Length) - 1;
         for (int i = 0; i < Rarity.Length; i++)
         {
-            Rarity[i].Visible = false;
+            Rarity[i].Visible = i == rarityIndex;
         }
-        Rarity[ConfigManager.Instance.talentDic[ID].Rarity - 1].Visible = true;
-        nameLable.Text = ConfigManager.Instance.talentDic[ID].Name;
-        descriptino.Text = ConfigManager.Instance.talentDic[ID].Effect;
-        UIManager.Instance.SetLabelRarityColor(nameLable,ConfigManager.Instance.talentDic[ID].Rarity);
+        nameLable.Text = talent.Name;
+        descriptino.Text = talent.Effect;
+        var badgeLabel = Rarity[rarityIndex].GetNode<Label>("Label");
+        nameLable.AddThemeColorOverride("font_color", badgeLabel.GetThemeColor("font_color"));
     }
 }

@@ -52,7 +52,7 @@ public partial class WSMakeUI : Control
 	{
 		_tabActive = ResourceLoader.Load<Texture2D>("res://Assets/Images/UI/building/tab_selected.png");
 		_tabInactive = ResourceLoader.Load<Texture2D>("res://Assets/Images/UI/building/tab_unselected.png");
-		_staminaTex = WorkstationUI.GetMaterialIcon(StaminaPropID);
+		_staminaTex = UIManager.GetMaterialIcon(StaminaPropID);
 
 		_infoValue = GetNode<Label>("InfoBar/InfoValue");
 		_infoDetail = GetNode<Label>("InfoBar/InfoDetail");
@@ -280,7 +280,7 @@ public partial class WSMakeUI : Control
 			{
 				bool has = i < getIDs.Count;
 				int num = (has && i < getNums.Count) ? getNums[i] : 0;
-				SetSlot(row, i, has, has ? WorkstationUI.GetMaterialIcon(getIDs[i]) : null, $"×{num}", Colors.White);
+				SetSlot(row, i, has, has ? UIManager.GetMaterialIcon(getIDs[i]) : null, $"×{num}", Colors.White);
 			}
 			SetSlot(row, 2, false, null, "", Colors.White);
 
@@ -317,7 +317,7 @@ public partial class WSMakeUI : Control
 			}
 			int need = i < matNums.Count ? matNums[i] : 0;
 			bool enough = (PlayerManager.Instance?.GetItemCount(mats[i]) ?? 0) >= need;
-			SetSlot(row, i, true, WorkstationUI.GetMaterialIcon(mats[i]), $"×{need}", enough ? Colors.White : InsufficientColor);
+			SetSlot(row, i, true, UIManager.GetMaterialIcon(mats[i]), $"×{need}", enough ? Colors.White : InsufficientColor);
 		}
 
 		//体力

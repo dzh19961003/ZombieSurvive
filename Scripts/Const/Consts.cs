@@ -37,8 +37,6 @@ public static class Consts
     public static readonly int trainExp = 50;
     //每点智力增加的百分比经验获取效率
     public static readonly int expPerIntellect = 2;
-    //每项训练次数的最大值
-    public static readonly int maxTrainTimes = 3;
     //建筑难度遇到丧尸概率
     public static int GetPropertyByDifficult(int difficulty)
     {

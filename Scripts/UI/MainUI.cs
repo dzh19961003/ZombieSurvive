@@ -11,7 +11,9 @@ namespace MyProject
 
         private const string FacilityAssets = "res://Assets/Images/UI/Main/";
         private static readonly Vector2I FacilityIconSize = new(52, 48);
+        private static readonly Color LockedFacilityText = new(0.81f, 0.81f, 0.81f);
         private readonly List<(TextureButton Button, Marker2D Anchor)> _entries = new();
+        private readonly List<Action> _refreshFacilityLocks = new();
         private Control _entryLayer;
         private Control[] _fixedHud;
 
@@ -39,7 +41,7 @@ namespace MyProject
                         }
                         while (GameManager.Instance.CurrentTimePeriod != 0);
 
-                        // 睡觉补满所有体力（锻炼、基地、探索）
+                        // 睡醒结算帐篷的每日体力和回血
                         PlayerManager.Instance.SleepRefillAll();
 
                         // 跨天到早晨后，弹出当天日记（逐字打印）
@@ -61,6 +63,8 @@ namespace MyProject
 
             var entryScene = GD.Load<PackedScene>("res://UI/FacilityEntry.tscn");
             var icons = GD.Load<Texture2D>(FacilityAssets + "facility_entry_icons.png");
+            var lockedIcons = GD.Load<Texture2D>(FacilityAssets + "facility_entry_locked_icons.png");
+            var lockedPlate = GD.Load<Texture2D>(FacilityAssets + "facility_entry_locked.png");
             using var plate = GD.Load<Texture2D>(FacilityAssets + "facility_entry.png").GetImage();
             var hitArea = new Bitmap();
             hitArea.CreateFromImageAlpha(plate);
@@ -70,11 +74,14 @@ namespace MyProject
             var workstation = rooftop.GetNode<Workstation>("Workstation");
             var plant = rooftop.GetNode<Plant>("Plant");
             var train = rooftop.GetNode<Train>("Train");
-            AddEntry(warehouse, "仓库", GetAtlasIcon(0), warehouse.OpenWarehouse);
-            AddEntry(tent, "帐篷", GetAtlasIcon(1), tent.OpenTentUI);
-            AddEntry(workstation, "工作台", GetAtlasIcon(2), workstation.OpenWorkstation);
-            AddEntry(plant, "种植区", GetAtlasIcon(3), plant.OpenPlantUI);
-            AddEntry(train, "自律区", GetAtlasIcon(4), train.OpenTrainUI);
+            AddEntry(warehouse, "仓库", GetAtlasIcon(icons, 0), warehouse.OpenWarehouse);
+            AddEntry(tent, "帐篷", GetAtlasIcon(icons, 1), tent.OpenTentUI);
+            AddLockableEntry(workstation, "工作台", 2, workstation.OpenWorkstation,
+                () => PlayerManager.Instance?.WorkstationUnlocked == true);
+            AddLockableEntry(plant, "种植区", 3, plant.OpenPlantUI,
+                () => PlantManager.Instance?.PlantUnlocked == true);
+            AddLockableEntry(train, "自律区", 4, train.OpenTrainUI,
+                () => PlayerManager.Instance?.TrainUnlocked == true);
             AddEntry(rooftop.GetNode<Node2D>("Radio"), "收音机",
                 GD.Load<Texture2D>(FacilityAssets + "facility_radio.png"));
 
@@ -83,12 +90,40 @@ namespace MyProject
                 GD.Load<Texture2D>("res://Assets/Images/UI/Explore/RoomChoose/enter.png"), door.OpenDoor);
             exploreEntry.Size = new Vector2(260, exploreEntry.Size.Y);
 
-            AtlasTexture GetAtlasIcon(int index) => new()
+            static AtlasTexture GetAtlasIcon(Texture2D atlas, int index) => new()
             {
-                Atlas = icons,
+                Atlas = atlas,
                 Region = new Rect2(index * FacilityIconSize.X, 0, FacilityIconSize.X, FacilityIconSize.Y),
                 FilterClip = true,
             };
+
+            void AddLockableEntry(Node2D facility, string label, int iconIndex, Action open, Func<bool> isUnlocked)
+            {
+                var unlockedIcon = GetAtlasIcon(icons, iconIndex);
+                var lockedIcon = GetAtlasIcon(lockedIcons, iconIndex);
+                var button = AddEntry(facility, label, unlockedIcon, open);
+                var unlockedPlate = button.TextureNormal;
+                var icon = button.GetNode<TextureRect>("Icon");
+                var title = button.GetNode<Label>("Label");
+                var unlockedText = title.GetThemeColor("font_color");
+                var arrow = button.GetNode<TextureRect>("Arrow");
+                var lockIndicator = button.GetNode<TextureRect>("Lock");
+
+                _refreshFacilityLocks.Add(RefreshStyle);
+                RefreshStyle();
+
+                void RefreshStyle()
+                {
+                    bool locked = !isUnlocked();
+                    if (locked == lockIndicator.Visible) return;
+
+                    button.TextureNormal = locked ? lockedPlate : unlockedPlate;
+                    icon.Texture = locked ? lockedIcon : unlockedIcon;
+                    title.AddThemeColorOverride("font_color", locked ? LockedFacilityText : unlockedText);
+                    arrow.Visible = !locked;
+                    lockIndicator.Visible = locked;
+                }
+            }
 
             TextureButton AddEntry(Node2D facility, string label, Texture2D icon, Action open = null)
             {
@@ -122,6 +157,9 @@ namespace MyProject
 
             _entryLayer.Visible = !UIManager.Instance.IsSceneClickBlocked();
             if (!_entryLayer.Visible) return;
+
+            foreach (var refresh in _refreshFacilityLocks)
+                refresh();
 
             var screen = new Rect2(Vector2.Zero, _entryLayer.Size);
             var toEntryLayer = _entryLayer.GetGlobalTransformWithCanvas().AffineInverse();

@@ -1,5 +1,4 @@
 using Godot;
-using System;
 using MyProject;
 
 public partial class DetailsState : Control
@@ -9,8 +8,7 @@ public partial class DetailsState : Control
     [Export] public Label timeLabel;
     [Export] public Button BG;
     [Export] public Button closeBtn;
-    [Export] public TextureRect timeBG;
-    [Export] public NinePatchRect desBG;
+    [Export] public Panel timeBG;
     public override void _Ready()
     {
         BG.Pressed += () =>
@@ -24,22 +22,14 @@ public partial class DetailsState : Control
     }
     public void Initail(int ID)
     {
-        nameLabel.Text = ConfigManager.Instance.stateDic[ID].Name;
-        if (ConfigManager.Instance.stateDic[ID].Positive == 0)
-        {
-            nameLabel.AddThemeColorOverride("font_color", Color.FromHtml("#c54949"));
-            timeLabel.AddThemeColorOverride("font_color", Color.FromHtml("#c54949"));
-            timeBG.Texture = GD.Load<Texture2D>("res://Assets/Images/UI/Property/bad_bg.png");
-            desBG.Texture = GD.Load<Texture2D>("res://Assets/Images/UI/Property/bad_bg.png");
-        }
-        else
-        {
-            nameLabel.AddThemeColorOverride("font_color", Color.FromHtml("#9fce94"));
-            timeLabel.AddThemeColorOverride("font_color", Color.FromHtml("#9fce94"));
-            timeBG.Texture = GD.Load<Texture2D>("res://Assets/Images/UI/Property/good_bg.png");
-            desBG.Texture = GD.Load<Texture2D>("res://Assets/Images/UI/Property/good_bg.png");
-        }
-        desLabel.Text = ConfigManager.Instance.stateDic[ID].Effect;
-        timeLabel.Text = ConfigManager.Instance.stateDic[ID].Time.ToString() + "天";
+        var state = ConfigManager.Instance.stateDic[ID];
+        bool positive = state.Positive != 0;
+        var accent = Color.FromHtml(positive ? "#b1e4b7" : "#ffc3c0");
+        timeBG.ThemeTypeVariation = positive ? "PropertyPositive" : "PropertyNegative";
+        nameLabel.AddThemeColorOverride("font_color", accent);
+        timeLabel.AddThemeColorOverride("font_color", accent);
+        nameLabel.Text = state.Name;
+        desLabel.Text = state.Effect;
+        timeLabel.Text = state.Time.ToString() + "天";
     }
 }

@@ -4,14 +4,8 @@ using MyProject;
 
 public partial class TExerciseUI : Control
 {
-	// 家具解锁所需自律区等级
-	private const int DumbbellUnlockLevel = 1;
-	private const int TreadmillUnlockLevel = 2;
-	private const int BookshelfUnlockLevel = 3;
-
 	[Export] private ShaderMaterial _disabledActionMaterial;
 
-	private static readonly Color LockedIconColor = new(0.70f, 0.76f, 0.88f);
 	private static readonly Color InsufficientColor = new(1f, 0.47f, 0.42f);
 
 	private class Furniture
@@ -19,26 +13,21 @@ public partial class TExerciseUI : Control
 		public string DisplayName;
 		public string ExpLabel;
 		public string ActionText;
-		public int UnlockLevel;
 		public PlayerManager.TrainStatType StatType;
 	}
 
 	private readonly Furniture[] _furnitures = new Furniture[]
 	{
-		new Furniture { DisplayName = "哑铃", ExpLabel = "力量经验", ActionText = "撸铁", UnlockLevel = DumbbellUnlockLevel, StatType = PlayerManager.TrainStatType.Strength },
-		new Furniture { DisplayName = "跑步机", ExpLabel = "速度经验", ActionText = "跑步", UnlockLevel = TreadmillUnlockLevel, StatType = PlayerManager.TrainStatType.Agility },
-		new Furniture { DisplayName = "书柜", ExpLabel = "智力经验", ActionText = "阅读", UnlockLevel = BookshelfUnlockLevel, StatType = PlayerManager.TrainStatType.Intelligence },
+		new Furniture { DisplayName = "哑铃", ExpLabel = "力量经验", ActionText = "撸铁", StatType = PlayerManager.TrainStatType.Strength },
+		new Furniture { DisplayName = "跑步机", ExpLabel = "速度经验", ActionText = "跑步", StatType = PlayerManager.TrainStatType.Agility },
+		new Furniture { DisplayName = "书柜", ExpLabel = "智力经验", ActionText = "阅读", StatType = PlayerManager.TrainStatType.Intelligence },
 	};
 
 	private class RowUi
 	{
 		public Label Name;
 		public RichTextLabel ExpText;
-		public Label LockTip;
-		public TextureRect Icon;
-		public TextureRect LockIcon;
 		public RichTextLabel Times;
-		public TextureRect StaminaIcon;
 		public Label StaminaNum;
 		public Button ActionBtn;
 		public Label StatusTip;
@@ -51,8 +40,8 @@ public partial class TExerciseUI : Control
 
 	public override void _Ready()
 	{
-		_levelValue = GetNode<Label>("Summary/Pad/Row/LeftPart/LevelValue");
-		_expValue = GetNode<Label>("Summary/Pad/Row/RightPart/ExpValue");
+		_levelValue = GetNode<Label>("Summary/LevelValue");
+		_expValue = GetNode<Label>("Summary/ExpValue");
 
 		for (int i = 0; i < _rows.Length; i++)
 		{
@@ -62,11 +51,9 @@ public partial class TExerciseUI : Control
 			{
 				Name = GetNode<Label>($"{row}/Name"),
 				ExpText = GetNode<RichTextLabel>($"{row}/ExpText"),
-				LockTip = GetNode<Label>($"{row}/LockTip"),
-				Icon = GetNode<TextureRect>($"{row}/Icon"),
-				LockIcon = GetNode<TextureRect>($"{row}/LockIcon"),
+
+
 				Times = GetNode<RichTextLabel>($"{row}/Times"),
-				StaminaIcon = GetNode<TextureRect>($"{row}/StaminaIcon"),
 				StaminaNum = GetNode<Label>($"{row}/StaminaNum"),
 				ActionBtn = GetNode<Button>($"{row}/ActionBtn"),
 				StatusTip = GetNode<Label>($"{row}/StatusTip"),
@@ -119,7 +106,7 @@ public partial class TExerciseUI : Control
 		int finalExp = CalcFinalExp();
 
 		RefreshSummary(trainLevel);
-		RefreshRows(trainLevel, staminaCost, finalExp);
+		RefreshRows(staminaCost, finalExp);
 	}
 
 	// 顶部概要：自律区当前等级 + 当前经验效率
@@ -132,39 +119,22 @@ public partial class TExerciseUI : Control
 		_expValue.Text = $"+{GetPlayerExpBonusPercent() + equipPercent}%";
 	}
 
-	private void RefreshRows(int trainLevel, int staminaCost, int finalExp)
+	private void RefreshRows(int staminaCost, int finalExp)
 	{
+		int maxTimes = PlayerManager.Instance.MaxTrainTimes;
 		for (int i = 0; i < _furnitures.Length; i++)
 		{
 			Furniture f = _furnitures[i];
 			RowUi row = _rows[i];
-			bool unlocked = trainLevel >= f.UnlockLevel;
 
 			row.Name.Text = f.DisplayName;
 			row.ActionBtn.Text = f.ActionText;
-			row.Icon.SelfModulate = unlocked ? Colors.White : LockedIconColor;
-			row.LockIcon.Visible = !unlocked;
-
-			// 未解锁：只展示名称与解锁条件
-			row.ExpText.Visible = unlocked;
-			row.Times.Visible = unlocked;
-			row.StaminaIcon.Visible = unlocked;
-			row.StaminaNum.Visible = unlocked;
-			row.ActionBtn.Visible = unlocked;
-			row.StatusTip.Visible = false;
-			row.LockTip.Visible = !unlocked;
-			if (!unlocked)
-			{
-				row.LockTip.Text = $"自律区 Lv.{f.UnlockLevel} 解锁";
-				continue;
-			}
-
 			// 经验文案：展示实际可获得经验
 			row.ExpText.Text = $"{f.ExpLabel} [color=#ffb35c]+{finalExp}[/color]";
 
 			// 今日次数
 			int used = PlayerManager.Instance.GetTrainTimes(i);
-			row.Times.Text = $"今日 [color=#ffb35c]{used}/{Consts.maxTrainTimes}[/color]";
+			row.Times.Text = $"今日次数 [color=#ffb35c]{used} / {maxTimes}[/color]";
 
 			// 体力消耗
 			row.StaminaNum.Text = $"体力 ×{staminaCost}";
@@ -172,7 +142,7 @@ public partial class TExerciseUI : Control
 			row.StaminaNum.AddThemeColorOverride("font_color", noStamina ? InsufficientColor : Colors.White);
 
 			// 次数用尽或体力不足
-			bool timesUp = used >= Consts.maxTrainTimes;
+			bool timesUp = used >= maxTimes;
 			row.ActionBtn.Disabled = timesUp || noStamina;
 			row.ActionBtn.Material = row.ActionBtn.Disabled ? _disabledActionMaterial : null;
 			row.StatusTip.Text = timesUp ? "今日次数已用尽" : (noStamina ? "体力不足" : "");
@@ -185,20 +155,20 @@ public partial class TExerciseUI : Control
 		if (PlayerManager.Instance == null || ConfigManager.Instance == null) return;
 		Furniture f = _furnitures[index];
 
-		if (PlayerManager.Instance.TrainLevel < f.UnlockLevel)
+		if (!PlayerManager.Instance.TrainUnlocked)
 		{
-			UIManager.Instance?.ShowCommonTips2("升级自律区以解锁该家具");
+			UIManager.Instance?.ShowCommonTips2("得先修好才能使用");
 			return;
 		}
-		if (PlayerManager.Instance.GetTrainTimes(index) >= Consts.maxTrainTimes)
+		if (PlayerManager.Instance.GetTrainTimes(index) >= PlayerManager.Instance.MaxTrainTimes)
 		{
-			UIManager.Instance?.ShowCommonTips2("今日锻炼次数已用尽");
+			UIManager.Instance?.ShowCommonTips2("今天太累了，明天再锻炼吧");
 			return;
 		}
 		// 扣玩家体力（10027）
 		if (!PlayerManager.Instance.TryConsumeTrainStamina())
 		{
-			UIManager.Instance?.ShowCommonTips2("体力不足，无法锻炼");
+			UIManager.Instance?.ShowCommonTips2("体力不足，锻炼不动了");
 			return;
 		}
 

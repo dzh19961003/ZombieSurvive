@@ -21,147 +21,100 @@ _disabledActionMaterial = ExtResource("disabled_button")
 [node name="Summary" type="Panel" parent="."]
 layout_mode = 0
 offset_left = 73.0
-offset_top = 398.0
+offset_top = 402.0
 offset_right = 1007.0
-offset_bottom = 502.0
+offset_bottom = 512.0
 mouse_filter = 2
 
-[node name="Pad" type="MarginContainer" parent="Summary"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/margin_left = 24
-theme_override_constants/margin_top = 12
-theme_override_constants/margin_right = 24
-theme_override_constants/margin_bottom = 12
-
-[node name="Row" type="HBoxContainer" parent="Summary/Pad"]
-layout_mode = 2
-theme_override_constants/separation = 20
-
-[node name="LeftPart" type="HBoxContainer" parent="Summary/Pad/Row"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 17
-alignment = 1
-
-[node name="LevelTitle" type="Label" parent="Summary/Pad/Row/LeftPart"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 43
-text = "自律区"
-vertical_alignment = 1
-
-[node name="LevelValue" type="Label" parent="Summary/Pad/Row/LeftPart"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.69, 0.35, 1)
-theme_override_font_sizes/font_size = 60
+[node name="LevelValue" type="Label" parent="Summary"]
+layout_mode = 0
+offset_left = 46.0
+offset_top = 21.0
+offset_right = 188.0
+offset_bottom = 87.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 51
+theme_override_colors/font_color = Color(1, 0.68, 0.34, 1)
 text = "Lv.2"
 vertical_alignment = 1
 
-[node name="Divider" type="ColorRect" parent="Summary/Pad/Row"]
-custom_minimum_size = Vector2(4, 46)
-layout_mode = 2
-size_flags_vertical = 4
-color = Color(0.09, 0.30, 0.46, 1)
+[node name="Divider" type="ColorRect" parent="Summary"]
+layout_mode = 0
+offset_left = 227.0
+offset_top = 29.0
+offset_right = 230.0
+offset_bottom = 83.0
+mouse_filter = 2
+color = Color(0.14, 0.38, 0.55, 1)
 
-[node name="RightPart" type="HBoxContainer" parent="Summary/Pad/Row"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 17
-alignment = 1
-
-[node name="ExpTitle" type="Label" parent="Summary/Pad/Row/RightPart"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.75, 0.86, 0.97, 1)
-theme_override_font_sizes/font_size = 39
-text = "经验效率"
+[node name="ExpTitle" type="Label" parent="Summary"]
+layout_mode = 0
+offset_left = 263.0
+offset_top = 22.0
+offset_right = 533.0
+offset_bottom = 89.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 34
+theme_override_colors/font_color = Color(0.68, 0.83, 0.96, 1)
+text = "经验获取效率"
 vertical_alignment = 1
 
-[node name="ExpValue" type="Label" parent="Summary/Pad/Row/RightPart"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.69, 0.35, 1)
-theme_override_font_sizes/font_size = 48
-text = "+30%"
+[node name="ExpValue" type="Label" parent="Summary"]
+layout_mode = 0
+offset_left = 528.0
+offset_top = 12.0
+offset_right = 683.0
+offset_bottom = 100.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 50
+theme_override_colors/font_color = Color(1, 0.68, 0.34, 1)
+text = "+35%"
 vertical_alignment = 1
 
 [node name="Row1" parent="." instance=ExtResource("row")]
 layout_mode = 0
 offset_left = 73.0
-offset_top = 525.0
+offset_top = 535.0
 offset_right = 1007.0
-offset_bottom = 877.0
+offset_bottom = 868.0
 
 [node name="Row2" parent="." instance=ExtResource("row")]
 layout_mode = 0
 offset_left = 73.0
-offset_top = 899.0
+offset_top = 892.0
 offset_right = 1007.0
-offset_bottom = 1251.0
+offset_bottom = 1225.0
 
 [node name="Icon" parent="Row2" index="1"]
 texture = ExtResource("treadmill")
 
-[node name="Name" parent="Row2" index="3"]
+[node name="Name" parent="Row2" index="2"]
 text = "跑步机"
 
-[node name="ExpText" parent="Row2" index="4"]
-text = "速度经验 [color=#ffb35c]+65[/color]"
+[node name="ExpText" parent="Row2" index="3"]
+text = "速度经验 [color=#ffb35c]+68[/color]"
 
-[node name="ActionBtn" parent="Row2" index="10"]
+[node name="ActionBtn" parent="Row2" index="8"]
 text = "跑步"
 
 [node name="Row3" parent="." instance=ExtResource("row")]
 layout_mode = 0
 offset_left = 73.0
-offset_top = 1273.0
+offset_top = 1249.0
 offset_right = 1007.0
-offset_bottom = 1625.0
+offset_bottom = 1582.0
 
 [node name="Icon" parent="Row3" index="1"]
-self_modulate = Color(0.70, 0.76, 0.88, 1)
 texture = ExtResource("bookshelf")
 
-[node name="LockIcon" parent="Row3" index="2"]
-visible = true
-
-[node name="Name" parent="Row3" index="3"]
+[node name="Name" parent="Row3" index="2"]
 text = "书柜"
 
-[node name="ExpText" parent="Row3" index="4"]
-visible = false
-text = "智力经验 [color=#ffb35c]+65[/color]"
+[node name="ExpText" parent="Row3" index="3"]
+text = "智力经验 [color=#ffb35c]+68[/color]"
 
-[node name="LockTip" parent="Row3" index="5"]
-visible = true
-
-[node name="Times" parent="Row3" index="7"]
-visible = false
-
-[node name="StaminaIcon" parent="Row3" index="8"]
-visible = false
-
-[node name="StaminaNum" parent="Row3" index="9"]
-visible = false
-
-[node name="ActionBtn" parent="Row3" index="10"]
-visible = false
+[node name="ActionBtn" parent="Row3" index="8"]
 text = "阅读"
-
-[node name="BottomNote" type="Label" parent="."]
-layout_mode = 0
-offset_left = 73.0
-offset_top = 1651.0
-offset_right = 1007.0
-offset_bottom = 1727.0
-theme_override_colors/font_color = Color(0.52, 0.66, 0.80, 1)
-theme_override_font_sizes/font_size = 29
-text = "锻炼次数每日重置"
-horizontal_alignment = 1
-vertical_alignment = 1
 
 [editable path="Row2"]
 [editable path="Row3"]

@@ -41,7 +41,7 @@ public partial class PlantUI : Control
         if (PlantManager.Instance == null ||
             (PlantManager.Instance.PlantLevel <= 1 && !PlantManager.Instance.PlantUnlocked))
         {
-            UIManager.Instance?.ShowCommonTips2("请先解锁！");
+            UIManager.Instance?.ShowCommonTips2("得先修好才能使用");
             return;
         }
         SwitchToPlant();

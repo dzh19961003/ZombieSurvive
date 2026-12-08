@@ -19,11 +19,12 @@ public partial class StaHunUi : Control
     private Label _stateLabel;
     private Label _hungerCount;
     private Label _staminaValue;
+    private static readonly Color EmptyStaminaColor = new("#ff7c70");
 
     public override void _Ready()
     {
         GetNode<Button>("Hunger").Pressed += EnterWarehouse;
-        GetNode<Button>("Stamina").Pressed += EnterWarehouse;
+        GetNode<Button>("Stamina").Pressed += () => UIManager.Instance?.ShowUI(Paths.TentUI);
         _slots = GetNode<HBoxContainer>("Hunger/Slots");
         _stateTag = GetNode<TextureRect>("Hunger/State");
         _stateLabel = _stateTag.GetNode<Label>("Label");
@@ -69,11 +70,17 @@ public partial class StaHunUi : Control
             ConfigManager.Instance.stateDic.TryGetValue(stateId, out var state) &&
             !string.IsNullOrEmpty(state.Name) ? state.Name : fallback;
         _hungerCount.Text = $"{hunger}/{PlayerManager.MaxHunger}";
-        _staminaValue.Text = player.BaseStamina.ToString();
+        int stamina = player.BaseStamina;
+        _staminaValue.Text = stamina.ToString();
+        if (stamina <= 0)
+            _staminaValue.AddThemeColorOverride("font_color", EmptyStaminaColor);
+        else
+            _staminaValue.RemoveThemeColorOverride("font_color");
     }
 
     private void EnterWarehouse()
     {
-        UIManager.Instance?.ShowUI(Paths.WarehouseUI);
+        if (UIManager.Instance?.ShowUI(Paths.WarehouseUI) is WarehouseUI warehouse)
+            warehouse.OpenFoodTab();
     }
 }

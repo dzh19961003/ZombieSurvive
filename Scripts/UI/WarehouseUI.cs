@@ -8,6 +8,7 @@ public partial class WarehouseUI : Control
     [Export] public Button closeBtn;
     [Export] public TextureButton[] tabButton;
 
+    private const int FoodTab = 1;
     private const int EquipmentTab = 3;
     private const int MinimumCells = 35;
     private const string TabNormalPath = "res://Assets/Images/UI/building/warehouse/tabNormal.png";
@@ -67,6 +68,8 @@ public partial class WarehouseUI : Control
         _scroll.ScrollVertical = 0;
         UpdateMode();
     }
+
+    internal void OpenFoodTab() => SwitchTab(FoodTab);
 
     private void OnVisibilityChanged()
     {
@@ -155,7 +158,8 @@ public partial class WarehouseUI : Control
         var item = ItemScene.Instantiate<WarehouseItem>();
         item.ID = itemId;
         item.num = count;
-        item.OnClickOverride = _pickerSlot.HasValue ? PickEquipment : selected => _details.Open((WarehouseItem)selected, _actions);
+        item.OnClickOverride = selected =>
+            _details.Open((WarehouseItem)selected, _actions, _pickerSlot.HasValue ? Hide : null);
         ItemList.AddChild(item);
         item.edge.Visible = _details.Visible && itemId == _details.ItemId;
     }
@@ -164,11 +168,5 @@ public partial class WarehouseUI : Control
     {
         foreach (WarehouseItem cell in ItemList.GetChildren())
             cell.edge.Visible = _details.IsVisibleInTree() && cell.ID == _details.ItemId;
-    }
-
-    private void PickEquipment(Item item)
-    {
-        if (_pickerSlot is EquipmentSlot slot && PlayerManager.Instance.TryEquipItem(item.ID, slot))
-            Hide();
     }
 }
