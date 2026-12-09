@@ -551,6 +551,12 @@ public partial class WSMakeUI : Control
 
 		if (currentTab != TabType.Cook)
 			GameManager.Instance?.RecordHeroActivity(GameManager.HeroActivity.Workbench);
+		UIManager.Instance?.ShowFurnitureActivity(GameManager.HeroActivity.Workbench, currentTab switch
+		{
+			TabType.Cook => "做饭中...",
+			TabType.Decompose => "拆解中...",
+			_ => "制作中...",
+		});
 		GD.Print($"[WSMakeUI] {(decompose ? "拆解" : "制作")}：{GetItemName(cfg.ItemID)} 完成");
 
 		//刷新列表与按钮状态

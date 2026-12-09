@@ -21,6 +21,7 @@ public static class Paths
     public const string TrainUI = "res://UI/TrainUI.tscn";
     public const string TentUI = "res://UI/TentUI.tscn";
     public const string PlantUI = "res://UI/PlantUI.tscn";
+    public const string FurnitureActivityPopup = "res://UI/FurnitureActivityPopup.tscn";
     public const string DiaryUI = "res://UI/DiaryUI.tscn";
     public const string StartMenu = "res://UI/StartMenu.tscn";
 

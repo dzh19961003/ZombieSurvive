@@ -1,0 +1,179 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/UI/FurnitureActivityPopup.cs" id="1_popup"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/building/plant/panel.png" id="2_frame"]
+[ext_resource type="Theme" path="res://Assets/Images/UI/building/furniture_theme.tres" id="3_theme"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_shadow"]
+bg_color = Color(0, 0.02, 0.035, 0.42)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_left = 24
+corner_radius_bottom_right = 24
+shadow_color = Color(0, 0.009, 0.015, 0.65)
+shadow_size = 28
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_stage"]
+bg_color = Color(0.031, 0.106, 0.157, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.129, 0.314, 0.412, 1)
+
+[sub_resource type="Gradient" id="Gradient_stage"]
+offsets = PackedFloat32Array(0, 0.48, 1)
+colors = PackedColorArray(0.208, 0.212, 0.176, 1, 0.09, 0.169, 0.204, 1, 0.031, 0.102, 0.153, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_stage"]
+gradient = SubResource("Gradient_stage")
+width = 592
+height = 326
+fill = 1
+fill_from = Vector2(0.57, 0.53)
+fill_to = Vector2(0.07, 0.99)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_meter"]
+bg_color = Color(0.094, 0.239, 0.314, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.216, 0.416, 0.502, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
+corner_detail = 1
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_channel"]
+bg_color = Color(0.027, 0.098, 0.145, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.039, 0.133, 0.188, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_left = 3
+corner_radius_bottom_right = 3
+corner_detail = 1
+
+[sub_resource type="Gradient" id="Gradient_fill"]
+offsets = PackedFloat32Array(0, 0.5, 0.9, 1)
+colors = PackedColorArray(0.114, 0.471, 0.616, 1, 0.192, 0.624, 0.761, 1, 0.29, 0.753, 0.855, 1, 0.525, 0.875, 0.929, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_fill"]
+gradient = SubResource("Gradient_fill")
+width = 558
+height = 20
+
+[node name="FurnitureActivityPopup" type="CanvasLayer"]
+layer = 100
+process_mode = 3
+script = ExtResource("1_popup")
+
+[node name="Overlay" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_force_pass_scroll_events = false
+color = Color(0.009, 0.022, 0.038, 0.68)
+
+[node name="Shadow" type="Panel" parent="Overlay"]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -333.0
+offset_top = -249.0
+offset_right = 333.0
+offset_bottom = 277.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_shadow")
+
+[node name="Frame" type="NinePatchRect" parent="Overlay"]
+texture_filter = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -336.0
+offset_top = -264.0
+offset_right = 336.0
+offset_bottom = 264.0
+mouse_filter = 2
+texture = ExtResource("2_frame")
+patch_margin_left = 34
+patch_margin_top = 34
+patch_margin_right = 34
+patch_margin_bottom = 34
+
+[node name="Heading" type="Label" parent="Overlay/Frame"]
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 648.0
+offset_bottom = 84.0
+theme = ExtResource("3_theme")
+theme_override_font_sizes/font_size = 46
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Stage" type="Panel" parent="Overlay/Frame"]
+offset_left = 38.0
+offset_top = 105.0
+offset_right = 634.0
+offset_bottom = 435.0
+clip_contents = true
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_stage")
+
+[node name="Backdrop" type="TextureRect" parent="Overlay/Frame/Stage"]
+texture_filter = 2
+offset_left = 2.0
+offset_top = 2.0
+offset_right = 594.0
+offset_bottom = 328.0
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_stage")
+
+[node name="Meter" type="Panel" parent="Overlay/Frame"]
+offset_left = 50.0
+offset_top = 458.0
+offset_right = 622.0
+offset_bottom = 492.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_meter")
+
+[node name="Channel" type="Panel" parent="Overlay/Frame/Meter"]
+offset_left = 5.0
+offset_top = 5.0
+offset_right = 567.0
+offset_bottom = 29.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_channel")
+
+[node name="Fill" type="TextureRect" parent="Overlay/Frame/Meter"]
+offset_left = 7.0
+offset_top = 7.0
+offset_right = 7.0
+offset_bottom = 27.0
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_fill")
+expand_mode = 1
+
+[node name="Highlight" type="ColorRect" parent="Overlay/Frame/Meter/Fill"]
+anchor_right = 1.0
+offset_bottom = 2.0
+mouse_filter = 2
+color = Color(0.78, 0.95, 1, 0.37)
+
+[node name="Shade" type="ColorRect" parent="Overlay/Frame/Meter/Fill"]
+anchor_right = 1.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -2.0
+mouse_filter = 2
+color = Color(0.02, 0.18, 0.27, 0.44)

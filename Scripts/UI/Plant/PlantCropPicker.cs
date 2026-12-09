@@ -80,6 +80,7 @@ public partial class PlantCropPicker : Control
         if (manager.TryPlant(_slot, id))
         {
             Hide();
+            UIManager.Instance?.ShowFurnitureActivity(GameManager.HeroActivity.Watering, "种植中...");
             return;
         }
         UIManager.Instance?.ShowCommonTips2(manager.IsSlotAvailable(_slot) ? "体力不足" : "该地块已被占用");

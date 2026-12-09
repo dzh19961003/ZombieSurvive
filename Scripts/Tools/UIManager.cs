@@ -1,5 +1,6 @@
 using Godot;
 using MyProject;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -14,6 +15,7 @@ public partial class UIManager : Node
     private Dictionary<string, Control> _panels = new();
 
     private BattleScreen activeBattle;
+    private FurnitureActivityPopup _furnitureActivityPopup;
     private const int DebugTalentCount = 2;
 
     public override void _Ready()
@@ -236,6 +238,9 @@ public partial class UIManager : Node
     // 场景里的建筑点击前调用：true = 现在有全屏面板挡着，这次点击要忽略
     public bool IsSceneClickBlocked()
     {
+        if (IsInstanceValid(_furnitureActivityPopup) && !_furnitureActivityPopup.IsQueuedForDeletion())
+            return true;
+
         Vector2 screenSize = GetViewport().GetVisibleRect().Size;
 
         foreach (Node child in GetChildren())
@@ -259,10 +264,23 @@ public partial class UIManager : Node
     // ─────────────────────────────────────────────────────────
     public void HideAll()
     {
+        if (IsInstanceValid(_furnitureActivityPopup))
+            _furnitureActivityPopup.Cancel();
+
         foreach (var panel in _panels.Values)
         {
             panel.Visible = false;
         }
+    }
+
+    internal void ShowFurnitureActivity(GameManager.HeroActivity activity, string title, Action completed = null)
+    {
+        if (IsInstanceValid(_furnitureActivityPopup) && !_furnitureActivityPopup.IsQueuedForDeletion())
+            return;
+
+        _furnitureActivityPopup = GD.Load<PackedScene>(Paths.FurnitureActivityPopup).Instantiate<FurnitureActivityPopup>();
+        AddChild(_furnitureActivityPopup);
+        _furnitureActivityPopup.Play(activity, title, completed);
     }
 
     //输入物品ID，返回对应稀有度的物品类型图标

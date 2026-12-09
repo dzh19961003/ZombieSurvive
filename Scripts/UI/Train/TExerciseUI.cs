@@ -176,14 +176,19 @@ public partial class TExerciseUI : Control
 		int finalExp = CalcFinalExp();
 		PlayerManager.Instance.GainTrainExp(f.StatType, finalExp);
 		PlayerManager.Instance.AddTrainTimes(index);
-		GameManager.Instance?.RecordHeroActivity(f.StatType switch
+		var activity = f.StatType switch
 		{
 			PlayerManager.TrainStatType.Strength => GameManager.HeroActivity.Dumbbell,
 			PlayerManager.TrainStatType.Agility => GameManager.HeroActivity.Running,
 			_ => GameManager.HeroActivity.Reading,
-		});
+		};
+		GameManager.Instance?.RecordHeroActivity(activity);
 		GD.Print($"[TExerciseUI] {f.DisplayName}锻炼完成，获得{finalExp}经验");
-		UIManager.Instance?.ShowCommonTips2($"{f.ExpLabel}+{finalExp}");
+		UIManager.Instance?.ShowFurnitureActivity(activity, "自律中...", () =>
+		{
+			if (IsInstanceValid(this) && IsVisibleInTree())
+				UIManager.Instance?.ShowCommonTips2($"{f.ExpLabel}+{finalExp}");
+		});
 	}
 
 	// 自律区当前等级配置
