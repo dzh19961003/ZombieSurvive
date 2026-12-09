@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/UI/Plant/PlantCropPicker.cs" id="script"]
+[ext_resource type="ShaderMaterial" path="res://Assets/Images/UI/building/furniture_action_disabled.tres" id="disabled"]
+
+[node name="CropPicker" type="Control"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("script")
+_disabledActionMaterial = ExtResource("disabled")
+
+[node name="Mask" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.01, 0.025, 0.05, 0.70)
+
+[node name="Card" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -459.0
+offset_top = -366.0
+offset_right = 459.0
+offset_bottom = 366.0
+
+[node name="Heading" type="Label" parent="Card"]
+offset_left = 37.0
+offset_top = 31.0
+offset_right = 788.0
+offset_bottom = 106.0
+theme_override_font_sizes/font_size = 45
+text = "选择作物"
+vertical_alignment = 1
+
+[node name="Close" type="Button" parent="Card"]
+offset_left = 806.0
+offset_top = 31.0
+offset_right = 880.0
+offset_bottom = 105.0
+theme_override_font_sizes/font_size = 50
+text = "×"
+flat = true
+
+[node name="Scroll" type="ScrollContainer" parent="Card"]
+offset_left = 30.0
+offset_top = 125.0
+offset_right = 888.0
+offset_bottom = 697.0
+horizontal_scroll_mode = 0
+
+[node name="Rows" type="VBoxContainer" parent="Card/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 13

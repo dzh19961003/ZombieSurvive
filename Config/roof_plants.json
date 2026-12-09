@@ -4,7 +4,7 @@
     "level(int)": 1,
     "growSpeed(int)": 0,
     "growNum(int)": 0,
-    "icon(string)": "plant_1",
+    "icon(string)": "preview_level_1",
     "itemID(int)": [
       7,
       9,
@@ -19,9 +19,9 @@
   {
     "ID(int)": 2,
     "level(int)": 2,
-    "growSpeed(int)": 14,
-    "growNum(int)": 1,
-    "icon(string)": "plant_2",
+    "growSpeed(int)": 4,
+    "growNum(int)": 2,
+    "icon(string)": "preview_level_2",
     "itemID(int)": [
       7,
       9,
@@ -36,9 +36,9 @@
   {
     "ID(int)": 3,
     "level(int)": 3,
-    "growSpeed(int)": 16,
-    "growNum(int)": 2,
-    "icon(string)": "plant_3",
+    "growSpeed(int)": 6,
+    "growNum(int)": 4,
+    "icon(string)": "preview_level_3",
     "itemID(int)": [
       7,
       9,
@@ -53,9 +53,9 @@
   {
     "ID(int)": 4,
     "level(int)": 4,
-    "growSpeed(int)": 18,
-    "growNum(int)": 3,
-    "icon(string)": "plant_4",
+    "growSpeed(int)": 8,
+    "growNum(int)": 6,
+    "icon(string)": "preview_level_4",
     "itemID(int)": [
       7,
       9,

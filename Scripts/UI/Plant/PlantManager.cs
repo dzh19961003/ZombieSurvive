@@ -15,6 +15,7 @@ public partial class PlantManager : Node, ISaveable
     private Dictionary<int, int> plantSlotDic = new Dictionary<int, int>();
     //种植进度
     private Dictionary<int, int> plantProgressDic = new Dictionary<int, int>();
+    private readonly Array<int> _ripeSlots = new();
 
     public int PlantLevel => _plantLevel;
     public bool PlantUnlocked => _plantUnlocked;
@@ -86,60 +87,65 @@ public partial class PlantManager : Node, ISaveable
         return false;
     }
 
-    //种植
-    public bool TryPlant(int cfgID)
+    public int GetLatestRipeCropId()
     {
-        if (IsPlantSlotFull()) return false;
-        var dic = ConfigManager.Instance?.roofPlantsItemDic;
-        if (dic == null || !dic.ContainsKey(cfgID)) return false;
-        var cfg = dic[cfgID];
-        //基地体力不足
-        if (PlayerManager.Instance == null || PlayerManager.Instance.BaseStamina < cfg.Stamina) return false;
-
-        //找第一个空槽位
-        int slotCount = GetPlantSlotCount();
-        for (int i = 0; i < slotCount; i++)
+        for (int i = _ripeSlots.Count - 1; i >= 0; i--)
         {
-            if (!plantSlotDic.ContainsKey(i))
-            {
-                plantSlotDic[i] = cfgID;
-                plantProgressDic[i] = 0;
-                PlayerManager.Instance.AddItem(10015, -cfg.Stamina); //内部会触发 GetItem
-                return true;
-            }
+            int slot = _ripeSlots[i];
+            if (IsRipeSlot(slot)) return plantSlotDic[slot];
         }
-        return false;
+        return -1;
+    }
+
+    private bool IsRipeSlot(int slot)
+    {
+        int cfgID = GetPlantSlot(slot, out int progress);
+        return slot >= 0 && slot < GetPlantSlotCount()
+            && ConfigManager.Instance?.roofPlantsItemDic?.TryGetValue(cfgID, out var crop) == true
+            && progress >= crop.Progress;
+    }
+
+    //种植
+    public bool IsSlotAvailable(int slot) =>
+        slot >= 0 && slot < GetPlantSlotCount() && !plantSlotDic.ContainsKey(slot);
+
+    public int? GetRemainingDays(int remainingProgress)
+    {
+        int speed = GetPlantGrowSpeed();
+        return speed > 0 ? Mathf.CeilToInt(Math.Max(0, remainingProgress) / (float)speed) : null;
+    }
+
+    public bool TryPlant(int slot, int cfgID)
+    {
+        if (!IsSlotAvailable(slot)) return false;
+        var dic = ConfigManager.Instance?.roofPlantsItemDic;
+        if (dic == null || !dic.TryGetValue(cfgID, out var cfg)) return false;
+        var player = PlayerManager.Instance;
+        if (player == null || player.BaseStamina < cfg.Stamina) return false;
+
+        plantSlotDic[slot] = cfgID;
+        plantProgressDic[slot] = 0;
+        if (cfg.Progress <= 0) _ripeSlots.Add(slot);
+        player.AddItem(10015, -cfg.Stamina);
+        GameManager.Instance?.RecordHeroActivity(GameManager.HeroActivity.Watering);
+        return true;
     }
 
     //收获
-    public int HarvestPlant(int cfgID)
+    public int HarvestSlot(int slot)
     {
+        if (slot < 0 || slot >= GetPlantSlotCount()) return 0;
+        int cfgID = GetPlantSlot(slot, out int progress);
         var dic = ConfigManager.Instance?.roofPlantsItemDic;
-        if (dic == null || !dic.ContainsKey(cfgID) || PlayerManager.Instance == null) return 0;
-        var cfg = dic[cfgID];
+        var player = PlayerManager.Instance;
+        if (dic == null || !dic.TryGetValue(cfgID, out var cfg) || player == null ||
+            progress < cfg.Progress || cfg.Num <= 0) return 0;
 
-        //先拷贝keys，避免遍历时修改字典
-        var keys = new Array<int>();
-        foreach (var kv in plantSlotDic)
-        {
-            if (kv.Value == cfgID && plantProgressDic.ContainsKey(kv.Key) && plantProgressDic[kv.Key] >= cfg.Progress)
-            {
-                keys.Add(kv.Key);
-            }
-        }
-
-        int total = 0;
-        foreach (var slot in keys)
-        {
-            plantSlotDic.Remove(slot);
-            plantProgressDic.Remove(slot);
-            total += cfg.Num;
-        }
-        if (total > 0)
-        {
-            PlayerManager.Instance.AddItem(cfg.ItemID, total); //内部会触发 GetItem
-        }
-        return total;
+        plantSlotDic.Remove(slot);
+        plantProgressDic.Remove(slot);
+        _ripeSlots.Remove(slot);
+        player.AddItem(cfg.ItemID, cfg.Num);
+        return cfg.Num;
     }
 
     //每日生长
@@ -147,17 +153,22 @@ public partial class PlantManager : Node, ISaveable
     {
         if (plantSlotDic.Count == 0) return;
         int growSpeed = GetPlantGrowSpeed();
-        if (growSpeed <= 0) return;
+        var crops = ConfigManager.Instance?.roofPlantsItemDic;
+        if (growSpeed <= 0 || crops == null) return;
 
-        //先拷贝keys，避免遍历时修改字典
-        var keys = new Array<int>();
-        foreach (var k in plantSlotDic.Keys) keys.Add(k);
-        foreach (var slot in keys)
+        bool changed = false;
+        // Slots that ripen on the same day are appended in grid order.
+        int slotCount = GetPlantSlotCount();
+        for (int slot = 0; slot < slotCount; slot++)
         {
-            plantProgressDic[slot] = (plantProgressDic.ContainsKey(slot) ? plantProgressDic[slot] : 0) + growSpeed;
+            if (!plantSlotDic.TryGetValue(slot, out int cfgID) || !crops.TryGetValue(cfgID, out var crop)) continue;
+            int progress = plantProgressDic.TryGetValue(slot, out var saved) ? saved : 0;
+            if (progress >= crop.Progress) continue;
+            plantProgressDic[slot] = progress + Math.Min(growSpeed, crop.Progress - progress);
+            if (plantProgressDic[slot] >= crop.Progress) _ripeSlots.Add(slot);
+            changed = true;
         }
-        NotifyChanged();
-        GD.Print("[PlantManager] 种植区作物每日生长结算完成");
+        if (changed) NotifyChanged();
     }
 
     //事件通知UI刷新
@@ -186,7 +197,8 @@ public partial class PlantManager : Node, ISaveable
             {"plantLevel", _plantLevel},
             {"plantUnlocked", _plantUnlocked},
             {"plantSlotDic", plantSlotDic},
-            {"plantProgressDic", plantProgressDic}
+            {"plantProgressDic", plantProgressDic},
+            {"ripeSlots", _ripeSlots}
         };
     }
     public void LoadSaveData(Dictionary data)
@@ -219,8 +231,36 @@ public partial class PlantManager : Node, ISaveable
             }
         }
 
+        RestoreRipeSlots(data);
         NotifyChanged();
         GD.Print($"[PlantManager] 数据恢复完成：Level={_plantLevel}, Unlocked={_plantUnlocked}, Slots={plantSlotDic.Count}");
+    }
+
+    private void RestoreRipeSlots(Dictionary data)
+    {
+        _ripeSlots.Clear();
+        var savedOrder = data.TryGetValue("ripeSlots", out var saved) && saved.VariantType == Variant.Type.Array
+            ? saved.AsGodotArray()
+            : new Godot.Collections.Array();
+
+        // Older saves lack maturity order. Keep these crops before any known newer ones.
+        for (int slot = 0; slot < GetPlantSlotCount(); slot++)
+        {
+            if (!IsRipeSlot(slot)) continue;
+            bool ordered = false;
+            foreach (var entry in savedOrder)
+            {
+                if (entry.AsInt32() != slot) continue;
+                ordered = true;
+                break;
+            }
+            if (!ordered) _ripeSlots.Add(slot);
+        }
+        foreach (var entry in savedOrder)
+        {
+            int slot = entry.AsInt32();
+            if (IsRipeSlot(slot) && !_ripeSlots.Contains(slot)) _ripeSlots.Add(slot);
+        }
     }
     #endregion
 }

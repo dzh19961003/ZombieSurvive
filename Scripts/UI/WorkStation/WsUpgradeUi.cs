@@ -12,8 +12,7 @@ public partial class WsUpgradeUi : Control
 	private const int MaxLevel = 5;
 
 	private static readonly Color LockedStatusColor = new(0.4862745f, 0.6196079f, 0.7215686f, 1f);
-	private static readonly Color UnlockedStatusColor = new(0.45f, 0.79f, 0.95f);
-	private static readonly Color LockedIconColor = new(0.45f, 0.53f, 0.6f, 1f);
+	private static readonly Color UnlockedStatusColor = new(1f, 0.68f, 0.34f);
 	private static readonly Color ValueColor = new(1f, 0.97f, 0.89f);
 	private static readonly Color InsufficientColor = new(1f, 0.47f, 0.42f);
 
@@ -28,10 +27,6 @@ public partial class WsUpgradeUi : Control
 	private Label _makeLevelValue;
 	private Label _makeNextLevelValue;
 	private TextureRect _makeArrow;
-	private Label _roleBonusCur;
-	private Label _stationBonusCur;
-	private Label _roleBonusNext;
-	private Label _stationBonusNext;
 	private Label _maxTip;
 	private Label _requirementsTitle;
 	private Control _requirements;
@@ -41,12 +36,10 @@ public partial class WsUpgradeUi : Control
 	private Label[] _reqCounts;
 	private TextureRect[] _reqIcons;
 
-	//额外功能展示
-	private Label _cookDesc;
-	private Label _decomposeDesc;
-	private TextureRect _cookIcon;
-	private TextureRect _decomposeIcon;
-	private TextureRect _decomposeLock;
+	private Label _nextHeading;
+	private FacilityEffectDetails _effectDetails;
+	private Label _cook;
+	private Label _decompose;
 
 	public override void _Ready()
 	{
@@ -54,14 +47,10 @@ public partial class WsUpgradeUi : Control
 		_lvCur = GetNode<Label>("LvCur");
 		_lvNext = GetNode<Label>("LvNext");
 		_levelArrow = GetNode<TextureRect>("LevelArrow");
-		_makeLevelValue = GetNode<Label>("MakeLevelValue");
+		_makeLevelValue = GetNode<Label>("Effects/MakeCur");
 		_makeValueFontSize = _makeLevelValue.GetThemeFontSize("font_size");
-		_makeNextLevelValue = GetNode<Label>("MakeNextLevelValue");
-		_makeArrow = GetNode<TextureRect>("MakeArrow");
-		_roleBonusCur = GetNode<Label>("RoleBonusCur");
-		_stationBonusCur = GetNode<Label>("StationBonusCur");
-		_roleBonusNext = GetNode<Label>("RoleBonusNext");
-		_stationBonusNext = GetNode<Label>("StationBonusNext");
+		_makeNextLevelValue = GetNode<Label>("Effects/MakeNext");
+		_makeArrow = GetNode<TextureRect>("Effects/MakeArrow");
 		_maxTip = GetNode<Label>("maxTip");
 		_requirementsTitle = GetNode<Label>("SectionTitle2");
 		_requirements = GetNode<Control>("Requirements");
@@ -91,12 +80,10 @@ public partial class WsUpgradeUi : Control
 			_reqSlots[2].GetNode<Label>("Count")
 		};
 
-		//额外功能：厨房（等级3）与拆解（等级5）
-		_cookDesc = GetNode<Label>("FunStatus1");
-		_decomposeDesc = GetNode<Label>("FunStatus2");
-		_cookIcon = GetNode<TextureRect>("FunIcon1");
-		_decomposeIcon = GetNode<TextureRect>("FunIcon2");
-		_decomposeLock = GetNode<TextureRect>("FunLock2");
+		_nextHeading = GetNode<Label>("Effects/NextHeading");
+		_effectDetails = GetNode<FacilityEffectDetails>("Effects/EffectDetails");
+		_cook = GetNode<Label>("Effects/CookCur");
+		_decompose = GetNode<Label>("Effects/DecomposeCur");
 
 		if (upgrade != null)
 		{
@@ -157,19 +144,18 @@ public partial class WsUpgradeUi : Control
 		int playerMakeLevel = PlayerManager.Instance.PlayerMakeLevel;
 		int sumLevel = currentLevel + playerMakeLevel;
 
-		RefreshExtraFun();
-
 		bool isUnlockStep = currentLevel == 1 && !PlayerManager.Instance.WorkstationUnlocked;
+		_effectDetails.SetBreakdown(playerMakeLevel.ToString(), isUnlockStep ? "修复后查看" : currentLevel.ToString());
 		var cfg = isUnlockStep ? FindUpgradeConfig() : FindNextUpgradeConfig();
 
-		RefreshLevelInfo(playerMakeLevel, sumLevel, isUnlockStep);
+		RefreshLevelInfo(sumLevel, isUnlockStep);
 		RefreshRequirements(cfg, isUnlockStep);
 	}
 
 	//工作台等级与总制作等级展示
-	private void RefreshLevelInfo(int playerMakeLevel, int sumLevel, bool isUnlockStep)
+	private void RefreshLevelInfo(int sumLevel, bool isUnlockStep)
 	{
-		_lvCur.Text = $"Lv.{currentLevel}";
+		_lvCur.Text = currentLevel == 1 ? "待修复" : $"Lv.{currentLevel}";
 		bool hasNext = !isUnlockStep && currentLevel < MaxLevel;
 		_lvNext.Visible = hasNext;
 		_levelArrow.Visible = hasNext;
@@ -177,19 +163,20 @@ public partial class WsUpgradeUi : Control
 
 		_makeLevelValue.Text = isUnlockStep ? "修复后查看" : $"{sumLevel}";
 		_makeLevelValue.AddThemeColorOverride("font_color", isUnlockStep ? LockedStatusColor : ValueColor);
-		_makeLevelValue.AddThemeFontSizeOverride("font_size", isUnlockStep ? 40 : _makeValueFontSize);
-		_makeNextLevelValue.Visible = hasNext;
-		_makeArrow.Visible = hasNext;
-		_roleBonusCur.Visible = !isUnlockStep;
-		_stationBonusCur.Visible = !isUnlockStep;
-		_roleBonusNext.Visible = hasNext;
-		_stationBonusNext.Visible = hasNext;
-		_roleBonusCur.Text = $"角色{playerMakeLevel} +";
-		_stationBonusCur.Text = $"工作台{currentLevel}";
-
+		_makeLevelValue.AddThemeFontSizeOverride("font_size", isUnlockStep ? 32 : _makeValueFontSize);
+		_nextHeading.Visible = hasNext;
+		_makeNextLevelValue.Visible = _makeArrow.Visible = hasNext;
 		_makeNextLevelValue.Text = $"{sumLevel + 1}";
-		_roleBonusNext.Text = $"角色{playerMakeLevel} +";
-		_stationBonusNext.Text = $"工作台{currentLevel + 1}";
+
+		RefreshFeature(_cook, CookUnlockLevel);
+		RefreshFeature(_decompose, DecomposeUnlockLevel);
+	}
+
+	private void RefreshFeature(Label status, int unlockLevel)
+	{
+		bool unlocked = currentLevel >= unlockLevel;
+		status.Text = unlocked ? "已解锁" : $"Lv.{unlockLevel} 解锁";
+		status.AddThemeColorOverride("font_color", unlocked ? UnlockedStatusColor : LockedStatusColor);
 	}
 
 	private void RefreshRequirements(RoofWorkstation reqCfg, bool isUnlockStep)
@@ -260,22 +247,6 @@ public partial class WsUpgradeUi : Control
 			case 10016: return PlayerManager.Instance.ExploreStamina;
 			default: return 0;
 		}
-	}
-
-	//额外功能展示：等级不足显示锁图标且状态灰色，解锁后高亮并隐藏锁图标
-	private void RefreshExtraFun()
-	{
-		bool cookUnlocked = PlayerManager.Instance.WorkStationLevel >= CookUnlockLevel;
-		bool decomposeUnlocked = PlayerManager.Instance.WorkStationLevel >= DecomposeUnlockLevel;
-
-		_cookDesc.Text = cookUnlocked ? "已解锁" : $"Lv.{CookUnlockLevel} 解锁";
-		_cookDesc.AddThemeColorOverride("font_color", cookUnlocked ? UnlockedStatusColor : LockedStatusColor);
-		if (_cookIcon != null) _cookIcon.SelfModulate = cookUnlocked ? Colors.White : LockedIconColor;
-
-		_decomposeDesc.Text = decomposeUnlocked ? "已解锁" : $"Lv.{DecomposeUnlockLevel} 解锁";
-		_decomposeDesc.AddThemeColorOverride("font_color", decomposeUnlocked ? UnlockedStatusColor : LockedStatusColor);
-		if (_decomposeIcon != null) _decomposeIcon.SelfModulate = decomposeUnlocked ? Colors.White : LockedIconColor;
-		if (_decomposeLock != null) _decomposeLock.Visible = !decomposeUnlocked;
 	}
 
 	private void OnUpgradePressed()

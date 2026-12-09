@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/Animations/Characters/Hero/Dumbbell/hero-dumbbell.png" id="1_strip"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rest"]
+atlas = ExtResource("1_strip")
+region = Rect2(0, 0, 90, 184)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_raise"]
+atlas = ExtResource("1_strip")
+region = Rect2(90, 0, 90, 184)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_top"]
+atlas = ExtResource("1_strip")
+region = Rect2(180, 0, 90, 184)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lower"]
+atlas = ExtResource("1_strip")
+region = Rect2(270, 0, 90, 184)
+filter_clip = true
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_curl"]
+animations = [{
+"frames": [
+{"duration": 24.0, "texture": SubResource("AtlasTexture_rest")},
+{"duration": 2.0, "texture": SubResource("AtlasTexture_raise")},
+{"duration": 3.0, "texture": SubResource("AtlasTexture_top")},
+{"duration": 3.0, "texture": SubResource("AtlasTexture_lower")}
+],
+"loop": true,
+"name": &"curl",
+"speed": 8.0
+}]
+
+[node name="HeroDumbbell" type="Node2D"]
+
+[node name="Pose" type="AnimatedSprite2D" parent="."]
+position = Vector2(-53, -180)
+texture_filter = 1
+sprite_frames = SubResource("SpriteFrames_curl")
+animation = &"curl"
+autoplay = "curl"
+centered = false

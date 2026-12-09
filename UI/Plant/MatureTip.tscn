@@ -1,14 +1,88 @@
 [gd_scene format=3 uid="uid://diqjof7ffrcgr"]
 
-[ext_resource type="Texture2D" uid="uid://bcndqhtwwxvaw" path="res://Assets/Images/UI/info_tooltip.png" id="1_tipbg"]
+[ext_resource type="Theme" path="res://Assets/Images/UI/building/furniture_theme.tres" id="1_theme"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_card"]
+bg_color = Color(0.035, 0.105, 0.16, 0.97)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.28, 0.47, 0.54, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_left = 10
+corner_radius_bottom_right = 10
+shadow_color = Color(0.015, 0.025, 0.03, 0.44)
+shadow_size = 5
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_icon"]
+bg_color = Color(0.083, 0.20, 0.25, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.25, 0.42, 0.47, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
 
 [node name="MatureTip" type="Node2D"]
+visible = false
+position = Vector2(324, 1245)
+z_index = 2
 
-[node name="Bg" type="Sprite2D" parent="."]
-position = Vector2(326, 1180)
-scale = Vector2(0.7, 0.7)
-texture = ExtResource("1_tipbg")
+[node name="Pointer" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(-12, -2, 12, -2, 0, 13)
+color = Color(0.28, 0.47, 0.54, 1)
 
-[node name="Icon" type="Sprite2D" parent="Bg"]
-position = Vector2(0, -12)
-scale = Vector2(0.33, 0.33)
+[node name="PointerFill" type="Polygon2D" parent="Pointer"]
+polygon = PackedVector2Array(-9, -2, 9, -2, 0, 9)
+color = Color(0.035, 0.105, 0.16, 1)
+
+[node name="Card" type="Panel" parent="."]
+offset_left = -104.0
+offset_top = -77.0
+offset_right = 104.0
+offset_bottom = 0.0
+mouse_filter = 2
+theme = ExtResource("1_theme")
+theme_override_styles/panel = SubResource("StyleBox_card")
+
+[node name="IconTile" type="Panel" parent="Card"]
+offset_left = 11.0
+offset_top = 10.0
+offset_right = 67.0
+offset_bottom = 67.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_icon")
+
+[node name="Icon" type="TextureRect" parent="Card/IconTile"]
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 50.0
+offset_bottom = 51.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Status" type="Label" parent="Card"]
+offset_left = 81.0
+offset_top = 8.0
+offset_right = 195.0
+offset_bottom = 34.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.67, 0.90, 0.62, 1)
+theme_override_font_sizes/font_size = 20
+text = "可收获"
+
+[node name="CropName" type="Label" parent="Card"]
+offset_left = 81.0
+offset_top = 34.0
+offset_right = 195.0
+offset_bottom = 69.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 28
+text_overrun_behavior = 3

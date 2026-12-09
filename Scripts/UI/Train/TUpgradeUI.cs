@@ -21,12 +21,11 @@ public partial class TUpgradeUI : Control
 	private Label _expCur;
 	private int _expValueFontSize;
 	private Label _expNext;
-	private Label _expCurBreak;
-	private Label _expNextBreak;
 	private Label _timesCur;
 	private Label _timesNext;
 	private TextureRect _timesArrow;
 	private Label _nextHeading;
+	private FacilityEffectDetails _effectDetails;
 	private TextureRect _expArrow;
 	private Label _reqTitle;
 	private Control _reqRow;
@@ -40,20 +39,19 @@ public partial class TUpgradeUI : Control
 	public override void _Ready()
 	{
 		_preview           = GetNode<FacilityUpgradePreview>("TrainTexture");
-		_lvCur             = GetNode<Label>("Info/LevelRow/LvCur");
-		_lvNext            = GetNode<Label>("Info/LevelRow/LvNext");
-		_levelArrow        = GetNode<TextureRect>("Info/LevelRow/LevelArrow");
+		_lvCur             = GetNode<Label>("LvCur");
+		_lvNext            = GetNode<Label>("LvNext");
+		_levelArrow        = GetNode<TextureRect>("LevelArrow");
 		_expCur            = GetNode<Label>("Effects/ExpCur");
 		_expValueFontSize  = _expCur.GetThemeFontSize("font_size");
 		_expNext           = GetNode<Label>("Effects/ExpNext");
 		_expArrow          = GetNode<TextureRect>("Effects/ExpArrow");
-		_expCurBreak       = GetNode<Label>("Effects/ExpCurBreak");
-		_expNextBreak      = GetNode<Label>("Effects/ExpNextBreak");
 
 		_timesCur = GetNode<Label>("Effects/TimesCur");
 		_timesNext = GetNode<Label>("Effects/TimesNext");
 		_timesArrow = GetNode<TextureRect>("Effects/TimesArrow");
 		_nextHeading = GetNode<Label>("Effects/NextHeading");
+		_effectDetails = GetNode<FacilityEffectDetails>("Effects/EffectDetails");
 
 		_reqTitle = GetNode<Label>("ReqTitle");
 		_reqRow   = GetNode<Control>("ReqRow");
@@ -152,7 +150,7 @@ public partial class TUpgradeUI : Control
 	// 等级：Lv.当前 → Lv.下一级
 	private void RefreshLevel(RoofTrain curCfg, RoofTrain nextCfg, bool isUnlockStep, bool isMaxLevel)
 	{
-		_lvCur.Text = $"Lv.{currentLevel}";
+		_lvCur.Text = currentLevel == 1 ? "待修复" : $"Lv.{currentLevel}";
 
 		bool hasNext = !isUnlockStep && !isMaxLevel;
 		_lvNext.Visible = hasNext;
@@ -161,23 +159,21 @@ public partial class TUpgradeUI : Control
 
 		bool showNext = hasNext && nextCfg != null;
 		_nextHeading.Visible = showNext;
-		_expNext.Visible = _expArrow.Visible = _expNextBreak.Visible = showNext;
+		_expNext.Visible = _expArrow.Visible = showNext;
 		_timesNext.Visible = _timesArrow.Visible = showNext;
 
 		int playerPercent = GetPlayerExpBonusPercent();
 		int curEquipPercent = curCfg?.ExpAdd ?? 0;
+		_effectDetails.SetBreakdown($"{playerPercent:+0;-0;0}%", isUnlockStep ? "修复后查看" : $"{curEquipPercent:+0;-0;0}%");
 		_expCur.AddThemeColorOverride("font_color", isUnlockStep ? LockedFunColor : ValueColor);
 		_expCur.AddThemeFontSizeOverride("font_size", isUnlockStep ? 32 : _expValueFontSize);
 		_expCur.Text = isUnlockStep ? "修复后查看" : $"+{playerPercent + curEquipPercent}%";
-		_expCurBreak.Visible = !isUnlockStep;
-		_expCurBreak.Text = $"玩家 {playerPercent}% + 器材 {curEquipPercent}%";
 		_timesCur.AddThemeColorOverride("font_color", isUnlockStep ? LockedFunColor : ValueColor);
 		_timesCur.AddThemeFontSizeOverride("font_size", isUnlockStep ? 32 : _expValueFontSize);
 		_timesCur.Text = isUnlockStep ? "修复后查看" : $"{curCfg?.MaxTrainTimes ?? 0} 次";
 		if (!showNext) return;
 
 		_expNext.Text = $"+{playerPercent + nextCfg.ExpAdd}%";
-		_expNextBreak.Text = $"玩家 {playerPercent}% + 器材 {nextCfg.ExpAdd}%";
 		_timesNext.Text = $"{nextCfg.MaxTrainTimes} 次";
 	}
 

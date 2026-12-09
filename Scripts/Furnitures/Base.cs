@@ -1,5 +1,6 @@
 using Godot;
 using System.Collections.Generic;
+using HeroActivity = GameManager.HeroActivity;
 
 public partial class Base : Node2D
 {
@@ -15,6 +16,9 @@ public partial class Base : Node2D
     private Workstation _workstation;
     private Tent _tent;
     private Plant _plant;
+    private Node2D _heroActivities;
+    private readonly Dictionary<HeroActivity, Node2D> _heroAnimations = new();
+    private Node2D _activeHeroAnimation;
 
     private const string TexDir = "res://Assets/Images/Base/";
 
@@ -31,6 +35,17 @@ public partial class Base : Node2D
         _workstation = GetNodeOrNull<Workstation>("Workstation");
         _tent = GetNodeOrNull<Tent>("Tent");
         _plant = GetNodeOrNull<Plant>("Plant");
+        _heroActivities = GetNodeOrNull<Node2D>("HeroActivities");
+        RegisterHeroAnimation(HeroActivity.Sick, "HeroActivities/HeroSick");
+        RegisterHeroAnimation(HeroActivity.Resting, "HeroActivities/HeroResting");
+        RegisterHeroAnimation(HeroActivity.Lookout, "HeroActivities/HeroLookout");
+        RegisterHeroAnimation(HeroActivity.Guitar, "HeroActivities/HeroGuitar");
+        RegisterHeroAnimation(HeroActivity.Watering, "HeroActivities/HeroWatering");
+        RegisterHeroAnimation(HeroActivity.Workbench, "HeroActivities/HeroWorkbench");
+        RegisterHeroAnimation(HeroActivity.Reading, "HeroActivities/HeroReading");
+        RegisterHeroAnimation(HeroActivity.Running, "Train/HeroTreadmill");
+        RegisterHeroAnimation(HeroActivity.Dumbbell, "HeroActivities/HeroDumbbell");
+        RegisterHeroAnimation(HeroActivity.NightReading, "Tent/HeroNightReading");
 
         CallDeferred(nameof(DeferredInit));
     }
@@ -44,6 +59,8 @@ public partial class Base : Node2D
         }
         RefreshAllTextures();
         GameManager.Instance.TimeChanged += OnTimeChanged;
+        GameManager.Instance.HeroActivityChanged += ShowHeroAnimation;
+        ShowHeroAnimation(GameManager.Instance.CurrentHeroActivity);
     }
 
     public override void _ExitTree()
@@ -51,6 +68,33 @@ public partial class Base : Node2D
         if (GameManager.Instance != null)
         {
             GameManager.Instance.TimeChanged -= OnTimeChanged;
+            GameManager.Instance.HeroActivityChanged -= ShowHeroAnimation;
+        }
+    }
+
+    private void RegisterHeroAnimation(HeroActivity activity, string path)
+    {
+        if (GetNodeOrNull<Node2D>(path) is not { } animation) return;
+        animation.Hide();
+        animation.ProcessMode = ProcessModeEnum.Disabled;
+        _heroAnimations.Add(activity, animation);
+    }
+
+    private void ShowHeroAnimation(HeroActivity activity)
+    {
+        _heroAnimations.TryGetValue(activity, out var nextAnimation);
+        if (_activeHeroAnimation == nextAnimation) return;
+        if (_activeHeroAnimation != null)
+        {
+            _activeHeroAnimation.Hide();
+            _activeHeroAnimation.ProcessMode = ProcessModeEnum.Disabled;
+        }
+
+        _activeHeroAnimation = nextAnimation;
+        if (_activeHeroAnimation != null)
+        {
+            _activeHeroAnimation.ProcessMode = ProcessModeEnum.Inherit;
+            _activeHeroAnimation.Show();
         }
     }
 
@@ -62,6 +106,8 @@ public partial class Base : Node2D
     private void RefreshAllTextures()
     {
         bool isNight = GameManager.Instance?.CurrentTimePeriod == 3;
+        if (_heroActivities != null)
+            _heroActivities.Modulate = isNight ? new Color(0.55f, 0.67f, 0.91f) : Colors.White;
 
         // 静态精灵直接切换贴图
         foreach (var swap in _staticSwaps)

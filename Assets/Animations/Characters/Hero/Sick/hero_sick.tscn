@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Assets/Animations/Characters/Hero/Lookout/hero_lookout.tscn" id="1_breath_pose"]
+[ext_resource type="Texture2D" path="res://Assets/Animations/Characters/Hero/Sick/hero-sick.png" id="2_hero"]
+[ext_resource type="Shader" path="res://Assets/Animations/Characters/Hero/Lookout/lookout_breath.gdshader" id="3_breath"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sick_breath"]
+resource_local_to_scene = true
+shader = ExtResource("3_breath")
+shader_parameter/breath_phase = 0.0
+shader_parameter/lift_pixels = 7.0
+shader_parameter/lift_rigid_end = 0.43
+shader_parameter/lift_fade_end = 0.72
+
+[node name="HeroSick" instance=ExtResource("1_breath_pose")]
+
+[node name="Sprite" parent="." index="0"]
+material = SubResource("ShaderMaterial_sick_breath")
+position = Vector2(-46, -129)
+texture = ExtResource("2_hero")

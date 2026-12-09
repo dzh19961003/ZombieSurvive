@@ -21,6 +21,16 @@
 [ext_resource type="Texture2D" uid="uid://deshg72xd18xb" path="res://Assets/Images/Base/radio_table.png" id="16_radio"]
 [ext_resource type="Script" uid="uid://binbdhb7nqmnm" path="res://Scripts/Furnitures/NightLightSprite.cs" id="21_night_light"]
 [ext_resource type="PackedScene" uid="uid://diqjof7ffrcgr" path="res://UI/Plant/MatureTip.tscn" id="22_mtip"]
+[ext_resource type="PackedScene" path="res://Assets/Animations/Characters/Hero/Dumbbell/hero_dumbbell.tscn" id="hero_dumbbell"]
+[ext_resource type="PackedScene" path="res://Assets/Animations/Characters/Hero/Guitar/hero_guitar.tscn" id="hero_guitar"]
+[ext_resource type="PackedScene" path="res://Assets/Animations/Characters/Hero/Lookout/hero_lookout.tscn" id="hero_lookout"]
+[ext_resource type="PackedScene" path="res://Assets/Animations/Characters/Hero/Reading/hero_night_reading.tscn" id="hero_night_reading"]
+[ext_resource type="PackedScene" path="res://Assets/Animations/Characters/Hero/Reading/hero_reading.tscn" id="hero_reading"]
+[ext_resource type="PackedScene" path="res://Assets/Animations/Characters/Hero/Sick/hero_sick.tscn" id="hero_sick"]
+[ext_resource type="PackedScene" path="res://Assets/Animations/Characters/Hero/Resting/hero_resting.tscn" id="hero_resting"]
+[ext_resource type="PackedScene" path="res://Assets/Animations/Characters/Hero/Treadmill/hero_treadmill.tscn" id="hero_treadmill"]
+[ext_resource type="PackedScene" path="res://Assets/Animations/Characters/Hero/Watering/hero_watering.tscn" id="hero_watering"]
+[ext_resource type="PackedScene" path="res://Assets/Animations/Characters/Hero/Workbench/hero_workbench.tscn" id="hero_workbench"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hu5nu"]
 size = Vector2(390, 363.25)
@@ -79,7 +89,7 @@ _data = {
 }
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ifow5"]
-size = Vector2(298.78125, 253.19531)
+size = Vector2(276.39063, 225.59766)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_1udy3"]
 size = Vector2(398.63223, 315.2644)
@@ -156,6 +166,8 @@ shape = SubResource("RectangleShape2D_abi3o")
 [node name="EntryAnchor" type="Marker2D" parent="Train" unique_id=112041392]
 position = Vector2(27, -97)
 
+[node name="HeroTreadmill" parent="Train" unique_id=1059542945 instance=ExtResource("hero_treadmill")]
+
 [node name="Tent" type="Area2D" parent="." unique_id=1209265791]
 script = ExtResource("9_c8v0p")
 
@@ -173,6 +185,38 @@ shape = SubResource("RectangleShape2D_xmqyn")
 [node name="EntryAnchor" type="Marker2D" parent="Tent" unique_id=1064328828]
 position = Vector2(565, 807)
 
+[node name="HeroNightReading" parent="Tent" unique_id=1131108807 instance=ExtResource("hero_night_reading")]
+
+[node name="HeroActivities" type="Node2D" parent="." unique_id=572393259]
+
+[node name="HeroGuitar" parent="HeroActivities" unique_id=146578962 instance=ExtResource("hero_guitar")]
+position = Vector2(716, 1069)
+
+[node name="HeroLookout" parent="HeroActivities" unique_id=1794415797 instance=ExtResource("hero_lookout")]
+position = Vector2(959, 1000)
+
+[node name="HeroSick" parent="HeroActivities" unique_id=1957138304 instance=ExtResource("hero_sick")]
+visible = false
+position = Vector2(431, 690)
+
+[node name="HeroResting" parent="HeroActivities" instance=ExtResource("hero_resting")]
+position = Vector2(431, 690)
+
+[node name="HeroReading" parent="HeroActivities" unique_id=2087284632 instance=ExtResource("hero_reading")]
+visible = false
+position = Vector2(616, 1667)
+
+[node name="HeroDumbbell" parent="HeroActivities" unique_id=1815781442 instance=ExtResource("hero_dumbbell")]
+position = Vector2(616, 1667)
+
+[node name="HeroWatering" parent="HeroActivities" unique_id=1371936079 instance=ExtResource("hero_watering")]
+z_index = 1
+position = Vector2(552, 1425)
+
+[node name="HeroWorkbench" parent="HeroActivities" unique_id=1385747000 instance=ExtResource("hero_workbench")]
+z_index = 1
+position = Vector2(899, 1356)
+
 [node name="Clothes" type="Sprite2D" parent="." unique_id=1990894983]
 material = SubResource("ShaderMaterial_clothes_wind")
 position = Vector2(371.00003, 1123.0001)
@@ -188,24 +232,22 @@ position = Vector2(845, 1256)
 script = ExtResource("6_p35hx")
 
 [node name="Workstation" type="Sprite2D" parent="Workstation" unique_id=1460951273]
-position = Vector2(4.527481, 5.0330963)
-scale = Vector2(0.8614456, 0.86144555)
+position = Vector2(2.2535334, 9.533086)
+scale = Vector2(0.82941717, 0.8294171)
 texture = ExtResource("10_fo3oa")
 script = ExtResource("21_night_light")
 _strength = 0.82
 _phase = 6.4
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Workstation" unique_id=241018785]
-position = Vector2(3, 0)
+position = Vector2(-1, 12)
 shape = SubResource("RectangleShape2D_ifow5")
 
 [node name="EntryAnchor" type="Marker2D" parent="Workstation" unique_id=1451284946]
 position = Vector2(-7, -114)
 
-[node name="Plant" type="Area2D" parent="." unique_id=14437050 node_paths=PackedStringArray("_tipBg", "_tipIcon")]
+[node name="Plant" type="Area2D" parent="." unique_id=14437050]
 script = ExtResource("12_b3m1k")
-_tipBg = NodePath("MatureTip/Bg")
-_tipIcon = NodePath("MatureTip/Bg/Icon")
 
 [node name="Plant" type="Sprite2D" parent="Plant" unique_id=1864073692]
 position = Vector2(325.32208, 1340.875)
@@ -228,7 +270,7 @@ shape = SubResource("RectangleShape2D_1udy3")
 position = Vector2(307, 1341)
 
 [node name="Clothes2" type="Sprite2D" parent="." unique_id=426100670]
-position = Vector2(829, 1730)
+position = Vector2(400.0001, 1730)
 scale = Vector2(0.64895207, 0.8722973)
 texture = ExtResource("14_fo3oa")
 

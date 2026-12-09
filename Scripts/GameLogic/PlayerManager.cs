@@ -391,7 +391,7 @@ public partial class PlayerManager : Node, ISaveable
         {
             timePeriodsElapsed = 0;
             GD.Print("[PlayerManager] 完整一天结束，开始每日结算");
-            // 先跑每日结算（状态到期、锻炼次数清零、作物生长），再扣饱食度。
+            // 先结算状态到期和锻炼次数，再扣饱食度。
             // 顺序很关键：饱食度扣减会触发 SyncHungerState 增删 StateTimeDic 的 key，
             // 必须在 OnDayEnd 拷贝 keys 快照之后执行，否则 OnDayEnd 拿旧快照做
             // StateTimeDic[id]-=1 会 KeyNotFoundException。
@@ -460,8 +460,6 @@ public partial class PlayerManager : Node, ISaveable
             NotifyStatesChanged();
         }
 
-        //作物每日生长，进度+growSpeed
-        PlantManager.Instance?.GrowPlants();
     }
     //只读访问：返回副本，外部无法修改内部数组
     public Array<int> GetStateArray()

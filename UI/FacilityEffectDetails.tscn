@@ -1,0 +1,124 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/UI/FacilityEffectDetails.cs" id="script"]
+
+[sub_resource type="StyleBoxFlat" id="normal"]
+bg_color = Color(0.045, 0.17, 0.27, 1)
+border_color = Color(0.29, 0.62, 0.83, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 21
+corner_radius_top_right = 21
+corner_radius_bottom_right = 21
+corner_radius_bottom_left = 21
+
+[sub_resource type="StyleBoxFlat" id="hover"]
+bg_color = Color(0.09, 0.30, 0.45, 1)
+border_color = Color(0.53, 0.81, 0.98, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 21
+corner_radius_top_right = 21
+corner_radius_bottom_right = 21
+corner_radius_bottom_left = 21
+
+[sub_resource type="StyleBoxFlat" id="popup"]
+bg_color = Color(0.025, 0.10, 0.18, 1)
+border_color = Color(0.23, 0.51, 0.73, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[node name="EffectDetails" type="Button"]
+z_index = 4
+offset_right = 42.0
+offset_bottom = 42.0
+mouse_default_cursor_shape = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 28
+theme_override_styles/normal = SubResource("normal")
+theme_override_styles/hover = SubResource("hover")
+theme_override_styles/pressed = SubResource("hover")
+text = "?"
+script = ExtResource("script")
+
+[node name="Details" type="Panel" parent="."]
+visible = false
+offset_left = -358.0
+offset_top = -184.0
+offset_right = 42.0
+offset_bottom = -10.0
+theme_override_styles/panel = SubResource("popup")
+
+[node name="Rule" type="ColorRect" parent="Details"]
+offset_left = 18.0
+offset_top = 57.0
+offset_right = 382.0
+offset_bottom = 59.0
+mouse_filter = 2
+color = Color(0.14, 0.38, 0.55, 1)
+
+[node name="Title" type="Label" parent="Details"]
+offset_left = 18.0
+offset_top = 8.0
+offset_right = 382.0
+offset_bottom = 53.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 30
+text = "详情"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Personal" type="Label" parent="Details"]
+offset_left = 18.0
+offset_top = 66.0
+offset_right = 150.0
+offset_bottom = 111.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 29
+text = "个人"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Building" type="Label" parent="Details"]
+offset_left = 18.0
+offset_top = 115.0
+offset_right = 150.0
+offset_bottom = 160.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 29
+text = "建筑"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="PersonalValue" type="Label" parent="Details"]
+offset_left = 151.0
+offset_top = 66.0
+offset_right = 382.0
+offset_bottom = 111.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 29
+text = ""
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="BuildingValue" type="Label" parent="Details"]
+offset_left = 151.0
+offset_top = 115.0
+offset_right = 382.0
+offset_bottom = 160.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 29
+text = ""
+horizontal_alignment = 2
+vertical_alignment = 1
+

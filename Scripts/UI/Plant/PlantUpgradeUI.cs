@@ -38,9 +38,9 @@ public partial class PlantUpgradeUI : Control
     public override void _Ready()
     {
         _preview        = GetNode<FacilityUpgradePreview>("PlantPreview");
-        _lvCur          = GetNode<Label>("Info/LevelRow/LvCur");
-        _lvNext         = GetNode<Label>("Info/LevelRow/LvNext");
-        _levelArrow     = GetNode<TextureRect>("Info/LevelRow/LevelArrow");
+        _lvCur          = GetNode<Label>("LvCur");
+        _lvNext         = GetNode<Label>("LvNext");
+        _levelArrow     = GetNode<TextureRect>("LevelArrow");
         _countCur       = GetNode<Label>("Effects/CountCur");
         _countNext      = GetNode<Label>("Effects/CountNext");
         _countArrow     = GetNode<TextureRect>("Effects/CountArrow");
@@ -156,7 +156,7 @@ public partial class PlantUpgradeUI : Control
     // 等级：Lv.当前 → Lv.下一级
     private void RefreshLevel(bool showNext)
     {
-        _lvCur.Text = $"Lv.{currentLevel}";
+        _lvCur.Text = currentLevel == 1 ? "待修复" : $"Lv.{currentLevel}";
         _lvNext.Visible = showNext;
         _levelArrow.Visible = showNext;
         if (showNext) _lvNext.Text = $"Lv.{currentLevel + 1}";

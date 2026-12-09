@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/Animations/Characters/Hero/Watering/hero-watering.png" id="1_strip"]
+[ext_resource type="Script" path="res://Assets/Animations/Characters/Hero/Watering/watering_drops.gd" id="2_drops"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle"]
+atlas = ExtResource("1_strip")
+region = Rect2(0, 0, 110, 188)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_raise"]
+atlas = ExtResource("1_strip")
+region = Rect2(110, 0, 110, 188)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pour"]
+atlas = ExtResource("1_strip")
+region = Rect2(220, 0, 110, 188)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lower"]
+atlas = ExtResource("1_strip")
+region = Rect2(330, 0, 110, 188)
+filter_clip = true
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_watering"]
+animations = [{
+"frames": [
+{"duration": 32.0, "texture": SubResource("AtlasTexture_idle")},
+{"duration": 2.0, "texture": SubResource("AtlasTexture_raise")},
+{"duration": 8.0, "texture": SubResource("AtlasTexture_pour")},
+{"duration": 2.0, "texture": SubResource("AtlasTexture_lower")}
+],
+"loop": true,
+"name": &"watering",
+"speed": 8.0
+}]
+
+[node name="HeroWatering" type="Node2D"]
+
+[node name="Pose" type="AnimatedSprite2D" parent="."]
+position = Vector2(-76, -184)
+texture_filter = 1
+sprite_frames = SubResource("SpriteFrames_watering")
+animation = &"watering"
+autoplay = "watering"
+centered = false
+
+[node name="Drops" type="Node2D" parent="."]
+position = Vector2(-59, -66)
+script = ExtResource("2_drops")

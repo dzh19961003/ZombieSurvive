@@ -8,15 +8,19 @@ public partial class Plant : Area2D
 
 	private Sprite2D _sprite;
 	private Sprite2D _sprite2;
-	//收获气泡展示
-	[Export] private Sprite2D _tipBg;
-	[Export] private Sprite2D _tipIcon;
+
+	private Node2D _matureTip;
+	private TextureRect _tipIcon;
+	private Label _tipName;
 
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
 	{
 		_sprite = GetNodeOrNull<Sprite2D>("Plant");
 		_sprite2 = GetNodeOrNull<Sprite2D>("Plant2");
+		_matureTip = GetNodeOrNull<Node2D>("MatureTip");
+		_tipIcon = _matureTip?.GetNode<TextureRect>("Card/IconTile/Icon");
+		_tipName = _matureTip?.GetNode<Label>("Card/CropName");
 
 		this.InputEvent += OnMousePressed;
 		CallDeferred(nameof(DeferredInit));
@@ -57,35 +61,24 @@ public partial class Plant : Area2D
 	}
 
 	
-	private const float TipIconDisplaySize = 85f;
+	public override void _ExitTree()
+	{
+		if (PlayerManager.Instance is { } player) player.GetItem -= OnPlayerDataChanged;
+	}
 
-	//收获时展示第一个可收回作物
 	private void RefreshMatureTip()
 	{
-		if (_tipBg == null || _tipIcon == null) return;
-
-		var dic = ConfigManager.Instance?.roofPlantsItemDic;
-		if (dic != null && UIManager.Instance != null)
+		if (_matureTip == null) return;
+		int cropId = PlantManager.Instance.GetLatestRipeCropId();
+		if (ConfigManager.Instance?.roofPlantsItemDic?.TryGetValue(cropId, out var crop) != true)
 		{
-			foreach (var kv in dic)
-			{
-				if (PlantManager.Instance.HasRipePlant(kv.Key))
-				{
-					var icon = UIManager.Instance.GetItemIcon(kv.Value.ItemID);
-					if (icon != null)
-					{
-						_tipIcon.Texture = icon;
-						//按目标显示尺寸计算缩放
-						var size = icon.GetSize();
-						float s = TipIconDisplaySize / Mathf.Max(size.X, size.Y);
-						_tipIcon.Scale = new Vector2(s, s);
-						_tipBg.Visible = true;
-						return;
-					}
-				}
-			}
+			_matureTip.Hide();
+			return;
 		}
-		_tipBg.Visible = false;
+
+		_tipIcon.Texture = PlantCropPicker.GetCropIcon(crop.ItemID);
+		_tipName.Text = PlantCropPicker.GetCropName(crop.ItemID);
+		_matureTip.Show();
 	}
 
 	public void RefreshTexture()

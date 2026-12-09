@@ -549,6 +549,8 @@ public partial class WSMakeUI : Control
 			PlayerManager.Instance.AddItem(cfg.ItemID, 1);
 		}
 
+		if (currentTab != TabType.Cook)
+			GameManager.Instance?.RecordHeroActivity(GameManager.HeroActivity.Workbench);
 		GD.Print($"[WSMakeUI] {(decompose ? "拆解" : "制作")}：{GetItemName(cfg.ItemID)} 完成");
 
 		//刷新列表与按钮状态

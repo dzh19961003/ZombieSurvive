@@ -4,7 +4,7 @@
 	"level(int)": 1,
 	"expAdd(int)": 0,
 	"maxTrainTimes(int)": 0,
-	"icon(string)": "train_1",
+	"icon(string)": "preview_level_1",
 	"itemID(int)": [
 	  7,
 	  9,
@@ -21,7 +21,7 @@
 	"level(int)": 2,
 	"expAdd(int)": 25,
 	"maxTrainTimes(int)": 2,
-	"icon(string)": "train_1",
+	"icon(string)": "preview_level_2",
 	"itemID(int)": [
 	  7,
 	  9,
@@ -38,7 +38,7 @@
 	"level(int)": 3,
 	"expAdd(int)": 50,
 	"maxTrainTimes(int)": 3,
-	"icon(string)": "train_1",
+	"icon(string)": "preview_level_3",
 	"itemID(int)": [
 	  7,
 	  9,
@@ -55,7 +55,7 @@
 	"level(int)": 4,
 	"expAdd(int)": 75,
 	"maxTrainTimes(int)": 4,
-	"icon(string)": "train_1",
+	"icon(string)": "preview_level_4",
 	"itemID(int)": [
 	  7,
 	  9,
@@ -72,7 +72,7 @@
 	"level(int)": 5,
 	"expAdd(int)": 100,
 	"maxTrainTimes(int)": 5,
-	"icon(string)": "train_1",
+	"icon(string)": "preview_level_5",
 	"itemID(int)": [
 	  7,
 	  9,

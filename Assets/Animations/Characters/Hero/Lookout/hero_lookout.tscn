@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/Animations/Characters/Hero/Lookout/hero-lookout.png" id="1_hero"]
+[ext_resource type="Shader" path="res://Assets/Animations/Characters/Hero/Lookout/lookout_breath.gdshader" id="2_breath"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_breath"]
+resource_local_to_scene = true
+shader = ExtResource("2_breath")
+shader_parameter/breath_phase = 0.0
+
+[sub_resource type="Animation" id="Animation_reset"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/path = NodePath("Sprite:material:shader_parameter/breath_phase")
+tracks/0/keys = {"times": PackedFloat32Array(0), "transitions": PackedFloat32Array(1), "update": 0, "values": [0.0]}
+
+[sub_resource type="Animation" id="Animation_breath"]
+resource_name = "breathe"
+length = 4.0
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/path = NodePath("Sprite:material:shader_parameter/breath_phase")
+tracks/0/keys = {"times": PackedFloat32Array(0, 4), "transitions": PackedFloat32Array(1, 1), "update": 0, "values": [0.0, 1.0]}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_breath"]
+_data = {&"RESET": SubResource("Animation_reset"), &"breathe": SubResource("Animation_breath")}
+
+[node name="HeroLookout" type="Node2D"]
+
+[node name="Sprite" type="Sprite2D" parent="."]
+material = SubResource("ShaderMaterial_breath")
+position = Vector2(-44, -185)
+texture = ExtResource("1_hero")
+centered = false
+
+[node name="BreathAnimation" type="AnimationPlayer" parent="."]
+libraries/ = SubResource("AnimationLibrary_breath")
+autoplay = "breathe"

@@ -1,222 +1,274 @@
 using Godot;
-using System.Linq;
+using System.Collections.Generic;
 using MyProject;
 
 public partial class PlantPanel : Control
 {
-    [Export] private ShaderMaterial _disabledActionMaterial;
+    private const int Columns = 2;
+    private const float PlotHeight = 293;
+    private const float SoilInset = 65;
+    private const float BedTop = 543;
+    private const float BedAreaHeight = 1065;
+    private const string ArtPath = "res://Assets/Images/UI/building/plant/";
+    private static readonly string[] GrowthStages = { "seed", "sprout", "growing", "ripe" };
 
-    private Control _rowTemplate;
-    private VBoxContainer _rowList;
+    private sealed record Plot(Button HitArea, Panel Shovel, TextureRect Crop, Panel Badge, TextureRect Icon,
+        Panel Track, ProgressBar Progress, Label Days);
+
+    private readonly List<Plot> _plots = new();
+    private readonly Dictionary<int, Texture2D[]> _growthArt = new();
+    private readonly StyleBoxFlat _growingFill = BarStyle(new Color("#4b895e"), 18);
+    private readonly StyleBoxFlat _ripeFill = BarStyle(new Color("#40974f"), 18);
+    private NinePatchRect _bed;
+    private PlantCropPicker _picker;
     private Label _levelValue;
     private Label _plantedValue;
-
-    private static readonly Color InfoColor = new(0.65882355f, 0.83137256f, 0.91764706f, 1f);
-    private static readonly Color RipeColor = new(0.48f, 0.92f, 0.51f, 1f);
-    private static readonly Color DangerColor = new(1f, 0.48f, 0.41f, 1f);
-
-    //向上取整
-    private static int CeilDiv(int a, int b) => b > 0 ? (a + b - 1) / b : 0;
+    private int _slotCount = -1;
 
     public override void _Ready()
     {
-        _rowList = GetNode<VBoxContainer>("CropScroll/RowList");
-        _rowTemplate = _rowList.GetNode<Control>("Row1");
+        LoadGrowthArt(11, "carrot");
+        LoadGrowthArt(12, "chili");
+        LoadGrowthArt(13, "potato");
+        _bed = GetNode<NinePatchRect>("Bed");
+        _picker = GetNode<PlantCropPicker>("CropPicker");
         _levelValue = GetNode<Label>("Summary/Pad/Row/LeftPart/LevelValue");
         _plantedValue = GetNode<Label>("Summary/Pad/Row/RightPart/PlantedValue");
-
-        _rowTemplate.Hide();
-
+        VisibilityChanged += OnVisibilityChanged;
+        _picker.VisibilityChanged += OnPickerVisibilityChanged;
         CallDeferred(nameof(DeferredInit));
-    }
-
-    public override void _ExitTree()
-    {
-        if (PlayerManager.Instance != null)
-        {
-            PlayerManager.Instance.GetItem -= OnPlayerDataChanged;
-        }
-        VisibilityChanged -= OnVisibilityChanged;
     }
 
     private void DeferredInit()
     {
-        if (PlayerManager.Instance == null || ConfigManager.Instance == null)
-        {
-            GD.PrintErr("[PlantPanel] PlayerManager 或 ConfigManager 未就绪");
-            return;
-        }
-        PlayerManager.Instance.GetItem += OnPlayerDataChanged;
-
-        VisibilityChanged += OnVisibilityChanged;
-        RefreshRows();
+        if (PlayerManager.Instance is { } player) player.GetItem += OnPlayerDataChanged;
+        Refresh();
     }
 
-    private void OnPlayerDataChanged()
+    public override void _ExitTree()
     {
-        CallDeferred(nameof(RefreshRows));
+        if (PlayerManager.Instance is { } player) player.GetItem -= OnPlayerDataChanged;
     }
+
+    private void OnPlayerDataChanged() => CallDeferred(nameof(Refresh));
 
     private void OnVisibilityChanged()
     {
-        if (Visible) RefreshRows();
+        if (IsVisibleInTree()) Refresh();
+        else _picker.Hide();
     }
 
-    // 植物列表
-    private void RefreshRows()
+    private void OnPickerVisibilityChanged()
     {
-        if (ConfigManager.Instance == null || PlayerManager.Instance == null || PlantManager.Instance == null) return;
-        var dic = ConfigManager.Instance.roofPlantsItemDic;
-        if (dic == null || _rowTemplate == null || _rowList == null) return;
+        foreach (var plot in _plots) plot.HitArea.Disabled = _picker.Visible;
+    }
 
-        //清空旧行
-        foreach (var child in _rowList.GetChildren())
+    private void Refresh()
+    {
+        if (PlantManager.Instance is not { } manager || !IsVisibleInTree()) return;
+
+        int count = manager.GetPlantSlotCount();
+        if (_slotCount != count) BuildPlots(count);
+
+        _levelValue.Text = $"Lv.{manager.PlantLevel}";
+        _plantedValue.Text = $"{manager.GetPlantedCount()}/{count}";
+
+        var crops = ConfigManager.Instance?.roofPlantsItemDic;
+        for (int slot = 0; slot < _plots.Count; slot++)
         {
-            if (child == _rowTemplate) continue;
-            _rowList.RemoveChild(child);
+            Plot plot = _plots[slot];
+            int id = manager.GetPlantSlot(slot, out int progress);
+            bool planted = crops != null && crops.TryGetValue(id, out _);
+            plot.Shovel.Visible = !planted;
+            plot.HitArea.TooltipText = "播种";
+            plot.Crop.Visible = planted;
+            plot.Badge.Visible = planted;
+            plot.Track.Visible = planted;
+            if (!planted) continue;
+
+            var crop = crops[id];
+            Texture2D icon = PlantCropPicker.GetCropIcon(crop.ItemID);
+            plot.Icon.Texture = icon;
+            bool ripe = progress >= crop.Progress;
+            plot.Crop.Texture = _growthArt.TryGetValue(crop.ItemID, out var stages)
+                ? stages[ripe ? 3 : 5L * progress < crop.Progress ? 0 : 2L * progress < crop.Progress ? 1 : 2]
+                : icon;
+            plot.Progress.MaxValue = Mathf.Max(1, crop.Progress);
+            plot.Progress.Value = ripe ? plot.Progress.MaxValue : progress;
+            plot.Progress.AddThemeStyleboxOverride("fill", ripe ? _ripeFill : _growingFill);
+            plot.Days.Text = ripe ? "可收获" :
+                manager.GetRemainingDays(crop.Progress - progress) is int days ? $"预计剩余 {days} 天" : "暂未生长";
+            plot.HitArea.TooltipText = PlantCropPicker.GetCropName(crop.ItemID);
+        }
+        _picker.Refresh();
+    }
+
+    private void LoadGrowthArt(int itemId, string crop)
+    {
+        var textures = new Texture2D[GrowthStages.Length];
+        for (int stage = 0; stage < textures.Length; stage++)
+            textures[stage] = GD.Load<Texture2D>($"{ArtPath}growth/{crop}-{GrowthStages[stage]}.png");
+        _growthArt.Add(itemId, textures);
+    }
+
+    private void BuildPlots(int count)
+    {
+        _slotCount = count;
+        _plots.Clear();
+        foreach (var child in _bed.GetChildren())
+        {
+            _bed.RemoveChild(child);
             child.QueueFree();
         }
 
-        //按配置ID顺序生成行
-        foreach (var kv in dic.OrderBy(k => k.Key))
+        _bed.Visible = count > 0;
+        if (count == 0) return;
+
+        int rows = (count + Columns - 1) / Columns;
+        float height = rows * PlotHeight + SoilInset * 2;
+        _bed.Position = new Vector2(_bed.Position.X, BedTop + (BedAreaHeight - height) / 2);
+        _bed.Size = new Vector2(_bed.Size.X, height);
+        float soilWidth = _bed.Size.X - SoilInset * 2;
+        float plotWidth = soilWidth / Columns;
+        for (int slot = 0; slot < count; slot++)
         {
-            var row = (Control)_rowTemplate.Duplicate();
-            FillRow(row, kv.Key, kv.Value);
-            _rowList.AddChild(row);
-            row.Show();
+            var position = new Vector2(SoilInset + (slot % Columns) * plotWidth, SoilInset + (slot / Columns) * PlotHeight);
+            _plots.Add(CreatePlot(slot, position, plotWidth));
         }
 
-        RefreshSummary();
+        AddBoundary(new Vector2(SoilInset + plotWidth, SoilInset), new Vector2(0, rows * PlotHeight));
+        for (int row = 1; row < rows; row++)
+            AddBoundary(new Vector2(SoilInset, SoilInset + row * PlotHeight), new Vector2(soilWidth, 0));
     }
 
-    private void RefreshSummary()
+    private Plot CreatePlot(int slot, Vector2 position, float width)
     {
-        int level = PlantManager.Instance.PlantLevel;
-        _levelValue.Text = $"Lv.{level}";
-        _plantedValue.Text = $"{PlantManager.Instance.GetPlantedCount()}/{PlantManager.Instance.GetPlantSlotCount()}";
+        var hit = new Button
+        {
+            Name = $"Plot{slot + 1}",
+            Position = position,
+            Size = new Vector2(width, PlotHeight),
+            Disabled = _picker.Visible,
+            MouseDefaultCursorShape = CursorShape.PointingHand
+        };
+        hit.AddThemeFontSizeOverride("font_size", 62);
+        hit.AddThemeColorOverride("font_color", new Color(0.82f, 0.88f, 0.94f, 0.84f));
+        hit.AddThemeStyleboxOverride("normal", new StyleBoxEmpty());
+        hit.AddThemeStyleboxOverride("disabled", new StyleBoxEmpty());
+        hit.AddThemeStyleboxOverride("hover", BarStyle(new Color(1, 1, 1, 0.12f)));
+        hit.AddThemeStyleboxOverride("pressed", BarStyle(new Color(1, 1, 1, 0.18f)));
+        hit.Pressed += () => OnPlotPressed(slot);
+        _bed.AddChild(hit);
 
+        var shovel = new Panel
+        {
+            Position = new Vector2((width - 104) / 2, (PlotHeight - 104) / 2),
+            Size = new Vector2(104, 104), MouseFilter = MouseFilterEnum.Ignore
+        };
+        var shovelStyle = BarStyle(new Color(0.037f, 0.105f, 0.165f, 0.91f), 52);
+        shovelStyle.BorderColor = new Color("#527991");
+        shovelStyle.SetBorderWidthAll(3);
+        shovel.AddThemeStyleboxOverride("panel", shovelStyle);
+        hit.AddChild(shovel);
+        var shovelIcon = PlantCropPicker.MakeIcon(new Vector2(13, 13), new Vector2(78, 78));
+        shovelIcon.Texture = GD.Load<Texture2D>($"{ArtPath}plant-shovel.png");
+        shovel.AddChild(shovelIcon);
+
+        var crop = PlantCropPicker.MakeIcon(new Vector2((width - 206) / 2, 8), new Vector2(206, 206));
+        hit.AddChild(crop);
+        var badge = new Panel
+        {
+            Position = new Vector2(width - 82, 19), Size = new Vector2(62, 62),
+            MouseFilter = MouseFilterEnum.Ignore
+        };
+        var badgeStyle = BarStyle(new Color("#0c2841"));
+        badgeStyle.SetBorderWidthAll(3);
+        badgeStyle.BorderColor = new Color("#5382a9");
+        badge.AddThemeStyleboxOverride("panel", badgeStyle);
+        hit.AddChild(badge);
+        var icon = PlantCropPicker.MakeIcon(new Vector2(6, 6), new Vector2(50, 50));
+        badge.AddChild(icon);
+
+        var track = new Panel
+        {
+            Position = new Vector2(30, PlotHeight - 68), Size = new Vector2(width - 60, 46),
+            MouseFilter = MouseFilterEnum.Ignore
+        };
+        var trackStyle = BarStyle(new Color("#102334"), 23);
+        trackStyle.BorderColor = new Color("#6b8ba0");
+        trackStyle.SetBorderWidthAll(2);
+        track.AddThemeStyleboxOverride("panel", trackStyle);
+        hit.AddChild(track);
+        var progress = new ProgressBar
+        {
+            Position = new Vector2(4, 4), Size = track.Size - new Vector2(8, 8),
+            ShowPercentage = false, MouseFilter = MouseFilterEnum.Ignore
+        };
+        progress.AddThemeStyleboxOverride("background", new StyleBoxEmpty());
+        track.AddChild(progress);
+        var days = new Label
+        {
+            HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+            MouseFilter = MouseFilterEnum.Ignore
+        };
+        days.AddThemeFontSizeOverride("font_size", 25);
+        days.AddThemeConstantOverride("outline_size", 4);
+        days.AddThemeColorOverride("font_outline_color", new Color("#132432"));
+        track.AddChild(days);
+        days.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        var number = new Label
+        {
+            Text = (slot + 1).ToString(), Position = new Vector2(20, 16), Size = new Vector2(36, 34),
+            HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+            MouseFilter = MouseFilterEnum.Ignore
+        };
+        number.AddThemeFontSizeOverride("font_size", 23);
+        number.AddThemeColorOverride("font_color", new Color("#e6d3b8"));
+        number.AddThemeColorOverride("font_outline_color", new Color("#172332"));
+        number.AddThemeConstantOverride("outline_size", 5);
+        hit.AddChild(number);
+        return new Plot(hit, shovel, crop, badge, icon, track, progress, days);
     }
 
-    //填充行
-    private void FillRow(Control row, int cfgID, RoofPlantsItem cfg)
+    private void AddBoundary(Vector2 origin, Vector2 direction)
     {
-        var icon = row.GetNode<TextureRect>("IconFrame/IconWrap/Icon");
-        var nameLabel = row.GetNode<Label>("Name");
-        var yieldLabel = row.GetNode<Label>("YieldLabel");
-        var stateTip = row.GetNode<Label>("StateTip");
-        var divider = row.GetNode<Control>("Divider");
-        var plantState = row.GetNode<Control>("PlantState");
-        var staminaLabel = row.GetNode<Label>("PlantState/StaminaNum");
-        var plantBtn = row.GetNode<Button>("PlantState/PlantBtn");
-        var statusTip = row.GetNode<Label>("PlantState/StatusTip");
-        var growState = row.GetNode<Control>("GrowState");
-        var progress = row.GetNode<ProgressBar>("GrowState/Progress");
-        var progressLabel = row.GetNode<Label>("GrowState/Progress/ProgressLabel");
-        var growLabel = row.GetNode<Label>("GrowState/GrowLabel");
-        var ripeState = row.GetNode<Control>("RipeState");
-        var harvestBtn = row.GetNode<Button>("RipeState/HarvestBtn");
-
-        //按钮事件
-        plantBtn.Pressed += () => OnPlantPressed(cfgID);
-        harvestBtn.Pressed += () => OnHarvestPressed(cfgID);
-
-        //图标、收获数量、名称
-        icon.Texture = UIManager.GetMaterialIcon(cfg.ItemID);
-        yieldLabel.Text = $"×{cfg.Num}";
-        nameLabel.Text = ConfigManager.Instance.itemDic.ContainsKey(cfg.ItemID)
-            ? ConfigManager.Instance.itemDic[cfg.ItemID].Name
-            : "???";
-
-        //查询该作物占用的种植位与进度
-        int slotProgress = 0;
-        int slotCfgID = -1;
-        int slotCount = PlantManager.Instance.GetPlantSlotCount();
-        for (int slot = 0; slot < slotCount; slot++)
+        var line = new Line2D { Width = 9, DefaultColor = new Color("#fff4e2"), Antialiased = true };
+        Vector2 normal = direction.Orthogonal().Normalized();
+        for (int i = 0; i <= 24; i++)
         {
-            int slotProg;
-            if (PlantManager.Instance.GetPlantSlot(slot, out slotProg) == cfgID)
-            {
-                slotCfgID = cfgID;
-                slotProgress = slotProg;
-                break;
-            }
+            float t = i / 24f;
+            line.AddPoint(origin + direction * t + normal * (4 * Mathf.Sin(t * Mathf.Tau)));
         }
-
-        int growSpeed = PlantManager.Instance.GetPlantGrowSpeed();
-        bool growing = slotCfgID >= 0 && slotProgress < cfg.Progress;
-        bool ripe = slotCfgID >= 0 && slotProgress >= cfg.Progress;
-
-        //三种状态互斥展示
-        plantState.Visible = slotCfgID < 0;
-        growState.Visible = growing;
-        ripeState.Visible = ripe;
-        divider.Visible = !growing;
-        stateTip.Visible = !growing;
-        nameLabel.Position = new Vector2(nameLabel.Position.X, growing ? 80f : 111f);
-
-        if (growing)
-        {
-            int remainDays = CeilDiv(cfg.Progress - slotProgress, growSpeed);
-            progress.MaxValue = cfg.Progress;
-            progress.Value = slotProgress;
-            progressLabel.Text = $"{slotProgress}/{cfg.Progress}";
-            growLabel.Text = growSpeed > 0 ? $"生长中 · 剩余 {remainDays} 天" : "升级后继续生长";
-        }
-        else if (ripe)
-        {
-            stateTip.Text = "已成熟";
-            stateTip.AddThemeColorOverride("font_color", RipeColor);
-        }
-        else
-        {
-            int days = CeilDiv(cfg.Progress, growSpeed);
-            stateTip.Text = growSpeed > 0 ? $"预计时间：{days}天" : "升级后可种植";
-            stateTip.AddThemeColorOverride("font_color", InfoColor);
-
-            staminaLabel.Text = $"体力 ×{cfg.Stamina}";
-
-            bool slotFull = PlantManager.Instance.IsPlantSlotFull();
-            bool noStamina = PlayerManager.Instance.BaseStamina < cfg.Stamina;
-            plantBtn.Disabled = slotFull || noStamina;
-            plantBtn.Material = plantBtn.Disabled ? _disabledActionMaterial : null;
-            staminaLabel.AddThemeColorOverride("font_color", noStamina ? DangerColor : Colors.White);
-            statusTip.Visible = slotFull || noStamina;
-            statusTip.Text = slotCount == 0 ? "暂无种植位" : slotFull ? "种植位已满" : "体力不足";
-            statusTip.AddThemeColorOverride("font_color", noStamina && !slotFull ? DangerColor : InfoColor);
-        }
+        _bed.AddChild(line);
     }
 
-    private void OnPlantPressed(int cfgID)
+    private void OnPlotPressed(int slot)
     {
-        if (PlantManager.Instance == null) return;
-
-        //已种植已满
-        if (PlantManager.Instance.IsPlantSlotFull())
+        var manager = PlantManager.Instance;
+        if (manager == null || _picker.Visible) return;
+        if (manager.IsSlotAvailable(slot))
         {
-            UIManager.Instance?.ShowCommonTips2("可种植数量已满，无法继续种植！");
+            _picker.Open(slot);
             return;
         }
 
-        if (!PlantManager.Instance.TryPlant(cfgID))
+        int cfgID = manager.GetPlantSlot(slot, out int progress);
+        if (ConfigManager.Instance?.roofPlantsItemDic?.TryGetValue(cfgID, out var crop) != true) return;
+        if (progress < crop.Progress)
         {
-            UIManager.Instance?.ShowCommonTips2("体力不足");
+            UIManager.Instance?.ShowCommonTips2("还没有到收获的时候");
             return;
         }
-        RefreshRows();
+
+        int count = manager.HarvestSlot(slot);
+        if (count > 0)
+            UIManager.Instance?.ShowCommonTips2($"{PlantCropPicker.GetCropName(crop.ItemID)} ×{count} 已放入仓库", true);
     }
 
-    private void OnHarvestPressed(int cfgID)
+    private static StyleBoxFlat BarStyle(Color color, int radius = 10) => new()
     {
-        if (PlantManager.Instance == null) return;
-
-        var dic = ConfigManager.Instance.roofPlantsItemDic;
-        if (dic == null || !dic.ContainsKey(cfgID)) return;
-
-        int total = PlantManager.Instance.HarvestPlant(cfgID);
-        if (total > 0 && UIManager.Instance != null)
-        {
-            UIManager.Instance.ShowFloatTips(dic[cfgID].ItemID, $"x{total}");
-        }
-        RefreshRows();
-    }
+        BgColor = color,
+        CornerRadiusTopLeft = radius, CornerRadiusTopRight = radius,
+        CornerRadiusBottomLeft = radius, CornerRadiusBottomRight = radius
+    };
 }

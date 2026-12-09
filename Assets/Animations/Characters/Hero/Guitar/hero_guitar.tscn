@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/Animations/Characters/Hero/Guitar/hero-seated-base.png" id="1_base"]
+[ext_resource type="Texture2D" path="res://Assets/Animations/Characters/Hero/Guitar/hero-guitar-strip.png" id="2_strip"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_up"]
+atlas = ExtResource("2_strip")
+region = Rect2(0, 0, 105, 62)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_downstroke"]
+atlas = ExtResource("2_strip")
+region = Rect2(105, 0, 105, 62)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_down"]
+atlas = ExtResource("2_strip")
+region = Rect2(210, 0, 105, 62)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_upstroke"]
+atlas = ExtResource("2_strip")
+region = Rect2(315, 0, 105, 62)
+filter_clip = true
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_guitar"]
+animations = [{
+"frames": [{"duration": 1.0, "texture": SubResource("AtlasTexture_up")}, {
+"duration": 1.0, "texture": SubResource("AtlasTexture_downstroke")}, {
+"duration": 1.0, "texture": SubResource("AtlasTexture_down")}, {
+"duration": 1.0, "texture": SubResource("AtlasTexture_upstroke")}],
+"loop": true,
+"name": &"guitar",
+"speed": 6.0
+}]
+
+[node name="HeroGuitar" type="Node2D"]
+texture_filter = 1
+
+[node name="SeatedBase" type="Sprite2D" parent="."]
+position = Vector2(-46, -166)
+texture = ExtResource("1_base")
+centered = false
+
+[node name="GuitarAction" type="AnimatedSprite2D" parent="."]
+position = Vector2(-46, -117)
+sprite_frames = SubResource("SpriteFrames_guitar")
+animation = &"guitar"
+autoplay = "guitar"
+centered = false

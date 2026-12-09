@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Assets/Animations/Characters/Hero/Sick/hero_sick.tscn" id="1_seated_breath"]
+[ext_resource type="Texture2D" path="res://Assets/Animations/Characters/Hero/Resting/hero-resting.png" id="2_hero"]
+
+[node name="HeroResting" instance=ExtResource("1_seated_breath")]
+
+[node name="Sprite" parent="." index="0"]
+texture = ExtResource("2_hero")

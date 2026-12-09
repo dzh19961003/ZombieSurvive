@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/Animations/Characters/Hero/Reading/hero-reading-0.png" id="1_idle"]
+[ext_resource type="Texture2D" path="res://Assets/Animations/Characters/Hero/Reading/hero-reading-1.png" id="2_lift"]
+[ext_resource type="Texture2D" path="res://Assets/Animations/Characters/Hero/Reading/hero-reading-2.png" id="3_turn"]
+[ext_resource type="Texture2D" path="res://Assets/Animations/Characters/Hero/Reading/hero-reading-3.png" id="4_lower"]
+[ext_resource type="Shader" path="res://Assets/Animations/Characters/Hero/Lookout/lookout_breath.gdshader" id="5_breath"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_reading"]
+animations = [{
+"frames": [
+{"duration": 36.0, "texture": ExtResource("1_idle")},
+{"duration": 1.0, "texture": ExtResource("2_lift")},
+{"duration": 1.0, "texture": ExtResource("3_turn")},
+{"duration": 1.0, "texture": ExtResource("4_lower")}
+],
+"loop": true,
+"name": &"reading",
+"speed": 8.0
+}]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_breath"]
+resource_local_to_scene = true
+shader = ExtResource("5_breath")
+shader_parameter/breath_phase = 0.0
+shader_parameter/lift_pixels = 1.5
+shader_parameter/lift_rigid_end = 0.40
+shader_parameter/lift_fade_end = 0.72
+
+[sub_resource type="Animation" id="Animation_reset"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/path = NodePath("ReadingSprite:material:shader_parameter/breath_phase")
+tracks/0/keys = {"times": PackedFloat32Array(0), "transitions": PackedFloat32Array(1), "update": 0, "values": [0.0]}
+
+[sub_resource type="Animation" id="Animation_breath"]
+resource_name = "breathe"
+length = 4.0
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/path = NodePath("ReadingSprite:material:shader_parameter/breath_phase")
+tracks/0/keys = {"times": PackedFloat32Array(0, 4), "transitions": PackedFloat32Array(1, 1), "update": 0, "values": [0.0, 1.0]}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_breath"]
+_data = {&"RESET": SubResource("Animation_reset"), &"breathe": SubResource("Animation_breath")}
+
+[node name="HeroReading" type="Node2D"]
+
+[node name="ReadingSprite" type="AnimatedSprite2D" parent="."]
+material = SubResource("ShaderMaterial_breath")
+position = Vector2(-47, -131)
+sprite_frames = SubResource("SpriteFrames_reading")
+animation = &"reading"
+autoplay = "reading"
+centered = false
+
+[node name="BreathAnimation" type="AnimationPlayer" parent="."]
+libraries/ = SubResource("AnimationLibrary_breath")
+autoplay = "breathe"

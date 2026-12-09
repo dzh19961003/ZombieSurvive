@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/Animations/Characters/Hero/Treadmill/hero-treadmill.png" id="1_sprite"]
+[ext_resource type="Script" path="res://Assets/Animations/Characters/Hero/Treadmill/treadmill_runner.gd" id="3_belt"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_right_contact"]
+atlas = ExtResource("1_sprite")
+region = Rect2(0, 0, 76, 184)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_left_passing"]
+atlas = ExtResource("1_sprite")
+region = Rect2(76, 0, 76, 184)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_left_contact"]
+atlas = ExtResource("1_sprite")
+region = Rect2(152, 0, 76, 184)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_right_passing"]
+atlas = ExtResource("1_sprite")
+region = Rect2(228, 0, 76, 184)
+filter_clip = true
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_jog"]
+animations = [{
+"frames": [
+{"duration": 1.0, "texture": SubResource("AtlasTexture_right_contact")},
+{"duration": 1.0, "texture": SubResource("AtlasTexture_left_passing")},
+{"duration": 1.0, "texture": SubResource("AtlasTexture_left_contact")},
+{"duration": 1.0, "texture": SubResource("AtlasTexture_right_passing")}
+],
+"loop": true,
+"name": &"jog",
+"speed": 4.0
+}]
+
+[node name="HeroTreadmill" type="Node2D"]
+visible = false
+script = ExtResource("3_belt")
+
+[node name="Runner" type="AnimatedSprite2D" parent="."]
+position = Vector2(-38, -181)
+texture_filter = 1
+sprite_frames = SubResource("SpriteFrames_jog")
+animation = &"jog"
+autoplay = "jog"
+centered = false

@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/Animations/Characters/Hero/Workbench/hero-workbench.png" id="1_strip"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle"]
+atlas = ExtResource("1_strip")
+region = Rect2(0, 0, 94, 184)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_turn"]
+atlas = ExtResource("1_strip")
+region = Rect2(94, 0, 94, 184)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_adjust"]
+atlas = ExtResource("1_strip")
+region = Rect2(188, 0, 94, 184)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_release"]
+atlas = ExtResource("1_strip")
+region = Rect2(282, 0, 94, 184)
+filter_clip = true
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_work"]
+animations = [{
+"frames": [
+{"duration": 4.0, "texture": SubResource("AtlasTexture_idle")},
+{"duration": 1.0, "texture": SubResource("AtlasTexture_turn")},
+{"duration": 2.0, "texture": SubResource("AtlasTexture_adjust")},
+{"duration": 1.0, "texture": SubResource("AtlasTexture_release")}
+],
+"loop": true,
+"name": &"work",
+"speed": 6.0
+}]
+
+[node name="HeroWorkbench" type="Node2D"]
+
+[node name="Pose" type="AnimatedSprite2D" parent="."]
+position = Vector2(-36, -179)
+texture_filter = 1
+sprite_frames = SubResource("SpriteFrames_work")
+animation = &"work"
+autoplay = "work"
+centered = false

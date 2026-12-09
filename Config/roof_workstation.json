@@ -2,7 +2,7 @@
   {
 	"ID(int)": 1,
 	"level(int)": 1,
-	"icon(string)": "workstation_1",
+	"icon(string)": "preview_level_1",
 	"itemID(int)": [
 	  7,
 	  9,
@@ -17,7 +17,7 @@
   {
 	"ID(int)": 2,
 	"level(int)": 2,
-	"icon(string)": "workstation_1",
+	"icon(string)": "preview_level_2",
 	"itemID(int)": [
 	  7,
 	  9,
@@ -32,7 +32,7 @@
   {
 	"ID(int)": 3,
 	"level(int)": 3,
-	"icon(string)": "workstation_1",
+	"icon(string)": "preview_level_3",
 	"itemID(int)": [
 	  7,
 	  9,
@@ -47,7 +47,7 @@
   {
 	"ID(int)": 4,
 	"level(int)": 4,
-	"icon(string)": "workstation_1",
+	"icon(string)": "preview_level_4",
 	"itemID(int)": [
 	  7,
 	  9,
@@ -62,7 +62,7 @@
   {
 	"ID(int)": 5,
 	"level(int)": 5,
-	"icon(string)": "workstation_1",
+	"icon(string)": "preview_level_5",
 	"itemID(int)": [
 	  7,
 	  9,

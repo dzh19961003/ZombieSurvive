@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Assets/Animations/Characters/Hero/Reading/hero_reading.tscn" id="1_reading"]
+[ext_resource type="Script" path="res://Assets/Animations/Characters/Hero/Reading/tent_reader.gd" id="2_tent"]
+[ext_resource type="Shader" path="res://Assets/Animations/Characters/Hero/Lookout/lookout_breath.gdshader" id="3_light"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_tent"]
+resource_local_to_scene = true
+shader = ExtResource("3_light")
+shader_parameter/lift_pixels = 1.5
+shader_parameter/lift_rigid_end = 0.40
+shader_parameter/lift_fade_end = 0.72
+shader_parameter/tent_lighting = true
+
+[node name="HeroNightReading" instance=ExtResource("1_reading")]
+visible = false
+scale = Vector2(0.94, 0.94)
+script = ExtResource("2_tent")
+
+[node name="ReadingSprite" parent="." index="0"]
+material = SubResource("ShaderMaterial_tent")

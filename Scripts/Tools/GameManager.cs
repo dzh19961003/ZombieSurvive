@@ -152,6 +152,86 @@ public partial class GameManager : Node2D,ISaveable
         Instance = this;
 
         this.AddToGroup("Save");
+        RefreshHeroActivityForTime();
+    }
+
+    public enum HeroActivity
+    {
+        None, Sick, Resting, Lookout, Guitar, Watering, Workbench, Reading, Running, Dumbbell, NightReading
+    }
+
+    public HeroActivity CurrentHeroActivity { get; private set; }
+    public event Action<HeroActivity> HeroActivityChanged;
+    private bool _morningHeroActivityPending;
+
+    public void RecordHeroActivity(HeroActivity activity)
+    {
+        if (CurrentTimePeriod == MaxTimePeriod) return;
+        _morningHeroActivityPending = false;
+        SetHeroActivity(activity);
+    }
+
+    private void RefreshHeroActivityForTime()
+    {
+        if (CurrentTimePeriod == MaxTimePeriod)
+        {
+            _morningHeroActivityPending = false;
+            SetHeroActivity(HeroActivity.NightReading);
+        }
+        else if (CurrentTimePeriod == 0 || CurrentHeroActivity == HeroActivity.NightReading)
+        {
+            _morningHeroActivityPending = true;
+            // Run after the current wake-up or save-load operation finishes.
+            CallDeferred(nameof(ResolveMorningHeroActivity));
+        }
+    }
+
+    private void ResolveMorningHeroActivity()
+    {
+        if (!_morningHeroActivityPending) return;
+        _morningHeroActivityPending = false;
+
+        var player = PlayerManager.Instance;
+        if (player == null)
+        {
+            SetHeroActivity(HeroActivity.Resting);
+            return;
+        }
+
+        int hunger = player.Hunger;
+        if (hunger <= 1)
+        {
+            SetHeroActivity(HeroActivity.Sick);
+            return;
+        }
+
+        if (hunger >= 3 && !HasNegativeState(player))
+        {
+            SetHeroActivity(HeroActivity.Guitar);
+            return;
+        }
+
+        SetHeroActivity(GD.Randf() < 0.5f ? HeroActivity.Resting : HeroActivity.Lookout);
+    }
+
+    private static bool HasNegativeState(PlayerManager player)
+    {
+        var states = ConfigManager.Instance?.stateDic;
+        if (states == null) return false;
+
+        foreach (int id in player.GetStateArray())
+        {
+            if (states.TryGetValue(id, out var state) && state.Positive == 0)
+                return true;
+        }
+        return false;
+    }
+
+    private void SetHeroActivity(HeroActivity activity)
+    {
+        if (CurrentHeroActivity == activity) return;
+        CurrentHeroActivity = activity;
+        HeroActivityChanged?.Invoke(activity);
     }
 
     #region 时间演化系统
@@ -171,7 +251,8 @@ public partial class GameManager : Node2D,ISaveable
     //时间推进
     public void AdvanceTime()
     {
-        if (currentTimePeriod >= MaxTimePeriod)
+        bool nextDay = currentTimePeriod >= MaxTimePeriod;
+        if (nextDay)
         {
             // 跨天
             currentTimePeriod = 0;
@@ -183,6 +264,8 @@ public partial class GameManager : Node2D,ISaveable
         }
         
         PlayerManager.Instance?.OnTimeAdvanced();
+        if (nextDay) PlantManager.Instance?.GrowPlants();
+        RefreshHeroActivityForTime();
         TimeChanged?.Invoke(currentTimePeriod, dayCount);
         GD.Print($"[GameManager] 时间推进 → 第{dayCount}天 {CurrentTimePeriodName}");
     }
@@ -193,6 +276,7 @@ public partial class GameManager : Node2D,ISaveable
         {
             dayCount = day;
         }
+        RefreshHeroActivityForTime();
         TimeChanged?.Invoke(currentTimePeriod, dayCount);
     }
     public string GetTimePeriodName(int period)

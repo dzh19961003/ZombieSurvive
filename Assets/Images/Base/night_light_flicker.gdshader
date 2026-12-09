@@ -1,5 +1,7 @@
 shader_type canvas_item;
 
+#include "res://Assets/Images/Base/night_light_wave.gdshaderinc"
+
 uniform vec4 main_area;
 uniform vec4 spill_area;
 uniform vec4 left_area;
@@ -15,18 +17,11 @@ float area_weight(vec2 pixel, vec4 area) {
 	return (1.0 - smoothstep(0.13, 1.0, radius_squared)) * step(1.0, area.z);
 }
 
-float flicker(float time, float offset) {
-	return 0.035 * sin(time * 4.9 + offset)
-		+ 0.019 * sin(time * 8.3 + offset * 1.62)
-		+ 0.013 * sin(time * 2.31 + offset * 0.73)
-		+ 0.007 * sin(time * 13.7 + offset * 2.08);
-}
-
 void vertex() {
 	light_changes = strength * vec3(
-		flicker(TIME, phase),
-		flicker(TIME, phase + 2.71),
-		flicker(TIME, phase + 5.34)
+		night_light_wave(TIME, phase),
+		night_light_wave(TIME, phase + 2.71),
+		night_light_wave(TIME, phase + 5.34)
 	);
 }
 

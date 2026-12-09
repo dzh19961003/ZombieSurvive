@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://cqgxxnp0f3lfa" path="res://UI/Train/TUpgradeUI.tscn" id="3_upgradeui"]
 [ext_resource type="PackedScene" uid="uid://q5r8k0qci4am" path="res://UI/Train/TExerciseUI.tscn" id="4_exerciseui"]
 [ext_resource type="Texture2D" uid="uid://0ioky7hovi26" path="res://Assets/Images/UI/building/closeBtn.png" id="5_close"]
-[ext_resource type="Texture2D" uid="uid://bscvc14353e7q" path="res://Assets/Images/UI/building/train_title_icon.png" id="6_titleicon"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/building/train/exercise_dumbbell.png" id="6_titleicon"]
 [ext_resource type="Texture2D" uid="uid://n1duxrt38s0a" path="res://Assets/Images/UI/building/tab_selected.png" id="7_tabsel"]
 [ext_resource type="Texture2D" uid="uid://dm8dejofcv83d" path="res://Assets/Images/UI/building/tab_unselected.png" id="8_tabunsel"]
 [ext_resource type="Theme" path="res://Assets/Images/UI/building/furniture_theme.tres" id="theme"]
