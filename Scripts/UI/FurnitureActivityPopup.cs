@@ -5,7 +5,7 @@ using HeroActivity = GameManager.HeroActivity;
 
 public partial class FurnitureActivityPopup : CanvasLayer
 {
-    private const double Duration = 1.0;
+    private const double Duration = 2.0;
     private const float MeterWidth = 558.0f;
     private const string PreviewDirectory = "res://Assets/Images/UI/building/";
     private const string HeroDirectory = "res://Assets/Animations/Characters/Hero/";
@@ -81,7 +81,7 @@ public partial class FurnitureActivityPopup : CanvasLayer
         for (int frame = firstFrame; frame < frames.GetFrameCount(animation); frame++)
             actionLength += frames.GetFrameDuration(animation, frame);
 
-        // Skip the idle lead-in and fit the action to the popup's single second.
+        // Skip the idle lead-in and match the animation to the progress bar duration.
         sprite.SpeedScale = (float)(actionLength / frames.GetAnimationSpeed(animation) / Duration);
         sprite.Play(animation);
         sprite.SetFrameAndProgress(firstFrame, 0);

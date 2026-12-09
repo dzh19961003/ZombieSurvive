@@ -537,6 +537,7 @@ public partial class GameManager : Node2D,ISaveable
     public void NewGameStart()
     {
         var player = PlayerManager.Instance;
+        player?.ResetHungerForNewGame();
         player?.ClearEquipment();
         player?.InitializePreviewInventory();
         player?.TryEquipItem(4, EquipmentSlot.Weapon);

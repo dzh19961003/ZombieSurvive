@@ -25,6 +25,7 @@ public partial class PlayerManager : Node, ISaveable
     // 三项属性对应的经验值。满 ExpMax 时，对应属性 +1 并清零。
     public const int ExpMax = 100;
     public const int MaxHunger = 3;
+    private const int InitialHunger = 2;
    
     private static readonly int[] HungerStateIDs = new int[] { 5, 6, 7, 8 };
     //仓库
@@ -65,7 +66,7 @@ public partial class PlayerManager : Node, ISaveable
     private int maxexploreStamina = 10;
     // 背包装载能力（最大可携带物品种类数），需要接入存档
     private int bagNum = 20;
-    private int hunger = 3;
+    private int hunger = InitialHunger;
     private int dmg = 0;
     private int armTime = 3;
     private int bodyTime = 2;
@@ -727,6 +728,12 @@ public partial class PlayerManager : Node, ISaveable
 
         if (!IsStateBlocked(targetId))
             ApplyState(state);
+    }
+
+    internal void ResetHungerForNewGame()
+    {
+        hunger = InitialHunger;
+        RefreshHungerState();
     }
 
     private void RefreshHungerState()
