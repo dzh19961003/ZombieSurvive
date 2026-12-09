@@ -12,14 +12,16 @@ public partial class PlantPanel : Control
     private const string ArtPath = "res://Assets/Images/UI/building/plant/";
     private static readonly string[] GrowthStages = { "seed", "sprout", "growing", "ripe" };
 
-    private sealed record Plot(Button HitArea, Panel Shovel, TextureRect Crop, Panel Badge, TextureRect Icon,
+    private sealed record Plot(Button HitArea, Panel Shovel, TextureRect Crop, TextureRect Marker,
         Panel Track, ProgressBar Progress, Label Days);
+    private sealed record CropArt(Texture2D[] Stages, Texture2D Marker);
 
     private readonly List<Plot> _plots = new();
-    private readonly Dictionary<int, Texture2D[]> _growthArt = new();
+    private readonly Dictionary<int, CropArt> _growthArt = new();
     private readonly StyleBoxFlat _growingFill = BarStyle(new Color("#4b895e"), 18);
     private readonly StyleBoxFlat _ripeFill = BarStyle(new Color("#40974f"), 18);
     private NinePatchRect _bed;
+    private Texture2D _dividerArt;
     private PlantCropPicker _picker;
     private Label _levelValue;
     private Label _plantedValue;
@@ -30,6 +32,7 @@ public partial class PlantPanel : Control
         LoadGrowthArt(11, "carrot");
         LoadGrowthArt(12, "chili");
         LoadGrowthArt(13, "potato");
+        _dividerArt = GD.Load<Texture2D>($"{ArtPath}plant-divider.png");
         _bed = GetNode<NinePatchRect>("Bed");
         _picker = GetNode<PlantCropPicker>("CropPicker");
         _levelValue = GetNode<Label>("Summary/Pad/Row/LeftPart/LevelValue");
@@ -82,17 +85,23 @@ public partial class PlantPanel : Control
             plot.Shovel.Visible = !planted;
             plot.HitArea.TooltipText = "播种";
             plot.Crop.Visible = planted;
-            plot.Badge.Visible = planted;
+            plot.Marker.Hide();
             plot.Track.Visible = planted;
             if (!planted) continue;
 
             var crop = crops[id];
-            Texture2D icon = PlantCropPicker.GetCropIcon(crop.ItemID);
-            plot.Icon.Texture = icon;
             bool ripe = progress >= crop.Progress;
-            plot.Crop.Texture = _growthArt.TryGetValue(crop.ItemID, out var stages)
-                ? stages[ripe ? 3 : 5L * progress < crop.Progress ? 0 : 2L * progress < crop.Progress ? 1 : 2]
-                : icon;
+            if (_growthArt.TryGetValue(crop.ItemID, out var art))
+            {
+                int stage = ripe ? 3 : 5L * progress < crop.Progress ? 0 : 2L * progress < crop.Progress ? 1 : 2;
+                plot.Crop.Texture = art.Stages[stage];
+                plot.Marker.Texture = art.Marker;
+                plot.Marker.Show();
+            }
+            else
+            {
+                plot.Crop.Texture = PlantCropPicker.GetCropIcon(crop.ItemID);
+            }
             plot.Progress.MaxValue = Mathf.Max(1, crop.Progress);
             plot.Progress.Value = ripe ? plot.Progress.MaxValue : progress;
             plot.Progress.AddThemeStyleboxOverride("fill", ripe ? _ripeFill : _growingFill);
@@ -108,7 +117,7 @@ public partial class PlantPanel : Control
         var textures = new Texture2D[GrowthStages.Length];
         for (int stage = 0; stage < textures.Length; stage++)
             textures[stage] = GD.Load<Texture2D>($"{ArtPath}growth/{crop}-{GrowthStages[stage]}.png");
-        _growthArt.Add(itemId, textures);
+        _growthArt.Add(itemId, new CropArt(textures, GD.Load<Texture2D>($"{ArtPath}marker-{crop}.png")));
     }
 
     private void BuildPlots(int count)
@@ -176,18 +185,9 @@ public partial class PlantPanel : Control
 
         var crop = PlantCropPicker.MakeIcon(new Vector2((width - 206) / 2, 8), new Vector2(206, 206));
         hit.AddChild(crop);
-        var badge = new Panel
-        {
-            Position = new Vector2(width - 82, 19), Size = new Vector2(62, 62),
-            MouseFilter = MouseFilterEnum.Ignore
-        };
-        var badgeStyle = BarStyle(new Color("#0c2841"));
-        badgeStyle.SetBorderWidthAll(3);
-        badgeStyle.BorderColor = new Color("#5382a9");
-        badge.AddThemeStyleboxOverride("panel", badgeStyle);
-        hit.AddChild(badge);
-        var icon = PlantCropPicker.MakeIcon(new Vector2(6, 6), new Vector2(50, 50));
-        badge.AddChild(icon);
+        var marker = PlantCropPicker.MakeIcon(new Vector2(width - 110, 17), new Vector2(90, 74));
+        marker.TextureFilter = TextureFilterEnum.Linear;
+        hit.AddChild(marker);
 
         var track = new Panel
         {
@@ -216,29 +216,19 @@ public partial class PlantPanel : Control
         days.AddThemeColorOverride("font_outline_color", new Color("#132432"));
         track.AddChild(days);
         days.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        var number = new Label
-        {
-            Text = (slot + 1).ToString(), Position = new Vector2(20, 16), Size = new Vector2(36, 34),
-            HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
-            MouseFilter = MouseFilterEnum.Ignore
-        };
-        number.AddThemeFontSizeOverride("font_size", 23);
-        number.AddThemeColorOverride("font_color", new Color("#e6d3b8"));
-        number.AddThemeColorOverride("font_outline_color", new Color("#172332"));
-        number.AddThemeConstantOverride("outline_size", 5);
-        hit.AddChild(number);
-        return new Plot(hit, shovel, crop, badge, icon, track, progress, days);
+        return new Plot(hit, shovel, crop, marker, track, progress, days);
     }
 
     private void AddBoundary(Vector2 origin, Vector2 direction)
     {
-        var line = new Line2D { Width = 9, DefaultColor = new Color("#fff4e2"), Antialiased = true };
-        Vector2 normal = direction.Orthogonal().Normalized();
-        for (int i = 0; i <= 24; i++)
+        var line = new Sprite2D
         {
-            float t = i / 24f;
-            line.AddPoint(origin + direction * t + normal * (4 * Mathf.Sin(t * Mathf.Tau)));
-        }
+            Texture = _dividerArt,
+            TextureFilter = TextureFilterEnum.Linear,
+            Position = origin + direction / 2,
+            Rotation = direction.Angle(),
+            Scale = new Vector2(direction.Length(), 15) / _dividerArt.GetSize()
+        };
         _bed.AddChild(line);
     }
 
