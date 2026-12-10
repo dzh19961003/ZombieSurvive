@@ -12,6 +12,9 @@ public partial class ExploreStrategyUI : Control
     [Export] public ExploreStrategyButton carefulBtn;
     [Export] public Button leaveBtn;
     [Export] public TextureRect bgImage;
+    [Export] private Control stage;
+    [Export] private Marker2D quickRoute;
+    [Export] private Marker2D carefulRoute;
     [Export] private Label quickNoise;
     [Export] private Label carefulNoise;
 
@@ -29,14 +32,20 @@ public partial class ExploreStrategyUI : Control
     private const string VisitExhaustedTip = "本次搜索已结束，离开区域后可继续未完成的关键支线。";
     private const int QuickCost = 1;
     private const int CarefulCost = 2;
+    private const double IconAppearDuration = 0.12;
+    private const double IconFlightDelay = 0.19;
+    private const double IconFlightDuration = 0.42;
+    private const double NoiseIconStagger = 0.06;
 
     private static readonly Color NormalColor = new("#f4e7cd");
 
     private Room currentRoom;
     private readonly HashSet<int> skippedKeySubTasks = new();
+    private readonly RandomNumberGenerator iconRandom = new();
     private bool desTyped = false;
     private bool finished;
     private bool visitExhausted;
+    private bool searchInProgress;
 
     internal void SkipKeySubTask(int id) => skippedKeySubTasks.Add(id);
 
@@ -176,6 +185,8 @@ public partial class ExploreStrategyUI : Control
     // type: 1=快速搜索 2=仔细搜索
     private void DoSearch(int type)
     {
+        if (searchInProgress) return;
+
         var pm = PlayerManager.Instance;
         var gm = GameManager.Instance;
         if (pm == null || gm == null)   // F6 预览状态，不跑逻辑
@@ -208,15 +219,77 @@ public partial class ExploreStrategyUI : Control
             gm.CostRoomExploreNum(currentRoom.ID);
 
         int addNoise = Tools.GetRandomNumber(type == 1 ? Consts.quickNoiseProgress : Consts.carefulNoiseProgress);
-        gm.exploreNoise += addNoise;
-        if (gm.exploreNoise >= 100)
+        int targetNoise = gm.exploreNoise + addNoise;
+        bool triggersBattle = targetNoise >= 100;
+        gm.exploreNoise = triggersBattle ? targetNoise - 100 : targetNoise;
+
+        SetSearchInProgress(true);
+        RefreshNumbers();
+
+        int remainingAfter = gm.GetRoomExploreNum(currentRoom.ID, currentRoom.ExploreNum);
+        Tween animation = AnimateSearchIcons(type == 1, addNoise, remainingAfter, targetNoise);
+        roomHeader.AppendSearchGain(animation, remainingAfter, currentRoom.ExploreNum, targetNoise);
+        animation.TweenCallback(Callable.From(() =>
         {
-            gm.exploreNoise -= 100;   // 满100减100，多余部分不保留
-            if (TriggerBattle(() => ContinueSearch(type, forcedSubTask)))
+            SetSearchInProgress(false);
+            if (triggersBattle && TriggerBattle(() => ContinueSearch(type, forcedSubTask)))
                 return;
+
+            ContinueSearch(type, forcedSubTask);
+        }));
+    }
+
+    private void SetSearchInProgress(bool active)
+    {
+        searchInProgress = active;
+        stage.MouseBehaviorRecursive = active ? MouseBehaviorRecursiveEnum.Disabled : MouseBehaviorRecursiveEnum.Inherited;
+        stage.FocusBehaviorRecursive = active ? FocusBehaviorRecursiveEnum.Disabled : FocusBehaviorRecursiveEnum.Inherited;
+    }
+
+    private Tween AnimateSearchIcons(bool quick, int addNoise, int remaining, int targetNoise)
+    {
+        Tween animation = CreateTween().SetParallel();
+        Transform2D toStage = stage.GetGlobalTransformWithCanvas().AffineInverse();
+        Marker2D route = quick ? quickRoute : carefulRoute;
+        var (progressTexture, progressEnd) = roomHeader.GetProgressIconTarget(remaining, currentRoom.ExploreNum);
+        Vector2 progressStart = toStage * route.GetGlobalTransformWithCanvas().Origin;
+        AddFlyingIcon(animation, progressTexture, 68, progressStart, toStage * progressEnd, 0);
+
+        Label noiseSource = quick ? quickNoise : carefulNoise;
+        Transform2D noiseToStage = toStage * noiseSource.GetGlobalTransformWithCanvas();
+        var (noiseTexture, noiseEnd) = roomHeader.GetNoiseIconTarget(targetNoise);
+        int iconCount = Mathf.CeilToInt(addNoise / 10f);
+        float spacing = Mathf.Min(64, noiseSource.Size.X / Mathf.Max(1, iconCount));
+        for (int i = 0; i < iconCount; i++)
+        {
+            float x = (i - (iconCount - 1) / 2f) * spacing + iconRandom.RandfRange(-0.2f, 0.2f) * spacing;
+            float y = iconRandom.RandfRange(-32, 12);
+            Vector2 start = noiseToStage * (noiseSource.Size / 2 + new Vector2(x, y));
+            AddFlyingIcon(animation, noiseTexture, 44, start, toStage * noiseEnd, i * NoiseIconStagger);
         }
 
-        ContinueSearch(type, forcedSubTask);
+        return animation.SetParallel(false);
+    }
+
+    private void AddFlyingIcon(Tween animation, Texture2D texture, float width, Vector2 start, Vector2 end, double delay)
+    {
+        Vector2 scale = Vector2.One * (width / texture.GetWidth());
+        var icon = new Sprite2D
+        {
+            Texture = texture,
+            Position = start,
+            Scale = scale,
+            Modulate = new Color(1, 1, 1, 0),
+        };
+        stage.AddChild(icon);
+
+        double flightStart = delay + IconFlightDelay;
+        double arrival = flightStart + IconFlightDuration;
+        animation.TweenProperty(icon, "modulate:a", 1f, IconAppearDuration).SetDelay(delay);
+        animation.TweenProperty(icon, "position", end, IconFlightDuration).SetDelay(flightStart)
+            .SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.InOut);
+        animation.TweenProperty(icon, "scale", scale * 0.55f, IconFlightDuration).SetDelay(flightStart);
+        animation.TweenCallback(Callable.From(icon.QueueFree)).SetDelay(arrival);
     }
 
     private void ContinueSearch(int type, int forcedSubTask)
@@ -246,7 +319,7 @@ public partial class ExploreStrategyUI : Control
 
     private void OnLeaveClicked()
     {
-        if (UIManager.Instance == null) return;
+        if (searchInProgress || UIManager.Instance == null) return;
 
         // 真清空才可能自动进下一层；本次预留次数用尽也可直接离开区域。
         if (finished || visitExhausted)

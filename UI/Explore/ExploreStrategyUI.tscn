@@ -10,6 +10,13 @@
 [ext_resource type="PackedScene" path="res://UI/Explore/ExploreStrategyAction.tscn" id="strategy_action"]
 [ext_resource type="Texture2D" uid="uid://bnmgfwtollqys" path="res://Assets/Images/UI/Explore/Strategy/strategy_route_board.png" id="route_board"]
 [ext_resource type="Texture2D" uid="uid://dccwtwpte1ubt" path="res://Assets/Images/UI/Explore/Strategy/strategy_button_careful.png" id="careful_skin"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Strategy/strategy_quick_search.png" id="quick_search_art"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Strategy/strategy_careful_search.png" id="careful_search_art"]
+
+[sub_resource type="AtlasTexture" id="search_grid"]
+atlas = ExtResource("route_board")
+region = Rect2(370, 118, 220, 185)
+filter_clip = true
 
 [sub_resource type="Gradient" id="background_fade"]
 offsets = PackedFloat32Array(0, 0.55, 1)
@@ -34,7 +41,7 @@ modulate_color = Color(0.86, 0.9, 0.94, 1)
 texture = ExtResource("exit")
 modulate_color = Color(1.08, 1.08, 1.08, 1)
 
-[node name="ExploreStrategyUI" type="Control" unique_id=3300001 node_paths=PackedStringArray("roomHeader", "desLabel", "quickBtn", "carefulBtn", "leaveBtn", "bgImage", "quickMaskBtn", "carefulMaskBtn", "quickNoise", "carefulNoise")]
+[node name="ExploreStrategyUI" type="Control" unique_id=3300001 node_paths=PackedStringArray("roomHeader", "desLabel", "quickBtn", "carefulBtn", "leaveBtn", "bgImage", "quickMaskBtn", "carefulMaskBtn", "stage", "quickRoute", "carefulRoute", "quickNoise", "carefulNoise")]
 texture_filter = 1
 layout_mode = 3
 anchors_preset = 15
@@ -51,6 +58,9 @@ leaveBtn = NodePath("Stage/LeaveBtn")
 bgImage = NodePath("Stage/BgImage")
 quickMaskBtn = NodePath("Stage/QuickMaskBtn")
 carefulMaskBtn = NodePath("Stage/CarefulMaskBtn")
+stage = NodePath("Stage")
+quickRoute = NodePath("Stage/StrategyBoard/QuickRoute")
+carefulRoute = NodePath("Stage/StrategyBoard/CarefulRoute")
 quickNoise = NodePath("Stage/QuickNoise")
 carefulNoise = NodePath("Stage/CarefulNoise")
 
@@ -110,6 +120,44 @@ offset_bottom = 1516.0
 mouse_filter = 2
 texture = ExtResource("route_board")
 expand_mode = 1
+
+[node name="QuickGrid" type="Sprite2D" parent="Stage/StrategyBoard"]
+position = Vector2(130, 118)
+texture = SubResource("search_grid")
+centered = false
+
+[node name="CarefulGrid" type="Sprite2D" parent="Stage/StrategyBoard"]
+position = Vector2(610, 118)
+texture = SubResource("search_grid")
+centered = false
+
+[node name="QuickIllustration" type="TextureRect" parent="Stage/StrategyBoard"]
+layout_mode = 0
+offset_left = 116.0
+offset_top = 145.0
+offset_right = 368.0
+offset_bottom = 307.0
+mouse_filter = 2
+texture = ExtResource("quick_search_art")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CarefulIllustration" type="TextureRect" parent="Stage/StrategyBoard"]
+layout_mode = 0
+offset_left = 606.0
+offset_top = 125.0
+offset_right = 830.0
+offset_bottom = 307.0
+mouse_filter = 2
+texture = ExtResource("careful_search_art")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="QuickRoute" type="Marker2D" parent="Stage/StrategyBoard"]
+position = Vector2(242, 138)
+
+[node name="CarefulRoute" type="Marker2D" parent="Stage/StrategyBoard"]
+position = Vector2(718, 118)
 
 [node name="StrategyTitle" type="Label" parent="Stage"]
 layout_mode = 0
