@@ -21,6 +21,8 @@ public partial class PlayerManager : Node, ISaveable
     
     public event Action<Array<int>> GetTalent;
     public event Action EquipmentChanged;
+    internal event Action<TrainStatType, int, int> AttributeChanged;
+    private (int Strength, int Agility, int Intelligence) _reportedAttributes;
 
     // 三项属性对应的经验值。满 ExpMax 时，对应属性 +1 并清零。
     public const int ExpMax = 100;
@@ -733,14 +735,16 @@ public partial class PlayerManager : Node, ISaveable
     internal void ResetHungerForNewGame()
     {
         hunger = InitialHunger;
-        RefreshHungerState();
+        RefreshHungerState(resetAttributeBaseline: true);
     }
 
-    private void RefreshHungerState()
+    private void RefreshHungerState(bool resetAttributeBaseline = false)
     {
         var previousLimits = CaptureResourceLimits();
         SyncHungerState();
         ApplyResourceLimitChanges(previousLimits);
+        if (resetAttributeBaseline)
+            _reportedAttributes = (Strength, Agility, Intelligence);
         NotifyStatesChanged();
     }
 
@@ -749,8 +753,22 @@ public partial class PlayerManager : Node, ISaveable
         GetItem?.Invoke();
         GetItem2?.Invoke(stateArray);
     }
+
+    private void ReportAttributeChanges()
+    {
+        var previous = _reportedAttributes;
+        _reportedAttributes = (Strength, Agility, Intelligence);
+        if (previous.Strength != _reportedAttributes.Strength)
+            AttributeChanged?.Invoke(TrainStatType.Strength, previous.Strength, _reportedAttributes.Strength);
+        if (previous.Agility != _reportedAttributes.Agility)
+            AttributeChanged?.Invoke(TrainStatType.Agility, previous.Agility, _reportedAttributes.Agility);
+        if (previous.Intelligence != _reportedAttributes.Intelligence)
+            AttributeChanged?.Invoke(TrainStatType.Intelligence, previous.Intelligence, _reportedAttributes.Intelligence);
+    }
     //增加基础属性值
-    public void AddItem(int id,double amount)
+    public void AddItem(int id, double amount) => AddItem(id, amount, showPickup: true);
+
+    internal void AddItem(int id, double amount, bool showPickup)
     {   
         if (IsCurrentStamina(id) && amount > 0) return;
 
@@ -876,7 +894,11 @@ public partial class PlayerManager : Node, ISaveable
         // 加物品
         else
         {
-            ChangeInventoryCount(id, (int)amount);
+            int change = (int)amount;
+            int before = GetItemCount(id);
+            ChangeInventoryCount(id, change);
+            if (showPickup && change > 0)
+                UIManager.Instance?.ShowItemPickup(id, GetItemCount(id) - before);
         }
         GetItem?.Invoke();
     }
@@ -889,6 +911,8 @@ public partial class PlayerManager : Node, ISaveable
             return;
         }
         Instance = this;
+        _reportedAttributes = (Strength, Agility, Intelligence);
+        GetItem += ReportAttributeChanges;
         AddToGroup("Save");
         CallDeferred(nameof(DeferredInitHungerState));
     }
@@ -911,7 +935,7 @@ public partial class PlayerManager : Node, ISaveable
             return;
         }
         UpdateTentStaminaLimits();
-        RefreshHungerState();
+        RefreshHungerState(resetAttributeBaseline: true);
     }
     public override void _Process(double delta)
     {
@@ -1092,6 +1116,7 @@ public partial class PlayerManager : Node, ISaveable
         SyncHungerState();
         ApplyResourceLimitChanges(previousLimits);
         SetArmor(legacyArmor ? MaxArmor : Armor);
+        _reportedAttributes = (Strength, Agility, Intelligence);
 
         GD.Print($"[PlayerManager] 数据恢复完成：HP={Hp}/{MaxHp}, Str={Strength}({strength_exp}/{ExpMax}), Agi={Agility}({agility_exp}/{ExpMax}), Int={Intelligence}({intelligence_exp}/{ExpMax})");
         GD.Print($"[诊断] 读档后仓库物品种类={ItemDic.Count}，ID1数量={GetItemCount(1)}");

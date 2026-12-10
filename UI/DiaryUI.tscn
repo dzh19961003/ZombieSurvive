@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://ckb1mx8pii0ll" path="res://Scripts/UI/DiaryUI.cs" id="1_diary"]
 [ext_resource type="Texture2D" uid="uid://c73yxng4uea1l" path="res://Assets/Images/UI/New/closeBtn.png" id="2_l34xf"]
 [ext_resource type="Texture2D" uid="uid://cqhjwih2fd7m5" path="res://Assets/Images/UI/Diary/notebook-page.webp" id="3_notebook"]
+[ext_resource type="PackedScene" path="res://UI/DiaryPen.tscn" id="4_pen"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_diary"]
 content_margin_left = 12.0
@@ -55,6 +56,7 @@ text = "1日"
 vertical_alignment = 1
 
 [node name="CloseBtn" type="Button" parent="Panel" unique_id=455777377]
+z_index = 1
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
@@ -89,3 +91,6 @@ theme_override_font_sizes/font_size = 32
 text = "点击续写日记"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Pen" parent="Panel" instance=ExtResource("4_pen")]
+visible = false

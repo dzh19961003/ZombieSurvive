@@ -462,7 +462,9 @@ public partial class GameManager : Node2D,ISaveable
     }
 
     // 往背包加物品。返回 true=成功；false=背包已满且不是已有物品类型
-    public bool AddBagItem(int itemID, int amount)
+    public bool AddBagItem(int itemID, int amount) => AddBagItem(itemID, amount, showPickup: true);
+
+    internal bool AddBagItem(int itemID, int amount, bool showPickup)
     {
         if (amount <= 0) return true;
         // 已存在的物品类型不受容量限制，只有新种类才检查
@@ -470,7 +472,11 @@ public partial class GameManager : Node2D,ISaveable
         {
             return false;
         }
-        BagItemDic[itemID] = GetBagItemCount(itemID) + amount;
+        int before = GetBagItemCount(itemID);
+        int after = before + amount;
+        BagItemDic[itemID] = after;
+        if (showPickup && after > before)
+            UIManager.Instance?.ShowItemPickup(itemID, after - before);
         BagItemsChanged?.Invoke();
         return true;
     }

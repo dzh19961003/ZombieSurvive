@@ -1,15 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Scripts/UI/Explore/ExploreRoomHeader.cs" id="script"]
-[ext_resource type="PackedScene" path="res://UI/Explore/BagUI.tscn" id="bag_scene"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_vital_health.tres" id="hp"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_vital_armor.tres" id="armor"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_main_backpack_icon.tres" id="bag"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Strategy/strategy_stamina.png" id="stamina"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Strategy/strategy_progress_map.png" id="map"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/ExploreNew/desBg.png" id="panel"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/ExploreNew/leaveBtn.png" id="stat"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/ExploreNew/noiseIcon.png" id="noise"]
+[ext_resource type="PackedScene" path="res://UI/Explore/ExploreStatusBar.tscn" id="status_bar"]
 
 [sub_resource type="StyleBoxFlat" id="meter_track"]
 bg_color = Color(0.101, 0.255, 0.357, 1)
@@ -28,21 +23,14 @@ anti_aliasing = false
 bg_color = Color(0.96, 0.41, 0.29, 1)
 anti_aliasing = false
 
-[sub_resource type="StyleBoxEmpty" id="bag_button"]
-
-[node name="RoomHeader" type="Control" node_paths=PackedStringArray("hpLabel", "armorLabel", "staminaLabel", "bagLabel", "bagButton", "titleLabel", "roomNameLabel", "roomProgressLabel", "roomProgressBar", "noiseLabel", "noiseBar")]
+[node name="RoomHeader" type="Control" node_paths=PackedStringArray("statusBar", "titleLabel", "roomNameLabel", "roomProgressLabel", "roomProgressBar", "noiseLabel", "noiseBar")]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 1080.0
-offset_bottom = 330.0
+offset_bottom = 397.0
 mouse_filter = 2
 script = ExtResource("script")
-hpLabel = NodePath("HPLabel")
-armorLabel = NodePath("ArmorLabel")
-staminaLabel = NodePath("StaminaLabel")
-bagLabel = NodePath("BagLabel")
-bagButton = NodePath("BagButton")
-bagScene = ExtResource("bag_scene")
+statusBar = NodePath("StatusBar")
 titleLabel = NodePath("TitleLabel")
 roomNameLabel = NodePath("RoomNameLabel")
 roomProgressLabel = NodePath("RoomProgressLabel")
@@ -50,174 +38,15 @@ roomProgressBar = NodePath("RoomProgressBar")
 noiseLabel = NodePath("NoiseLabel")
 noiseBar = NodePath("NoiseBar")
 
-[node name="HPPlate" type="NinePatchRect" parent="."]
+[node name="StatusBar" parent="." instance=ExtResource("status_bar")]
 layout_mode = 0
-offset_left = 24.0
-offset_top = 17.0
-offset_right = 202.0
-offset_bottom = 84.0
-mouse_filter = 2
-texture = ExtResource("stat")
-patch_margin_left = 15
-patch_margin_top = 15
-patch_margin_right = 15
-patch_margin_bottom = 15
-
-[node name="HPIcon" type="TextureRect" parent="."]
-layout_mode = 0
-offset_left = 40.0
-offset_top = 27.0
-offset_right = 86.0
-offset_bottom = 73.0
-mouse_filter = 2
-texture = ExtResource("hp")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="HPLabel" type="Label" parent="."]
-layout_mode = 0
-offset_left = 89.0
-offset_top = 18.0
-offset_right = 189.0
-offset_bottom = 83.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.957, 0.906, 0.804, 1)
-theme_override_font_sizes/font_size = 36
-text = "100"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="ArmorPlate" type="NinePatchRect" parent="."]
-layout_mode = 0
-offset_left = 228.0
-offset_top = 17.0
-offset_right = 416.0
-offset_bottom = 84.0
-mouse_filter = 2
-texture = ExtResource("stat")
-patch_margin_left = 15
-patch_margin_top = 15
-patch_margin_right = 15
-patch_margin_bottom = 15
-
-[node name="ArmorIcon" type="TextureRect" parent="."]
-layout_mode = 0
-offset_left = 244.0
-offset_top = 27.0
-offset_right = 290.0
-offset_bottom = 73.0
-mouse_filter = 2
-texture = ExtResource("armor")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="ArmorLabel" type="Label" parent="."]
-layout_mode = 0
-offset_left = 293.0
-offset_top = 18.0
-offset_right = 403.0
-offset_bottom = 83.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.957, 0.906, 0.804, 1)
-theme_override_font_sizes/font_size = 36
-text = "120"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="StaminaPlate" type="NinePatchRect" parent="."]
-layout_mode = 0
-offset_left = 663.0
-offset_top = 17.0
-offset_right = 828.0
-offset_bottom = 84.0
-mouse_filter = 2
-texture = ExtResource("stat")
-patch_margin_left = 15
-patch_margin_top = 15
-patch_margin_right = 15
-patch_margin_bottom = 15
-
-[node name="StaminaIcon" type="TextureRect" parent="."]
-layout_mode = 0
-offset_left = 679.0
-offset_top = 27.0
-offset_right = 725.0
-offset_bottom = 73.0
-mouse_filter = 2
-texture = ExtResource("stamina")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="StaminaLabel" type="Label" parent="."]
-layout_mode = 0
-offset_left = 728.0
-offset_top = 18.0
-offset_right = 815.0
-offset_bottom = 83.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.957, 0.906, 0.804, 1)
-theme_override_font_sizes/font_size = 36
-text = "25"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="BagPlate" type="NinePatchRect" parent="."]
-layout_mode = 0
-offset_left = 854.0
-offset_top = 17.0
-offset_right = 1056.0
-offset_bottom = 84.0
-mouse_filter = 2
-texture = ExtResource("stat")
-patch_margin_left = 15
-patch_margin_top = 15
-patch_margin_right = 15
-patch_margin_bottom = 15
-
-[node name="BagIcon" type="TextureRect" parent="."]
-layout_mode = 0
-offset_left = 870.0
-offset_top = 27.0
-offset_right = 916.0
-offset_bottom = 73.0
-mouse_filter = 2
-texture = ExtResource("bag")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="BagLabel" type="Label" parent="."]
-layout_mode = 0
-offset_left = 919.0
-offset_top = 18.0
-offset_right = 1043.0
-offset_bottom = 83.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.957, 0.906, 0.804, 1)
-theme_override_font_sizes/font_size = 36
-text = "1/20"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="BagButton" type="Button" parent="."]
-layout_mode = 0
-offset_left = 854.0
-offset_top = 17.0
-offset_right = 1056.0
-offset_bottom = 84.0
-mouse_default_cursor_shape = 2
-tooltip_text = "打开探索背包"
-flat = true
-theme_override_styles/normal = SubResource("bag_button")
-theme_override_styles/hover = SubResource("bag_button")
-theme_override_styles/pressed = SubResource("bag_button")
-theme_override_styles/disabled = SubResource("bag_button")
 
 [node name="RoomInfoBg" type="NinePatchRect" parent="."]
 layout_mode = 0
 offset_left = 56.0
-offset_top = 100.0
+offset_top = 167.0
 offset_right = 1024.0
-offset_bottom = 330.0
+offset_bottom = 397.0
 mouse_filter = 2
 texture = ExtResource("panel")
 patch_margin_left = 24
@@ -228,9 +57,9 @@ patch_margin_bottom = 24
 [node name="TitleLabel" type="Label" parent="."]
 layout_mode = 0
 offset_left = 100.0
-offset_top = 109.0
+offset_top = 176.0
 offset_right = 514.0
-offset_bottom = 174.0
+offset_bottom = 241.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.957, 0.906, 0.804, 1)
 theme_override_font_sizes/font_size = 46
@@ -242,18 +71,18 @@ vertical_alignment = 1
 [node name="LocationDivider" type="ColorRect" parent="."]
 layout_mode = 0
 offset_left = 538.0
-offset_top = 124.0
+offset_top = 191.0
 offset_right = 542.0
-offset_bottom = 161.0
+offset_bottom = 228.0
 mouse_filter = 2
 color = Color(0.51, 0.73, 0.86, 1)
 
 [node name="RoomNameLabel" type="Label" parent="."]
 layout_mode = 0
 offset_left = 566.0
-offset_top = 109.0
+offset_top = 176.0
 offset_right = 980.0
-offset_bottom = 174.0
+offset_bottom = 241.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.957, 0.906, 0.804, 1)
 theme_override_font_sizes/font_size = 46
@@ -265,18 +94,18 @@ vertical_alignment = 1
 [node name="RoomDivider" type="ColorRect" parent="."]
 layout_mode = 0
 offset_left = 92.0
-offset_top = 175.0
+offset_top = 242.0
 offset_right = 988.0
-offset_bottom = 178.0
+offset_bottom = 245.0
 mouse_filter = 2
 color = Color(0.44, 0.66, 0.80, 1)
 
 [node name="RoomProgressIcon" type="TextureRect" parent="."]
 layout_mode = 0
 offset_left = 141.0
-offset_top = 189.0
+offset_top = 256.0
 offset_right = 219.0
-offset_bottom = 247.0
+offset_bottom = 314.0
 mouse_filter = 2
 texture = ExtResource("map")
 expand_mode = 1
@@ -285,9 +114,9 @@ stretch_mode = 5
 [node name="RoomProgressCaption" type="Label" parent="."]
 layout_mode = 0
 offset_left = 240.0
-offset_top = 193.0
+offset_top = 260.0
 offset_right = 342.0
-offset_bottom = 244.0
+offset_bottom = 311.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.957, 0.906, 0.804, 1)
 theme_override_font_sizes/font_size = 38
@@ -298,9 +127,9 @@ vertical_alignment = 1
 [node name="RoomProgressBar" type="ProgressBar" parent="."]
 layout_mode = 0
 offset_left = 350.0
-offset_top = 200.0
+offset_top = 267.0
 offset_right = 924.0
-offset_bottom = 240.0
+offset_bottom = 307.0
 mouse_filter = 2
 theme_override_styles/background = SubResource("meter_track")
 theme_override_styles/fill = SubResource("progress_fill")
@@ -311,9 +140,9 @@ show_percentage = false
 [node name="RoomProgressLabel" type="Label" parent="."]
 layout_mode = 0
 offset_left = 350.0
-offset_top = 193.0
+offset_top = 260.0
 offset_right = 924.0
-offset_bottom = 247.0
+offset_bottom = 314.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0.02, 0.125, 0.19, 1)
@@ -326,9 +155,9 @@ vertical_alignment = 1
 [node name="NoiseIcon" type="TextureRect" parent="."]
 layout_mode = 0
 offset_left = 141.0
-offset_top = 249.0
+offset_top = 316.0
 offset_right = 219.0
-offset_bottom = 307.0
+offset_bottom = 374.0
 mouse_filter = 2
 texture = ExtResource("noise")
 expand_mode = 1
@@ -337,9 +166,9 @@ stretch_mode = 5
 [node name="NoiseCaption" type="Label" parent="."]
 layout_mode = 0
 offset_left = 240.0
-offset_top = 253.0
+offset_top = 320.0
 offset_right = 342.0
-offset_bottom = 304.0
+offset_bottom = 371.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.957, 0.906, 0.804, 1)
 theme_override_font_sizes/font_size = 38
@@ -350,9 +179,9 @@ vertical_alignment = 1
 [node name="NoiseBar" type="ProgressBar" parent="."]
 layout_mode = 0
 offset_left = 350.0
-offset_top = 260.0
+offset_top = 327.0
 offset_right = 924.0
-offset_bottom = 300.0
+offset_bottom = 367.0
 mouse_filter = 2
 theme_override_styles/background = SubResource("meter_track")
 theme_override_styles/fill = SubResource("noise_fill")
@@ -363,9 +192,9 @@ show_percentage = false
 [node name="NoiseLabel" type="Label" parent="."]
 layout_mode = 0
 offset_left = 350.0
-offset_top = 253.0
+offset_top = 320.0
 offset_right = 924.0
-offset_bottom = 307.0
+offset_bottom = 374.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 36

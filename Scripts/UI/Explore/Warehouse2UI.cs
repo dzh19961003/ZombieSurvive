@@ -128,7 +128,7 @@ public partial class Warehouse2UI : Control
             return;
         }
         PlayerManager.Instance.RemoveItem(itemID, 1);
-        GameManager.Instance.AddBagItem(itemID, 1);
+        GameManager.Instance.AddBagItem(itemID, 1, showPickup: false);
         RefreshAll();
     }
 
@@ -137,7 +137,7 @@ public partial class Warehouse2UI : Control
     {
         if (!GameManager.Instance.BagItemDic.ContainsKey(itemID)) return;
         GameManager.Instance.RemoveBagItem(itemID, 1);
-        PlayerManager.Instance.AddItem(itemID, 1);
+        PlayerManager.Instance.AddItem(itemID, 1, showPickup: false);
         RefreshAll();
     }
 

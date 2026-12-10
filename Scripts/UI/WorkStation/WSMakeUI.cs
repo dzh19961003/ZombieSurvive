@@ -515,6 +515,17 @@ public partial class WSMakeUI : Control
 		}
 
 		bool decompose = currentTab == TabType.Decompose;
+		bool cook = currentTab == TabType.Cook;
+		var pickups = new List<(int ItemId, int Count)>();
+
+		void AddOutput(int itemId, int count)
+		{
+			int before = pm.GetItemCount(itemId);
+			pm.AddItem(itemId, count, showPickup: cook);
+			int gained = pm.GetItemCount(itemId) - before;
+			if (!cook && gained > 0)
+				pickups.Add((itemId, gained));
+		}
 
 		// 扣体力
 		if (cfg.Stamina > 0)
@@ -531,7 +542,7 @@ public partial class WSMakeUI : Control
 				for (int i = 0; i < cfg.GetID.Count; i++)
 				{
 					int n = (cfg.GetNum != null && i < cfg.GetNum.Count) ? cfg.GetNum[i] : 0;
-					if (n > 0) PlayerManager.Instance.AddItem(cfg.GetID[i], n);
+				if (n > 0) AddOutput(cfg.GetID[i], n);
 				}
 			}
 		}
@@ -546,17 +557,19 @@ public partial class WSMakeUI : Control
 					if (need > 0) PlayerManager.Instance.RemoveItem(cfg.MaterialID[i], need);
 				}
 			}
-			PlayerManager.Instance.AddItem(cfg.ItemID, 1);
+			AddOutput(cfg.ItemID, 1);
 		}
 
-		if (currentTab != TabType.Cook)
-			GameManager.Instance?.RecordHeroActivity(GameManager.HeroActivity.Workbench);
-		UIManager.Instance?.ShowFurnitureActivity(GameManager.HeroActivity.Workbench, currentTab switch
+		if (cook)
 		{
-			TabType.Cook => "做饭中...",
-			TabType.Decompose => "拆解中...",
-			_ => "制作中...",
-		});
+			UIManager.Instance?.ShowFurnitureActivity(GameManager.HeroActivity.Workbench, "做饭中...");
+		}
+		else
+		{
+			GameManager.Instance?.RecordHeroActivity(GameManager.HeroActivity.Workbench);
+			UIManager.Instance?.ShowWorkbenchActivity(decompose ? "拆解中..." : "制作中...", pickups,
+				revealHalfway: !decompose);
+		}
 		GD.Print($"[WSMakeUI] {(decompose ? "拆解" : "制作")}：{GetItemName(cfg.ItemID)} 完成");
 
 		//刷新列表与按钮状态

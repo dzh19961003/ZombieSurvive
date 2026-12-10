@@ -1,19 +1,14 @@
 [gd_scene format=3 uid="uid://bl03ovy2cj0kr"]
 
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_vital_armor.tres" id="armor"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_main_backpack_icon.tres" id="bag"]
-[ext_resource type="PackedScene" uid="uid://bagu1yak3mq7t" path="res://UI/Explore/BagUI.tscn" id="bag_scene"]
 [ext_resource type="Theme" uid="uid://cm1di7jpyw35h" path="res://Assets/Images/UI/Explore/RoomChoose/room_choose_button_theme.tres" id="button"]
 [ext_resource type="Texture2D" uid="uid://draxc02qryab6" path="res://Assets/Images/UI/Explore/RoomChoose/room_choose_corridor.webp" id="corridor"]
 [ext_resource type="Script" uid="uid://w3vs4mritl5" path="res://Scripts/UI/Explore/ExploreLayerDots.cs" id="dots"]
 [ext_resource type="Texture2D" uid="uid://bosac8ul6f6ts" path="res://Assets/Images/UI/Explore/RoomChoose/room_choose_exit_button.png" id="exit_plate"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_vital_health.tres" id="hp"]
 [ext_resource type="Texture2D" uid="uid://dp5dqke28mdy0" path="res://Assets/Images/UI/Explore/ExploreNew/locationBg.png" id="location"]
 [ext_resource type="Texture2D" uid="uid://cb4dpgvm2bub5" path="res://Assets/Images/UI/Explore/ExploreNew/desBg.png" id="panel"]
 [ext_resource type="Script" uid="uid://cbafhsv3ykw0x" path="res://Scripts/UI/Explore/RoomChooseRoute.cs" id="route"]
-[ext_resource type="Texture2D" uid="uid://bye0opgyoqb5p" path="res://Assets/Images/UI/Explore/Strategy/strategy_stamina.png" id="stamina"]
-[ext_resource type="Texture2D" uid="uid://w6i3u6pcdd75" path="res://Assets/Images/UI/Explore/ExploreNew/leaveBtn.png" id="stat"]
 [ext_resource type="Script" uid="uid://c43h2b64rdxv7" path="res://Scripts/UI/Explore/RoomChooseUI.cs" id="ui"]
+[ext_resource type="PackedScene" path="res://UI/Explore/ExploreStatusBar.tscn" id="status_bar"]
 
 [sub_resource type="Gradient" id="background_fade"]
 offsets = PackedFloat32Array(0, 0.55, 1)
@@ -24,8 +19,6 @@ gradient = SubResource("background_fade")
 width = 4
 height = 256
 fill_to = Vector2(0, 1)
-
-[sub_resource type="StyleBoxEmpty" id="bag_button"]
 
 [sub_resource type="StyleBoxTexture" id="exit_normal"]
 texture = ExtResource("exit_plate")
@@ -38,7 +31,7 @@ modulate_color = Color(0.86, 0.9, 0.94, 1)
 texture = ExtResource("exit_plate")
 modulate_color = Color(1.08, 1.08, 1.08, 1)
 
-[node name="RoomChooseUI" type="Control" unique_id=3200001 node_paths=PackedStringArray("hpLabel", "armorLabel", "staminaLabel", "bagLabel", "bagButton", "titleLabel", "layerFinishedLabel", "desLabel", "route", "layerDots", "roomRow", "leaveBtn", "bgImage")]
+[node name="RoomChooseUI" type="Control" unique_id=3200001 node_paths=PackedStringArray("statusBar", "titleLabel", "layerFinishedLabel", "desLabel", "route", "layerDots", "roomRow", "leaveBtn", "bgImage")]
 texture_filter = 1
 layout_mode = 3
 anchors_preset = 15
@@ -47,12 +40,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("ui")
-hpLabel = NodePath("Stage/HPLabel")
-armorLabel = NodePath("Stage/ArmorLabel")
-staminaLabel = NodePath("Stage/StaminaLabel")
-bagLabel = NodePath("Stage/BagLabel")
-bagButton = NodePath("Stage/BagButton")
-bagScene = ExtResource("bag_scene")
+statusBar = NodePath("Stage/StatusBar")
 titleLabel = NodePath("Stage/TitleLabel")
 layerFinishedLabel = NodePath("Stage/LayerFinishedLabel")
 desLabel = NodePath("Stage/DesLabel")
@@ -106,166 +94,16 @@ mouse_filter = 2
 texture = SubResource("fade")
 expand_mode = 1
 
-[node name="HPPlate" type="NinePatchRect" parent="Stage" unique_id=1157433334]
+[node name="StatusBar" parent="Stage" instance=ExtResource("status_bar")]
 layout_mode = 0
-offset_left = 24.0
-offset_top = 17.0
-offset_right = 202.0
-offset_bottom = 84.0
-texture = ExtResource("stat")
-patch_margin_left = 15
-patch_margin_top = 15
-patch_margin_right = 15
-patch_margin_bottom = 15
-
-[node name="HPIcon" type="TextureRect" parent="Stage" unique_id=1679433487]
-layout_mode = 0
-offset_left = 40.0
-offset_top = 27.0
-offset_right = 86.0
-offset_bottom = 73.0
-mouse_filter = 2
-texture = ExtResource("hp")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="HPLabel" type="Label" parent="Stage" unique_id=1549934835]
-layout_mode = 0
-offset_left = 89.0
-offset_top = 18.0
-offset_right = 189.0
-offset_bottom = 83.0
-theme_override_colors/font_color = Color(0.957, 0.906, 0.804, 1)
-theme_override_font_sizes/font_size = 36
-text = "100"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="ArmorPlate" type="NinePatchRect" parent="Stage" unique_id=481722855]
-layout_mode = 0
-offset_left = 228.0
-offset_top = 17.0
-offset_right = 416.0
-offset_bottom = 84.0
-texture = ExtResource("stat")
-patch_margin_left = 15
-patch_margin_top = 15
-patch_margin_right = 15
-patch_margin_bottom = 15
-
-[node name="ArmorIcon" type="TextureRect" parent="Stage" unique_id=748316403]
-layout_mode = 0
-offset_left = 244.0
-offset_top = 27.0
-offset_right = 290.0
-offset_bottom = 73.0
-mouse_filter = 2
-texture = ExtResource("armor")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="ArmorLabel" type="Label" parent="Stage" unique_id=219027953]
-layout_mode = 0
-offset_left = 293.0
-offset_top = 18.0
-offset_right = 403.0
-offset_bottom = 83.0
-theme_override_colors/font_color = Color(0.957, 0.906, 0.804, 1)
-theme_override_font_sizes/font_size = 36
-text = "120"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="StaminaPlate" type="NinePatchRect" parent="Stage" unique_id=1632898400]
-layout_mode = 0
-offset_left = 663.0
-offset_top = 17.0
-offset_right = 828.0
-offset_bottom = 84.0
-texture = ExtResource("stat")
-patch_margin_left = 15
-patch_margin_top = 15
-patch_margin_right = 15
-patch_margin_bottom = 15
-
-[node name="StaminaIcon" type="TextureRect" parent="Stage" unique_id=2127210656]
-layout_mode = 0
-offset_left = 679.0
-offset_top = 27.0
-offset_right = 725.0
-offset_bottom = 73.0
-mouse_filter = 2
-texture = ExtResource("stamina")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="StaminaLabel" type="Label" parent="Stage" unique_id=568813278]
-layout_mode = 0
-offset_left = 728.0
-offset_top = 18.0
-offset_right = 815.0
-offset_bottom = 83.0
-theme_override_colors/font_color = Color(0.957, 0.906, 0.804, 1)
-theme_override_font_sizes/font_size = 36
-text = "25"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="BagPlate" type="NinePatchRect" parent="Stage" unique_id=2116572945]
-layout_mode = 0
-offset_left = 854.0
-offset_top = 17.0
-offset_right = 1056.0
-offset_bottom = 84.0
-texture = ExtResource("stat")
-patch_margin_left = 15
-patch_margin_top = 15
-patch_margin_right = 15
-patch_margin_bottom = 15
-
-[node name="BagIcon" type="TextureRect" parent="Stage" unique_id=306728660]
-layout_mode = 0
-offset_left = 870.0
-offset_top = 27.0
-offset_right = 916.0
-offset_bottom = 73.0
-mouse_filter = 2
-texture = ExtResource("bag")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="BagLabel" type="Label" parent="Stage" unique_id=1329452433]
-layout_mode = 0
-offset_left = 919.0
-offset_top = 18.0
-offset_right = 1043.0
-offset_bottom = 83.0
-theme_override_colors/font_color = Color(0.957, 0.906, 0.804, 1)
-theme_override_font_sizes/font_size = 36
-text = "1/20"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="BagButton" type="Button" parent="Stage" unique_id=585215423]
-layout_mode = 0
-offset_left = 854.0
-offset_top = 17.0
-offset_right = 1056.0
-offset_bottom = 84.0
-tooltip_text = "打开探索背包"
-mouse_default_cursor_shape = 2
-theme_override_styles/normal = SubResource("bag_button")
-theme_override_styles/pressed = SubResource("bag_button")
-theme_override_styles/hover = SubResource("bag_button")
-theme_override_styles/disabled = SubResource("bag_button")
-flat = true
+bagWarningPercent = 100
 
 [node name="LocationBg" type="NinePatchRect" parent="Stage" unique_id=2007506298]
 layout_mode = 0
 offset_left = 232.0
-offset_top = 99.0
+offset_top = 166.0
 offset_right = 848.0
-offset_bottom = 187.0
+offset_bottom = 254.0
 texture = ExtResource("location")
 patch_margin_left = 24
 patch_margin_top = 24
@@ -275,9 +113,9 @@ patch_margin_bottom = 24
 [node name="TitleLabel" type="Label" parent="Stage" unique_id=721517433]
 layout_mode = 0
 offset_left = 244.0
-offset_top = 100.0
+offset_top = 167.0
 offset_right = 836.0
-offset_bottom = 184.0
+offset_bottom = 251.0
 theme_override_colors/font_color = Color(0.957, 0.906, 0.804, 1)
 theme_override_font_sizes/font_size = 55
 text = "渔网网咖"

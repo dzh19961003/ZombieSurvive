@@ -102,6 +102,9 @@ offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
 
+[node name="ItemPickupAnchor" type="Marker2D" parent="Frame/WSMakeUI" groups=["item_pickup_anchor"]]
+position = Vector2(56, 1892)
+
 [node name="TitleIcon" type="TextureRect" parent="Frame"]
 layout_mode = 0
 offset_left = 82.0

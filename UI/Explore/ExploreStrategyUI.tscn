@@ -2,16 +2,14 @@
 
 [ext_resource type="Texture2D" uid="uid://cst5vqu0c54b6" path="res://Assets/Images/RoomBg/room_1.png" id="2_t1rjy"]
 [ext_resource type="Theme" uid="uid://cm1di7jpyw35h" path="res://Assets/Images/UI/Explore/RoomChoose/room_choose_button_theme.tres" id="button"]
-[ext_resource type="Texture2D" uid="uid://cb22kwnkxna3h" path="res://Assets/Images/UI/Explore/ExploreNew/search_2.png" id="careful"]
 [ext_resource type="Texture2D" uid="uid://bosac8ul6f6ts" path="res://Assets/Images/UI/Explore/RoomChoose/room_choose_exit_button.png" id="exit"]
-[ext_resource type="Script" uid="uid://bpfys5rf1tehn" path="res://Scripts/UI/Explore/ExploreStrategyButton.cs" id="feedback"]
-[ext_resource type="Texture2D" uid="uid://jiwi112rws14" path="res://Assets/Images/UI/Explore/ExploreNew/noiseIcon.png" id="noise"]
 [ext_resource type="Texture2D" uid="uid://cb4dpgvm2bub5" path="res://Assets/Images/UI/Explore/ExploreNew/desBg.png" id="panel"]
-[ext_resource type="Texture2D" uid="uid://0pw7b84xr3jr" path="res://Assets/Images/UI/Explore/ExploreNew/search_1.png" id="quick"]
 [ext_resource type="PackedScene" path="res://UI/Explore/ExploreRoomHeader.tscn" id="room_header"]
 [ext_resource type="Script" uid="uid://ogsfmf4vakya" path="res://Scripts/UI/Explore/ExploreStrategyUI.cs" id="script"]
-[ext_resource type="Texture2D" uid="uid://bye0opgyoqb5p" path="res://Assets/Images/UI/Explore/Strategy/strategy_stamina.png" id="stamina"]
 [ext_resource type="Texture2D" uid="uid://b1vhlshogd80h" path="res://Assets/Images/UI/star.png" id="star"]
+[ext_resource type="PackedScene" path="res://UI/Explore/ExploreStrategyAction.tscn" id="strategy_action"]
+[ext_resource type="Texture2D" uid="uid://bnmgfwtollqys" path="res://Assets/Images/UI/Explore/Strategy/strategy_route_board.png" id="route_board"]
+[ext_resource type="Texture2D" uid="uid://dccwtwpte1ubt" path="res://Assets/Images/UI/Explore/Strategy/strategy_button_careful.png" id="careful_skin"]
 
 [sub_resource type="Gradient" id="background_fade"]
 offsets = PackedFloat32Array(0, 0.55, 1)
@@ -36,7 +34,7 @@ modulate_color = Color(0.86, 0.9, 0.94, 1)
 texture = ExtResource("exit")
 modulate_color = Color(1.08, 1.08, 1.08, 1)
 
-[node name="ExploreStrategyUI" type="Control" unique_id=3300001 node_paths=PackedStringArray("roomHeader", "desLabel", "quickBtn", "carefulBtn", "leaveBtn", "bgImage", "quickMaskBtn", "carefulMaskBtn")]
+[node name="ExploreStrategyUI" type="Control" unique_id=3300001 node_paths=PackedStringArray("roomHeader", "desLabel", "quickBtn", "carefulBtn", "leaveBtn", "bgImage", "quickMaskBtn", "carefulMaskBtn", "quickNoise", "carefulNoise")]
 texture_filter = 1
 layout_mode = 3
 anchors_preset = 15
@@ -53,6 +51,8 @@ leaveBtn = NodePath("Stage/LeaveBtn")
 bgImage = NodePath("Stage/BgImage")
 quickMaskBtn = NodePath("Stage/QuickMaskBtn")
 carefulMaskBtn = NodePath("Stage/CarefulMaskBtn")
+quickNoise = NodePath("Stage/QuickNoise")
+carefulNoise = NodePath("Stage/CarefulNoise")
 
 [node name="BgColor" type="ColorRect" parent="." unique_id=548391947]
 layout_mode = 1
@@ -101,323 +101,172 @@ expand_mode = 1
 [node name="RoomHeader" parent="Stage" unique_id=86543239 instance=ExtResource("room_header")]
 layout_mode = 0
 
-[node name="QuickBtn" type="Button" parent="Stage" unique_id=1812824175 node_paths=PackedStringArray("content")]
+[node name="StrategyBoard" type="TextureRect" parent="Stage"]
 layout_mode = 0
-offset_left = 75.0
-offset_top = 937.0
-offset_right = 525.0
-offset_bottom = 1495.0
-focus_mode = 0
-mouse_default_cursor_shape = 2
-theme = ExtResource("button")
-theme_override_styles/normal = SubResource("mask_button")
-theme_override_styles/pressed = SubResource("mask_button")
-theme_override_styles/hover = SubResource("mask_button")
-theme_override_styles/hover_pressed = SubResource("mask_button")
-theme_override_styles/disabled = SubResource("mask_button")
-script = ExtResource("feedback")
-Accent = Color(0.42, 0.81, 0.94, 1)
-content = NodePath("Content")
-
-[node name="Content" type="Control" parent="Stage/QuickBtn" unique_id=1914968730]
-anchors_preset = 0
-offset_right = 450.0
-offset_bottom = 558.0
+offset_left = 60.0
+offset_top = 800.0
+offset_right = 1024.0
+offset_bottom = 1516.0
 mouse_filter = 2
+texture = ExtResource("route_board")
+expand_mode = 1
 
-[node name="Title" type="Label" parent="Stage/QuickBtn/Content" unique_id=8210527]
+[node name="StrategyTitle" type="Label" parent="Stage"]
 layout_mode = 0
-offset_left = 18.0
-offset_top = 71.0
-offset_right = 432.0
-offset_bottom = 142.0
+offset_left = 64.0
+offset_top = 802.0
+offset_right = 1016.0
+offset_bottom = 852.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.957, 0.906, 0.804, 1)
+theme_override_font_sizes/font_size = 40
+text = "选择行动方案"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="QuickTitle" type="Label" parent="Stage"]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 1139.0
+offset_right = 504.0
+offset_bottom = 1207.0
+mouse_filter = 2
 theme_override_colors/font_color = Color(0.957, 0.906, 0.804, 1)
 theme_override_font_sizes/font_size = 54
 text = "快速搜索"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Illustration" type="TextureRect" parent="Stage/QuickBtn/Content" unique_id=1861389841]
+[node name="CarefulTitle" type="Label" parent="Stage"]
 layout_mode = 0
-offset_left = 45.0
-offset_top = -207.0
-offset_right = 405.0
-offset_bottom = 74.0
+offset_left = 576.0
+offset_top = 1139.0
+offset_right = 980.0
+offset_bottom = 1207.0
 mouse_filter = 2
-texture = ExtResource("quick")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="NoiseLabel" type="Label" parent="Stage/QuickBtn/Content" unique_id=463323375]
-layout_mode = 0
-offset_left = 65.0
-offset_top = 170.0
-offset_right = 245.0
-offset_bottom = 224.0
-theme_override_colors/font_color = Color(0.957, 0.906, 0.804, 1)
-theme_override_font_sizes/font_size = 38
-text = "产生噪音"
-vertical_alignment = 1
-
-[node name="ValueLabel" type="Label" parent="Stage/QuickBtn/Content" unique_id=580522147]
-layout_mode = 0
-offset_left = 65.0
-offset_top = 230.0
-offset_right = 245.0
-offset_bottom = 284.0
-theme_override_colors/font_color = Color(0.957, 0.906, 0.804, 1)
-theme_override_font_sizes/font_size = 38
-text = "物品价值"
-vertical_alignment = 1
-
-[node name="Noise1" type="TextureRect" parent="Stage/QuickBtn/Content" unique_id=473700631]
-layout_mode = 0
-offset_left = 244.0
-offset_top = 170.0
-offset_right = 309.0
-offset_bottom = 225.0
-mouse_filter = 2
-texture = ExtResource("noise")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Star1" type="TextureRect" parent="Stage/QuickBtn/Content" unique_id=624435641]
-layout_mode = 0
-offset_left = 252.0
-offset_top = 233.0
-offset_right = 298.0
-offset_bottom = 279.0
-mouse_filter = 2
-texture = ExtResource("star")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Divider" type="ColorRect" parent="Stage/QuickBtn/Content" unique_id=298848607]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 310.0
-offset_right = 408.0
-offset_bottom = 313.0
-mouse_filter = 2
-color = Color(0.44, 0.66, 0.8, 1)
-
-[node name="Search" type="Label" parent="Stage/QuickBtn/Content" unique_id=471664920]
-layout_mode = 0
-offset_left = 18.0
-offset_top = 343.0
-offset_right = 432.0
-offset_bottom = 420.0
-theme_override_colors/font_color = Color(0.025, 0.106, 0.157, 1)
-theme_override_font_sizes/font_size = 57
-text = "搜索"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Cost" type="HBoxContainer" parent="Stage/QuickBtn/Content" unique_id=2069551282]
-layout_mode = 0
-offset_left = 48.0
-offset_top = 422.0
-offset_right = 402.0
-offset_bottom = 488.0
-mouse_filter = 2
-theme_override_constants/separation = 7
-alignment = 1
-
-[node name="Caption" type="Label" parent="Stage/QuickBtn/Content/Cost" unique_id=1564382070]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.025, 0.106, 0.157, 1)
-theme_override_font_sizes/font_size = 38
-text = "花费体力"
-vertical_alignment = 1
-
-[node name="Stamina" type="TextureRect" parent="Stage/QuickBtn/Content/Cost" unique_id=1598827496]
-custom_minimum_size = Vector2(55, 53)
-layout_mode = 2
-mouse_filter = 2
-texture = ExtResource("stamina")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Amount" type="Label" parent="Stage/QuickBtn/Content/Cost" unique_id=1140556659]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.025, 0.106, 0.157, 1)
-theme_override_font_sizes/font_size = 42
-text = ": 1"
-vertical_alignment = 1
-
-[node name="CarefulBtn" type="Button" parent="Stage" unique_id=1765499445 node_paths=PackedStringArray("content")]
-layout_mode = 0
-offset_left = 555.0
-offset_top = 937.0
-offset_right = 1005.0
-offset_bottom = 1495.0
-focus_mode = 0
-mouse_default_cursor_shape = 2
-theme = ExtResource("button")
-theme_override_styles/normal = SubResource("mask_button")
-theme_override_styles/pressed = SubResource("mask_button")
-theme_override_styles/hover = SubResource("mask_button")
-theme_override_styles/hover_pressed = SubResource("mask_button")
-theme_override_styles/disabled = SubResource("mask_button")
-script = ExtResource("feedback")
-Accent = Color(1, 0.6, 0.1, 1)
-content = NodePath("Content")
-
-[node name="Content" type="Control" parent="Stage/CarefulBtn" unique_id=111870577]
-anchors_preset = 0
-offset_right = 450.0
-offset_bottom = 558.0
-mouse_filter = 2
-
-[node name="Title" type="Label" parent="Stage/CarefulBtn/Content" unique_id=2055679117]
-layout_mode = 0
-offset_left = 18.0
-offset_top = 71.0
-offset_right = 432.0
-offset_bottom = 142.0
 theme_override_colors/font_color = Color(0.957, 0.906, 0.804, 1)
 theme_override_font_sizes/font_size = 54
 text = "仔细搜索"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Illustration" type="TextureRect" parent="Stage/CarefulBtn/Content" unique_id=51889788]
+[node name="NoiseCaption" type="Label" parent="Stage"]
 layout_mode = 0
-offset_left = 45.0
-offset_top = -207.0
-offset_right = 405.0
-offset_bottom = 74.0
+offset_left = 438.0
+offset_top = 1225.0
+offset_right = 642.0
+offset_bottom = 1277.0
 mouse_filter = 2
-texture = ExtResource("careful")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="NoiseLabel" type="Label" parent="Stage/CarefulBtn/Content" unique_id=5519064]
-layout_mode = 0
-offset_left = 65.0
-offset_top = 170.0
-offset_right = 245.0
-offset_bottom = 224.0
-theme_override_colors/font_color = Color(0.957, 0.906, 0.804, 1)
-theme_override_font_sizes/font_size = 38
-text = "产生噪音"
-vertical_alignment = 1
-
-[node name="ValueLabel" type="Label" parent="Stage/CarefulBtn/Content" unique_id=1572327231]
-layout_mode = 0
-offset_left = 65.0
-offset_top = 230.0
-offset_right = 245.0
-offset_bottom = 284.0
-theme_override_colors/font_color = Color(0.957, 0.906, 0.804, 1)
-theme_override_font_sizes/font_size = 38
-text = "物品价值"
-vertical_alignment = 1
-
-[node name="Noise1" type="TextureRect" parent="Stage/CarefulBtn/Content" unique_id=1455740587]
-layout_mode = 0
-offset_left = 244.0
-offset_top = 170.0
-offset_right = 309.0
-offset_bottom = 225.0
-mouse_filter = 2
-texture = ExtResource("noise")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Star1" type="TextureRect" parent="Stage/CarefulBtn/Content" unique_id=969796528]
-layout_mode = 0
-offset_left = 252.0
-offset_top = 233.0
-offset_right = 298.0
-offset_bottom = 279.0
-mouse_filter = 2
-texture = ExtResource("star")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Noise2" type="TextureRect" parent="Stage/CarefulBtn/Content" unique_id=1624479614]
-layout_mode = 0
-offset_left = 312.0
-offset_top = 170.0
-offset_right = 377.0
-offset_bottom = 225.0
-mouse_filter = 2
-texture = ExtResource("noise")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Star2" type="TextureRect" parent="Stage/CarefulBtn/Content" unique_id=1154861366]
-layout_mode = 0
-offset_left = 311.0
-offset_top = 233.0
-offset_right = 357.0
-offset_bottom = 279.0
-mouse_filter = 2
-texture = ExtResource("star")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Divider" type="ColorRect" parent="Stage/CarefulBtn/Content" unique_id=1419433581]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 310.0
-offset_right = 408.0
-offset_bottom = 313.0
-mouse_filter = 2
-color = Color(0.44, 0.66, 0.8, 1)
-
-[node name="Search" type="Label" parent="Stage/CarefulBtn/Content" unique_id=895041662]
-layout_mode = 0
-offset_left = 18.0
-offset_top = 343.0
-offset_right = 432.0
-offset_bottom = 420.0
-theme_override_colors/font_color = Color(0.025, 0.106, 0.157, 1)
-theme_override_font_sizes/font_size = 57
-text = "搜索"
+theme_override_colors/font_color = Color(0.663, 0.757, 0.796, 1)
+theme_override_font_sizes/font_size = 32
+text = "噪音增量"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Cost" type="HBoxContainer" parent="Stage/CarefulBtn/Content" unique_id=1735253399]
+[node name="QuickNoise" type="Label" parent="Stage"]
 layout_mode = 0
-offset_left = 48.0
-offset_top = 422.0
-offset_right = 402.0
-offset_bottom = 488.0
+offset_left = 174.0
+offset_top = 1225.0
+offset_right = 418.0
+offset_bottom = 1277.0
 mouse_filter = 2
-theme_override_constants/separation = 7
-alignment = 1
-
-[node name="Caption" type="Label" parent="Stage/CarefulBtn/Content/Cost" unique_id=222438382]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.025, 0.106, 0.157, 1)
+theme_override_colors/font_color = Color(0.502, 0.851, 0.882, 1)
 theme_override_font_sizes/font_size = 38
-text = "花费体力"
+text = "+10–11%"
+horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Stamina" type="TextureRect" parent="Stage/CarefulBtn/Content/Cost" unique_id=563169455]
-custom_minimum_size = Vector2(55, 53)
-layout_mode = 2
+[node name="CarefulNoise" type="Label" parent="Stage"]
+layout_mode = 0
+offset_left = 662.0
+offset_top = 1225.0
+offset_right = 906.0
+offset_bottom = 1277.0
 mouse_filter = 2
-texture = ExtResource("stamina")
+theme_override_colors/font_color = Color(0.965, 0.737, 0.431, 1)
+theme_override_font_sizes/font_size = 38
+text = "+16–20%"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ValueCaption" type="Label" parent="Stage"]
+layout_mode = 0
+offset_left = 438.0
+offset_top = 1284.0
+offset_right = 642.0
+offset_bottom = 1336.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.663, 0.757, 0.796, 1)
+theme_override_font_sizes/font_size = 32
+text = "物品价值"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="QuickValue" type="TextureRect" parent="Stage"]
+layout_mode = 0
+offset_left = 278.5
+offset_top = 1292.0
+offset_right = 313.5
+offset_bottom = 1327.0
+mouse_filter = 2
+texture = ExtResource("star")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Amount" type="Label" parent="Stage/CarefulBtn/Content/Cost" unique_id=807902028]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.025, 0.106, 0.157, 1)
-theme_override_font_sizes/font_size = 42
-text = ": 2"
-vertical_alignment = 1
+[node name="CarefulValue1" type="TextureRect" parent="Stage"]
+layout_mode = 0
+offset_left = 744.5
+offset_top = 1292.0
+offset_right = 779.5
+offset_bottom = 1327.0
+mouse_filter = 2
+texture = ExtResource("star")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CarefulValue2" type="TextureRect" parent="Stage"]
+layout_mode = 0
+offset_left = 788.5
+offset_top = 1292.0
+offset_right = 823.5
+offset_bottom = 1327.0
+mouse_filter = 2
+texture = ExtResource("star")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="QuickBtn" parent="Stage" unique_id=1812824175 instance=ExtResource("strategy_action")]
+layout_mode = 0
+offset_left = 102.0
+offset_top = 1360.0
+offset_right = 490.0
+offset_bottom = 1472.0
+
+[node name="CarefulBtn" parent="Stage" unique_id=1765499445 instance=ExtResource("strategy_action")]
+layout_mode = 0
+offset_left = 590.0
+offset_top = 1360.0
+offset_right = 978.0
+offset_bottom = 1472.0
+
+[node name="Skin" parent="Stage/CarefulBtn/Content" index="0"]
+texture = ExtResource("careful_skin")
+
+[node name="Search" parent="Stage/CarefulBtn/Content" index="1"]
+theme_override_colors/font_outline_color = Color(0.412, 0.259, 0.118, 1)
+
+[node name="CostAmount" parent="Stage/CarefulBtn/Content" index="4"]
+theme_override_colors/font_color = Color(0.977, 0.829, 0.630, 1)
+text = "2"
+
 
 [node name="QuickMaskBtn" type="Button" parent="Stage" unique_id=840738241]
 visible = false
 layout_mode = 0
-offset_left = 75.0
-offset_top = 937.0
-offset_right = 525.0
-offset_bottom = 1495.0
+offset_left = 102.0
+offset_top = 1360.0
+offset_right = 490.0
+offset_bottom = 1472.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("mask_button")
@@ -429,10 +278,10 @@ theme_override_styles/focus = SubResource("mask_button")
 [node name="CarefulMaskBtn" type="Button" parent="Stage" unique_id=160258341]
 visible = false
 layout_mode = 0
-offset_left = 555.0
-offset_top = 937.0
-offset_right = 1005.0
-offset_bottom = 1495.0
+offset_left = 590.0
+offset_top = 1360.0
+offset_right = 978.0
+offset_bottom = 1472.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("mask_button")
@@ -484,3 +333,5 @@ theme_override_styles/hover = SubResource("exit_hover")
 theme_override_styles/hover_pressed = SubResource("exit_pressed")
 theme_override_styles/disabled = SubResource("exit_normal")
 text = "中断探索"
+
+[editable path="Stage/CarefulBtn"]

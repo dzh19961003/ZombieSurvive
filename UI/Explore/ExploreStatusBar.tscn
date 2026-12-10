@@ -1,0 +1,110 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://325dyjmt5hkt" path="res://Scripts/UI/Explore/ExploreStatusBar.cs" id="script"]
+[ext_resource type="PackedScene" path="res://UI/Explore/BagUI.tscn" id="bag_scene"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_vital_health.tres" id="hp"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_vital_armor.tres" id="armor"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_main_backpack_icon.tres" id="bag"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Strategy/strategy_stamina.png" id="stamina"]
+[ext_resource type="PackedScene" path="res://UI/Explore/ExploreStatusCard.tscn" id="status_card"]
+
+[sub_resource type="StyleBoxEmpty" id="bag_button"]
+
+[node name="StatusBar" type="Control" node_paths=PackedStringArray("hpLabel", "armorLabel", "staminaLabel", "bagLabel", "bagButton")]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1080.0
+offset_bottom = 151.0
+mouse_filter = 2
+script = ExtResource("script")
+hpLabel = NodePath("HPPlate/ValueRow/Value")
+armorLabel = NodePath("ArmorPlate/ValueRow/Value")
+staminaLabel = NodePath("StaminaPlate/ValueRow/Value")
+bagLabel = NodePath("BagPlate/ValueRow/Value")
+bagButton = NodePath("BagPlate/BagButton")
+bagScene = ExtResource("bag_scene")
+
+[node name="HPPlate" parent="." instance=ExtResource("status_card")]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 17.0
+offset_right = 232.0
+offset_bottom = 151.0
+
+[node name="Title" parent="HPPlate" index="0"]
+text = "生命"
+
+[node name="Icon" parent="HPPlate/ValueRow" index="0"]
+texture = ExtResource("hp")
+
+[node name="Value" parent="HPPlate/ValueRow" index="1"]
+text = "100"
+
+[node name="ArmorPlate" parent="." instance=ExtResource("status_card")]
+layout_mode = 0
+offset_left = 258.0
+offset_top = 17.0
+offset_right = 466.0
+offset_bottom = 151.0
+
+[node name="Title" parent="ArmorPlate" index="0"]
+text = "护甲"
+
+[node name="Icon" parent="ArmorPlate/ValueRow" index="0"]
+texture = ExtResource("armor")
+
+[node name="Value" parent="ArmorPlate/ValueRow" index="1"]
+text = "120"
+
+[node name="StaminaPlate" parent="." instance=ExtResource("status_card")]
+layout_mode = 0
+offset_left = 614.0
+offset_top = 17.0
+offset_right = 822.0
+offset_bottom = 151.0
+
+[node name="Title" parent="StaminaPlate" index="0"]
+text = "探索体力"
+
+[node name="Icon" parent="StaminaPlate/ValueRow" index="0"]
+texture = ExtResource("stamina")
+
+[node name="Value" parent="StaminaPlate/ValueRow" index="1"]
+text = "25"
+
+[node name="BagPlate" parent="." instance=ExtResource("status_card")]
+layout_mode = 0
+offset_left = 848.0
+offset_top = 17.0
+offset_right = 1056.0
+offset_bottom = 151.0
+
+[node name="Title" parent="BagPlate" index="0"]
+text = "背包"
+
+[node name="Icon" parent="BagPlate/ValueRow" index="0"]
+texture = ExtResource("bag")
+
+[node name="Value" parent="BagPlate/ValueRow" index="1"]
+text = "1/20"
+
+[node name="BagButton" type="Button" parent="BagPlate"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_default_cursor_shape = 2
+tooltip_text = "打开探索背包"
+disabled = true
+flat = true
+theme_override_styles/normal = SubResource("bag_button")
+theme_override_styles/hover = SubResource("bag_button")
+theme_override_styles/pressed = SubResource("bag_button")
+theme_override_styles/disabled = SubResource("bag_button")
+
+[editable path="HPPlate"]
+[editable path="ArmorPlate"]
+[editable path="StaminaPlate"]
+[editable path="BagPlate"]

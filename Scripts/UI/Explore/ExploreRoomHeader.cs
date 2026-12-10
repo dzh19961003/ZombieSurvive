@@ -1,14 +1,8 @@
 using Godot;
-using MyProject;
 
 public partial class ExploreRoomHeader : Control
 {
-    [Export] private Label hpLabel;
-    [Export] private Label armorLabel;
-    [Export] private Label staminaLabel;
-    [Export] private Label bagLabel;
-    [Export] private Button bagButton;
-    [Export] private PackedScene bagScene;
+    [Export] private ExploreStatusBar statusBar;
     [Export] private Label titleLabel;
     [Export] private Label roomNameLabel;
     [Export] private Label roomProgressLabel;
@@ -16,47 +10,15 @@ public partial class ExploreRoomHeader : Control
     [Export] private Label noiseLabel;
     [Export] private ProgressBar noiseBar;
 
-    private static readonly Color NormalColor = new("#f4e7cd");
-    private static readonly Color WarnColor = new(1f, 0.35f, 0.3f);
-    private GameManager game;
-    internal event System.Action StatsRefreshed;
-
-    public override void _Ready()
+    internal event System.Action StatsRefreshed
     {
-        game = GameManager.Instance;
-        bagButton.Disabled = game == null || PlayerManager.Instance == null
-            || ConfigManager.Instance == null || UIManager.Instance == null;
-        if (bagButton.Disabled) return;
-
-        bagButton.Pressed += OpenBag;
-        game.BagItemsChanged += RefreshBagUsage;
+        add => statusBar.StatsRefreshed += value;
+        remove => statusBar.StatsRefreshed -= value;
     }
 
-    public override void _ExitTree()
-    {
-        if (game != null)
-            game.BagItemsChanged -= RefreshBagUsage;
-    }
+    public override void _Ready() => statusBar.BindToGame(GetParent());
 
-    public void RefreshStats()
-    {
-        var player = PlayerManager.Instance;
-        hpLabel.Text = player.Hp.ToString();
-        armorLabel.Text = player.Armor.ToString();
-        SetStamina(player.ExploreStamina);
-        RefreshBagUsage();
-        StatsRefreshed?.Invoke();
-    }
-
-    private void RefreshBagUsage()
-    {
-        int usedSlots = game.BagItemDic.Count;
-        int capacity = PlayerManager.Instance.BagNum;
-        bagLabel.Text = $"{usedSlots}/{capacity}";
-        bagLabel.AddThemeColorOverride("font_color", usedSlots * 10L > capacity * 9L ? WarnColor : NormalColor);
-    }
-
-    private void OpenBag() => BagUI.OpenFor(GetParent(), bagScene, RefreshStats);
+    public void RefreshStats() => statusBar.RefreshStats();
 
     public void SetLocation(string buildingName, string roomName)
     {
@@ -64,10 +26,7 @@ public partial class ExploreRoomHeader : Control
         roomNameLabel.Text = roomName;
     }
 
-    public void SetStamina(int stamina)
-    {
-        staminaLabel.Text = stamina.ToString();
-    }
+    public void SetStamina(int stamina) => statusBar.SetStamina(stamina);
 
     public void SetProgress(int remaining, int total)
     {

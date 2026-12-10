@@ -12,6 +12,10 @@ public partial class FurnitureActivityPopup : CanvasLayer
     private TextureRect _fill;
     private long _startedAt;
     private Action _completed;
+    private Action _revealPickups;
+    private HeroRepairAnimation _repairHero;
+
+    internal enum RepairTarget { Workstation, Plant, Train }
 
     private sealed record Display(
         string Building, Vector2 EquipmentPosition, float EquipmentScale,
@@ -19,7 +23,9 @@ public partial class FurnitureActivityPopup : CanvasLayer
 
     public override void _Input(InputEvent input) => GetViewport().SetInputAsHandled();
 
-    internal void Play(HeroActivity activity, string title, Action completed)
+    internal Rect2 GetFrameRect() => GetNode<Control>("Overlay/Frame").GetGlobalRect();
+
+    internal void Play(HeroActivity activity, string title, Action completed, Action revealPickups = null)
     {
         var display = activity switch
         {
@@ -36,15 +42,8 @@ public partial class FurnitureActivityPopup : CanvasLayer
             _ => throw new ArgumentOutOfRangeException(nameof(activity)),
         };
 
-        GetNode<Label>("Overlay/Frame/Heading").Text = title;
         var stage = GetNode<Control>("Overlay/Frame/Stage");
-        stage.AddChild(new Sprite2D
-        {
-            Name = "Train", // The treadmill animation follows this sibling's belt anchor.
-            Texture = GD.Load<Texture2D>($"{PreviewDirectory}{display.Building}/preview_level_2.png"),
-            Position = display.EquipmentPosition,
-            Scale = Vector2.One * display.EquipmentScale,
-        });
+        AddEquipment(stage, display.Building, 2, display.EquipmentPosition, display.EquipmentScale);
 
         var hero = GD.Load<PackedScene>($"{HeroDirectory}{display.AnimationScene}.tscn").Instantiate<Node2D>();
         hero.Position = display.HeroPosition;
@@ -54,6 +53,42 @@ public partial class FurnitureActivityPopup : CanvasLayer
         var sprite = hero.GetNode<AnimatedSprite2D>(display.SpriteName);
         PlayActionFrames(sprite, display.FirstFrame);
 
+        _revealPickups = revealPickups;
+        Begin(title, completed);
+    }
+
+    internal void PlayRepair(RepairTarget target, Action completed)
+    {
+        var (building, equipmentPosition, equipmentScale, heroPosition) = target switch
+        {
+            RepairTarget.Workstation => ("workstation", new Vector2(272, 204), 0.65f, new Vector2(414, 271)),
+            RepairTarget.Plant => ("plant", new Vector2(258, 244), 0.72f, new Vector2(420, 271)),
+            RepairTarget.Train => ("train", new Vector2(266, 191), 0.68f, new Vector2(415, 271)),
+            _ => throw new ArgumentOutOfRangeException(nameof(target)),
+        };
+        var stage = GetNode<Control>("Overlay/Frame/Stage");
+        AddEquipment(stage, building, 1, equipmentPosition, equipmentScale);
+        _repairHero = GD.Load<PackedScene>($"{HeroDirectory}Repair/hero_repair.tscn")
+            .Instantiate<HeroRepairAnimation>();
+        _repairHero.Position = heroPosition;
+        stage.AddChild(_repairHero);
+        Begin("修复中...", completed);
+    }
+
+    private static void AddEquipment(Control stage, string building, int level, Vector2 position, float scale)
+    {
+        stage.AddChild(new Sprite2D
+        {
+            Name = "Train", // The treadmill character follows this sibling's belt anchor.
+            Texture = GD.Load<Texture2D>($"{PreviewDirectory}{building}/preview_level_{level}.png"),
+            Position = position,
+            Scale = Vector2.One * scale,
+        });
+    }
+
+    private void Begin(string title, Action completed)
+    {
+        GetNode<Label>("Overlay/Frame/Heading").Text = title;
         _fill = GetNode<TextureRect>("Overlay/Frame/Meter/Fill");
         _completed = completed;
         _startedAt = Stopwatch.GetTimestamp();
@@ -65,7 +100,10 @@ public partial class FurnitureActivityPopup : CanvasLayer
 
         double elapsed = Stopwatch.GetElapsedTime(_startedAt).TotalSeconds;
         float progress = (float)Math.Min(elapsed / Duration, 1.0);
+        _repairHero?.SetProgress(progress);
         _fill.Size = new Vector2(MeterWidth * progress, _fill.Size.Y);
+        if (progress >= 0.5f)
+            RevealPickups();
         if (progress < 1.0f) return;
 
         var completed = _completed;
@@ -89,10 +127,19 @@ public partial class FurnitureActivityPopup : CanvasLayer
 
     internal void Cancel()
     {
+        // The items were already credited before the animation started.
+        RevealPickups();
         _completed = null;
         Hide();
         SetProcess(false);
         SetProcessInput(false);
         QueueFree();
+    }
+
+    private void RevealPickups()
+    {
+        var reveal = _revealPickups;
+        _revealPickups = null;
+        reveal?.Invoke();
     }
 }

@@ -9,7 +9,7 @@ public partial class ExploreChooseUI : Control
 {
     [Export] public ExploreRoomHeader roomHeader;
 
-    // 事件区：大图、描述、选项容器、物品飘字层
+    // 事件区：大图、描述、选项容器、属性飘字层
     [Export] public TextureRect eventImage;
     [Export] public Label desLabel;
     [Export] public VBoxContainer optionBox;
@@ -149,7 +149,7 @@ public partial class ExploreChooseUI : Control
         eventImage.Texture = ResourceLoader.Exists(imgPath) ? GD.Load<Texture2D>(imgPath) : null;
         eventImage.Visible = eventImage.Texture != null;
 
-        // 每次换事件都清掉上一轮的选项和飘字
+        // 每次换事件都清掉上一轮的选项和属性飘字
         ClearChildren(optionBox);
         ClearChildren(floatLayer);
 
@@ -269,7 +269,7 @@ public partial class ExploreChooseUI : Control
             if (id >= 10000)
             {
                 pm.AddItem(id, num);
-                SpawnFloat(UIManager.Instance.GetItemIcon(id), num, order++);
+                SpawnAttributeFloat(UIManager.Instance.GetItemIcon(id), num, order++);
             }
             else
             {
@@ -283,9 +283,7 @@ public partial class ExploreChooseUI : Control
                 }
                 foreach (var (itemID, count) in drawn)
                 {
-                    if (gm.AddBagItem(itemID, count))
-                        SpawnFloat(UIManager.Instance.GetItemIcon(itemID), count, order++);
-                    else
+                    if (!gm.AddBagItem(itemID, count))
                         GD.Print($"[ExploreChooseUI] 背包已满，未加入物品 {itemID} ×{count}");
                 }
             }
@@ -299,13 +297,13 @@ public partial class ExploreChooseUI : Control
         RefreshNumbers();
     }
 
-    private void SpawnFloat(Texture2D icon, int num, int order, bool animate = true)
+    private void SpawnAttributeFloat(Texture2D icon, int num, int order)
     {
         if (icon == null) return;
 
         var node = new Control();
         node.Position = new Vector2(30, 140 - order * 100);
-        node.Modulate = new Color(1, 1, 1, animate ? 0 : 1);
+        node.Modulate = new Color(1, 1, 1, 0);
         node.MouseFilter = MouseFilterEnum.Ignore;
 
         var bg = new TextureRect();
@@ -339,7 +337,7 @@ public partial class ExploreChooseUI : Control
         node.AddChild(lab);
 
         floatLayer.AddChild(node);
-        if (animate) PlayFloatAnim(node, order * 0.3);
+        PlayFloatAnim(node, order * 0.3);
     }
 
     // 0.5s 渐入 → 1s 保持 → 0.5s 渐出，全程向上移动直到消失
@@ -456,11 +454,12 @@ public partial class ExploreChooseUI : Control
         if (previewAnimateRewards)
         {
             var items = ConfigManager.Instance?.itemDic ?? MyProject.Tools.JsonLoader.LoadToDic<MyProject.Item>("item");
-            if (items.TryGetValue(3, out var item))
+            var previewFeed = GD.Load<PackedScene>(Paths.ItemPickupFeed).Instantiate<ItemPickupFeed>();
+            AddChild(previewFeed);
+            foreach (var (id, count) in new[] { (7, 3), (2, 2), (3, 1), (8, 1) })
             {
-                var icon = Item.GetIcon(item);
-                SpawnFloat(icon, 1, 0);
-                SpawnFloat(icon, 1, 1);
+                if (items.TryGetValue(id, out var item))
+                    previewFeed.Enqueue(item, count);
             }
         }
     }

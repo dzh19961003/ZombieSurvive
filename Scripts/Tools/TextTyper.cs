@@ -198,8 +198,8 @@ public static class TextTyper
     }
 
     /// <summary>
-    /// 日记专用：第一段自动出现，第二段起要玩家点屏幕任意处才出下一段。
-    /// 每段 0.3s 淡入；全部出完触发 OnTypeEnd。
+    /// 日记专用：第一段停顿后自动出现，第二段起要玩家点屏幕任意处才出下一段。
+    /// 每段 0.6s 淡入；全部出完触发 OnTypeEnd。
     /// hintLabel（"点击续写日记"）会被紧跟在当前最后一段下方居中，
     /// 跟随段落往下移；最后一段出完就隐藏。
     /// 同一时间只跑一个点按续写任务，后启动的会作废前面的。
@@ -224,6 +224,7 @@ public static class TextTyper
             return;
         }
 
+        const int firstParagraphDelayMilliseconds = 1000;
         const int paragraphSpacing = 24;
         // 段落淡入时长（秒），需要更快/更慢直接改这个值
         const float paragraphFadeSeconds = 0.6f;
@@ -232,7 +233,10 @@ public static class TextTyper
         // 这样 VBoxContainer 只撑到"已出的段"，hint 由调用方（DiaryUI._Process）
         // 每帧跟随到最后一段下方，视觉上才能"提示跟着段落走"。
 
-        // 第一段自动出（直接 AddChild + 淡入）
+        // 等纸页显示一秒，再创建首段并启动跟随书写的笔。
+        await Task.Delay(firstParagraphDelayMilliseconds);
+        if (runId != _clickRunId || !IsValidNode(container)) return;
+
         Label firstLb = MakeParagraphLabel(paras[0], paragraphSpacing);
         container.AddChild(firstLb);
 

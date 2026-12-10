@@ -93,11 +93,14 @@ stretch_mode = 5
 
 [node name="FloatLayer" type="Control" parent="Stage" unique_id=3400027]
 layout_mode = 0
-offset_left = 30.0
+offset_left = 790.0
 offset_top = 842.0
-offset_right = 340.0
+offset_right = 1080.0
 offset_bottom = 1055.0
 mouse_filter = 2
+
+[node name="ItemPickupAnchor" type="Marker2D" parent="Stage" groups=["item_pickup_anchor"]]
+position = Vector2(32, 1044)
 
 [node name="DesBg" type="TextureRect" parent="Stage" unique_id=3400028]
 layout_mode = 0

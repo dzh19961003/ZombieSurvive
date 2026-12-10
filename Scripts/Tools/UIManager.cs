@@ -16,6 +16,10 @@ public partial class UIManager : Node
 
     private BattleScreen activeBattle;
     private FurnitureActivityPopup _furnitureActivityPopup;
+    private PlayerManager _attributePlayer;
+    private AttributeUpgradeNotice _attributeNotice;
+    private ItemPickupFeed _itemPickupFeed;
+    private ItemPickupFeed _workbenchPickupFeed;
     private const int DebugTalentCount = 2;
 
     public override void _Ready()
@@ -23,7 +27,58 @@ public partial class UIManager : Node
         Instance = this;
         // 启动先显示开始菜单，点"新游戏"后再进主界面
         ShowUI(Paths.StartMenu);
+        CallDeferred(nameof(ConnectAttributeNotices));
     }
+
+    private void ConnectAttributeNotices()
+    {
+        _attributePlayer = PlayerManager.Instance;
+        if (IsInstanceValid(_attributePlayer))
+            _attributePlayer.AttributeChanged += QueueAttributeNotice;
+    }
+
+    public override void _ExitTree()
+    {
+        if (IsInstanceValid(_attributePlayer))
+            _attributePlayer.AttributeChanged -= QueueAttributeNotice;
+    }
+
+    private void QueueAttributeNotice(PlayerManager.TrainStatType attribute, int before, int after)
+    {
+        if (_attributeNotice == null)
+        {
+            _attributeNotice = GD.Load<PackedScene>(Paths.AttributeUpgradeNotice).Instantiate<AttributeUpgradeNotice>();
+            AddChild(_attributeNotice);
+        }
+
+        _attributeNotice.RecordChange(attribute, before, after);
+    }
+
+    internal void ShowItemPickup(int itemId, int count) =>
+        EnqueueItemPickup(itemId, count, ref _itemPickupFeed);
+
+    private void EnqueueItemPickup(int itemId, int count, ref ItemPickupFeed feed, Rect2? popupFrame = null)
+    {
+        if (itemId <= 0 || itemId >= 10000 || count <= 0 ||
+            ConfigManager.Instance?.itemDic?.TryGetValue(itemId, out var item) != true)
+            return;
+
+        if (feed == null)
+        {
+            feed = GD.Load<PackedScene>(Paths.ItemPickupFeed).Instantiate<ItemPickupFeed>();
+            if (popupFrame.HasValue)
+            {
+                feed.Name = "WorkbenchPickupFeed";
+                feed.PlaybackSpeed = 2f;
+            }
+            AddChild(feed);
+        }
+
+        if (popupFrame is Rect2 frame)
+            feed.AlignAbovePopup(frame);
+        feed.Enqueue(item, count);
+    }
+
     public override void _UnhandledKeyInput(InputEvent input)
     {
         if (!OS.IsDebugBuild() || input is not InputEventKey { Pressed: true, Echo: false, Keycode: Key.F8 } key)
@@ -274,13 +329,37 @@ public partial class UIManager : Node
     }
 
     internal void ShowFurnitureActivity(GameManager.HeroActivity activity, string title, Action completed = null)
+        => CreateFurnitureActivityPopup()?.Play(activity, title, completed);
+
+    internal void ShowWorkbenchActivity(string title, IReadOnlyList<(int ItemId, int Count)> pickups, bool revealHalfway)
+    {
+        var popup = CreateFurnitureActivityPopup();
+        var frameOwner = popup ?? _furnitureActivityPopup;
+
+        void RevealPickups()
+        {
+            Rect2 frame = frameOwner.GetFrameRect();
+            foreach (var (itemId, count) in pickups)
+                EnqueueItemPickup(itemId, count, ref _workbenchPickupFeed, frame);
+        }
+
+        popup?.Play(GameManager.HeroActivity.Workbench, title, completed: null,
+            revealPickups: revealHalfway && pickups.Count > 0 ? RevealPickups : null);
+        if (popup == null || !revealHalfway)
+            RevealPickups();
+    }
+
+    internal void ShowFurnitureRepair(FurnitureActivityPopup.RepairTarget target, Action completed)
+        => CreateFurnitureActivityPopup()?.PlayRepair(target, completed);
+
+    private FurnitureActivityPopup CreateFurnitureActivityPopup()
     {
         if (IsInstanceValid(_furnitureActivityPopup) && !_furnitureActivityPopup.IsQueuedForDeletion())
-            return;
+            return null;
 
         _furnitureActivityPopup = GD.Load<PackedScene>(Paths.FurnitureActivityPopup).Instantiate<FurnitureActivityPopup>();
         AddChild(_furnitureActivityPopup);
-        _furnitureActivityPopup.Play(activity, title, completed);
+        return _furnitureActivityPopup;
     }
 
     //输入物品ID，返回对应稀有度的物品类型图标

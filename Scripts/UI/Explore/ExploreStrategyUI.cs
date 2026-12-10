@@ -1,19 +1,21 @@
 using Godot;
 using MyProject;
 using System.Collections.Generic;
+using System.Linq;
 
 public partial class ExploreStrategyUI : Control
 {
     [Export] public ExploreRoomHeader roomHeader;
 
-    // 5.房间描述、2/3搜索卡、4中断按钮、背景
     [Export] public Label desLabel;
-    [Export] public Button quickBtn;
-    [Export] public Button carefulBtn;
+    [Export] public ExploreStrategyButton quickBtn;
+    [Export] public ExploreStrategyButton carefulBtn;
     [Export] public Button leaveBtn;
     [Export] public TextureRect bgImage;
+    [Export] private Label quickNoise;
+    [Export] private Label carefulNoise;
 
-    // 完成房间后仍允许点击整张卡以提示已探索完毕。
+    // 完成房间后仍允许点击搜索区域以提示已探索完毕。
     [Export] public Button quickMaskBtn;
     [Export] public Button carefulMaskBtn;
 
@@ -40,6 +42,11 @@ public partial class ExploreStrategyUI : Control
 
     public override void _Ready()
     {
+        quickBtn.SetCost(QuickCost);
+        carefulBtn.SetCost(CarefulCost);
+        quickNoise.Text = FormatNoiseRange(Consts.quickNoiseProgress);
+        carefulNoise.Text = FormatNoiseRange(Consts.carefulNoiseProgress);
+
         quickBtn.Pressed += () => DoSearch(1);
         carefulBtn.Pressed += () => DoSearch(2);
         leaveBtn.Pressed += OnLeaveClicked;
@@ -54,6 +61,13 @@ public partial class ExploreStrategyUI : Control
             return;
         }
         RefreshAll();
+    }
+
+    private static string FormatNoiseRange(List<int> values)
+    {
+        int min = values.Min();
+        int max = values.Max();
+        return min == max ? $"+{min}%" : $"+{min}–{max}%";
     }
 
     // 统一刷新入口，后续别的流程可以直接调

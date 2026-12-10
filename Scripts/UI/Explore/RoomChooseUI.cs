@@ -3,12 +3,7 @@ using MyProject;
 
 public partial class RoomChooseUI : Control
 {
-    [Export] public Label hpLabel;
-    [Export] public Label armorLabel;
-    [Export] public Label staminaLabel;
-    [Export] public Label bagLabel;
-    [Export] private Button bagButton;
-    [Export] private PackedScene bagScene;
+    [Export] private ExploreStatusBar statusBar;
     [Export] public Label titleLabel;
     [Export] private Label layerFinishedLabel;
     [Export] public Label desLabel;
@@ -26,14 +21,11 @@ public partial class RoomChooseUI : Control
     private const string CardPath = "res://UI/Explore/roomCard.tscn";
     private const string RoomFinishedTip = "这里已经没有什么好探索的了。";
     private const string LockedLayerTip = "你还没有到达过这里。";
-    private static readonly Color NormalColor = new("#f4e7cd");
-    private static readonly Color WarnColor = new(1f, 0.35f, 0.3f);
 
     private bool desTyped;
     private bool lastLayerCleared;
     private int highestUnlockedLayer;
     private Texture2D fallbackBackground;
-    private GameManager game;
 
     public override void _Ready()
     {
@@ -41,26 +33,13 @@ public partial class RoomChooseUI : Control
         layerDots.LayerSelected += OnLayerSelected;
         fallbackBackground = bgImage.Texture;
 
-        game = GameManager.Instance;
-        bagButton.Disabled = true;
-        if (game == null || PlayerManager.Instance == null || ConfigManager.Instance == null)
+        if (!statusBar.BindToGame(this))
         {
             ShowPreview();
             return;
         }
-        bagButton.Disabled = UIManager.Instance == null;
-        bagButton.Pressed += OpenBag;
-        game.BagItemsChanged += RefreshBagUsage;
         RefreshAll();
     }
-
-    public override void _ExitTree()
-    {
-        if (game != null)
-            game.BagItemsChanged -= RefreshBagUsage;
-    }
-
-    private void OpenBag() => BagUI.OpenFor(this, bagScene, RefreshNumbers);
 
     public void RefreshAll()
     {
@@ -101,22 +80,7 @@ public partial class RoomChooseUI : Control
         bgImage.Texture = ResourceLoader.Exists(path) ? GD.Load<Texture2D>(path) ?? fallbackBackground : fallbackBackground;
     }
 
-    public void RefreshNumbers()
-    {
-        var pm = PlayerManager.Instance;
-        hpLabel.Text = pm.Hp.ToString();
-        armorLabel.Text = pm.Armor.ToString();
-        staminaLabel.Text = pm.ExploreStamina.ToString();
-        RefreshBagUsage();
-    }
-
-    private void RefreshBagUsage()
-    {
-        int kinds = game.BagItemDic.Count;
-        int cap = PlayerManager.Instance.BagNum;
-        bagLabel.Text = $"{kinds}/{cap}";
-        bagLabel.AddThemeColorOverride("font_color", kinds > cap ? WarnColor : NormalColor);
-    }
+    public void RefreshNumbers() => statusBar.RefreshStats();
 
     private void ShowLayer(int total, int current, int unlocked)
     {
@@ -227,10 +191,6 @@ public partial class RoomChooseUI : Control
 
     private void ShowPreview()
     {
-        hpLabel.Text = "100";
-        armorLabel.Text = "120";
-        staminaLabel.Text = "25";
-        bagLabel.Text = "1/20";
         titleLabel.Text = "渔网网咖";
         int active = previewLastLayer ? 4 : Mathf.Clamp(previewLayer, 1, 4);
         bool layerFinished = previewAllFinished || previewLastLayer;

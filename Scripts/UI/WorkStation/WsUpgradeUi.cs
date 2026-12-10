@@ -249,11 +249,14 @@ public partial class WsUpgradeUi : Control
 		}
 	}
 
-	private void OnUpgradePressed()
+	private void OnUpgradePressed() => ApplyUpgrade();
+
+	private void ApplyUpgrade(bool completingRepair = false)
 	{
 		if (PlayerManager.Instance == null || ConfigManager.Instance == null) return;
 
 		bool isUnlock = currentLevel == 1 && !PlayerManager.Instance.WorkstationUnlocked;
+		if (completingRepair && !isUnlock) return;
 
 		var cfg = isUnlock ? FindUpgradeConfig() : FindNextUpgradeConfig();
 		if (cfg == null)
@@ -275,6 +278,15 @@ public partial class WsUpgradeUi : Control
 					return;
 				}
 			}
+		}
+
+		if (isUnlock && !completingRepair && UIManager.Instance is { } ui)
+		{
+			ui.ShowFurnitureRepair(FurnitureActivityPopup.RepairTarget.Workstation, () =>
+			{
+				if (IsInstanceValid(this) && IsInsideTree()) ApplyUpgrade(completingRepair: true);
+			});
+			return;
 		}
 
 		// 扣材料（物品 + 属性类）
