@@ -5,11 +5,12 @@ using MyProject;
 public partial class PlantPanel : Control
 {
     private const int Columns = 2;
+    private const int PlotCapacity = 6;
+    private const float PlotWidth = 402;
     private const float PlotHeight = 293;
-    private const float SoilInset = 65;
-    private const float BedTop = 543;
-    private const float BedAreaHeight = 1065;
+    private const float PlotRowStride = 325;
     private const string ArtPath = "res://Assets/Images/UI/building/plant/";
+    private static readonly Vector2 FirstPlotPosition = new(68, 62);
     private static readonly string[] GrowthStages = { "seed", "sprout", "growing", "ripe" };
 
     private sealed record Plot(Button HitArea, Panel Shovel, TextureRect Crop, TextureRect Marker,
@@ -20,8 +21,9 @@ public partial class PlantPanel : Control
     private readonly Dictionary<int, CropArt> _growthArt = new();
     private readonly StyleBoxFlat _growingFill = BarStyle(new Color("#4b895e"), 18);
     private readonly StyleBoxFlat _ripeFill = BarStyle(new Color("#40974f"), 18);
-    private NinePatchRect _bed;
-    private Texture2D _dividerArt;
+    private Control _bed;
+    private TextureRect _damagedMiddle;
+    private TextureRect _repairedBottom;
     private PlantCropPicker _picker;
     private Label _levelValue;
     private Label _plantedValue;
@@ -32,8 +34,9 @@ public partial class PlantPanel : Control
         LoadGrowthArt(11, "carrot");
         LoadGrowthArt(12, "chili");
         LoadGrowthArt(13, "potato");
-        _dividerArt = GD.Load<Texture2D>($"{ArtPath}plant-divider.png");
-        _bed = GetNode<NinePatchRect>("Bed");
+        _bed = GetNode<Control>("Bed");
+        _damagedMiddle = _bed.GetNode<TextureRect>("DamagedMiddle");
+        _repairedBottom = _bed.GetNode<TextureRect>("RepairedBottom");
         _picker = GetNode<PlantCropPicker>("CropPicker");
         _levelValue = GetNode<Label>("Summary/Pad/Row/LeftPart/LevelValue");
         _plantedValue = GetNode<Label>("Summary/Pad/Row/RightPart/PlantedValue");
@@ -123,40 +126,30 @@ public partial class PlantPanel : Control
     private void BuildPlots(int count)
     {
         _slotCount = count;
-        _plots.Clear();
-        foreach (var child in _bed.GetChildren())
+        foreach (var plot in _plots)
         {
-            _bed.RemoveChild(child);
-            child.QueueFree();
+            _bed.RemoveChild(plot.HitArea);
+            plot.HitArea.QueueFree();
         }
+        _plots.Clear();
 
         _bed.Visible = count > 0;
-        if (count == 0) return;
-
-        int rows = (count + Columns - 1) / Columns;
-        float height = rows * PlotHeight + SoilInset * 2;
-        _bed.Position = new Vector2(_bed.Position.X, BedTop + (BedAreaHeight - height) / 2);
-        _bed.Size = new Vector2(_bed.Size.X, height);
-        float soilWidth = _bed.Size.X - SoilInset * 2;
-        float plotWidth = soilWidth / Columns;
-        for (int slot = 0; slot < count; slot++)
+        _damagedMiddle.Visible = count <= Columns;
+        _repairedBottom.Visible = count > 2 * Columns;
+        for (int slot = 0; slot < Mathf.Min(count, PlotCapacity); slot++)
         {
-            var position = new Vector2(SoilInset + (slot % Columns) * plotWidth, SoilInset + (slot / Columns) * PlotHeight);
-            _plots.Add(CreatePlot(slot, position, plotWidth));
+            var position = FirstPlotPosition + new Vector2(slot % Columns * PlotWidth, slot / Columns * PlotRowStride);
+            _plots.Add(CreatePlot(slot, position));
         }
-
-        AddBoundary(new Vector2(SoilInset + plotWidth, SoilInset), new Vector2(0, rows * PlotHeight));
-        for (int row = 1; row < rows; row++)
-            AddBoundary(new Vector2(SoilInset, SoilInset + row * PlotHeight), new Vector2(soilWidth, 0));
     }
 
-    private Plot CreatePlot(int slot, Vector2 position, float width)
+    private Plot CreatePlot(int slot, Vector2 position)
     {
         var hit = new Button
         {
             Name = $"Plot{slot + 1}",
             Position = position,
-            Size = new Vector2(width, PlotHeight),
+            Size = new Vector2(PlotWidth, PlotHeight),
             Disabled = _picker.Visible,
             MouseDefaultCursorShape = CursorShape.PointingHand
         };
@@ -171,7 +164,7 @@ public partial class PlantPanel : Control
 
         var shovel = new Panel
         {
-            Position = new Vector2((width - 104) / 2, (PlotHeight - 104) / 2),
+            Position = new Vector2((PlotWidth - 104) / 2, (PlotHeight - 104) / 2),
             Size = new Vector2(104, 104), MouseFilter = MouseFilterEnum.Ignore
         };
         var shovelStyle = BarStyle(new Color(0.037f, 0.105f, 0.165f, 0.91f), 52);
@@ -183,15 +176,15 @@ public partial class PlantPanel : Control
         shovelIcon.Texture = GD.Load<Texture2D>($"{ArtPath}plant-shovel.png");
         shovel.AddChild(shovelIcon);
 
-        var crop = PlantCropPicker.MakeIcon(new Vector2((width - 206) / 2, 8), new Vector2(206, 206));
+        var crop = PlantCropPicker.MakeIcon(new Vector2((PlotWidth - 206) / 2, 8), new Vector2(206, 206));
         hit.AddChild(crop);
-        var marker = PlantCropPicker.MakeIcon(new Vector2(width - 110, 17), new Vector2(90, 74));
+        var marker = PlantCropPicker.MakeIcon(new Vector2(PlotWidth - 110, 17), new Vector2(90, 74));
         marker.TextureFilter = TextureFilterEnum.Linear;
         hit.AddChild(marker);
 
         var track = new Panel
         {
-            Position = new Vector2(30, PlotHeight - 68), Size = new Vector2(width - 60, 46),
+            Position = new Vector2(30, PlotHeight - 68), Size = new Vector2(PlotWidth - 60, 46),
             MouseFilter = MouseFilterEnum.Ignore
         };
         var trackStyle = BarStyle(new Color("#102334"), 23);
@@ -217,19 +210,6 @@ public partial class PlantPanel : Control
         track.AddChild(days);
         days.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
         return new Plot(hit, shovel, crop, marker, track, progress, days);
-    }
-
-    private void AddBoundary(Vector2 origin, Vector2 direction)
-    {
-        var line = new Sprite2D
-        {
-            Texture = _dividerArt,
-            TextureFilter = TextureFilterEnum.Linear,
-            Position = origin + direction / 2,
-            Rotation = direction.Angle(),
-            Scale = new Vector2(direction.Length(), 15) / _dividerArt.GetSize()
-        };
-        _bed.AddChild(line);
     }
 
     private void OnPlotPressed(int slot)

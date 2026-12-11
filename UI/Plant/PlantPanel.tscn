@@ -2,8 +2,23 @@
 
 [ext_resource type="Script" path="res://Scripts/UI/Plant/PlantPanel.cs" id="script"]
 [ext_resource type="Theme" path="res://Assets/Images/UI/building/furniture_theme.tres" id="theme"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/building/plant/plant-bed.png" id="bed"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/building/plant/plant-bed-states.webp" id="bed"]
 [ext_resource type="PackedScene" path="res://UI/Plant/PlantCropPicker.tscn" id="picker"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bed"]
+atlas = ExtResource("bed")
+region = Rect2(0, 0, 940, 1090)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_damaged_middle"]
+atlas = ExtResource("bed")
+region = Rect2(0, 1092, 940, 371)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_repaired_bottom"]
+atlas = ExtResource("bed")
+region = Rect2(0, 1465, 940, 402)
+filter_clip = true
 
 [node name="PlantPanel" type="Control"]
 layout_mode = 3
@@ -85,18 +100,41 @@ theme_override_font_sizes/font_size = 56
 text = "2/3"
 vertical_alignment = 1
 
-[node name="Bed" type="NinePatchRect" parent="."]
+[node name="Bed" type="Control" parent="."]
 layout_mode = 0
-offset_left = 73.0
-offset_top = 543.0
-offset_right = 1007.0
-offset_bottom = 1608.0
+offset_left = 70.0
+offset_top = 541.0
+offset_right = 1010.0
+offset_bottom = 1631.0
 mouse_filter = 2
-texture = ExtResource("bed")
-patch_margin_left = 76
-patch_margin_top = 82
-patch_margin_right = 76
-patch_margin_bottom = 82
+
+[node name="Art" type="TextureRect" parent="Bed"]
+texture_filter = 2
+layout_mode = 0
+offset_right = 940.0
+offset_bottom = 1090.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_bed")
+
+[node name="DamagedMiddle" type="TextureRect" parent="Bed"]
+visible = false
+texture_filter = 2
+layout_mode = 0
+offset_top = 368.0
+offset_right = 940.0
+offset_bottom = 739.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_damaged_middle")
+
+[node name="RepairedBottom" type="TextureRect" parent="Bed"]
+visible = false
+texture_filter = 2
+layout_mode = 0
+offset_top = 688.0
+offset_right = 940.0
+offset_bottom = 1090.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_repaired_bottom")
 
 [node name="BottomNote" type="Label" parent="."]
 layout_mode = 0
