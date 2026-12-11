@@ -11,7 +11,7 @@ public partial class RoomChooseUI : Control
     [Export] public ExploreLayerDots layerDots;
     [Export] public HBoxContainer roomRow;
     [Export] public Button leaveBtn;
-    [Export] public TextureRect bgImage;
+    [Export] public ExploreBackdrop bgImage;
 
     [Export] public bool previewAllFinished;
     [Export] public bool previewLastLayer;
@@ -25,13 +25,11 @@ public partial class RoomChooseUI : Control
     private bool desTyped;
     private bool lastLayerCleared;
     private int highestUnlockedLayer;
-    private Texture2D fallbackBackground;
 
     public override void _Ready()
     {
         leaveBtn.Pressed += OnLeaveClicked;
         layerDots.LayerSelected += OnLayerSelected;
-        fallbackBackground = bgImage.Texture;
 
         if (!statusBar.BindToGame(this))
         {
@@ -48,7 +46,7 @@ public partial class RoomChooseUI : Control
         Building building = ConfigManager.Instance.buildingDic[gm.currentBuildingID];
         titleLabel.Text = building.Name;
         RefreshFloor(building);
-        ShowBuildingBg(building);
+        bgImage.ShowBuilding(building.Image);
 
         if (!desTyped)
         {
@@ -72,12 +70,6 @@ public partial class RoomChooseUI : Control
         layerFinishedLabel.Visible = layerFinished;
         route.SetArrowsVisible(!layerFinished);
         lastLayerCleared = layerFinished && isLastLayer;
-    }
-
-    private void ShowBuildingBg(Building building)
-    {
-        string path = $"res://Assets/Images/BuildingBg/{building.Image}.png";
-        bgImage.Texture = ResourceLoader.Exists(path) ? GD.Load<Texture2D>(path) ?? fallbackBackground : fallbackBackground;
     }
 
     public void RefreshNumbers() => statusBar.RefreshStats();

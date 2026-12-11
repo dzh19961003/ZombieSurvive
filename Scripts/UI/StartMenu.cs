@@ -112,7 +112,7 @@ public partial class StartMenu : Control
         await Task.Delay(500);
 
         // 3. 弹日记
-        DiaryUI diary = (DiaryUI)UIManager.Instance.CreateUI(Paths.DiaryUI);
+        DiaryUI diary = (DiaryUI)UIManager.Instance.ShowUI(Paths.DiaryUI);
         if (diary == null) return;
 
         string text = GameManager.Instance.GetDiaryTextForCurrentDay();

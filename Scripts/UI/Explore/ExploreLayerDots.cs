@@ -6,11 +6,16 @@ public partial class ExploreLayerDots : Control
     [Export] public float Spacing { get; set; } = 94;
     [Export] public bool ShowConnector { get; set; } = true;
 
-    private static readonly Color Outline = new("#031522");
-    private static readonly Color Steel = new("#79b9de");
-    private static readonly Color LockedSteel = new("#526e82");
-    private static readonly Color Gold = new("#ffbb3f");
-    private static readonly Color GoldHighlight = new("#ffdf86");
+    private static readonly Color Outline = new("#0a1b25");
+    private static readonly Color Face = new("#102837");
+    private static readonly Color Steel = new("#80a0b0");
+    private static readonly Color LockedSteel = new("#597381");
+    private static readonly Color CurrentEdge = new("#d2ad79");
+    private static readonly Color Gold = new("#c9a473");
+    private static readonly Color GoldShade = new("#6e563f");
+    private static readonly Color GoldHighlight = new("#ebcd96");
+    private static readonly Color LockFace = new("#849ba6");
+    private static readonly Color LockKeyhole = new("#203b4a");
 
     private int currentLayer;
     private int unlockedLayer;
@@ -79,38 +84,54 @@ public partial class ExploreLayerDots : Control
         if (count == 0 || Step <= 0) return;
 
         if (ShowConnector && count > 1)
-            DrawLine(CenterAt(0), CenterAt(count - 1), LockedSteel, 5);
+            DrawLine(CenterAt(0), CenterAt(count - 1), new Color("#476678"), 3, true);
 
         for (int i = 0; i < count; i++)
         {
             bool active = i + 1 == currentLayer;
             bool locked = i + 1 > unlockedLayer;
             var target = GetChild<Button>(i);
-            var edge = locked ? LockedSteel : Steel;
+            var edge = active ? CurrentEdge : locked ? LockedSteel : Steel;
             if (target.IsHovered() || target.HasFocus())
                 edge = edge.Lightened(0.30f);
 
             Vector2 center = CenterAt(i);
-            float radius = Mathf.Min(active ? 38 : 32, Step * (active ? 0.43f : 0.35f));
-            DrawCircle(center, radius + 3, Outline);
-            DrawCircle(center, radius, edge);
-            DrawCircle(center, radius * 0.81f, Outline);
+            float radius = Mathf.Min(28, Step * 0.35f);
+            float scale = radius / 28;
+            DrawDisc(center, radius + 3 * scale, new Color("#0a202d"), Outline, 5 * scale, 18);
+            DrawDisc(center, radius, Face, edge, 2.5f * scale, 18);
             if (active)
             {
-                DrawCircle(center, radius * 0.63f, Gold);
-                DrawArc(center, radius * 0.53f, -2.85f, -1.15f, 12, GoldHighlight, 3);
+                DrawDisc(center, 15 * scale, Gold, GoldShade, 2 * scale, 14);
+                DrawPolyline(new[] { center + new Vector2(-8, -5) * scale,
+                    center + new Vector2(-5, -9) * scale, center + new Vector2(0, -10) * scale },
+                    GoldHighlight, 1.6f * scale, true);
             }
             else if (locked)
             {
-                DrawLock(center, radius / 32, edge.Lightened(0.30f));
+                DrawLock(center, scale);
             }
         }
     }
 
-    private void DrawLock(Vector2 center, float scale, Color color)
+    private void DrawDisc(Vector2 center, float radius, Color face, Color edge, float width, int sides)
     {
-        DrawArc(center + new Vector2(0, -3) * scale, 8 * scale, Mathf.Pi, Mathf.Tau, 12, color, 4 * scale, true);
-        DrawRect(new Rect2(center + new Vector2(-12, -4) * scale, new Vector2(24, 18) * scale), color);
-        DrawRect(new Rect2(center + new Vector2(-2, 2) * scale, new Vector2(4, 7) * scale), Outline);
+        var vertices = new Vector2[sides + 1];
+        for (int i = 0; i < sides; i++)
+            vertices[i] = center + Vector2.FromAngle((i + 0.5f) * Mathf.Tau / sides) * radius;
+        vertices[^1] = vertices[0];
+        DrawColoredPolygon(vertices[..sides], face);
+        DrawPolyline(vertices, edge, width, true);
+    }
+
+    private void DrawLock(Vector2 center, float scale)
+    {
+        Vector2[] body = { new(-8, -3), new(8, -3), new(10, -1), new(10, 10),
+            new(8, 12), new(-8, 12), new(-10, 10), new(-10, -1) };
+        Vector2[] shackle = { new(-6, -3), new(-6, -7), new(-3, -11),
+            new(3, -11), new(6, -7), new(6, -3) };
+        DrawColoredPolygon(Array.ConvertAll(body, point => center + point * scale), LockFace);
+        DrawPolyline(Array.ConvertAll(shackle, point => center + point * scale), LockFace, 2.6f * scale, true);
+        DrawRect(new Rect2(center + new Vector2(-1, 2) * scale, new Vector2(2, 6) * scale), LockKeyhole);
     }
 }

@@ -1,0 +1,133 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://UI/Explore/ExploreStatusBar.tscn" id="base"]
+[ext_resource type="Texture2D" uid="uid://7auuvj7wkjbg" path="res://Assets/Images/UI/Explore/Strategy/Refined/status_plate.png" id="status_plate"]
+[ext_resource type="Texture2D" uid="uid://c1vxwkn6j73tq" path="res://Assets/Images/UI/Explore/Strategy/Refined/icon_bag.png" id="icon_bag"]
+
+[node name="StatusBar" instance=ExtResource("base")]
+
+[node name="HPPlate" parent="." index="0"]
+offset_left = 26.0
+offset_top = 18.0
+offset_right = 262.0
+offset_bottom = 152.0
+texture = ExtResource("status_plate")
+
+[node name="Title" parent="HPPlate" index="0"]
+offset_top = 11.0
+offset_bottom = 59.0
+theme_override_colors/font_color = Color(0.84706, 0.89412, 0.87451, 1)
+theme_override_font_sizes/font_size = 33
+
+[node name="ValueRow" parent="HPPlate" index="1"]
+offset_left = 45.0
+offset_top = 66.0
+offset_right = -10.0
+offset_bottom = 120.0
+theme_override_constants/separation = 10
+alignment = 0
+
+[node name="Icon" parent="HPPlate/ValueRow" index="0"]
+texture_filter = 2
+custom_minimum_size = Vector2(48, 48)
+size_flags_vertical = 0
+
+[node name="Value" parent="HPPlate/ValueRow" index="1"]
+theme_override_colors/font_color = Color(0.94510, 0.90980, 0.82745, 1)
+theme_override_font_sizes/font_size = 37
+
+[node name="ArmorPlate" parent="." index="1"]
+offset_left = 290.0
+offset_top = 18.0
+offset_right = 526.0
+offset_bottom = 152.0
+texture = ExtResource("status_plate")
+
+[node name="Title" parent="ArmorPlate" index="0"]
+offset_top = 11.0
+offset_bottom = 59.0
+theme_override_colors/font_color = Color(0.84706, 0.89412, 0.87451, 1)
+theme_override_font_sizes/font_size = 33
+
+[node name="ValueRow" parent="ArmorPlate" index="1"]
+offset_left = 45.0
+offset_top = 66.0
+offset_right = -10.0
+offset_bottom = 120.0
+theme_override_constants/separation = 10
+alignment = 0
+
+[node name="Icon" parent="ArmorPlate/ValueRow" index="0"]
+texture_filter = 2
+custom_minimum_size = Vector2(48, 48)
+size_flags_vertical = 0
+
+[node name="Value" parent="ArmorPlate/ValueRow" index="1"]
+theme_override_colors/font_color = Color(0.94510, 0.90980, 0.82745, 1)
+theme_override_font_sizes/font_size = 37
+
+[node name="StaminaPlate" parent="." index="2"]
+offset_left = 554.0
+offset_top = 18.0
+offset_right = 790.0
+offset_bottom = 152.0
+texture = ExtResource("status_plate")
+
+[node name="Title" parent="StaminaPlate" index="0"]
+offset_top = 11.0
+offset_bottom = 59.0
+theme_override_colors/font_color = Color(0.84706, 0.89412, 0.87451, 1)
+theme_override_font_sizes/font_size = 33
+
+[node name="ValueRow" parent="StaminaPlate" index="1"]
+offset_left = 45.0
+offset_top = 66.0
+offset_right = -10.0
+offset_bottom = 120.0
+theme_override_constants/separation = 10
+alignment = 0
+
+[node name="Icon" parent="StaminaPlate/ValueRow" index="0"]
+texture_filter = 2
+custom_minimum_size = Vector2(48, 48)
+size_flags_vertical = 0
+
+[node name="Value" parent="StaminaPlate/ValueRow" index="1"]
+theme_override_colors/font_color = Color(0.94510, 0.90980, 0.82745, 1)
+theme_override_font_sizes/font_size = 37
+
+[node name="BagPlate" parent="." index="3"]
+offset_left = 818.0
+offset_top = 18.0
+offset_right = 1054.0
+offset_bottom = 152.0
+texture = ExtResource("status_plate")
+
+[node name="Title" parent="BagPlate" index="0"]
+offset_top = 11.0
+offset_bottom = 59.0
+theme_override_colors/font_color = Color(0.84706, 0.89412, 0.87451, 1)
+theme_override_font_sizes/font_size = 33
+
+[node name="ValueRow" parent="BagPlate" index="1"]
+offset_left = 45.0
+offset_top = 66.0
+offset_right = -10.0
+offset_bottom = 120.0
+theme_override_constants/separation = 10
+alignment = 0
+
+[node name="Icon" parent="BagPlate/ValueRow" index="0"]
+texture_filter = 2
+custom_minimum_size = Vector2(48, 48)
+size_flags_vertical = 0
+texture = ExtResource("icon_bag")
+
+[node name="Value" parent="BagPlate/ValueRow" index="1"]
+theme_override_colors/font_color = Color(0.94510, 0.90980, 0.82745, 1)
+theme_override_font_sizes/font_size = 37
+
+[editable path="HPPlate"]
+[editable path="ArmorPlate"]
+[editable path="StaminaPlate"]
+[editable path="BagPlate"]

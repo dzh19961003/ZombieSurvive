@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://duddhv3a3jk84"
-path="res://.godot/imported/brain.png-34d8d4cfc1f54eabb9dc05c4ece0d874.ctex"
+uid="uid://jlqwghg2jhxp"
+path="res://.godot/imported/card_face.png-f5a3675599de928cf9b25fde6c33310c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Images/UI/New/brain.png"
-dest_files=["res://.godot/imported/brain.png-34d8d4cfc1f54eabb9dc05c4ece0d874.ctex"]
+source_file="res://Assets/Images/UI/Explore/RoomChoose/Refined/card_face.png"
+dest_files=["res://.godot/imported/card_face.png-f5a3675599de928cf9b25fde6c33310c.ctex"]
 
 [params]
 

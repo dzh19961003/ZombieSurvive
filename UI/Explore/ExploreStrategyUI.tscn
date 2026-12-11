@@ -1,45 +1,19 @@
 [gd_scene format=3 uid="uid://c76ypdmqg862"]
 
-[ext_resource type="Texture2D" uid="uid://cst5vqu0c54b6" path="res://Assets/Images/RoomBg/room_1.png" id="2_t1rjy"]
-[ext_resource type="Theme" uid="uid://cm1di7jpyw35h" path="res://Assets/Images/UI/Explore/RoomChoose/room_choose_button_theme.tres" id="button"]
-[ext_resource type="Texture2D" uid="uid://bosac8ul6f6ts" path="res://Assets/Images/UI/Explore/RoomChoose/room_choose_exit_button.png" id="exit"]
-[ext_resource type="Texture2D" uid="uid://cb4dpgvm2bub5" path="res://Assets/Images/UI/Explore/ExploreNew/desBg.png" id="panel"]
+[ext_resource type="PackedScene" path="res://UI/Explore/ExploreLeaveButton.tscn" id="leave_button"]
+[ext_resource type="PackedScene" path="res://UI/Explore/ExploreBackdrop.tscn" id="backdrop"]
+[ext_resource type="PackedScene" path="res://UI/Explore/ExploreDescription.tscn" id="description"]
 [ext_resource type="PackedScene" path="res://UI/Explore/ExploreRoomHeader.tscn" id="room_header"]
 [ext_resource type="Script" uid="uid://ogsfmf4vakya" path="res://Scripts/UI/Explore/ExploreStrategyUI.cs" id="script"]
-[ext_resource type="Texture2D" uid="uid://b1vhlshogd80h" path="res://Assets/Images/UI/star.png" id="star"]
+[ext_resource type="PackedScene" path="res://UI/Explore/ExploreSearchPlayback.tscn" id="search_playback"]
+[ext_resource type="Texture2D" uid="uid://cy5u2sxbu1c62" path="res://Assets/Images/UI/Explore/Strategy/Refined/icon_star.png" id="star"]
 [ext_resource type="PackedScene" path="res://UI/Explore/ExploreStrategyAction.tscn" id="strategy_action"]
-[ext_resource type="Texture2D" uid="uid://bnmgfwtollqys" path="res://Assets/Images/UI/Explore/Strategy/strategy_route_board.png" id="route_board"]
-[ext_resource type="Texture2D" uid="uid://dccwtwpte1ubt" path="res://Assets/Images/UI/Explore/Strategy/strategy_button_careful.png" id="careful_skin"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Strategy/strategy_quick_search.png" id="quick_search_art"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Strategy/strategy_careful_search.png" id="careful_search_art"]
-
-[sub_resource type="AtlasTexture" id="search_grid"]
-atlas = ExtResource("route_board")
-region = Rect2(370, 118, 220, 185)
-filter_clip = true
-
-[sub_resource type="Gradient" id="background_fade"]
-offsets = PackedFloat32Array(0, 0.55, 1)
-colors = PackedColorArray(0.02, 0.125, 0.19, 0, 0.02, 0.125, 0.19, 0.68, 0.02, 0.125, 0.19, 1)
-
-[sub_resource type="GradientTexture2D" id="fade"]
-gradient = SubResource("background_fade")
-width = 4
-height = 256
-fill_to = Vector2(0, 1)
+[ext_resource type="Texture2D" uid="uid://d8mcg5mcncx8" path="res://Assets/Images/UI/Explore/Strategy/Refined/strategy_board.png" id="route_board"]
+[ext_resource type="Texture2D" uid="uid://c5ma8i3ygevim" path="res://Assets/Images/UI/Explore/Strategy/Refined/button_careful.png" id="careful_skin"]
+[ext_resource type="Texture2D" uid="uid://6j0mfs47wbhr" path="res://Assets/Images/UI/Explore/Strategy/Refined/search_quick.png" id="quick_search_art"]
+[ext_resource type="Texture2D" uid="uid://mp8kwvvr604w" path="res://Assets/Images/UI/Explore/Strategy/Refined/search_careful.png" id="careful_search_art"]
 
 [sub_resource type="StyleBoxEmpty" id="mask_button"]
-
-[sub_resource type="StyleBoxTexture" id="exit_normal"]
-texture = ExtResource("exit")
-
-[sub_resource type="StyleBoxTexture" id="exit_pressed"]
-texture = ExtResource("exit")
-modulate_color = Color(0.86, 0.9, 0.94, 1)
-
-[sub_resource type="StyleBoxTexture" id="exit_hover"]
-texture = ExtResource("exit")
-modulate_color = Color(1.08, 1.08, 1.08, 1)
 
 [node name="ExploreStrategyUI" type="Control" unique_id=3300001 node_paths=PackedStringArray("roomHeader", "desLabel", "quickBtn", "carefulBtn", "leaveBtn", "bgImage", "quickMaskBtn", "carefulMaskBtn", "stage", "quickRoute", "carefulRoute", "quickNoise", "carefulNoise")]
 texture_filter = 1
@@ -51,7 +25,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("script")
 roomHeader = NodePath("Stage/RoomHeader")
-desLabel = NodePath("Stage/DesLabel")
+desLabel = NodePath("Stage/Description/Text")
 quickBtn = NodePath("Stage/QuickBtn")
 carefulBtn = NodePath("Stage/CarefulBtn")
 leaveBtn = NodePath("Stage/LeaveBtn")
@@ -89,24 +63,8 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="BgImage" type="TextureRect" parent="Stage" unique_id=181174535]
+[node name="BgImage" parent="Stage" unique_id=181174535 instance=ExtResource("backdrop")]
 layout_mode = 0
-offset_right = 1080.0
-offset_bottom = 770.0
-mouse_filter = 2
-texture = ExtResource("2_t1rjy")
-expand_mode = 1
-stretch_mode = 6
-
-[node name="BackgroundFade" type="TextureRect" parent="Stage" unique_id=1191295041]
-texture_filter = 2
-layout_mode = 0
-offset_top = 577.0
-offset_right = 1080.0
-offset_bottom = 770.0
-mouse_filter = 2
-texture = SubResource("fade")
-expand_mode = 1
 
 [node name="RoomHeader" parent="Stage" unique_id=86543239 instance=ExtResource("room_header")]
 layout_mode = 0
@@ -121,33 +79,25 @@ mouse_filter = 2
 texture = ExtResource("route_board")
 expand_mode = 1
 
-[node name="QuickGrid" type="Sprite2D" parent="Stage/StrategyBoard"]
-position = Vector2(130, 118)
-texture = SubResource("search_grid")
-centered = false
-
-[node name="CarefulGrid" type="Sprite2D" parent="Stage/StrategyBoard"]
-position = Vector2(610, 118)
-texture = SubResource("search_grid")
-centered = false
-
 [node name="QuickIllustration" type="TextureRect" parent="Stage/StrategyBoard"]
+texture_filter = 2
 layout_mode = 0
-offset_left = 116.0
-offset_top = 145.0
-offset_right = 368.0
-offset_bottom = 307.0
+offset_left = 84.0
+offset_top = 97.0
+offset_right = 384.0
+offset_bottom = 329.0
 mouse_filter = 2
 texture = ExtResource("quick_search_art")
 expand_mode = 1
 stretch_mode = 5
 
 [node name="CarefulIllustration" type="TextureRect" parent="Stage/StrategyBoard"]
+texture_filter = 2
 layout_mode = 0
-offset_left = 606.0
-offset_top = 125.0
-offset_right = 830.0
-offset_bottom = 307.0
+offset_left = 576.0
+offset_top = 97.0
+offset_right = 876.0
+offset_bottom = 329.0
 mouse_filter = 2
 texture = ExtResource("careful_search_art")
 expand_mode = 1
@@ -162,9 +112,9 @@ position = Vector2(718, 118)
 [node name="StrategyTitle" type="Label" parent="Stage"]
 layout_mode = 0
 offset_left = 64.0
-offset_top = 802.0
+offset_top = 804.0
 offset_right = 1016.0
-offset_bottom = 852.0
+offset_bottom = 854.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.957, 0.906, 0.804, 1)
 theme_override_font_sizes/font_size = 40
@@ -174,26 +124,26 @@ vertical_alignment = 1
 
 [node name="QuickTitle" type="Label" parent="Stage"]
 layout_mode = 0
-offset_left = 100.0
-offset_top = 1139.0
-offset_right = 504.0
-offset_bottom = 1207.0
+offset_left = 94.0
+offset_top = 1144.0
+offset_right = 498.0
+offset_bottom = 1212.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.957, 0.906, 0.804, 1)
-theme_override_font_sizes/font_size = 54
+theme_override_font_sizes/font_size = 50
 text = "快速搜索"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="CarefulTitle" type="Label" parent="Stage"]
 layout_mode = 0
-offset_left = 576.0
-offset_top = 1139.0
-offset_right = 980.0
-offset_bottom = 1207.0
+offset_left = 582.0
+offset_top = 1144.0
+offset_right = 986.0
+offset_bottom = 1212.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.957, 0.906, 0.804, 1)
-theme_override_font_sizes/font_size = 54
+theme_override_font_sizes/font_size = 50
 text = "仔细搜索"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -201,9 +151,9 @@ vertical_alignment = 1
 [node name="NoiseCaption" type="Label" parent="Stage"]
 layout_mode = 0
 offset_left = 438.0
-offset_top = 1225.0
+offset_top = 1228.0
 offset_right = 642.0
-offset_bottom = 1277.0
+offset_bottom = 1280.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.663, 0.757, 0.796, 1)
 theme_override_font_sizes/font_size = 32
@@ -214,9 +164,9 @@ vertical_alignment = 1
 [node name="QuickNoise" type="Label" parent="Stage"]
 layout_mode = 0
 offset_left = 174.0
-offset_top = 1225.0
+offset_top = 1227.0
 offset_right = 418.0
-offset_bottom = 1277.0
+offset_bottom = 1279.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.502, 0.851, 0.882, 1)
 theme_override_font_sizes/font_size = 38
@@ -227,11 +177,11 @@ vertical_alignment = 1
 [node name="CarefulNoise" type="Label" parent="Stage"]
 layout_mode = 0
 offset_left = 662.0
-offset_top = 1225.0
+offset_top = 1227.0
 offset_right = 906.0
-offset_bottom = 1277.0
+offset_bottom = 1279.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.965, 0.737, 0.431, 1)
+theme_override_colors/font_color = Color(0.902, 0.71, 0.467, 1)
 theme_override_font_sizes/font_size = 38
 text = "+16–20%"
 horizontal_alignment = 1
@@ -240,9 +190,9 @@ vertical_alignment = 1
 [node name="ValueCaption" type="Label" parent="Stage"]
 layout_mode = 0
 offset_left = 438.0
-offset_top = 1284.0
+offset_top = 1288.0
 offset_right = 642.0
-offset_bottom = 1336.0
+offset_bottom = 1340.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.663, 0.757, 0.796, 1)
 theme_override_font_sizes/font_size = 32
@@ -251,33 +201,36 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="QuickValue" type="TextureRect" parent="Stage"]
+texture_filter = 2
 layout_mode = 0
-offset_left = 278.5
-offset_top = 1292.0
-offset_right = 313.5
-offset_bottom = 1327.0
+offset_left = 276.0
+offset_top = 1291.0
+offset_right = 316.0
+offset_bottom = 1331.0
 mouse_filter = 2
 texture = ExtResource("star")
 expand_mode = 1
 stretch_mode = 5
 
 [node name="CarefulValue1" type="TextureRect" parent="Stage"]
+texture_filter = 2
 layout_mode = 0
-offset_left = 744.5
-offset_top = 1292.0
-offset_right = 779.5
-offset_bottom = 1327.0
+offset_left = 742.0
+offset_top = 1291.0
+offset_right = 782.0
+offset_bottom = 1331.0
 mouse_filter = 2
 texture = ExtResource("star")
 expand_mode = 1
 stretch_mode = 5
 
 [node name="CarefulValue2" type="TextureRect" parent="Stage"]
+texture_filter = 2
 layout_mode = 0
-offset_left = 788.5
-offset_top = 1292.0
-offset_right = 823.5
-offset_bottom = 1327.0
+offset_left = 786.0
+offset_top = 1291.0
+offset_right = 826.0
+offset_bottom = 1331.0
 mouse_filter = 2
 texture = ExtResource("star")
 expand_mode = 1
@@ -300,11 +253,8 @@ offset_bottom = 1472.0
 [node name="Skin" parent="Stage/CarefulBtn/Content" index="0"]
 texture = ExtResource("careful_skin")
 
-[node name="Search" parent="Stage/CarefulBtn/Content" index="1"]
-theme_override_colors/font_outline_color = Color(0.412, 0.259, 0.118, 1)
-
 [node name="CostAmount" parent="Stage/CarefulBtn/Content" index="4"]
-theme_override_colors/font_color = Color(0.977, 0.829, 0.630, 1)
+theme_override_colors/font_color = Color(0.902, 0.71, 0.467, 1)
 text = "2"
 
 
@@ -338,48 +288,28 @@ theme_override_styles/hover = SubResource("mask_button")
 theme_override_styles/disabled = SubResource("mask_button")
 theme_override_styles/focus = SubResource("mask_button")
 
-[node name="DesBg" type="NinePatchRect" parent="Stage" unique_id=335742616]
+[node name="Description" parent="Stage" unique_id=335742616 instance=ExtResource("description")]
 layout_mode = 0
 offset_left = 18.0
 offset_top = 1560.0
 offset_right = 1062.0
-offset_bottom = 1890.0
-texture = ExtResource("panel")
-patch_margin_left = 24
-patch_margin_top = 24
-patch_margin_right = 24
-patch_margin_bottom = 24
+offset_bottom = 1894.0
 
-[node name="DesLabel" type="Label" parent="Stage" unique_id=2102756255]
-layout_mode = 0
-offset_left = 53.0
-offset_top = 1578.0
-offset_right = 1039.0
-offset_bottom = 1763.0
-theme_override_colors/font_color = Color(0.957, 0.906, 0.804, 1)
-theme_override_constants/line_spacing = 3
-theme_override_font_sizes/font_size = 36
+[node name="Text" parent="Stage/Description" index="0"]
 text = "网吧大厅一片寂静，电脑屏幕早已熄灭。"
-autowrap_mode = 3
 
-[node name="LeaveBtn" type="Button" parent="Stage" unique_id=1107998739]
+[node name="LeaveBtn" parent="Stage" unique_id=1107998739 instance=ExtResource("leave_button")]
 layout_mode = 0
-offset_left = 799.0
+offset_left = 798.0
 offset_top = 1772.0
-offset_right = 1041.0
+offset_right = 1042.0
 offset_bottom = 1870.0
-focus_mode = 0
-mouse_default_cursor_shape = 2
-theme = ExtResource("button")
-theme_override_colors/font_color = Color(1, 0.69, 0.25, 1)
-theme_override_colors/font_pressed_color = Color(1, 0.69, 0.25, 1)
-theme_override_colors/font_hover_color = Color(1, 0.83, 0.48, 1)
-theme_override_font_sizes/font_size = 42
-theme_override_styles/normal = SubResource("exit_normal")
-theme_override_styles/pressed = SubResource("exit_pressed")
-theme_override_styles/hover = SubResource("exit_hover")
-theme_override_styles/hover_pressed = SubResource("exit_pressed")
-theme_override_styles/disabled = SubResource("exit_normal")
+theme_override_colors/font_color = Color(0.929, 0.741, 0.490, 1)
+theme_override_colors/font_pressed_color = Color(0.929, 0.741, 0.490, 1)
 text = "中断探索"
 
+[node name="SearchPlayback" parent="." instance=ExtResource("search_playback")]
+layout_mode = 1
+
 [editable path="Stage/CarefulBtn"]
+[editable path="Stage/Description"]

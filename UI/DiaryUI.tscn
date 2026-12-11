@@ -1,16 +1,12 @@
 [gd_scene format=3 uid="uid://bjwnfcgaqcp6m"]
 
 [ext_resource type="Script" uid="uid://ckb1mx8pii0ll" path="res://Scripts/UI/DiaryUI.cs" id="1_diary"]
-[ext_resource type="Texture2D" uid="uid://c73yxng4uea1l" path="res://Assets/Images/UI/New/closeBtn.png" id="2_l34xf"]
-[ext_resource type="Texture2D" uid="uid://cqhjwih2fd7m5" path="res://Assets/Images/UI/Diary/notebook-page.webp" id="3_notebook"]
 [ext_resource type="PackedScene" path="res://UI/DiaryPen.tscn" id="4_pen"]
+[ext_resource type="Script" path="res://Scripts/UI/DiaryNotebook.cs" id="5_notebook"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Diary/notebook-open.png" id="6_open"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Diary/notebook-cover.png" id="7_cover"]
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_diary"]
-content_margin_left = 12.0
-content_margin_top = 8.0
-content_margin_right = 12.0
-content_margin_bottom = 8.0
-texture = ExtResource("3_notebook")
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_diary"]
 
 [node name="DiaryUI" type="Control" unique_id=140796564]
 layout_mode = 3
@@ -22,72 +18,65 @@ grow_vertical = 2
 script = ExtResource("1_diary")
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=1951146355]
-layout_mode = 0
-offset_left = -592.0
-offset_top = -494.0
-offset_right = 1645.0
-offset_bottom = 2680.0
-color = Color(0, 0, 0, 0.60784316)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0.56)
 
 [node name="Panel" type="Panel" parent="." unique_id=2101143285]
-layout_mode = 0
-offset_left = 91.0
-offset_top = 92.0
-offset_right = 1005.0
-offset_bottom = 1787.0
-theme_override_styles/panel = SubResource("StyleBoxTexture_diary")
+layout_mode = 1
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_top = -848.0
+offset_right = 1080.0
+offset_bottom = 847.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_diary")
+
+[node name="Notebook" type="Node2D" parent="Panel"]
+texture_filter = 2
+position = Vector2(0, -55)
+script = ExtResource("5_notebook")
+openBook = ExtResource("6_open")
+frontCover = ExtResource("7_cover")
 
 [node name="TitleRow" type="HBoxContainer" parent="Panel" unique_id=1571900172]
-layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_left = 24.0
-offset_top = 16.0
-offset_right = -496.0
-offset_bottom = 80.0
-grow_horizontal = 2
+layout_mode = 0
+offset_left = 175.0
+offset_top = 134.0
+offset_right = 575.0
+offset_bottom = 198.0
+mouse_filter = 2
 
 [node name="dateLabel" type="Label" parent="Panel/TitleRow" unique_id=47945040]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.25, 0.2, 0.15, 1)
 theme_override_font_sizes/font_size = 48
-text = "1日"
+text = "第1天 晴"
 vertical_alignment = 1
-
-[node name="CloseBtn" type="Button" parent="Panel" unique_id=455777377]
-z_index = 1
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -95.0
-offset_top = -37.0
-offset_right = 47.0
-offset_bottom = 105.0
-grow_horizontal = 0
-theme_override_font_sizes/font_size = 32
-icon = ExtResource("2_l34xf")
-flat = true
-expand_icon = true
 
 [node name="ContentBox" type="VBoxContainer" parent="Panel" unique_id=491100589]
 layout_mode = 0
-offset_left = 32.0
-offset_top = 132.0
-offset_right = 882.0
-offset_bottom = 1682.0
+offset_left = 173.0
+offset_top = 212.0
+offset_right = 914.0
+offset_bottom = 1540.0
+mouse_filter = 2
 theme_override_constants/separation = 16
 
 [node name="HintLabel" type="Label" parent="Panel" unique_id=491200590]
 layout_mode = 0
 anchors_preset = 0
-offset_left = 32.0
-offset_top = 132.0
-offset_right = 882.0
-offset_bottom = 180.0
-theme_override_colors/font_color = Color(0.55, 0.55, 0.55, 1)
-theme_override_font_sizes/font_size = 32
+offset_left = 173.0
+offset_top = 212.0
+offset_right = 914.0
+offset_bottom = 260.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.47, 0.41, 0.33, 1)
+theme_override_font_sizes/font_size = 30
 text = "点击续写日记"
 horizontal_alignment = 1
 vertical_alignment = 1

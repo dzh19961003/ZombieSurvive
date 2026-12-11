@@ -10,11 +10,12 @@ public partial class ExploreChooseUI : Control
     [Export] public ExploreRoomHeader roomHeader;
 
     // 事件区：大图、描述、选项容器、属性飘字层
+    [Export] public Control eventFrame;
     [Export] public TextureRect eventImage;
     [Export] public Label desLabel;
     [Export] public VBoxContainer optionBox;
     [Export] public Control floatLayer;
-    [Export] public TextureRect bgImage;
+    [Export] public ExploreBackdrop bgImage;
     [Export] public bool previewAnimateRewards = false;
 
     private const string IconDir = "res://Assets/Images/UI/Explore/ExploreNew/";
@@ -78,7 +79,7 @@ public partial class ExploreChooseUI : Control
         RefreshNumbers();
         RefreshRoomProgress();
         roomHeader.SetNoise(gm.exploreNoise);
-        ShowBuildingBg(building);
+        bgImage.ShowRoom(building.Image, currentRoom.Image);
     }
 
     public void RefreshNumbers()
@@ -91,17 +92,6 @@ public partial class ExploreChooseUI : Control
         int total = currentRoom.ExploreNum;
         int remaining = GameManager.Instance.GetRoomExploreNum(currentRoom.ID, total);
         roomHeader.SetProgress(remaining, total);
-    }
-
-    private void ShowBuildingBg(Building building)
-    {
-        // 与探索策略界面使用相同的建筑背景优先顺序。
-        string path = $"res://Assets/Images/BuildingBg/{building.Image}.png";
-        if (!ResourceLoader.Exists(path))
-            path = building.Image == "building_netbar"
-                ? "res://Assets/Images/UI/Explore/Strategy/strategy_netbar.webp"
-                : "res://Assets/Images/UI/Explore/RoomChoose/room_choose_corridor.webp";
-        bgImage.Texture = GD.Load<Texture2D>(path);
     }
     #endregion
 
@@ -147,7 +137,7 @@ public partial class ExploreChooseUI : Control
         // 事件大图，读 explore_event 表 image 字段
         string imgPath = EventImagePath(ev.Image);
         eventImage.Texture = ResourceLoader.Exists(imgPath) ? GD.Load<Texture2D>(imgPath) : null;
-        eventImage.Visible = eventImage.Texture != null;
+        eventFrame.Visible = eventImage.Texture != null;
 
         // 每次换事件都清掉上一轮的选项和属性飘字
         ClearChildren(optionBox);
@@ -434,6 +424,7 @@ public partial class ExploreChooseUI : Control
     #region F6 单跑预览（假数据，不读项目单例）
     private void ShowPreview()
     {
+        roomHeader.SetLocation("渔网网咖", "大厅吧台");
         eventImage.Texture = GD.Load<Texture2D>(EventImagePath("material_image"));
         desLabel.Text = "一堆散落的木板和碎石堵在通道中。\n交错的钉子让搬运变得麻烦，\n但里面可能还藏着可用的材料。\n你打算如何处理这堆杂物？";
 
@@ -441,14 +432,14 @@ public partial class ExploreChooseUI : Control
         string[] texts = { "搬开杂物，回收可用材料", "分析结构，寻找省力办法", "不再停留，离开这里" };
         bool[] enough = { true, false, true };
         bool[] isExit = { false, false, true };
-        string[] icons = { "strong.png", "brain.png", "" };
+        int[] demands = { 10003, 10005, 0 };
+        var effects = ConfigManager.Instance?.effectTypeDic
+            ?? MyProject.Tools.JsonLoader.LoadToDic<EffectType>("effect_type");
         for (int i = 0; i < 3; i++)
         {
-            Texture2D tex = icons[i] == "" ? null
-                : GD.Load<Texture2D>("res://Assets/Images/UI/" + icons[i]);
             var bar = scene.Instantiate<EventOptionBar>();
             optionBox.AddChild(bar);
-            bar.Setup(texts[i], enough[i], isExit[i], tex, 10, () => { });
+            bar.Setup(texts[i], enough[i], isExit[i], UIManager.GetEffectIcon(demands[i], effects), 10, () => { });
         }
 
         if (previewAnimateRewards)

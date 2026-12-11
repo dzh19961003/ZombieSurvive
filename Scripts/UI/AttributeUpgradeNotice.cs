@@ -8,10 +8,8 @@ public partial class AttributeUpgradeNotice : CanvasLayer
     private const double SweepDuration = 0.48;
     private const double Hold = 0.95;
     private const double FadeOut = 0.22;
-    private const string IconDirectory = "res://Assets/Images/UI/New/";
-
     private readonly record struct Change(Attribute Attribute, int Before, int After);
-    private readonly record struct Appearance(string Title, string Icon, Color Accent, Color Highlight);
+    private readonly record struct Appearance(string Title, int EffectId, Color Accent, Color Highlight);
 
     private readonly List<Change> _settlement = new(3);
     private readonly Queue<Change> _queue = new();
@@ -104,13 +102,13 @@ public partial class AttributeUpgradeNotice : CanvasLayer
     {
         var art = change.Attribute switch
         {
-            Attribute.Strength => new Appearance("强健", "strength.png", new Color("#efa94a"), new Color("#ffda95")),
-            Attribute.Agility => new Appearance("速度", "speed.png", new Color("#48b3d8"), new Color("#9ce6fd")),
-            _ => new Appearance("智力", "brain.png", new Color("#b995ee"), new Color("#e0c9ff")),
+            Attribute.Strength => new Appearance("强健", 10003, new Color("#efa94a"), new Color("#ffda95")),
+            Attribute.Agility => new Appearance("速度", 10004, new Color("#48b3d8"), new Color("#9ce6fd")),
+            _ => new Appearance("智力", 10005, new Color("#b995ee"), new Color("#e0c9ff")),
         };
 
         _attribute.Text = art.Title;
-        _icon.Texture = GD.Load<Texture2D>(IconDirectory + art.Icon);
+        _icon.Texture = UIManager.Instance?.GetItemIcon(art.EffectId);
         _heading.AddThemeColorOverride("font_color", art.Highlight);
         _gain.AddThemeColorOverride("font_color", art.Highlight);
         _card.GetNode<Polygon2D>("Edge").Color = art.Accent.Darkened(0.54f);

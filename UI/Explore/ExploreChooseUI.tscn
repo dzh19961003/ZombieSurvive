@@ -1,22 +1,14 @@
 [gd_scene format=3 uid="uid://dpyhwpv4cln8r"]
 
+[ext_resource type="PackedScene" path="res://UI/Explore/ExploreBackdrop.tscn" id="backdrop"]
+[ext_resource type="PackedScene" path="res://UI/Explore/ExploreDescription.tscn" id="description"]
 [ext_resource type="Script" path="res://Scripts/UI/Explore/ExploreChooseUI.cs" id="script"]
 [ext_resource type="PackedScene" path="res://UI/Explore/ExploreRoomHeader.tscn" id="room_header"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Strategy/strategy_netbar.webp" id="background"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/ExploreNew/desBg.png" id="panel"]
+[ext_resource type="Texture2D" path="res://Assets/Images/RoomBg/room_9.png" id="background"]
 [ext_resource type="Texture2D" uid="uid://dui5v8t2a4fvo" path="res://Assets/Images/UI/Explore/ExploreChoose/material_image.png" id="15_eventimg"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/ExploreChoose/Refined/event_illustration_frame.png" id="event_frame"]
 
-[sub_resource type="Gradient" id="background_fade"]
-offsets = PackedFloat32Array(0, 0.55, 1)
-colors = PackedColorArray(0.02, 0.125, 0.19, 0, 0.02, 0.125, 0.19, 0.68, 0.02, 0.125, 0.19, 1)
-
-[sub_resource type="GradientTexture2D" id="fade"]
-gradient = SubResource("background_fade")
-width = 4
-height = 256
-fill_to = Vector2(0, 1)
-
-[node name="ExploreChooseUI" type="Control" unique_id=3400001 node_paths=PackedStringArray("roomHeader", "eventImage", "desLabel", "optionBox", "floatLayer", "bgImage")]
+[node name="ExploreChooseUI" type="Control" unique_id=3400001 node_paths=PackedStringArray("roomHeader", "eventFrame", "eventImage", "desLabel", "optionBox", "floatLayer", "bgImage")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -26,8 +18,9 @@ grow_vertical = 2
 texture_filter = 1
 script = ExtResource("script")
 roomHeader = NodePath("Stage/RoomHeader")
-eventImage = NodePath("Stage/EventImage")
-desLabel = NodePath("Stage/DesLabel")
+eventFrame = NodePath("Stage/EventFrame")
+eventImage = NodePath("Stage/EventFrame/EventImage")
+desLabel = NodePath("Stage/Description/Text")
 optionBox = NodePath("Stage/OptionBox")
 floatLayer = NodePath("Stage/FloatLayer")
 bgImage = NodePath("Stage/BgImage")
@@ -55,37 +48,30 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="BgImage" type="TextureRect" parent="Stage"]
+[node name="BgImage" parent="Stage" instance=ExtResource("backdrop")]
 layout_mode = 0
-offset_left = 0.0
-offset_top = 0.0
-offset_right = 1080.0
-offset_bottom = 770.0
-mouse_filter = 2
 texture = ExtResource("background")
-expand_mode = 1
-stretch_mode = 6
-
-[node name="BackgroundFade" type="TextureRect" parent="Stage"]
-layout_mode = 0
-offset_left = 0.0
-offset_top = 577.0
-offset_right = 1080.0
-offset_bottom = 770.0
-mouse_filter = 2
-texture_filter = 2
-texture = SubResource("fade")
-expand_mode = 1
 
 [node name="RoomHeader" parent="Stage" instance=ExtResource("room_header")]
 layout_mode = 0
 
-[node name="EventImage" type="TextureRect" parent="Stage" unique_id=3400026]
+[node name="EventFrame" type="TextureRect" parent="Stage"]
 layout_mode = 0
-offset_left = 312.0
-offset_top = 827.0
-offset_right = 768.0
-offset_bottom = 1055.0
+offset_left = 324.0
+offset_top = 810.0
+offset_right = 756.0
+offset_bottom = 1047.0
+mouse_filter = 2
+texture_filter = 2
+texture = ExtResource("event_frame")
+expand_mode = 1
+
+[node name="EventImage" type="TextureRect" parent="Stage/EventFrame" unique_id=3400026]
+layout_mode = 0
+offset_left = 11.0
+offset_top = 15.0
+offset_right = 421.0
+offset_bottom = 220.0
 mouse_filter = 2
 texture = ExtResource("15_eventimg")
 expand_mode = 1
@@ -102,34 +88,29 @@ mouse_filter = 2
 [node name="ItemPickupAnchor" type="Marker2D" parent="Stage" groups=["item_pickup_anchor"]]
 position = Vector2(32, 1044)
 
-[node name="DesBg" type="TextureRect" parent="Stage" unique_id=3400028]
+[node name="Description" parent="Stage" unique_id=3400028 instance=ExtResource("description")]
 layout_mode = 0
-offset_left = 29.0
-offset_top = 1062.0
-offset_right = 1051.0
-offset_bottom = 1480.0
-texture = ExtResource("panel")
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 0
+offset_left = 18.0
+offset_top = 1069.0
+offset_right = 1062.0
+offset_bottom = 1469.0
 
-[node name="DesLabel" type="Label" parent="Stage" unique_id=3400029]
-layout_mode = 0
-offset_left = 80.0
-offset_top = 1101.0
-offset_right = 1000.0
-offset_bottom = 1450.0
-theme_override_colors/font_color = Color(0.9137255, 0.8862745, 0.7764706, 1)
-theme_override_font_sizes/font_size = 46
+[node name="Text" parent="Stage/Description" index="0"]
+offset_left = 34.0
+offset_top = 47.0
+offset_right = -34.0
+offset_bottom = -36.0
+theme_override_constants/line_spacing = 16
+theme_override_font_sizes/font_size = 39
 text = "事件描述文字"
-autowrap_mode = 3
-theme_override_constants/line_spacing = 18
 
 [node name="OptionBox" type="VBoxContainer" parent="Stage" unique_id=3400030]
 layout_mode = 0
-offset_left = 29.0
+offset_left = 20.0
 offset_top = 1509.0
-offset_right = 1051.0
+offset_right = 1060.0
 offset_bottom = 1885.0
 theme_override_constants/separation = 14
 mouse_filter = 2
+
+[editable path="Stage/Description"]

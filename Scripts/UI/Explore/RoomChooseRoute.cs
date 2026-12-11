@@ -3,11 +3,14 @@ using System.Collections.Generic;
 
 public partial class RoomChooseRoute : Control
 {
-    private const float ArrowTipY = 8;
-    private const float ArrowBaseY = 246;
-    private static readonly Color Outline = new("#031522");
-    private static readonly Color Gold = new("#ffbb3f");
-    private static readonly Color MapLine = new(0.24f, 0.48f, 0.63f, 0.23f);
+    [Export] private Texture2D floorPlan;
+
+    private const float ArrowTipY = 10;
+    private const float ArrowBaseY = 233;
+    private const float JunctionY = 201;
+    private const float ArrowStemY = 29;
+    private static readonly Color Outline = new("#071925");
+    private static readonly Color Gold = new("#b79668");
     private int roomCount;
     private float roomPitch;
     private bool showArrows;
@@ -27,32 +30,16 @@ public partial class RoomChooseRoute : Control
 
     public override void _Draw()
     {
-        DrawFloorPlan();
+        DrawTextureRect(floorPlan, new Rect2(Vector2.Zero, Size), false);
         if (showArrows && roomCount > 0)
             DrawArrows();
-    }
-
-    private void DrawFloorPlan()
-    {
-        Vector2[] outline =
-        {
-            new(98, 102), new(98, 154), new(116, 154), new(116, 274),
-            new(246, 274), new(246, 304), new(834, 304), new(834, 274),
-            new(964, 274), new(964, 154), new(982, 154), new(982, 102),
-            new(806, 102), new(806, 74), new(568, 74), new(568, 104),
-            new(512, 104), new(512, 74), new(274, 74), new(274, 102), new(98, 102)
-        };
-        DrawPolyline(outline, MapLine, 4);
-        for (int x = 165; x < 960; x += 82)
-            DrawLine(new Vector2(x, 103), new Vector2(x, 272), MapLine.Darkened(0.15f), 2);
-        DrawLine(new Vector2(116, 156), new Vector2(964, 156), MapLine, 2);
-        DrawLine(new Vector2(116, 224), new Vector2(964, 224), MapLine, 2);
     }
 
     private void DrawArrows()
     {
         float center = Size.X / 2;
-        var routes = new List<Vector2[]> { new[] { new Vector2(center, ArrowBaseY), new Vector2(center, 202) } };
+        var junction = new Vector2(center, JunctionY);
+        var routes = new List<Vector2[]> { new[] { new Vector2(center, ArrowBaseY), junction } };
         var arrowheads = new List<float>();
         for (int index = 0; index < roomCount; index++)
         {
@@ -62,7 +49,7 @@ public partial class RoomChooseRoute : Control
             if (offset == 0)
             {
                 // Single card, or the straight center branch of an odd-sized row.
-                routes.Add(new[] { new Vector2(center, 202), new Vector2(center, 32) });
+                routes.Add(new[] { junction, new Vector2(center, ArrowStemY) });
                 continue;
             }
 
@@ -71,20 +58,23 @@ public partial class RoomChooseRoute : Control
             float shoulder = center + direction * Mathf.Min(68, Mathf.Abs(offset) * 0.40f);
             routes.Add(new[]
             {
-                new Vector2(center, 202), new Vector2(shoulder, 139),
-                new Vector2(x - direction * 30, 139), new Vector2(x, 112), new Vector2(x, 32)
+                junction, new Vector2(shoulder, 139),
+                new Vector2(x - direction * 32, 139), new Vector2(x, 112), new Vector2(x, ArrowStemY)
             });
         }
 
         foreach (var route in routes)
-            DrawPolyline(route, Outline, 20);
+            DrawPolyline(route, Outline, 12, true);
         foreach (var route in routes)
-            DrawPolyline(route, Gold, 14);
+            DrawPolyline(route, Gold, 6, true);
         foreach (float x in arrowheads)
         {
-            DrawColoredPolygon(new[] { new Vector2(x, ArrowTipY - 3), new Vector2(x - 26, 36), new Vector2(x + 26, 36) }, Outline);
-            DrawColoredPolygon(new[] { new Vector2(x, ArrowTipY), new Vector2(x - 21, 34), new Vector2(x + 21, 34) }, Gold);
+            Vector2[] head = { new(x, ArrowTipY), new(x - 12, 30), new(x + 12, 30), new(x, ArrowTipY) };
+            DrawColoredPolygon(head[..3], Gold);
+            DrawPolyline(head, new Color("#192732"), 2, true);
         }
+        DrawCircle(junction, 8, new Color("#0b2230"), antialiased: true);
+        DrawCircle(junction, 6, Gold, antialiased: true);
     }
 
 }

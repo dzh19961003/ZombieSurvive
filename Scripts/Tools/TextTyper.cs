@@ -187,6 +187,7 @@ public static class TextTyper
     // 每个"点按续写"任务的世代号。新任务开始时 ++，旧任务发现自己过期就静默退出，
     // 避免面板关闭/重开后旧协程继续访问已释放的节点（ObjectDisposedException）。
     private static int _clickRunId = 0;
+    internal const float DiaryParagraphFadeSeconds = 0.6f;
 
     /// <summary>
     /// 作废当前正在跑的点按续写任务（比如日记面板关闭时调用）。
@@ -198,7 +199,7 @@ public static class TextTyper
     }
 
     /// <summary>
-    /// 日记专用：第一段停顿后自动出现，第二段起要玩家点屏幕任意处才出下一段。
+    /// 日记标题写完后开始显示第一段，第二段起要玩家点屏幕任意处才出下一段。
     /// 每段 0.6s 淡入；全部出完触发 OnTypeEnd。
     /// hintLabel（"点击续写日记"）会被紧跟在当前最后一段下方居中，
     /// 跟随段落往下移；最后一段出完就隐藏。
@@ -207,41 +208,36 @@ public static class TextTyper
     /// <param name="container">承载各段 Label 的 VBoxContainer（每段自动 new 一个 Label）</param>
     /// <param name="fullText">完整文本，按换行分段，空行忽略，段首加两个全角空格缩进</param>
     /// <param name="hintLabel">跟随最后一段下方显示的"点击续写"提示 Label（可为 null）</param>
-    public static void TypeParagraphsByClick(Node container, string fullText, Label hintLabel = null)
+    /// <param name="onFinished">当前正文全部淡入完成时执行。</param>
+    public static void TypeParagraphsByClick(Node container, string fullText, Label hintLabel = null, Action onFinished = null)
     {
         int runId = ++_clickRunId;
-        TypeParagraphsByClickAsync(container, fullText, hintLabel, runId);
+        TypeParagraphsByClickAsync(container, fullText, hintLabel, runId, onFinished);
     }
 
-    private static async void TypeParagraphsByClickAsync(Node container, string fullText, Label hintLabel, int runId)
+    private static async void TypeParagraphsByClickAsync(Node container, string fullText, Label hintLabel, int runId, Action onFinished)
     {
-        if (container == null) return;
+        if (!IsValidNode(container)) return;
 
         List<string> paras = SplitParagraphs(fullText);
         if (paras.Count == 0)
         {
+            onFinished?.Invoke();
             OnTypeEnd?.Invoke();
             return;
         }
-
-        const int firstParagraphDelayMilliseconds = 1000;
-        const int paragraphSpacing = 24;
-        // 段落淡入时长（秒），需要更快/更慢直接改这个值
-        const float paragraphFadeSeconds = 0.6f;
 
         // 关键：段落 Label 是"点一下才 AddChild 下一段"，不是一次全建。
         // 这样 VBoxContainer 只撑到"已出的段"，hint 由调用方（DiaryUI._Process）
         // 每帧跟随到最后一段下方，视觉上才能"提示跟着段落走"。
 
-        // 等纸页显示一秒，再创建首段并启动跟随书写的笔。
-        await Task.Delay(firstParagraphDelayMilliseconds);
         if (runId != _clickRunId || !IsValidNode(container)) return;
 
-        Label firstLb = MakeParagraphLabel(paras[0], paragraphSpacing);
+        Label firstLb = MakeParagraphLabel(paras[0]);
         container.AddChild(firstLb);
 
         // 第一段淡入
-        await FadeIn(firstLb, runId, paragraphFadeSeconds);
+        await FadeIn(firstLb, runId, DiaryParagraphFadeSeconds);
         if (runId != _clickRunId) return;
 
         // 段完全出现后，hint 才显示（位置由调用方 DiaryUI._Process 每帧跟随）
@@ -268,11 +264,11 @@ public static class TextTyper
             }
 
             // 现在才创建并 AddChild 这一段
-            Label lb = MakeParagraphLabel(paras[i], paragraphSpacing);
+            Label lb = MakeParagraphLabel(paras[i]);
             container.AddChild(lb);
 
             // 淡入
-            await FadeIn(lb, runId, paragraphFadeSeconds);
+            await FadeIn(lb, runId, DiaryParagraphFadeSeconds);
             if (runId != _clickRunId) return;
 
             // 段落完全出现后，若还有下一段，再让提示出现
@@ -282,20 +278,31 @@ public static class TextTyper
             }
         }
 
-        if (runId != _clickRunId) return;
+        if (runId != _clickRunId || !IsValidNode(container)) return;
+        onFinished?.Invoke();
         OnTypeEnd?.Invoke();
     }
 
-    /// <summary>创建一段的 Label（字号48、段首两全角空格、段间24px 间距）。</summary>
-    private static Label MakeParagraphLabel(string text, int paragraphSpacing)
+    /// <summary>创建日记正文的段落 Label。</summary>
+    private static Label MakeParagraphLabel(string text)
     {
         var lb = new Label { Text = PARAGRAPH_INDENT + text, AutowrapMode = TextServer.AutowrapMode.WordSmart };
         lb.AddThemeColorOverride("font_color", new Color(0.2f, 0.16f, 0.1f, 1));
-        lb.AddThemeFontSizeOverride("font_size", 48);
-        lb.AddThemeConstantOverride("line_spacing", 16);
-        lb.AddThemeConstantOverride("paragraph_spacing", paragraphSpacing);
+        lb.AddThemeFontSizeOverride("font_size", 40);
+        lb.AddThemeConstantOverride("line_spacing", 12);
+        lb.AddThemeConstantOverride("paragraph_spacing", 24);
         lb.Modulate = new Color(1, 1, 1, 0);
         return lb;
+    }
+
+    internal static void ShowCompletedDiary(Node container, string fullText)
+    {
+        foreach (string paragraph in SplitParagraphs(fullText))
+        {
+            Label label = MakeParagraphLabel(paragraph);
+            label.Modulate = Colors.White;
+            container.AddChild(label);
+        }
     }
 
     /// <summary>按指定秒数淡入（每帧 16ms 步进）。支持世代号取消。</summary>

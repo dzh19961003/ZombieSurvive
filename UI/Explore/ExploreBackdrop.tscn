@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/UI/Explore/ExploreBackdrop.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Images/RoomBg/room_1.png" id="default"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/RoomChoose/room_choose_corridor.webp" id="corridor"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Strategy/strategy_netbar.webp" id="netbar"]
+
+[sub_resource type="Gradient" id="background_fade"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.02, 0.125, 0.19, 0, 0.02, 0.125, 0.19, 0.68, 0.02, 0.125, 0.19, 1)
+
+[sub_resource type="GradientTexture2D" id="fade"]
+gradient = SubResource("background_fade")
+width = 4
+height = 256
+fill_to = Vector2(0, 1)
+
+[node name="BgImage" type="TextureRect"]
+offset_right = 1080.0
+offset_bottom = 770.0
+mouse_filter = 2
+texture = ExtResource("default")
+expand_mode = 1
+stretch_mode = 6
+script = ExtResource("script")
+corridor = ExtResource("corridor")
+netbar = ExtResource("netbar")
+
+[node name="BackgroundFade" type="TextureRect" parent="."]
+texture_filter = 2
+layout_mode = 1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -193.0
+mouse_filter = 2
+texture = SubResource("fade")
+expand_mode = 1

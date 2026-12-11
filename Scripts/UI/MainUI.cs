@@ -57,7 +57,11 @@ namespace MyProject
         private void CreateFacilityEntries()
         {
             _entryLayer = GetNode<Control>("FacilityEntries");
-            _fixedHud = [propertyBtn, sleepBtn, GetNode<Control>("Sta_Hun"), GetNode<Control>("Clock")];
+            _fixedHud =
+            [
+                propertyBtn, sleepBtn,
+                GetNode<Control>("Sta_Hun/Hunger"), GetNode<Control>("Sta_Hun/Stamina"), GetNode<Control>("Sta_Hun/Clock")
+            ];
             var rooftop = GetTree().GetFirstNodeInGroup("base_facility_anchors");
             if (rooftop == null) return;
 
@@ -88,6 +92,7 @@ namespace MyProject
             var door = rooftop.GetNode<Door>("Door");
             var exploreEntry = AddEntry(door, "外出探索",
                 GD.Load<Texture2D>("res://Assets/Images/UI/Explore/RoomChoose/enter.png"), door.OpenDoor);
+            exploreEntry.TextureNormal = GD.Load<Texture2D>(FacilityAssets + "facility_explore_plate.png");
             exploreEntry.Size = new Vector2(260, exploreEntry.Size.Y);
 
             static AtlasTexture GetAtlasIcon(Texture2D atlas, int index) => new()

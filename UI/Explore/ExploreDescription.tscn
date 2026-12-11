@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Strategy/Refined/description_panel.png" id="panel"]
+
+[node name="Description" type="NinePatchRect"]
+offset_right = 1044.0
+offset_bottom = 334.0
+mouse_filter = 2
+texture = ExtResource("panel")
+patch_margin_left = 24
+patch_margin_top = 24
+patch_margin_right = 24
+patch_margin_bottom = 24
+
+[node name="Text" type="Label" parent="."]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 33.0
+offset_top = 28.0
+offset_right = -60.0
+offset_bottom = -131.0
+theme_override_colors/font_color = Color(0.9451, 0.9098, 0.82745, 1)
+theme_override_constants/line_spacing = 5
+theme_override_font_sizes/font_size = 35
+autowrap_mode = 3

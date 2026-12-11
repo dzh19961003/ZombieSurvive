@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bollw2lwjl02l"
-path="res://.godot/imported/strong.png-438e2316649a1108f9ec25200a11d545.ctex"
+uid="uid://blkd345asf06u"
+path="res://.godot/imported/icon_door.png-fcf405ea6886c9cd3f06a58a1cfb7880.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Images/UI/New/strong.png"
-dest_files=["res://.godot/imported/strong.png-438e2316649a1108f9ec25200a11d545.ctex"]
+source_file="res://Assets/Images/UI/Explore/ExploreChoose/Refined/icon_door.png"
+dest_files=["res://.godot/imported/icon_door.png-fcf405ea6886c9cd3f06a58a1cfb7880.ctex"]
 
 [params]
 

@@ -1,0 +1,152 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" uid="uid://be46e0eqe2nss" path="res://Assets/Images/UI/Explore/Strategy/search_quick_frames.png" id="quick"]
+[ext_resource type="Texture2D" uid="uid://cg36cpl0rdppt" path="res://Assets/Images/UI/Explore/Strategy/search_careful_frames.png" id="careful"]
+
+[sub_resource type="AtlasTexture" id="quick_0"]
+atlas = ExtResource("quick")
+region = Rect2(0, 0, 800, 520)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="quick_1"]
+atlas = ExtResource("quick")
+region = Rect2(800, 0, 800, 520)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="quick_2"]
+atlas = ExtResource("quick")
+region = Rect2(0, 520, 800, 520)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="quick_3"]
+atlas = ExtResource("quick")
+region = Rect2(800, 520, 800, 520)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="careful_0"]
+atlas = ExtResource("careful")
+region = Rect2(0, 0, 800, 520)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="careful_1"]
+atlas = ExtResource("careful")
+region = Rect2(800, 0, 800, 520)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="careful_2"]
+atlas = ExtResource("careful")
+region = Rect2(0, 520, 800, 520)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="careful_3"]
+atlas = ExtResource("careful")
+region = Rect2(800, 520, 800, 520)
+filter_clip = true
+
+[sub_resource type="SpriteFrames" id="search_frames"]
+animations = [{
+"frames": [
+{"duration": 1.0, "texture": SubResource("quick_0")},
+{"duration": 1.0, "texture": SubResource("quick_1")},
+{"duration": 1.0, "texture": SubResource("quick_0")},
+{"duration": 1.0, "texture": SubResource("quick_1")},
+{"duration": 1.0, "texture": SubResource("quick_2")},
+{"duration": 1.0, "texture": SubResource("quick_3")},
+{"duration": 1.0, "texture": SubResource("quick_2")},
+{"duration": 1.0, "texture": SubResource("quick_3")}
+],
+"loop": false,
+"name": &"quick",
+"speed": 4.0
+}, {
+"frames": [
+{"duration": 1.0, "texture": SubResource("careful_0")},
+{"duration": 1.0, "texture": SubResource("careful_1")},
+{"duration": 1.0, "texture": SubResource("careful_2")},
+{"duration": 1.0, "texture": SubResource("careful_3")}
+],
+"loop": false,
+"name": &"careful",
+"speed": 2.0
+}]
+
+[sub_resource type="StyleBoxFlat" id="panel"]
+bg_color = Color(0, 0, 0, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.25, 0.42, 0.53, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_left = 16
+corner_radius_bottom_right = 16
+
+[sub_resource type="StyleBoxFlat" id="track"]
+bg_color = Color(0.1, 0.19, 0.25, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+
+[sub_resource type="StyleBoxFlat" id="fill"]
+bg_color = Color(0.46, 0.79, 0.83, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+
+[node name="SearchPlayback" type="ColorRect"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.74)
+
+[node name="Panel" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -450.0
+offset_top = -365.0
+offset_right = 450.0
+offset_bottom = 365.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("panel")
+
+[node name="Animation" type="AnimatedSprite2D" parent="Panel"]
+position = Vector2(450, 290)
+sprite_frames = SubResource("search_frames")
+animation = &"quick"
+
+[node name="Caption" type="Label" parent="Panel"]
+layout_mode = 0
+offset_left = 48.0
+offset_top = 560.0
+offset_right = 852.0
+offset_bottom = 631.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.957, 0.906, 0.804, 1)
+theme_override_font_sizes/font_size = 48
+text = "搜索中..."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Progress" type="ProgressBar" parent="Panel"]
+layout_mode = 0
+offset_left = 150.0
+offset_top = 649.0
+offset_right = 750.0
+offset_bottom = 677.0
+mouse_filter = 2
+theme_override_styles/background = SubResource("track")
+theme_override_styles/fill = SubResource("fill")
+max_value = 1.0
+step = 0.0
+show_percentage = false
+

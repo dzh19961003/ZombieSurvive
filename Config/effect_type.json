@@ -2,12 +2,12 @@
   {
 	"ID(int)": 10001,
 	"type(string)": "生命值",
-	"imageIcon(string)": "battle_vital_health.tres"
+	"imageIcon(string)": "Battle/battle_vital_health.tres"
   },
   {
 	"ID(int)": 10002,
 	"type(string)": "最大生命值",
-	"imageIcon(string)": "battle_vital_health.tres"
+	"imageIcon(string)": "Battle/battle_vital_health.tres"
   },
   {
 	"ID(int)": 10003,
@@ -47,12 +47,12 @@
   {
 	"ID(int)": 10010,
 	"type(string)": "护甲",
-	"imageIcon(string)": "battle_vital_armor.tres"
+	"imageIcon(string)": "Battle/battle_vital_armor.tres"
   },
   {
 	"ID(int)": 10011,
 	"type(string)": "护甲最大值",
-	"imageIcon(string)": "battle_vital_armor.tres"
+	"imageIcon(string)": "Battle/battle_vital_armor.tres"
   },
   {
 	"ID(int)": 10012,
@@ -77,7 +77,7 @@
   {
 	"ID(int)": 10016,
 	"type(string)": "探索体力",
-	"imageIcon(string)": "strategy_stamina.png"
+	"imageIcon(string)": "Explore/Strategy/strategy_stamina.png"
   },
   {
 	"ID(int)": 10017,
@@ -87,7 +87,7 @@
   {
 	"ID(int)": 10018,
 	"type(string)": "探索最大体力",
-	"imageIcon(string)": "strategy_stamina.png"
+	"imageIcon(string)": "Explore/Strategy/strategy_stamina.png"
   },
   {
 	"ID(int)": 10019,

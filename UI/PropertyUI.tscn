@@ -13,11 +13,11 @@
 
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_vital_armor.tres" id="armor"]
 
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/New/strength.png" id="strength"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/strong.png" id="strength"]
 
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/New/speed.png" id="agility"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/speed.png" id="agility"]
 
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/New/brain.png" id="intelligence"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/brain.png" id="intelligence"]
 
 
 

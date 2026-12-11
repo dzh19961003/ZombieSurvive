@@ -1,12 +1,12 @@
 [gd_scene format=3 uid="uid://cr451u7s3ttth"]
 
-[ext_resource type="Texture2D" uid="uid://duddhv3a3jk84" path="res://Assets/Images/UI/New/brain.png" id="brain"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/brain.png" id="brain"]
 [ext_resource type="Texture2D" uid="uid://bt2nvtrl6e76o" path="res://Assets/Images/UI/Main/health_fill.svg" id="fill"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_vital_health.tres" id="heart"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Main/hud_panel.png" id="panel"]
 [ext_resource type="Script" uid="uid://dadiolsni3gkb" path="res://Scripts/UI/PropertyBar.cs" id="script"]
-[ext_resource type="Texture2D" uid="uid://d141ff1l2u5qd" path="res://Assets/Images/UI/New/speed.png" id="speed"]
-[ext_resource type="Texture2D" uid="uid://bollw2lwjl02l" path="res://Assets/Images/UI/New/strong.png" id="strong"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/speed.png" id="speed"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/strong.png" id="strong"]
 [ext_resource type="Theme" uid="uid://ti650xftyxm1" path="res://Assets/Images/UI/building/warehouse/inventory_theme.tres" id="theme"]
 [ext_resource type="Texture2D" uid="uid://cpe2epdw36shp" path="res://Assets/Images/UI/Main/health_track.svg" id="track"]
 

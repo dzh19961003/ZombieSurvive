@@ -1,3 +1,4 @@
+using System;
 using Godot;
 using MyProject;
 using System.Collections.Generic;
@@ -11,7 +12,7 @@ public partial class ExploreStrategyUI : Control
     [Export] public ExploreStrategyButton quickBtn;
     [Export] public ExploreStrategyButton carefulBtn;
     [Export] public Button leaveBtn;
-    [Export] public TextureRect bgImage;
+    [Export] public ExploreBackdrop bgImage;
     [Export] private Control stage;
     [Export] private Marker2D quickRoute;
     [Export] private Marker2D carefulRoute;
@@ -32,6 +33,7 @@ public partial class ExploreStrategyUI : Control
     private const string VisitExhaustedTip = "本次搜索已结束，离开区域后可继续未完成的关键支线。";
     private const int QuickCost = 1;
     private const int CarefulCost = 2;
+    private const double SearchDuration = 2.0;
     private const double IconAppearDuration = 0.12;
     private const double IconFlightDelay = 0.19;
     private const double IconFlightDuration = 0.42;
@@ -46,11 +48,17 @@ public partial class ExploreStrategyUI : Control
     private bool finished;
     private bool visitExhausted;
     private bool searchInProgress;
+    private Control searchPlayback;
+    private AnimatedSprite2D searchSprite;
+    private ProgressBar searchProgress;
 
     internal void SkipKeySubTask(int id) => skippedKeySubTasks.Add(id);
 
     public override void _Ready()
     {
+        searchPlayback = GetNode<Control>("SearchPlayback");
+        searchSprite = searchPlayback.GetNode<AnimatedSprite2D>("Panel/Animation");
+        searchProgress = searchPlayback.GetNode<ProgressBar>("Panel/Progress");
         quickBtn.SetCost(QuickCost);
         carefulBtn.SetCost(CarefulCost);
         quickNoise.Text = FormatNoiseRange(Consts.quickNoiseProgress);
@@ -88,7 +96,7 @@ public partial class ExploreStrategyUI : Control
         roomHeader.SetLocation(building.Name, currentRoom.Name);
         RefreshRoomProgress();
         RefreshNoise();
-        RefreshBackground(building);
+        bgImage.ShowRoom(building.Image, currentRoom.Image);
 
         RefreshBlockState();
         RefreshNumbers();
@@ -189,9 +197,9 @@ public partial class ExploreStrategyUI : Control
 
         var pm = PlayerManager.Instance;
         var gm = GameManager.Instance;
-        if (pm == null || gm == null)   // F6 预览状态，不跑逻辑
+        if (pm == null || gm == null || ConfigManager.Instance == null)
         {
-            GD.Print("[ExploreStrategyUI] 预览模式，不执行搜索逻辑");
+            PlaySearch(type == 1, () => SetSearchInProgress(false));
             return;
         }
 
@@ -223,19 +231,37 @@ public partial class ExploreStrategyUI : Control
         bool triggersBattle = targetNoise >= 100;
         gm.exploreNoise = triggersBattle ? targetNoise - 100 : targetNoise;
 
-        SetSearchInProgress(true);
-        RefreshNumbers();
-
-        int remainingAfter = gm.GetRoomExploreNum(currentRoom.ID, currentRoom.ExploreNum);
-        Tween animation = AnimateSearchIcons(type == 1, addNoise, remainingAfter, targetNoise);
-        roomHeader.AppendSearchGain(animation, remainingAfter, currentRoom.ExploreNum, targetNoise);
-        animation.TweenCallback(Callable.From(() =>
+        PlaySearch(type == 1, () =>
         {
-            SetSearchInProgress(false);
-            if (triggersBattle && TriggerBattle(() => ContinueSearch(type, forcedSubTask)))
-                return;
+            int remainingAfter = gm.GetRoomExploreNum(currentRoom.ID, currentRoom.ExploreNum);
+            Tween animation = AnimateSearchIcons(type == 1, addNoise, remainingAfter, targetNoise);
+            roomHeader.AppendSearchGain(animation, remainingAfter, currentRoom.ExploreNum, targetNoise);
+            animation.TweenCallback(Callable.From(() =>
+            {
+                SetSearchInProgress(false);
+                if (triggersBattle && TriggerBattle(() => ContinueSearch(type, forcedSubTask)))
+                    return;
 
-            ContinueSearch(type, forcedSubTask);
+                ContinueSearch(type, forcedSubTask);
+            }));
+        });
+        RefreshNumbers();
+    }
+
+    private void PlaySearch(bool quick, Action onComplete)
+    {
+        SetSearchInProgress(true);
+        searchProgress.Value = 0;
+        searchPlayback.Show();
+        searchSprite.Play(quick ? "quick" : "careful");
+
+        Tween playback = CreateTween();
+        playback.TweenProperty(searchProgress, "value", searchProgress.MaxValue, SearchDuration);
+        playback.TweenCallback(Callable.From(() =>
+        {
+            searchPlayback.Hide();
+            searchSprite.Stop();
+            onComplete();
         }));
     }
 
@@ -355,18 +381,6 @@ public partial class ExploreStrategyUI : Control
         gm.exploreState = 1;
         UIManager.Instance.DeleteUI(this);
         UIManager.Instance.CreateUI(RoomChoosePath);
-    }
-
-    private void RefreshBackground(Building building)
-    {
-        string path = $"res://Assets/Images/RoomBg/{currentRoom.Image}.png";
-        if (!ResourceLoader.Exists(path))
-            path = $"res://Assets/Images/BuildingBg/{building.Image}.png";
-        if (!ResourceLoader.Exists(path))
-            path = building.Image == "building_netbar"
-                ? "res://Assets/Images/UI/Explore/Strategy/strategy_netbar.webp"
-                : "res://Assets/Images/UI/Explore/RoomChoose/room_choose_corridor.webp";
-        bgImage.Texture = GD.Load<Texture2D>(path);
     }
 
     // F6 单跑预览用的假数据（不读项目单例）

@@ -10,8 +10,16 @@ public partial class EventOptionBar : Control
     [Export] public Label needNum;
     [Export] public TextureRect exitIcon;
     [Export] public Button button;
+    [Export] private Texture2D availablePlate;
+    [Export] private Texture2D disabledPlate;
+    [Export] private Texture2D leavePlate;
 
-    private const string IconDir = "res://Assets/Images/UI/Explore/ExploreNew/";
+    private static readonly Color AvailableText = new("#f1e8d3");
+    private static readonly Color DisabledText = new("#91a4ad");
+    private static readonly Color LeaveText = new("#e9d9bd");
+    private static readonly Color MetRequirement = new("#a8cfab");
+    private static readonly Color UnmetRequirement = new("#c08f92");
+
     private Action onChosen;
 
     public override void _Ready()
@@ -26,27 +34,17 @@ public partial class EventOptionBar : Control
         textLabel.Text = text;
         onChosen = onClick;
 
-        bg.Texture = GD.Load<Texture2D>(IconDir + (enough ? "eventAble.png" : "eventDisable.png"));
-        Modulate = Colors.White;
-        textLabel.AddThemeColorOverride("font_color", enough
-            ? new Color(0.9137255f, 0.8862745f, 0.7764706f)
-            : new Color(0.5f, 0.58f, 0.64f));
-        needIcon.Modulate = enough ? Colors.White : new Color(0.8f, 0.8f, 0.8f);
+        bg.Texture = enough ? (showExit ? leavePlate : availablePlate) : disabledPlate;
+        textLabel.AddThemeColorOverride("font_color", enough ? (showExit ? LeaveText : AvailableText) : DisabledText);
 
-        needIcon.Visible = demandTex != null && !showExit;
-        needNum.Visible = demandTex != null && !showExit;
-        if (demandTex != null && !showExit)
-        {
-            needIcon.Texture = demandTex;
-            needNum.Text = num.ToString();
-            // 达标绿字、未达标红字（和设计图一致）
-            needNum.AddThemeColorOverride("font_color",
-                enough ? new Color(0.55f, 0.85f, 0.5f, 1f) : new Color(0.76f, 0.4f, 0.43f, 1f));
-        }
+        needIcon.Texture = demandTex;
+        needIcon.Visible = needIcon.Texture != null && !showExit;
+        needIcon.Modulate = enough ? Colors.White : new Color(0.8f, 0.8f, 0.8f);
+        needNum.Visible = needIcon.Visible;
+        needNum.Text = num.ToString();
+        needNum.AddThemeColorOverride("font_color", enough ? MetRequirement : UnmetRequirement);
 
         exitIcon.Visible = showExit;
-        if (showExit) exitIcon.Texture = GD.Load<Texture2D>(IconDir + "leave.png");
-
         button.Disabled = !enough;
     }
 }

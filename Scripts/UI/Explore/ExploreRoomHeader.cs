@@ -12,11 +12,8 @@ public partial class ExploreRoomHeader : Control
     [Export] private Label noiseLabel;
     [Export] private ProgressBar noiseBar;
 
-    private const double GainPreviewDuration = 0.5;
     private const double GainFillDuration = 0.22;
     private const double GainHoldDuration = 0.12;
-    private ProgressBar roomProgressPreview;
-    private ProgressBar noisePreview;
 
     internal event System.Action StatsRefreshed
     {
@@ -42,11 +39,6 @@ public partial class ExploreRoomHeader : Control
         int explored = GetExplored(remaining, total);
         roomProgressBar.MaxValue = Mathf.Max(1, total);
         roomProgressBar.Value = explored;
-        if (roomProgressPreview != null)
-        {
-            roomProgressPreview.MaxValue = roomProgressBar.MaxValue;
-            roomProgressPreview.Value = explored;
-        }
         roomProgressLabel.Text = $"{explored}/{total}";
     }
 
@@ -54,8 +46,6 @@ public partial class ExploreRoomHeader : Control
     {
         noise = Mathf.Clamp(noise, 0, 100);
         noiseBar.Value = noise;
-        if (noisePreview != null)
-            noisePreview.Value = noise;
         noiseLabel.Text = $"{noise}%";
     }
 
@@ -75,14 +65,6 @@ public partial class ExploreRoomHeader : Control
         int explored = GetExplored(remaining, total);
         int displayedNoise = Mathf.Clamp(noise, 0, 100);
 
-        animation.TweenCallback(Callable.From(() =>
-        {
-            roomProgressPreview ??= CreateGainPreview(roomProgressBar);
-            noisePreview ??= CreateGainPreview(noiseBar);
-            roomProgressPreview.Value = explored;
-            noisePreview.Value = displayedNoise;
-        }));
-        animation.TweenInterval(GainPreviewDuration);
         animation.TweenProperty(roomProgressBar, "value", explored, GainFillDuration)
             .SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
         animation.Parallel().TweenProperty(noiseBar, "value", displayedNoise, GainFillDuration)
@@ -99,27 +81,4 @@ public partial class ExploreRoomHeader : Control
 
     private static Vector2 GetFillEnd(ProgressBar bar, float ratio) =>
         bar.GetGlobalTransformWithCanvas() * new Vector2(bar.Size.X * ratio, bar.Size.Y / 2);
-
-    private static ProgressBar CreateGainPreview(ProgressBar bar)
-    {
-        // 和战斗扣血条一样，将亮色层放在实条下方，只露出两者之间的差值。
-        var preview = new ProgressBar
-        {
-            Name = "GainPreview",
-            MouseFilter = MouseFilterEnum.Ignore,
-            ShowBehindParent = true,
-            ShowPercentage = false,
-            FillMode = bar.FillMode,
-            Step = 0,
-            MaxValue = bar.MaxValue,
-        };
-        var fill = (StyleBoxFlat)bar.GetThemeStylebox("fill").Duplicate();
-        fill.BgColor = fill.BgColor.Lightened(0.45f);
-        preview.AddThemeStyleboxOverride("fill", fill);
-        preview.AddThemeStyleboxOverride("background", bar.GetThemeStylebox("background"));
-        bar.AddThemeStyleboxOverride("background", new StyleBoxEmpty());
-        bar.AddChild(preview);
-        preview.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        return preview;
-    }
 }

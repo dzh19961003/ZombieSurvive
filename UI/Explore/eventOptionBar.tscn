@@ -1,17 +1,20 @@
 [gd_scene format=3 uid="uid://b3pr82cmtd3w0"]
 
 [ext_resource type="Script" uid="uid://t8qvs50uwphm3" path="res://Scripts/UI/Explore/EventOptionBar.cs" id="1_script"]
-[ext_resource type="Texture2D" uid="uid://bseqjk0avjdki" path="res://Assets/Images/UI/Explore/ExploreNew/eventAble.png" id="2_able"]
-[ext_resource type="Texture2D" uid="uid://deqw3d6ip7vuj" path="res://Assets/Images/UI/Explore/ExploreNew/leave.png" id="3_leave"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/ExploreChoose/Refined/option_available.png" id="available"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/ExploreChoose/Refined/option_disabled.png" id="disabled"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/ExploreChoose/Refined/option_leave.png" id="leave"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/ExploreChoose/Refined/icon_door.png" id="door"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_option"]
 
 [node name="EventOptionBar" type="Control" unique_id=3500001 node_paths=PackedStringArray("bg", "textLabel", "needIcon", "needNum", "exitIcon", "button")]
-custom_minimum_size = Vector2(1022, 116)
+custom_minimum_size = Vector2(1040, 116)
 layout_mode = 3
 anchors_preset = 0
-offset_right = 1022.0
+offset_right = 1040.0
 offset_bottom = 116.0
+mouse_filter = 2
 script = ExtResource("1_script")
 bg = NodePath("Bg")
 textLabel = NodePath("TextLabel")
@@ -19,28 +22,34 @@ needIcon = NodePath("NeedIcon")
 needNum = NodePath("NeedNum")
 exitIcon = NodePath("ExitIcon")
 button = NodePath("Button")
-offset_left = 0.0
-offset_top = 0.0
+availablePlate = ExtResource("available")
+disabledPlate = ExtResource("disabled")
+leavePlate = ExtResource("leave")
 
 [node name="Bg" type="TextureRect" parent="." unique_id=3500002]
-layout_mode = 0
-offset_left = 0.0
-offset_top = 0.0
-offset_right = 1022.0
-offset_bottom = 116.0
-texture = ExtResource("2_able")
+texture_filter = 2
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -2.0
+offset_top = -2.0
+offset_right = 2.0
+offset_bottom = 6.0
+texture = ExtResource("available")
 expand_mode = 1
 mouse_filter = 2
 
 [node name="TextLabel" type="Label" parent="." unique_id=3500003]
-layout_mode = 0
-offset_left = 34.0
-offset_top = 10.0
-offset_right = 842.0
-offset_bottom = 106.0
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 32.0
+offset_top = 8.0
+offset_right = -218.0
+offset_bottom = -8.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.9137255, 0.8862745, 0.7764706, 1)
-theme_override_font_sizes/font_size = 38
+theme_override_colors/font_color = Color(0.9451, 0.9098, 0.82745, 1)
+theme_override_font_sizes/font_size = 39
 text = "选项文字"
 vertical_alignment = 1
 theme_override_constants/line_spacing = 4
@@ -48,46 +57,52 @@ autowrap_mode = 3
 
 [node name="NeedIcon" type="TextureRect" parent="." unique_id=3500004]
 visible = false
-layout_mode = 0
-offset_left = 860.0
-offset_top = 24.0
-offset_right = 924.0
-offset_bottom = 88.0
+texture_filter = 2
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -165.0
+offset_top = 34.0
+offset_right = -117.0
+offset_bottom = 82.0
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
 [node name="NeedNum" type="Label" parent="." unique_id=3500005]
 visible = false
-layout_mode = 0
-offset_left = 926.0
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -108.0
 offset_top = 6.0
-offset_right = 1010.0
+offset_right = -2.0
 offset_bottom = 110.0
 mouse_filter = 2
-theme_override_font_sizes/font_size = 52
+theme_override_font_sizes/font_size = 39
 text = "10"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="ExitIcon" type="TextureRect" parent="." unique_id=3500006]
 visible = false
-layout_mode = 0
-offset_left = 928.0
-offset_top = 20.0
-offset_right = 1004.0
-offset_bottom = 96.0
+texture_filter = 2
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -117.0
+offset_top = 34.0
+offset_right = -69.0
+offset_bottom = 82.0
 mouse_filter = 2
-texture = ExtResource("3_leave")
+texture = ExtResource("door")
 expand_mode = 1
 stretch_mode = 5
 
 [node name="Button" type="Button" parent="." unique_id=3500007]
-layout_mode = 0
-offset_left = 0.0
-offset_top = 0.0
-offset_right = 1022.0
-offset_bottom = 116.0
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
 flat = true
 mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("StyleBoxEmpty_option")

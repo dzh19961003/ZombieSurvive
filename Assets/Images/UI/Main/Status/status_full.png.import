@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d141ff1l2u5qd"
-path="res://.godot/imported/speed.png-eb117aca50eec7372b3ccbae6b70107b.ctex"
+uid="uid://c2yccbpxwt14d"
+path="res://.godot/imported/status_full.png-6190e0f01cb1be3bb38d68e8d0b410ed.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Images/UI/New/speed.png"
-dest_files=["res://.godot/imported/speed.png-eb117aca50eec7372b3ccbae6b70107b.ctex"]
+source_file="res://Assets/Images/UI/Main/Status/status_full.png"
+dest_files=["res://.godot/imported/status_full.png-6190e0f01cb1be3bb38d68e8d0b410ed.ctex"]
 
 [params]
 
