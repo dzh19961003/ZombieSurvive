@@ -8,6 +8,12 @@
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Main/Status/status_full.png" id="pip_full"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Main/Status/status_empty.png" id="pip_empty"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Main/Status/status_tag.png" id="state_tag"]
+[ext_resource type="Shader" path="res://Assets/Images/UI/Main/hud_border.gdshader" id="border"]
+
+[sub_resource type="ShaderMaterial" id="small_frame"]
+shader = ExtResource("border")
+shader_parameter/border_width = 2.0
+shader_parameter/corner_cut = 5.0
 
 [node name="Sta_Hun" type="Control" unique_id=960878017]
 layout_mode = 3
@@ -28,10 +34,10 @@ offset_right = 152.0
 offset_bottom = 172.0
 
 [node name="Icon" parent="Hunger" index="1"]
-offset_left = 3.5
-offset_top = 19.5
-offset_right = 76.5
-offset_bottom = 92.5
+offset_left = 7.0
+offset_top = 25.0
+offset_right = 80.0
+offset_bottom = 98.0
 texture = ExtResource("rice")
 
 [node name="Title" parent="Hunger" index="2"]
@@ -44,7 +50,8 @@ text = "2/3"
 horizontal_alignment = 2
 
 [node name="State" type="TextureRect" parent="Hunger"]
-texture_filter = 2
+texture_filter = 1
+material = SubResource("small_frame")
 offset_left = 225.0
 offset_top = 15.0
 offset_right = 288.0
@@ -72,7 +79,8 @@ mouse_filter = 2
 theme_override_constants/separation = 5
 
 [node name="H1" type="TextureRect" parent="Hunger/Slots"]
-texture_filter = 2
+texture_filter = 1
+material = SubResource("small_frame")
 custom_minimum_size = Vector2(32, 21)
 layout_mode = 2
 mouse_filter = 2
@@ -80,7 +88,8 @@ texture = ExtResource("pip_full")
 expand_mode = 1
 
 [node name="H2" type="TextureRect" parent="Hunger/Slots"]
-texture_filter = 2
+texture_filter = 1
+material = SubResource("small_frame")
 custom_minimum_size = Vector2(32, 21)
 layout_mode = 2
 mouse_filter = 2
@@ -88,7 +97,8 @@ texture = ExtResource("pip_full")
 expand_mode = 1
 
 [node name="H3" type="TextureRect" parent="Hunger/Slots"]
-texture_filter = 2
+texture_filter = 1
+material = SubResource("small_frame")
 custom_minimum_size = Vector2(32, 21)
 layout_mode = 2
 mouse_filter = 2
@@ -105,10 +115,10 @@ offset_right = 152.0
 offset_bottom = 172.0
 
 [node name="Icon" parent="Stamina" index="1"]
-offset_left = 18.0
-offset_top = 26.5
-offset_right = 62.0
-offset_bottom = 89.5
+offset_left = 21.0
+offset_top = 30.0
+offset_right = 65.0
+offset_bottom = 93.0
 texture = ExtResource("stamina")
 
 [node name="Title" parent="Stamina" index="2"]
@@ -136,7 +146,6 @@ theme_override_font_sizes/font_size = 33
 text = "第1天"
 
 [node name="Value" parent="Clock" index="3"]
-theme_override_colors/font_color = Color(0.83529, 0.84706, 0.79216, 1)
 theme_override_font_sizes/font_size = 31
 text = "早晨 · 晴"
 

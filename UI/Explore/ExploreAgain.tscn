@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://UI/Explore/ExploreDeparture.tscn" id="base"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_main_danger.tres" id="danger"]
+
+[node name="ExploreAgain" instance=ExtResource("base")]
+
+[node name="Dialog" parent="." index="1"]
+offset_top = -359.0
+offset_bottom = 359.0
+
+[node name="title" parent="Dialog" index="1"]
+text = "第二次探索"
+
+[node name="tips" parent="Dialog/BodyScroll/BodyContent" index="0"]
+text = "临近黄昏，丧尸的能力会显著提升。"
+
+[node name="confirmButton" parent="Dialog/ActionRow" index="1"]
+text = "继续探索"
+
+[node name="bagButton" parent="Dialog" index="5"]
+visible = false
+
+[node name="HeaderIcon" parent="Dialog" index="6"]
+offset_left = 77.0
+offset_top = 46.0
+offset_right = 168.0
+offset_bottom = 137.0
+texture = ExtResource("danger")
+
+[node name="Caption" parent="Dialog" index="7"]
+theme_override_colors/font_color = Color(1, 0.667, 0.38, 1)
+text = "探索提示"
+
+[node name="Before" parent="Dialog/Summary" index="0"]
+text = "第二次外出"
+
+[node name="Accent" parent="Dialog/Summary" index="2"]
+color = Color(1, 0.667, 0.38, 1)
+
+[node name="After" parent="Dialog/Summary" index="3"]
+theme_override_colors/font_color = Color(1, 0.596, 0.36, 1)
+text = "丧尸增强"

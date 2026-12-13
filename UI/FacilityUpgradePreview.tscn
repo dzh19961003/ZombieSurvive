@@ -4,8 +4,8 @@
 [ext_resource type="Script" path="res://Scripts/UI/FacilityUpgradePreview.cs" id="script"]
 
 [node name="FacilityUpgradePreview" type="TextureRect"]
-offset_right = 523.0
-offset_bottom = 535.0
+offset_right = 390.0
+offset_bottom = 368.0
 clip_contents = true
 mouse_filter = 2
 texture = ExtResource("stage")
@@ -14,3 +14,4 @@ stretch_mode = 0
 script = ExtResource("script")
 
 [node name="Art" type="Sprite2D" parent="."]
+scale = Vector2(0.77, 0.77)

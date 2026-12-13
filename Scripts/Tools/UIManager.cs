@@ -122,35 +122,40 @@ public partial class UIManager : Node
 
     public bool OpenBattleFromPool(int poolId, System.Action resume, System.Action onDefeat = null)
     {
-        var configs = ConfigManager.Instance;
-        if (configs.enemyPoolDic.TryGetValue(poolId, out var pool) && pool.Enemy != null && pool.Weight != null)
+        var candidates = GetBattleCandidates(poolId).ToArray();
+        long total = candidates.Sum(candidate => (long)candidate.Weight);
+        if (total > 0)
         {
-            var candidates = new List<(Enemy Enemy, int Weight)>();
-            long total = 0;
-            for (int index = 0; index < System.Math.Min(pool.Enemy.Count, pool.Weight.Count); index++)
+            long ticket = System.Random.Shared.NextInt64(total);
+            foreach (var candidate in candidates)
             {
-                int weight = pool.Weight[index];
-                if (weight <= 0 || !configs.enemyDic.TryGetValue(pool.Enemy[index], out var enemy))
-                    continue;
-                candidates.Add((enemy, weight));
-                total += weight;
-            }
-
-            if (total > 0)
-            {
-                long ticket = System.Random.Shared.NextInt64(total);
-                foreach (var candidate in candidates)
-                {
-                    ticket -= candidate.Weight;
-                    if (ticket < 0)
-                        return OpenBattle(candidate.Enemy, GameManager.Instance.ExplorationBattle ?? new BattleSession(PlayerManager.Instance),
-                            resume, onDefeat: onDefeat);
-                }
+                ticket -= candidate.Weight;
+                if (ticket < 0)
+                    return OpenBattle(candidate.Enemy, GameManager.Instance.ExplorationBattle ?? new BattleSession(PlayerManager.Instance),
+                        resume, onDefeat: onDefeat);
             }
         }
 
         GD.PushWarning($"[Battle] 怪物池 {poolId} 没有可用敌人，跳过演示战斗。");
         return false;
+    }
+
+    internal static bool HasBattleEnemies(int poolId) => GetBattleCandidates(poolId).Any();
+
+    private static IEnumerable<(Enemy Enemy, int Weight)> GetBattleCandidates(int poolId)
+    {
+        var configs = ConfigManager.Instance;
+        if (configs == null || !configs.enemyPoolDic.TryGetValue(poolId, out var pool)
+            || pool.Enemy == null || pool.Weight == null)
+            yield break;
+
+        int count = System.Math.Min(pool.Enemy.Count, pool.Weight.Count);
+        for (int index = 0; index < count; index++)
+        {
+            int weight = pool.Weight[index];
+            if (weight > 0 && configs.enemyDic.TryGetValue(pool.Enemy[index], out var enemy))
+                yield return (enemy, weight);
+        }
     }
 
     private bool OpenBattle(Enemy enemy, BattleSession session, System.Action resume, BattleDebugLoadout debugLoadout = null,

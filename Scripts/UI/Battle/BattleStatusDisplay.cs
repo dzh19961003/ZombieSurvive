@@ -130,7 +130,14 @@ public partial class BattleStatusDisplay : Control
     internal void RefreshLimbStatuses(BattleEncounter encounter, BattleEncounter.Limb limb, BaseButton bleedBadge, BaseButton brokenLimbBadge)
     {
         SetStatus(bleedBadge, limb.Alive ? limb.BleedStacks : 0, "流血", encounter.BleedStatus, encounter.BleedStatus?.TickDamagePerStack);
-        SetBrokenLimbStatus(encounter, brokenLimbBadge, limb.Part, !limb.Alive && limb.MaxHp > 0 ? 1 : 0);
+        // 部位卡上的「残缺」也可点开状态说明。单独预览没有状态表，仍保留标识。
+        var status = encounter.GetBrokenLimbStatus(limb.Part);
+        var broken = !limb.Alive && limb.MaxHp > 0 && status != null;
+        SetBuff(brokenLimbBadge, broken
+            ? StatusBuff(BattleDescription.StatusName(status), status, encounter.BrokenLimbPenaltyPerStack(limb.Part), 1)
+            : null);
+        brokenLimbBadge.Visible = !limb.Alive;
+        brokenLimbBadge.MouseFilter = broken ? MouseFilterEnum.Stop : MouseFilterEnum.Ignore;
     }
 
     private void SetBrokenLimbStatus(BattleEncounter encounter, BaseButton badge, BattlePart part, int stacks)
@@ -142,10 +149,13 @@ public partial class BattleStatusDisplay : Control
     private void SetStatus(BaseButton button, int amount, string name, BattleStatus status, double? value)
     {
         button.GetNode<Label>("Text").Text = amount.ToString();
-        string description = string.IsNullOrWhiteSpace(status?.Des) ? status?.Description : status.Des;
-        SetBuff(button, amount > 0 && status != null
-            ? new Buff(name, [EffectText(description, value, amount, value * amount)])
-            : null);
+        SetBuff(button, amount > 0 && status != null ? StatusBuff(name, status, value, amount) : null);
+    }
+
+    private static Buff StatusBuff(string name, BattleStatus status, double? value, int amount)
+    {
+        string description = string.IsNullOrWhiteSpace(status.Des) ? status.Description : status.Des;
+        return new Buff(name, [EffectText(description, value, amount, value * amount)]);
     }
 
     private void SetBuff(BaseButton button, Buff buff)

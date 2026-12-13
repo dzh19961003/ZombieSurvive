@@ -2,141 +2,177 @@
 
 [ext_resource type="Theme" path="res://Assets/Images/UI/Battle/battle_main_png_theme.tres" id="theme"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_main_part_head_icon.tres" id="symbol"]
-[ext_resource type="PackedScene" path="res://UI/Battle/Components/BattleBleedBadge.tscn" id="bleed"]
-[ext_resource type="PackedScene" path="res://UI/Battle/Components/BattleStackBadge.tscn" id="broken_limb"]
 [ext_resource type="Script" path="res://Scripts/UI/Battle/BattleDamageBar.cs" id="damage_bar"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/Main/limb_track.png" id="track"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/Main/empty_track.png" id="empty"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/Main/missing_tag.png" id="missing"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/Main/bleed.png" id="bleed"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_status_bleed.png" id="drop"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/Main/limb_active.png" id="lit"]
+
+[sub_resource type="AtlasTexture" id="accent"]
+atlas = ExtResource("lit")
+region = Rect2(22, 143, 200, 9)
+filter_clip = true
 
 [node name="BattleLimbCard" type="Button"]
-custom_minimum_size = Vector2(152, 168)
 layout_mode = 0
-offset_right = 192.0
-offset_bottom = 200.0
-theme = ExtResource("theme")
-theme_type_variation = &"BattlePartSelectable"
-mouse_default_cursor_shape = 2
+offset_right = 238.0
+offset_bottom = 154.0
 focus_mode = 0
+mouse_default_cursor_shape = 2
+theme = ExtResource("theme")
+theme_type_variation = &"BattlePartUnavailable"
 
-[node name="Content" type="MarginContainer" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_constants/margin_left = 26
-theme_override_constants/margin_top = 22
-theme_override_constants/margin_right = 26
-theme_override_constants/margin_bottom = 20
-
-[node name="Column" type="VBoxContainer" parent="Content"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 2
-
-[node name="Symbol" type="TextureRect" parent="Content/Column"]
-layout_mode = 2
-size_flags_vertical = 3
+[node name="Symbol" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 31.0
+offset_top = 15.0
+offset_right = 81.0
+offset_bottom = 65.0
 mouse_filter = 2
 texture = ExtResource("symbol")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="PartName" type="Label" parent="Content/Column"]
-layout_mode = 2
+[node name="PartName" type="Label" parent="."]
+layout_mode = 0
+offset_left = 85.0
+offset_top = 8.0
+offset_right = 187.0
+offset_bottom = 72.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.98, 0.98, 0.96, 1)
-theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.9882, 0.9686, 0.902, 1)
+theme_override_colors/font_shadow_color = Color(0.01, 0.04, 0.06, 0.8)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 4
+theme_override_font_sizes/font_size = 40
 text = "头部"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Health" type="Control" parent="Content/Column"]
-custom_minimum_size = Vector2(0, 28)
-layout_mode = 2
+[node name="Health" type="NinePatchRect" parent="."]
+layout_mode = 0
+offset_left = 17.0
+offset_top = 77.0
+offset_right = 221.0
+offset_bottom = 97.0
 mouse_filter = 2
+texture = ExtResource("track")
+patch_margin_left = 9
+patch_margin_top = 9
+patch_margin_right = 9
+patch_margin_bottom = 9
 
-[node name="Frame" type="ColorRect" parent="Content/Column/Health"]
+[node name="EmptyTrack" type="NinePatchRect" parent="Health"]
+visible = false
 layout_mode = 1
-anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
 mouse_filter = 2
-color = Color(0.025, 0.035, 0.04, 1)
+texture = ExtResource("empty")
+patch_margin_left = 9
+patch_margin_top = 9
+patch_margin_right = 9
+patch_margin_bottom = 9
 
-[node name="Bar" type="ProgressBar" parent="Content/Column/Health"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 2.0
-offset_top = 2.0
-offset_right = -2.0
-offset_bottom = -2.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="Bar" type="ProgressBar" parent="Health"]
+layout_mode = 0
+offset_left = 3.0
+offset_top = 3.0
+offset_right = 201.0
+offset_bottom = 17.0
 mouse_filter = 2
-theme_type_variation = &"BattleHealth"
-max_value = 30.0
-value = 30.0
+theme_type_variation = &"LimbHealth"
 show_percentage = false
+step = 0.0
 script = ExtResource("damage_bar")
 
-[node name="Value" type="Label" parent="Content/Column/Health"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="Value" type="Label" parent="Health"]
+layout_mode = 0
+offset_left = -4.0
+offset_top = 19.0
+offset_right = 208.0
+offset_bottom = 71.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.98, 0.98, 0.96, 1)
-theme_override_colors/font_outline_color = Color(0.12, 0.08, 0.05, 1)
-theme_override_constants/outline_size = 2
-theme_override_font_sizes/font_size = 24
-text = "30/30"
+theme_override_colors/font_color = Color(0.9882, 0.9686, 0.902, 1)
+theme_override_font_sizes/font_size = 34
+text = "20 / 20"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="MissingBadge" type="Panel" parent="."]
-layout_mode = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -71.0
-offset_top = 8.0
-offset_right = -9.0
-offset_bottom = 44.0
+[node name="MissingBadge" type="TextureButton" parent="."]
+layout_mode = 0
+offset_left = 141.0
+offset_top = -24.0
+offset_right = 233.0
+offset_bottom = 22.0
 visible = false
-mouse_filter = 2
-theme_type_variation = &"BattleMissingTag"
+focus_mode = 0
+mouse_default_cursor_shape = 2
+ignore_texture_size = true
+texture_normal = ExtResource("missing")
 
 [node name="Text" type="Label" parent="MissingBadge"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
+layout_mode = 0
+offset_top = -2.0
+offset_right = 92.0
+offset_bottom = 44.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.08, 0.10, 0.11, 1)
-theme_override_font_sizes/font_size = 22
-text = "坏死"
+theme_override_colors/font_color = Color(0.149, 0.2, 0.243, 1)
+theme_override_font_sizes/font_size = 28
+text = "残缺"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="LimbStatuses" type="VBoxContainer" parent="."]
-layout_mode = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = 8.0
-offset_top = 4.0
-offset_right = 56.0
-offset_bottom = 4.0
+[node name="InterruptAccent" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 19.0
+offset_top = 140.0
+offset_right = 219.0
+offset_bottom = 149.0
 mouse_filter = 2
-theme_override_constants/separation = 6
+visible = false
+texture = SubResource("accent")
+expand_mode = 1
 
-[node name="Bleed" parent="LimbStatuses" instance=ExtResource("bleed")]
-layout_mode = 2
+[node name="LimbStatuses" type="Control" parent="."]
+layout_mode = 0
+offset_left = 150.0
+offset_top = 151.0
+offset_right = 234.0
+offset_bottom = 203.0
+mouse_filter = 2
 
-[node name="BrokenLimb" parent="LimbStatuses" instance=ExtResource("broken_limb")]
-layout_mode = 2
+[node name="Bleed" type="TextureButton" parent="LimbStatuses"]
+layout_mode = 0
+offset_right = 84.0
+offset_bottom = 52.0
+visible = false
+focus_mode = 0
+mouse_default_cursor_shape = 2
+ignore_texture_size = true
+texture_normal = ExtResource("bleed")
+
+[node name="Glyph" type="TextureRect" parent="LimbStatuses/Bleed"]
+layout_mode = 0
+offset_left = 7.0
+offset_top = 8.0
+offset_right = 41.0
+offset_bottom = 42.0
+mouse_filter = 2
+texture = ExtResource("drop")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="Label" parent="LimbStatuses/Bleed"]
+layout_mode = 0
+offset_left = 36.0
+offset_right = 80.0
+offset_bottom = 52.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.894, 0.843, 1)
+theme_override_font_sizes/font_size = 30
+text = "2"
+horizontal_alignment = 1
+vertical_alignment = 1

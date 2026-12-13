@@ -1,133 +1,198 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://UI/Explore/ExploreStatusBar.tscn" id="base"]
-[ext_resource type="Texture2D" uid="uid://7auuvj7wkjbg" path="res://Assets/Images/UI/Explore/Strategy/Refined/status_plate.png" id="status_plate"]
-[ext_resource type="Texture2D" uid="uid://c1vxwkn6j73tq" path="res://Assets/Images/UI/Explore/Strategy/Refined/icon_bag.png" id="icon_bag"]
+[ext_resource type="Script" path="res://Scripts/UI/Explore/ExploreStatusBar.cs" id="script_ExploreStatusBar"]
+[ext_resource type="PackedScene" path="res://UI/Explore/BagUI.tscn" id="bag"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/status.png" id="status"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/secondary.png" id="secondary"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_vital_health.tres" id="Health"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_vital_armor.tres" id="Armor"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Strategy/strategy_stamina.png" id="Stamina"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Strategy/Refined/icon_bag.png" id="Bag"]
 
-[node name="StatusBar" instance=ExtResource("base")]
+[sub_resource type="StyleBoxEmpty" id="empty"]
 
-[node name="HPPlate" parent="." index="0"]
-offset_left = 26.0
-offset_top = 18.0
-offset_right = 262.0
-offset_bottom = 152.0
-texture = ExtResource("status_plate")
 
-[node name="Title" parent="HPPlate" index="0"]
-offset_top = 11.0
-offset_bottom = 59.0
-theme_override_colors/font_color = Color(0.84706, 0.89412, 0.87451, 1)
-theme_override_font_sizes/font_size = 33
+[node name="StatusBar" type="Control" node_paths=PackedStringArray("hpLabel", "armorLabel", "staminaLabel", "bagLabel", "bagButton")]
+offset_left = 0
+offset_top = 0
+offset_right = 1080
+offset_bottom = 154
+mouse_filter = 2
+script = ExtResource("script_ExploreStatusBar")
+bagScene = ExtResource("bag")
+hpLabel = NodePath("Health")
+armorLabel = NodePath("Armor")
+staminaLabel = NodePath("Stamina")
+bagLabel = NodePath("Bag")
+bagButton = NodePath("BagButton")
 
-[node name="ValueRow" parent="HPPlate" index="1"]
-offset_left = 45.0
-offset_top = 66.0
-offset_right = -10.0
-offset_bottom = 120.0
-theme_override_constants/separation = 10
-alignment = 0
+[node name="Strip" type="TextureRect" parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 1080
+offset_bottom = 154
+mouse_filter = 2
+texture = ExtResource("status")
+expand_mode = 1
+stretch_mode = 0
 
-[node name="Icon" parent="HPPlate/ValueRow" index="0"]
-texture_filter = 2
-custom_minimum_size = Vector2(48, 48)
-size_flags_vertical = 0
+[node name="BagPlate" type="NinePatchRect" parent="."]
+offset_left = 806
+offset_top = 18
+offset_right = 1050
+offset_bottom = 134
+mouse_filter = 2
+texture = ExtResource("secondary")
+patch_margin_left = 32
+patch_margin_top = 32
+patch_margin_right = 32
+patch_margin_bottom = 32
 
-[node name="Value" parent="HPPlate/ValueRow" index="1"]
-theme_override_colors/font_color = Color(0.94510, 0.90980, 0.82745, 1)
-theme_override_font_sizes/font_size = 37
+[node name="HealthIcon" type="TextureRect" parent="."]
+offset_left = 34
+offset_top = 44
+offset_right = 98
+offset_bottom = 108
+mouse_filter = 2
+texture = ExtResource("Health")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="ArmorPlate" parent="." index="1"]
-offset_left = 290.0
-offset_top = 18.0
-offset_right = 526.0
-offset_bottom = 152.0
-texture = ExtResource("status_plate")
+[node name="HealthCaption" type="Label" parent="."]
+offset_left = 114
+offset_top = 22
+offset_right = 260
+offset_bottom = 70
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.9882, 0.9686, 0.902, 1)
+theme_override_font_sizes/font_size = 30
+text = "生命"
+horizontal_alignment = 0
+vertical_alignment = 1
 
-[node name="Title" parent="ArmorPlate" index="0"]
-offset_top = 11.0
-offset_bottom = 59.0
-theme_override_colors/font_color = Color(0.84706, 0.89412, 0.87451, 1)
-theme_override_font_sizes/font_size = 33
+[node name="Health" type="Label" parent="."]
+offset_left = 114
+offset_top = 72
+offset_right = 264
+offset_bottom = 132
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.502, 0.4471, 1)
+theme_override_font_sizes/font_size = 44
+text = "78"
+horizontal_alignment = 0
+vertical_alignment = 1
 
-[node name="ValueRow" parent="ArmorPlate" index="1"]
-offset_left = 45.0
-offset_top = 66.0
-offset_right = -10.0
-offset_bottom = 120.0
-theme_override_constants/separation = 10
-alignment = 0
+[node name="ArmorIcon" type="TextureRect" parent="."]
+offset_left = 296
+offset_top = 44
+offset_right = 360
+offset_bottom = 108
+mouse_filter = 2
+texture = ExtResource("Armor")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="Icon" parent="ArmorPlate/ValueRow" index="0"]
-texture_filter = 2
-custom_minimum_size = Vector2(48, 48)
-size_flags_vertical = 0
+[node name="ArmorCaption" type="Label" parent="."]
+offset_left = 376
+offset_top = 22
+offset_right = 522
+offset_bottom = 70
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.9882, 0.9686, 0.902, 1)
+theme_override_font_sizes/font_size = 30
+text = "护甲"
+horizontal_alignment = 0
+vertical_alignment = 1
 
-[node name="Value" parent="ArmorPlate/ValueRow" index="1"]
-theme_override_colors/font_color = Color(0.94510, 0.90980, 0.82745, 1)
-theme_override_font_sizes/font_size = 37
+[node name="Armor" type="Label" parent="."]
+offset_left = 376
+offset_top = 72
+offset_right = 526
+offset_bottom = 132
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.6314, 0.8314, 0.9608, 1)
+theme_override_font_sizes/font_size = 44
+text = "36"
+horizontal_alignment = 0
+vertical_alignment = 1
 
-[node name="StaminaPlate" parent="." index="2"]
-offset_left = 554.0
-offset_top = 18.0
-offset_right = 790.0
-offset_bottom = 152.0
-texture = ExtResource("status_plate")
+[node name="StaminaIcon" type="TextureRect" parent="."]
+offset_left = 555
+offset_top = 41
+offset_right = 624
+offset_bottom = 110
+mouse_filter = 2
+texture = ExtResource("Stamina")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="Title" parent="StaminaPlate" index="0"]
-offset_top = 11.0
-offset_bottom = 59.0
-theme_override_colors/font_color = Color(0.84706, 0.89412, 0.87451, 1)
-theme_override_font_sizes/font_size = 33
+[node name="StaminaCaption" type="Label" parent="."]
+offset_left = 638
+offset_top = 22
+offset_right = 784
+offset_bottom = 70
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.9882, 0.9686, 0.902, 1)
+theme_override_font_sizes/font_size = 30
+text = "探索体力"
+horizontal_alignment = 0
+vertical_alignment = 1
 
-[node name="ValueRow" parent="StaminaPlate" index="1"]
-offset_left = 45.0
-offset_top = 66.0
-offset_right = -10.0
-offset_bottom = 120.0
-theme_override_constants/separation = 10
-alignment = 0
+[node name="Stamina" type="Label" parent="."]
+offset_left = 638
+offset_top = 72
+offset_right = 788
+offset_bottom = 132
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.7255, 0.4118, 1)
+theme_override_font_sizes/font_size = 44
+text = "18"
+horizontal_alignment = 0
+vertical_alignment = 1
 
-[node name="Icon" parent="StaminaPlate/ValueRow" index="0"]
-texture_filter = 2
-custom_minimum_size = Vector2(48, 48)
-size_flags_vertical = 0
+[node name="BagIcon" type="TextureRect" parent="."]
+offset_left = 819
+offset_top = 43
+offset_right = 884
+offset_bottom = 108
+mouse_filter = 2
+texture = ExtResource("Bag")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="Value" parent="StaminaPlate/ValueRow" index="1"]
-theme_override_colors/font_color = Color(0.94510, 0.90980, 0.82745, 1)
-theme_override_font_sizes/font_size = 37
+[node name="BagCaption" type="Label" parent="."]
+offset_left = 900
+offset_top = 22
+offset_right = 1046
+offset_bottom = 70
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.9882, 0.9686, 0.902, 1)
+theme_override_font_sizes/font_size = 30
+text = "背包"
+horizontal_alignment = 0
+vertical_alignment = 1
 
-[node name="BagPlate" parent="." index="3"]
-offset_left = 818.0
-offset_top = 18.0
-offset_right = 1054.0
-offset_bottom = 152.0
-texture = ExtResource("status_plate")
+[node name="Bag" type="Label" parent="."]
+offset_left = 900
+offset_top = 72
+offset_right = 1042
+offset_bottom = 132
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.9882, 0.9686, 0.902, 1)
+theme_override_font_sizes/font_size = 44
+text = "6/20"
+horizontal_alignment = 0
+vertical_alignment = 1
 
-[node name="Title" parent="BagPlate" index="0"]
-offset_top = 11.0
-offset_bottom = 59.0
-theme_override_colors/font_color = Color(0.84706, 0.89412, 0.87451, 1)
-theme_override_font_sizes/font_size = 33
-
-[node name="ValueRow" parent="BagPlate" index="1"]
-offset_left = 45.0
-offset_top = 66.0
-offset_right = -10.0
-offset_bottom = 120.0
-theme_override_constants/separation = 10
-alignment = 0
-
-[node name="Icon" parent="BagPlate/ValueRow" index="0"]
-texture_filter = 2
-custom_minimum_size = Vector2(48, 48)
-size_flags_vertical = 0
-texture = ExtResource("icon_bag")
-
-[node name="Value" parent="BagPlate/ValueRow" index="1"]
-theme_override_colors/font_color = Color(0.94510, 0.90980, 0.82745, 1)
-theme_override_font_sizes/font_size = 37
-
-[editable path="HPPlate"]
-[editable path="ArmorPlate"]
-[editable path="StaminaPlate"]
-[editable path="BagPlate"]
+[node name="BagButton" type="Button" parent="."]
+offset_left = 806
+offset_top = 18
+offset_right = 1050
+offset_bottom = 134
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("empty")
+theme_override_styles/pressed = SubResource("empty")
+theme_override_styles/hover = SubResource("empty")
+theme_override_styles/hover_pressed = SubResource("empty")
+theme_override_styles/disabled = SubResource("empty")
+theme_override_styles/focus = SubResource("empty")

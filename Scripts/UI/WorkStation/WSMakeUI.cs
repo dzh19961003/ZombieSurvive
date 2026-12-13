@@ -270,9 +270,7 @@ public partial class WSMakeUI : Control
 			//拆解：物品 → 产出材料，右侧显示拥有数量
 			arrow.Visible = true;
 			sep.Visible = true;
-			nameLabel.OffsetRight = 388;
-			sep.OffsetLeft = 450;
-			sep.OffsetRight = 453;
+			nameLabel.OffsetRight = arrow.OffsetLeft - 6;
 
 			var getIDs = cfg.GetID ?? new List<int>();
 			var getNums = cfg.GetNum ?? new List<int>();

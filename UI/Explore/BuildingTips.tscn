@@ -12,8 +12,8 @@
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/ExploreNew/equipment.png" id="equip"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/ItemType/material_1.png" id="material"]
 
-[ext_resource type="Texture2D" uid="uid://bebpiv3jkcgpq" path="res://Assets/Images/Building/explore_city_paper.png" id="map_paper"]
-[ext_resource type="Texture2D" path="res://Assets/Images/Building/building_school.png" id="preview_building"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/building_skyline.png" id="skyline"]
+[ext_resource type="Texture2D" path="res://Assets/Images/Building/building_netbar.png" id="preview_building"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_profile_card"]
 bg_color = Color(0.063, 0.216, 0.298, 1)
@@ -68,10 +68,10 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -464.0
-offset_top = -756.0
-offset_right = 464.0
-offset_bottom = 756.0
+offset_left = -482.0
+offset_top = -754.0
+offset_right = 482.0
+offset_bottom = 754.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
@@ -85,101 +85,95 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 texture = ExtResource("panel")
-patch_margin_left = 36
+patch_margin_left = 48
 patch_margin_top = 144
-patch_margin_right = 36
+patch_margin_right = 48
 patch_margin_bottom = 48
 
-[node name="PortraitMap" type="Polygon2D" parent="Dialog"]
-position = Vector2(48, 170)
-color = Color(0.882, 0.863, 0.808, 1)
-texture = ExtResource("map_paper")
-polygon = PackedVector2Array(20, 1, 380, 1, 399, 20, 399, 428, 380, 447, 20, 447, 1, 428, 1, 20)
-uv = PackedVector2Array(620.6, 1140.88, 937.4, 1140.88, 954.12, 1157.6, 954.12, 1516.64, 937.4, 1533.36, 620.6, 1533.36, 603.88, 1516.64, 603.88, 1157.6)
+[node name="Skyline" type="Polygon2D" parent="Dialog"]
+position = Vector2(15, 17)
+texture = ExtResource("skyline")
+polygon = PackedVector2Array(32, 0, 902, 0, 902, 9, 912, 9, 912, 16, 922, 16, 922, 30, 934, 30, 934, 371, 0, 371, 0, 30, 12, 30, 12, 16, 22, 16, 22, 9, 32, 9)
+uv = PackedVector2Array(32, 0, 902, 0, 902, 9, 912, 9, 912, 16, 922, 16, 922, 30, 934, 30, 934, 371, 0, 371, 0, 30, 12, 30, 12, 16, 22, 16, 22, 9, 32, 9)
 
-[node name="Edge" type="Line2D" parent="Dialog/PortraitMap"]
-points = PackedVector2Array(20, 1, 380, 1, 399, 20, 399, 428, 380, 447, 20, 447, 1, 428, 1, 20)
-closed = true
-width = 3.3
-default_color = Color(0.247, 0.439, 0.525, 1)
-antialiased = true
+[node name="HeaderDivider" type="ColorRect" parent="Dialog"]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 384.0
+offset_right = 944.0
+offset_bottom = 390.0
+mouse_filter = 2
+color = Color(0.396, 0.714, 0.835, 1)
 
 [node name="BuildingPortrait" type="TextureRect" parent="Dialog"]
 layout_mode = 0
-offset_left = 89.0
-offset_top = 209.0
-offset_right = 409.0
-offset_bottom = 536.0
+offset_left = 63.0
+offset_top = 52.0
+offset_right = 372.0
+offset_bottom = 368.0
 mouse_filter = 2
 texture = ExtResource("preview_building")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="ProgressCard" type="Panel" parent="Dialog"]
-layout_mode = 0
-offset_left = 470.0
-offset_top = 381.0
-offset_right = 880.0
-offset_bottom = 618.0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_profile_card")
-
 [node name="FoodCard" type="Panel" parent="Dialog"]
 layout_mode = 0
-offset_left = 48.0
-offset_top = 710.0
-offset_right = 457.0
-offset_bottom = 810.0
+offset_left = 62.0
+offset_top = 707.0
+offset_right = 472.0
+offset_bottom = 806.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_profile_card")
 
 [node name="MedicineCard" type="Panel" parent="Dialog"]
 layout_mode = 0
-offset_left = 471.0
-offset_top = 710.0
-offset_right = 880.0
-offset_bottom = 810.0
+offset_left = 492.0
+offset_top = 707.0
+offset_right = 902.0
+offset_bottom = 806.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_profile_card")
 
 [node name="EquipmentCard" type="Panel" parent="Dialog"]
 layout_mode = 0
-offset_left = 48.0
-offset_top = 821.0
-offset_right = 457.0
+offset_left = 62.0
+offset_top = 822.0
+offset_right = 472.0
 offset_bottom = 921.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_profile_card")
 
 [node name="MaterialsCard" type="Panel" parent="Dialog"]
 layout_mode = 0
-offset_left = 471.0
-offset_top = 821.0
-offset_right = 880.0
+offset_left = 492.0
+offset_top = 822.0
+offset_right = 902.0
 offset_bottom = 921.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_profile_card")
 
 [node name="title" type="Label" parent="Dialog"]
 layout_mode = 0
-offset_left = 108.0
-offset_top = 22.0
-offset_right = 820.0
-offset_bottom = 130.0
+offset_left = 423.0
+offset_top = 121.0
+offset_right = 895.0
+offset_bottom = 222.0
 mouse_filter = 2
-text = "实验小学"
+text = "渔网网咖"
 vertical_alignment = 1
-theme_override_font_sizes/font_size = 62
-horizontal_alignment = 1
+theme_override_font_sizes/font_size = 67
+theme_override_colors/font_shadow_color = Color(0.01, 0.05, 0.08, 0.85)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 4
 clip_text = true
 text_overrun_behavior = 3
 
 [node name="closeBtn" type="Button" parent="Dialog"]
 layout_mode = 0
-offset_left = 816.0
-offset_top = 35.0
-offset_right = 896.0
-offset_bottom = 115.0
+offset_left = 852.0
+offset_top = 37.0
+offset_right = 932.0
+offset_bottom = 117.0
 tooltip_text = "关闭"
 mouse_default_cursor_shape = 2
 theme_type_variation = &"CommonClose"
@@ -195,86 +189,79 @@ texture = ExtResource("close")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="DifficultyFill" type="Panel" parent="Dialog"]
-layout_mode = 0
-offset_left = 470.0
-offset_top = 170.0
-offset_right = 880.0
-offset_bottom = 362.0
-mouse_filter = 2
-theme_type_variation = &"BuildingDifficultyPanel"
-
 [node name="difficult" type="Label" parent="Dialog"]
 layout_mode = 0
-offset_left = 495.0
-offset_top = 195.0
-offset_right = 855.0
-offset_bottom = 248.0
+offset_left = 421.0
+offset_top = 246.0
+offset_right = 508.0
+offset_bottom = 308.0
 mouse_filter = 2
 text = "难度"
 horizontal_alignment = 1
 vertical_alignment = 1
 theme_override_colors/font_color = Color(0.69, 0.87, 0.97, 1)
-theme_override_font_sizes/font_size = 38
+theme_override_font_sizes/font_size = 40
 
 [node name="stars" type="HBoxContainer" parent="Dialog"]
 layout_mode = 0
-offset_left = 490.0
-offset_top = 273.0
-offset_right = 860.0
-offset_bottom = 324.0
+offset_left = 546.0
+offset_top = 250.0
+offset_right = 858.0
+offset_bottom = 302.0
 mouse_filter = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 13
 alignment = 1
 
 [node name="Star1" parent="Dialog/stars" instance=ExtResource("star")]
 layout_mode = 2
-custom_minimum_size = Vector2(48, 48)
+custom_minimum_size = Vector2(52, 52)
 
 [node name="Star2" parent="Dialog/stars" instance=ExtResource("star")]
 layout_mode = 2
-custom_minimum_size = Vector2(48, 48)
+custom_minimum_size = Vector2(52, 52)
 
 [node name="Star3" parent="Dialog/stars" instance=ExtResource("star")]
 layout_mode = 2
-custom_minimum_size = Vector2(48, 48)
+custom_minimum_size = Vector2(52, 52)
 
 [node name="Star4" parent="Dialog/stars" instance=ExtResource("star")]
 layout_mode = 2
-custom_minimum_size = Vector2(48, 48)
+custom_minimum_size = Vector2(52, 52)
 
 [node name="Star5" parent="Dialog/stars" instance=ExtResource("star")]
 layout_mode = 2
-custom_minimum_size = Vector2(48, 48)
+custom_minimum_size = Vector2(52, 52)
 
 [node name="SupplyTitle" type="Label" parent="Dialog"]
 layout_mode = 0
-offset_left = 52.0
-offset_top = 643.0
-offset_right = 218.0
-offset_bottom = 698.0
+offset_left = 67.0
+offset_top = 614.0
+offset_right = 897.0
+offset_bottom = 682.0
 mouse_filter = 2
 text = "物资分布"
 vertical_alignment = 1
 theme_override_colors/font_color = Color(0.69, 0.87, 0.97, 1)
-theme_override_font_sizes/font_size = 38
+theme_override_font_sizes/font_size = 41
+horizontal_alignment = 1
 
-[node name="SupplyDivider" type="ColorRect" parent="Dialog"]
-layout_mode = 0
-offset_left = 230.0
-offset_top = 671.0
-offset_right = 880.0
-offset_bottom = 674.0
-mouse_filter = 2
-color = Color(0.26, 0.54, 0.70, 1)
+[node name="LeftRule" type="Polygon2D" parent="Dialog/SupplyTitle"]
+color = Color(0.29, 0.59, 0.73, 1)
+polygon = PackedVector2Array(0, 32, 284, 32, 290, 27, 297, 34, 290, 41, 284, 36, 0, 36)
+
+[node name="RightRule" type="Polygon2D" parent="Dialog/SupplyTitle"]
+position = Vector2(830, 0)
+scale = Vector2(-1, 1)
+color = Color(0.29, 0.59, 0.73, 1)
+polygon = PackedVector2Array(0, 32, 284, 32, 290, 27, 297, 34, 290, 41, 284, 36, 0, 36)
 
 [node name="foodIcon" type="TextureRect" parent="Dialog"]
 texture_filter = 1
 layout_mode = 0
-offset_left = 71.0
-offset_top = 739.0
-offset_right = 108.0
-offset_bottom = 776.0
+offset_left = 86.0
+offset_top = 732.0
+offset_right = 133.0
+offset_bottom = 779.0
 mouse_filter = 2
 texture = ExtResource("food")
 expand_mode = 1
@@ -283,63 +270,63 @@ material = ExtResource("cyan")
 
 [node name="food" type="Label" parent="Dialog"]
 layout_mode = 0
-offset_left = 115.0
-offset_top = 730.0
-offset_right = 233.0
-offset_bottom = 787.0
+offset_left = 148.0
+offset_top = 725.0
+offset_right = 241.0
+offset_bottom = 788.0
 mouse_filter = 2
 theme_type_variation = &"BuildingSupplyLabel"
 text = "食物"
 vertical_alignment = 1
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 37
 
 [node name="foodStars" type="HBoxContainer" parent="Dialog"]
 layout_mode = 0
-offset_left = 216.0
-offset_top = 748.0
-offset_right = 433.0
-offset_bottom = 772.0
+offset_left = 254.0
+offset_top = 742.0
+offset_right = 438.0
+offset_bottom = 770.0
 mouse_filter = 2
-theme_override_constants/separation = 15
+theme_override_constants/separation = 11
 alignment = 1
 
 [node name="Slot1" type="ColorRect" parent="Dialog/foodStars"]
 layout_mode = 2
-custom_minimum_size = Vector2(23, 23)
+custom_minimum_size = Vector2(28, 28)
 mouse_filter = 2
 color = Color(0.29, 0.7, 0.91, 1)
 
 [node name="Slot2" type="ColorRect" parent="Dialog/foodStars"]
 layout_mode = 2
-custom_minimum_size = Vector2(23, 23)
+custom_minimum_size = Vector2(28, 28)
 mouse_filter = 2
 color = Color(0.29, 0.7, 0.91, 1)
 
 [node name="Slot3" type="ColorRect" parent="Dialog/foodStars"]
 layout_mode = 2
-custom_minimum_size = Vector2(23, 23)
+custom_minimum_size = Vector2(28, 28)
 mouse_filter = 2
 color = Color(0.29, 0.7, 0.91, 1)
 
 [node name="Slot4" type="ColorRect" parent="Dialog/foodStars"]
 layout_mode = 2
-custom_minimum_size = Vector2(23, 23)
+custom_minimum_size = Vector2(28, 28)
 mouse_filter = 2
 color = Color(0.29, 0.7, 0.91, 1)
 
 [node name="Slot5" type="ColorRect" parent="Dialog/foodStars"]
 layout_mode = 2
-custom_minimum_size = Vector2(23, 23)
+custom_minimum_size = Vector2(28, 28)
 mouse_filter = 2
 color = Color(0.29, 0.7, 0.91, 1)
 
 [node name="medicIcon" type="TextureRect" parent="Dialog"]
 texture_filter = 1
 layout_mode = 0
-offset_left = 494.0
-offset_top = 739.0
-offset_right = 531.0
-offset_bottom = 776.0
+offset_left = 516.0
+offset_top = 732.0
+offset_right = 563.0
+offset_bottom = 779.0
 mouse_filter = 2
 texture = ExtResource("medic")
 expand_mode = 1
@@ -348,63 +335,63 @@ material = ExtResource("supply_cyan")
 
 [node name="medic" type="Label" parent="Dialog"]
 layout_mode = 0
-offset_left = 538.0
-offset_top = 730.0
-offset_right = 656.0
-offset_bottom = 787.0
+offset_left = 578.0
+offset_top = 725.0
+offset_right = 671.0
+offset_bottom = 788.0
 mouse_filter = 2
 theme_type_variation = &"BuildingSupplyLabel"
 text = "药品"
 vertical_alignment = 1
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 37
 
 [node name="medicStars" type="HBoxContainer" parent="Dialog"]
 layout_mode = 0
-offset_left = 639.0
-offset_top = 748.0
-offset_right = 856.0
-offset_bottom = 772.0
+offset_left = 684.0
+offset_top = 742.0
+offset_right = 868.0
+offset_bottom = 770.0
 mouse_filter = 2
-theme_override_constants/separation = 15
+theme_override_constants/separation = 11
 alignment = 1
 
 [node name="Slot1" type="ColorRect" parent="Dialog/medicStars"]
 layout_mode = 2
-custom_minimum_size = Vector2(23, 23)
+custom_minimum_size = Vector2(28, 28)
 mouse_filter = 2
 color = Color(0.29, 0.7, 0.91, 1)
 
 [node name="Slot2" type="ColorRect" parent="Dialog/medicStars"]
 layout_mode = 2
-custom_minimum_size = Vector2(23, 23)
+custom_minimum_size = Vector2(28, 28)
 mouse_filter = 2
 color = Color(0.29, 0.7, 0.91, 1)
 
 [node name="Slot3" type="ColorRect" parent="Dialog/medicStars"]
 layout_mode = 2
-custom_minimum_size = Vector2(23, 23)
+custom_minimum_size = Vector2(28, 28)
 mouse_filter = 2
 color = Color(0.29, 0.7, 0.91, 1)
 
 [node name="Slot4" type="ColorRect" parent="Dialog/medicStars"]
 layout_mode = 2
-custom_minimum_size = Vector2(23, 23)
+custom_minimum_size = Vector2(28, 28)
 mouse_filter = 2
 color = Color(0.29, 0.7, 0.91, 1)
 
 [node name="Slot5" type="ColorRect" parent="Dialog/medicStars"]
 layout_mode = 2
-custom_minimum_size = Vector2(23, 23)
+custom_minimum_size = Vector2(28, 28)
 mouse_filter = 2
 color = Color(0.29, 0.7, 0.91, 1)
 
 [node name="equipIcon" type="TextureRect" parent="Dialog"]
 texture_filter = 1
 layout_mode = 0
-offset_left = 71.0
-offset_top = 850.0
-offset_right = 108.0
-offset_bottom = 887.0
+offset_left = 86.0
+offset_top = 847.0
+offset_right = 133.0
+offset_bottom = 894.0
 mouse_filter = 2
 texture = ExtResource("equip")
 expand_mode = 1
@@ -413,63 +400,63 @@ material = ExtResource("supply_cyan")
 
 [node name="equip" type="Label" parent="Dialog"]
 layout_mode = 0
-offset_left = 115.0
-offset_top = 841.0
-offset_right = 233.0
-offset_bottom = 898.0
+offset_left = 148.0
+offset_top = 840.0
+offset_right = 241.0
+offset_bottom = 903.0
 mouse_filter = 2
 theme_type_variation = &"BuildingSupplyLabel"
 text = "装备"
 vertical_alignment = 1
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 37
 
 [node name="equipStars" type="HBoxContainer" parent="Dialog"]
 layout_mode = 0
-offset_left = 216.0
-offset_top = 859.0
-offset_right = 433.0
-offset_bottom = 883.0
+offset_left = 254.0
+offset_top = 857.0
+offset_right = 438.0
+offset_bottom = 885.0
 mouse_filter = 2
-theme_override_constants/separation = 15
+theme_override_constants/separation = 11
 alignment = 1
 
 [node name="Slot1" type="ColorRect" parent="Dialog/equipStars"]
 layout_mode = 2
-custom_minimum_size = Vector2(23, 23)
+custom_minimum_size = Vector2(28, 28)
 mouse_filter = 2
 color = Color(0.29, 0.7, 0.91, 1)
 
 [node name="Slot2" type="ColorRect" parent="Dialog/equipStars"]
 layout_mode = 2
-custom_minimum_size = Vector2(23, 23)
+custom_minimum_size = Vector2(28, 28)
 mouse_filter = 2
 color = Color(0.29, 0.7, 0.91, 1)
 
 [node name="Slot3" type="ColorRect" parent="Dialog/equipStars"]
 layout_mode = 2
-custom_minimum_size = Vector2(23, 23)
+custom_minimum_size = Vector2(28, 28)
 mouse_filter = 2
 color = Color(0.29, 0.7, 0.91, 1)
 
 [node name="Slot4" type="ColorRect" parent="Dialog/equipStars"]
 layout_mode = 2
-custom_minimum_size = Vector2(23, 23)
+custom_minimum_size = Vector2(28, 28)
 mouse_filter = 2
 color = Color(0.29, 0.7, 0.91, 1)
 
 [node name="Slot5" type="ColorRect" parent="Dialog/equipStars"]
 layout_mode = 2
-custom_minimum_size = Vector2(23, 23)
+custom_minimum_size = Vector2(28, 28)
 mouse_filter = 2
 color = Color(0.29, 0.7, 0.91, 1)
 
 [node name="materialIcon" type="TextureRect" parent="Dialog"]
 texture_filter = 1
 layout_mode = 0
-offset_left = 494.0
-offset_top = 850.0
-offset_right = 531.0
-offset_bottom = 887.0
+offset_left = 516.0
+offset_top = 847.0
+offset_right = 563.0
+offset_bottom = 894.0
 mouse_filter = 2
 texture = ExtResource("material")
 expand_mode = 1
@@ -478,83 +465,85 @@ material = ExtResource("cyan")
 
 [node name="material" type="Label" parent="Dialog"]
 layout_mode = 0
-offset_left = 538.0
-offset_top = 841.0
-offset_right = 656.0
-offset_bottom = 898.0
+offset_left = 578.0
+offset_top = 840.0
+offset_right = 671.0
+offset_bottom = 903.0
 mouse_filter = 2
 theme_type_variation = &"BuildingSupplyLabel"
 text = "材料"
 vertical_alignment = 1
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 37
 
 [node name="materialStars" type="HBoxContainer" parent="Dialog"]
 layout_mode = 0
-offset_left = 639.0
-offset_top = 859.0
-offset_right = 856.0
-offset_bottom = 883.0
+offset_left = 684.0
+offset_top = 857.0
+offset_right = 868.0
+offset_bottom = 885.0
 mouse_filter = 2
-theme_override_constants/separation = 15
+theme_override_constants/separation = 11
 alignment = 1
 
 [node name="Slot1" type="ColorRect" parent="Dialog/materialStars"]
 layout_mode = 2
-custom_minimum_size = Vector2(23, 23)
+custom_minimum_size = Vector2(28, 28)
 mouse_filter = 2
 color = Color(0.29, 0.7, 0.91, 1)
 
 [node name="Slot2" type="ColorRect" parent="Dialog/materialStars"]
 layout_mode = 2
-custom_minimum_size = Vector2(23, 23)
+custom_minimum_size = Vector2(28, 28)
 mouse_filter = 2
 color = Color(0.29, 0.7, 0.91, 1)
 
 [node name="Slot3" type="ColorRect" parent="Dialog/materialStars"]
 layout_mode = 2
-custom_minimum_size = Vector2(23, 23)
+custom_minimum_size = Vector2(28, 28)
 mouse_filter = 2
 color = Color(0.29, 0.7, 0.91, 1)
 
 [node name="Slot4" type="ColorRect" parent="Dialog/materialStars"]
 layout_mode = 2
-custom_minimum_size = Vector2(23, 23)
+custom_minimum_size = Vector2(28, 28)
 mouse_filter = 2
 color = Color(0.29, 0.7, 0.91, 1)
 
 [node name="Slot5" type="ColorRect" parent="Dialog/materialStars"]
 layout_mode = 2
-custom_minimum_size = Vector2(23, 23)
+custom_minimum_size = Vector2(28, 28)
 mouse_filter = 2
 color = Color(0.29, 0.7, 0.91, 1)
 
-[node name="DescriptionPanel" type="Panel" parent="Dialog"]
-layout_mode = 0
-offset_left = 48.0
-offset_top = 945.0
-offset_right = 880.0
-offset_bottom = 1310.0
-mouse_filter = 2
-theme_type_variation = &"BuildingDescriptionPanel"
-
 [node name="DescriptionTitle" type="Label" parent="Dialog"]
 layout_mode = 0
-offset_left = 79.0
-offset_top = 959.0
-offset_right = 850.0
-offset_bottom = 1010.0
+offset_left = 67.0
+offset_top = 963.0
+offset_right = 897.0
+offset_bottom = 1031.0
 mouse_filter = 2
 text = "地点说明"
 vertical_alignment = 1
 theme_override_colors/font_color = Color(0.69, 0.87, 0.97, 1)
-theme_override_font_sizes/font_size = 38
+theme_override_font_sizes/font_size = 41
+horizontal_alignment = 1
+
+[node name="LeftRule" type="Polygon2D" parent="Dialog/DescriptionTitle"]
+color = Color(0.29, 0.59, 0.73, 1)
+polygon = PackedVector2Array(0, 32, 284, 32, 290, 27, 297, 34, 290, 41, 284, 36, 0, 36)
+
+[node name="RightRule" type="Polygon2D" parent="Dialog/DescriptionTitle"]
+position = Vector2(830, 0)
+scale = Vector2(-1, 1)
+color = Color(0.29, 0.59, 0.73, 1)
+polygon = PackedVector2Array(0, 32, 284, 32, 290, 27, 297, 34, 290, 41, 284, 36, 0, 36)
 
 [node name="descriptionScroll" type="ScrollContainer" parent="Dialog"]
 layout_mode = 0
-offset_left = 79.0
-offset_top = 1021.0
-offset_right = 843.0
-offset_bottom = 1292.0
+offset_left = 74.0
+offset_top = 1063.0
+offset_right = 900.0
+offset_bottom = 1298.0
 horizontal_scroll_mode = 0
 
 [node name="BodyContent" type="VBoxContainer" parent="Dialog/descriptionScroll"]
@@ -565,40 +554,42 @@ size_flags_horizontal = 3
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
-theme_override_constants/line_spacing = 13
-theme_override_font_sizes/font_size = 40
-text = "旧日的教学楼依然矗立，教室与库房中可能留有可用物资，探索时请保持警惕。"
+theme_override_constants/line_spacing = 19
+theme_override_font_sizes/font_size = 42
+theme_override_colors/font_color = Color(0.8, 0.91, 0.97, 1)
+text = "病毒爆发时正是清晨，网咖里还有不少包夜的客人。如今里面静悄悄的，谁也说不准他们变成了什么。"
 autowrap_mode = 3
 
 [node name="ProgressTitle" type="Label" parent="Dialog"]
 layout_mode = 0
-offset_left = 497.0
-offset_top = 438.0
-offset_right = 717.0
-offset_bottom = 492.0
+offset_left = 70.0
+offset_top = 440.0
+offset_right = 449.0
+offset_bottom = 510.0
 mouse_filter = 2
 text = "探索进度"
 vertical_alignment = 1
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 41
 
 [node name="progressLabel" type="Label" parent="Dialog"]
 layout_mode = 0
-offset_left = 715.0
-offset_top = 438.0
-offset_right = 854.0
-offset_bottom = 492.0
+offset_left = 625.0
+offset_top = 437.0
+offset_right = 892.0
+offset_bottom = 509.0
 mouse_filter = 2
 text = "0%"
 vertical_alignment = 1
 horizontal_alignment = 2
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 48
+theme_override_colors/font_color = Color(0.439, 0.835, 1, 1)
 
 [node name="ProgressFrame" type="Panel" parent="Dialog"]
 layout_mode = 0
-offset_left = 502.0
-offset_top = 525.0
-offset_right = 850.0
-offset_bottom = 564.0
+offset_left = 70.0
+offset_top = 527.0
+offset_right = 894.0
+offset_bottom = 568.0
 mouse_filter = 2
 theme_type_variation = &"BuildingProgressFrame"
 
@@ -618,11 +609,14 @@ show_percentage = false
 
 [node name="confirmButton" type="Button" parent="Dialog"]
 layout_mode = 0
-offset_left = 58.0
-offset_top = 1352.0
-offset_right = 870.0
-offset_bottom = 1469.0
+offset_left = 64.0
+offset_top = 1326.0
+offset_right = 900.0
+offset_bottom = 1447.0
 mouse_default_cursor_shape = 2
 theme_type_variation = &"CommonConfirm"
-text = "确定"
-theme_override_font_sizes/font_size = 55
+text = "进入探索"
+theme_override_font_sizes/font_size = 56
+theme_override_colors/font_shadow_color = Color(0.28, 0.1, 0.02, 0.92)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 4

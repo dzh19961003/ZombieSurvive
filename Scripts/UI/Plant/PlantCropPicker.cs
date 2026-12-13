@@ -46,29 +46,29 @@ public partial class PlantCropPicker : Control
         {
             int id = pair.Key;
             var crop = pair.Value;
-            var panel = new Panel { CustomMinimumSize = new Vector2(0, 174) };
+            var panel = new Panel { CustomMinimumSize = new Vector2(0, 152) };
             _rows.AddChild(panel);
 
             var tile = new Panel
             {
-                Position = new Vector2(23, 27), Size = new Vector2(112, 120),
+                Position = new Vector2(20, 24), Size = new Vector2(100, 104),
                 ThemeTypeVariation = "FurnitureIconTile"
             };
             panel.AddChild(tile);
-            var icon = MakeIcon(new Vector2(14, 14), new Vector2(84, 92));
+            var icon = MakeIcon(new Vector2(12, 12), new Vector2(76, 80));
             icon.Texture = GetCropIcon(crop.ItemID);
             tile.AddChild(icon);
-            AddLabel(panel, $"{GetCropName(crop.ItemID)}  ×{crop.Num}", new Vector2(157, 29), 41, Colors.White);
+            AddLabel(panel, $"{GetCropName(crop.ItemID)}  ×{crop.Num}", new Vector2(140, 22), 36, Colors.White);
             string time = manager.GetRemainingDays(crop.Progress) is int days ? $"预计 {days} 天" : "升级后可种植";
             bool canPlant = PlayerManager.Instance is { } player && player.BaseStamina >= crop.Stamina;
-            AddLabel(panel, $"{time}  ·  体力 ×{crop.Stamina}", new Vector2(157, 94), 28,
+            AddLabel(panel, $"{time}  ·  体力 ×{crop.Stamina}", new Vector2(140, 83), 27,
                 canPlant ? new Color("#acd3e8") : new Color("#ff8e82"));
             var button = new Button
             {
-                Name = $"Plant{id}", Text = "种植", Size = new Vector2(172, 76), Position = new Vector2(636, 49),
+                Name = $"Plant{id}", Text = "种植", Size = new Vector2(152, 74), Position = new Vector2(530, 39),
                 Disabled = !canPlant, Material = canPlant ? null : _disabledActionMaterial
             };
-            button.AddThemeFontSizeOverride("font_size", 34);
+            button.AddThemeFontSizeOverride("font_size", 32);
             button.Pressed += () => OnPlantPressed(id);
             panel.AddChild(button);
         }

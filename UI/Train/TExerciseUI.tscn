@@ -10,8 +10,8 @@
 [node name="TExerciseUi" type="Control"]
 layout_mode = 3
 anchors_preset = 0
-offset_right = 1080.0
-offset_bottom = 1920.0
+offset_right = 868.0
+offset_bottom = 1320.0
 mouse_filter = 2
 texture_filter = 1
 theme = ExtResource("theme")
@@ -20,70 +20,70 @@ _disabledActionMaterial = ExtResource("disabled_button")
 
 [node name="Summary" type="Panel" parent="."]
 layout_mode = 0
-offset_left = 73.0
-offset_top = 402.0
-offset_right = 1007.0
-offset_bottom = 512.0
+offset_left = 24.0
+offset_top = 198.0
+offset_right = 844.0
+offset_bottom = 288.0
 mouse_filter = 2
 
 [node name="LevelValue" type="Label" parent="Summary"]
 layout_mode = 0
-offset_left = 46.0
-offset_top = 21.0
-offset_right = 188.0
-offset_bottom = 87.0
+offset_left = 36.0
+offset_top = 9.0
+offset_right = 180.0
+offset_bottom = 81.0
 mouse_filter = 2
-theme_override_font_sizes/font_size = 51
+theme_override_font_sizes/font_size = 46
 theme_override_colors/font_color = Color(1, 0.68, 0.34, 1)
 text = "Lv.2"
 vertical_alignment = 1
 
 [node name="Divider" type="ColorRect" parent="Summary"]
 layout_mode = 0
-offset_left = 227.0
-offset_top = 29.0
-offset_right = 230.0
-offset_bottom = 83.0
+offset_left = 194.0
+offset_top = 22.0
+offset_right = 197.0
+offset_bottom = 68.0
 mouse_filter = 2
 color = Color(0.14, 0.38, 0.55, 1)
 
 [node name="ExpTitle" type="Label" parent="Summary"]
 layout_mode = 0
-offset_left = 263.0
-offset_top = 22.0
-offset_right = 533.0
-offset_bottom = 89.0
+offset_left = 226.0
+offset_top = 11.0
+offset_right = 452.0
+offset_bottom = 79.0
 mouse_filter = 2
-theme_override_font_sizes/font_size = 34
+theme_override_font_sizes/font_size = 32
 theme_override_colors/font_color = Color(0.68, 0.83, 0.96, 1)
 text = "经验获取效率"
 vertical_alignment = 1
 
 [node name="ExpValue" type="Label" parent="Summary"]
 layout_mode = 0
-offset_left = 528.0
-offset_top = 12.0
-offset_right = 683.0
-offset_bottom = 100.0
+offset_left = 453.0
+offset_top = 7.0
+offset_right = 779.0
+offset_bottom = 83.0
 mouse_filter = 2
-theme_override_font_sizes/font_size = 50
+theme_override_font_sizes/font_size = 46
 theme_override_colors/font_color = Color(1, 0.68, 0.34, 1)
 text = "+35%"
 vertical_alignment = 1
 
 [node name="Row1" parent="." instance=ExtResource("row")]
 layout_mode = 0
-offset_left = 73.0
-offset_top = 535.0
-offset_right = 1007.0
-offset_bottom = 868.0
+offset_left = 24.0
+offset_top = 308.0
+offset_right = 844.0
+offset_bottom = 614.0
 
 [node name="Row2" parent="." instance=ExtResource("row")]
 layout_mode = 0
-offset_left = 73.0
-offset_top = 892.0
-offset_right = 1007.0
-offset_bottom = 1225.0
+offset_left = 24.0
+offset_top = 634.0
+offset_right = 844.0
+offset_bottom = 940.0
 
 [node name="Icon" parent="Row2" index="1"]
 texture = ExtResource("treadmill")
@@ -99,10 +99,10 @@ text = "跑步"
 
 [node name="Row3" parent="." instance=ExtResource("row")]
 layout_mode = 0
-offset_left = 73.0
-offset_top = 1249.0
-offset_right = 1007.0
-offset_bottom = 1582.0
+offset_left = 24.0
+offset_top = 960.0
+offset_right = 844.0
+offset_bottom = 1266.0
 
 [node name="Icon" parent="Row3" index="1"]
 texture = ExtResource("bookshelf")

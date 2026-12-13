@@ -23,10 +23,11 @@ public partial class FacilityEffectDetails : Button
 
     public override void _Input(InputEvent input)
     {
-        if (_panel?.IsVisibleInTree() != true) return;
-        if (input is InputEventMouseButton { Pressed: true }
-            && !_panel.GetGlobalRect().HasPoint(GetGlobalMousePosition())
-            && !GetGlobalRect().HasPoint(GetGlobalMousePosition()))
+        if (_panel?.IsVisibleInTree() != true || input is not InputEventMouseButton { Pressed: true } click)
+            return;
+
+        var point = GetCanvasTransform().AffineInverse() * click.Position;
+        if (!_panel.GetGlobalRect().HasPoint(point) && !GetGlobalRect().HasPoint(point))
             _panel.Hide();
     }
 

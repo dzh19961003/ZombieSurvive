@@ -40,11 +40,11 @@ corner_radius_bottom_left = 12
 
 [node name="EffectDetails" type="Button"]
 z_index = 4
-offset_right = 42.0
-offset_bottom = 42.0
+offset_right = 38.0
+offset_bottom = 38.0
 mouse_default_cursor_shape = 2
 focus_mode = 0
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 26
 theme_override_styles/normal = SubResource("normal")
 theme_override_styles/hover = SubResource("hover")
 theme_override_styles/pressed = SubResource("hover")
@@ -53,9 +53,9 @@ script = ExtResource("script")
 
 [node name="Details" type="Panel" parent="."]
 visible = false
-offset_left = -358.0
+offset_left = -362.0
 offset_top = -184.0
-offset_right = 42.0
+offset_right = 38.0
 offset_bottom = -10.0
 theme_override_styles/panel = SubResource("popup")
 
@@ -121,4 +121,3 @@ theme_override_font_sizes/font_size = 29
 text = ""
 horizontal_alignment = 2
 vertical_alignment = 1
-

@@ -3,78 +3,35 @@ using System.Collections.Generic;
 
 public partial class RoomChooseRoute : Control
 {
-    [Export] private Texture2D floorPlan;
+    [Export] private Texture2D direction;
+    [Export] private Texture2D cleared;
+    [Export] private Texture2D dash;
+    private readonly List<(float Center, bool Done)> branches = new();
 
-    private const float ArrowTipY = 10;
-    private const float ArrowBaseY = 233;
-    private const float JunctionY = 201;
-    private const float ArrowStemY = 29;
-    private static readonly Color Outline = new("#071925");
-    private static readonly Color Gold = new("#b79668");
-    private int roomCount;
-    private float roomPitch;
-    private bool showArrows;
-
-    public void SetRooms(int count, float cardWidth, float gap)
+    // 路线端点和卡片共享宽度及间距，已完成的房间改用勾号。
+    public void SetRooms(HBoxContainer row, float width, int gap)
     {
-        roomCount = count;
-        roomPitch = cardWidth + gap;
-        QueueRedraw();
-    }
-
-    public void SetArrowsVisible(bool value)
-    {
-        showArrows = value;
+        branches.Clear();
+        int count = row.GetChildCount();
+        for (int i = 0; i < count; i++)
+        {
+            float x = Size.X / 2 + (i - (count - 1) / 2f) * (width + gap);
+            branches.Add((x, row.GetChild<RoomCard>(i).IsFinished));
+        }
         QueueRedraw();
     }
 
     public override void _Draw()
     {
-        DrawTextureRect(floorPlan, new Rect2(Vector2.Zero, Size), false);
-        if (showArrows && roomCount > 0)
-            DrawArrows();
-    }
-
-    private void DrawArrows()
-    {
-        float center = Size.X / 2;
-        var junction = new Vector2(center, JunctionY);
-        var routes = new List<Vector2[]> { new[] { new Vector2(center, ArrowBaseY), junction } };
-        var arrowheads = new List<float>();
-        for (int index = 0; index < roomCount; index++)
+        for (int i = 1; i < branches.Count; i++)
         {
-            float offset = (index - (roomCount - 1) / 2f) * roomPitch;
-            float x = center + offset;
-            arrowheads.Add(x);
-            if (offset == 0)
-            {
-                // Single card, or the straight center branch of an odd-sized row.
-                routes.Add(new[] { junction, new Vector2(center, ArrowStemY) });
-                continue;
-            }
-
-            // Two cards have only the mirrored side branches; three also use the center branch.
-            float direction = Mathf.Sign(offset);
-            float shoulder = center + direction * Mathf.Min(68, Mathf.Abs(offset) * 0.40f);
-            routes.Add(new[]
-            {
-                junction, new Vector2(shoulder, 139),
-                new Vector2(x - direction * 32, 139), new Vector2(x, 112), new Vector2(x, ArrowStemY)
-            });
+            float x = branches[i - 1].Center;
+            float span = branches[i].Center - x;
+            int segments = Mathf.Max(1, Mathf.RoundToInt(span / 30));
+            for (int j = 0; j < segments; j++)
+                DrawTexture(dash, new Vector2(Mathf.Round(x + (j + 0.5f) * span / segments) - 10, 77));
         }
-
-        foreach (var route in routes)
-            DrawPolyline(route, Outline, 12, true);
-        foreach (var route in routes)
-            DrawPolyline(route, Gold, 6, true);
-        foreach (float x in arrowheads)
-        {
-            Vector2[] head = { new(x, ArrowTipY), new(x - 12, 30), new(x + 12, 30), new(x, ArrowTipY) };
-            DrawColoredPolygon(head[..3], Gold);
-            DrawPolyline(head, new Color("#192732"), 2, true);
-        }
-        DrawCircle(junction, 8, new Color("#0b2230"), antialiased: true);
-        DrawCircle(junction, 6, Gold, antialiased: true);
+        foreach (var branch in branches)
+            DrawTexture(branch.Done ? cleared : direction, new Vector2(branch.Center - 26, 70));
     }
-
 }

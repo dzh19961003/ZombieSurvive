@@ -1,227 +1,229 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://Scripts/UI/Explore/ExploreRoomHeader.cs" id="script"]
-[ext_resource type="Texture2D" uid="uid://dyqmy1crbb5fy" path="res://Assets/Images/UI/Explore/Strategy/Refined/room_panel.png" id="room_panel"]
-[ext_resource type="Texture2D" uid="uid://xstrv64kao8c" path="res://Assets/Images/UI/Explore/Strategy/Refined/icon_map.png" id="icon_map"]
-[ext_resource type="Texture2D" uid="uid://c85y6d1qvlegm" path="res://Assets/Images/UI/Explore/Strategy/Refined/icon_noise.png" id="icon_noise"]
-[ext_resource type="Texture2D" uid="uid://dj2cpet3xlqba" path="res://Assets/Images/UI/Explore/Strategy/Refined/meter_fills.png" id="meter_fills"]
-[ext_resource type="PackedScene" path="res://UI/Explore/ExploreRefinedStatusBar.tscn" id="status_bar"]
+[ext_resource type="Script" path="res://Scripts/UI/Explore/ExploreRoomHeader.cs" id="script_ExploreRoomHeader"]
+[ext_resource type="PackedScene" path="res://UI/Explore/ExploreRefinedStatusBar.tscn" id="ExploreRefinedStatusBar"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/building/warehouse/tabSelectedl.png" id="selected"]
+[ext_resource type="PackedScene" path="res://UI/Explore/ExploreDescription.tscn" id="ExploreDescription"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/inset.png" id="inset"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/RoomChoose/Refined/categories.png" id="categories"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/rule.png" id="rule"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Strategy/Refined/icon_noise.png" id="noise"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/bar.png" id="bar"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/thresholds.png" id="thresholds"]
 
-[sub_resource type="StyleBoxFlat" id="meter_track"]
-bg_color = Color(0.08627, 0.17255, 0.22745, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.27059, 0.41176, 0.47451, 1)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_left = 3
-corner_radius_bottom_right = 3
-corner_detail = 1
-anti_aliasing = false
-
-[sub_resource type="AtlasTexture" id="progress_texture"]
-atlas = ExtResource("meter_fills")
-region = Rect2(0, 0, 16, 40)
+[sub_resource type="AtlasTexture" id="door"]
+atlas = ExtResource("categories")
+region = Rect2(336, 0, 48, 48)
 filter_clip = true
 
-[sub_resource type="StyleBoxTexture" id="progress_fill"]
-texture = SubResource("progress_texture")
-texture_margin_left = 3.0
-texture_margin_right = 3.0
+[sub_resource type="StyleBoxTexture" id="track"]
+texture = ExtResource("bar")
+texture_margin_left = 8
+texture_margin_top = 8
+texture_margin_right = 8
+texture_margin_bottom = 8
+modulate_color = Color(0.01, 0.08, 0.14, 1)
 
-[sub_resource type="AtlasTexture" id="noise_texture"]
-atlas = ExtResource("meter_fills")
-region = Rect2(0, 40, 16, 40)
-filter_clip = true
+[sub_resource type="StyleBoxTexture" id="fill"]
+texture = ExtResource("bar")
+texture_margin_left = 8
+texture_margin_top = 8
+texture_margin_right = 8
+texture_margin_bottom = 8
 
-[sub_resource type="StyleBoxTexture" id="noise_fill"]
-texture = SubResource("noise_texture")
-texture_margin_left = 3.0
-texture_margin_right = 3.0
-
-[node name="RoomHeader" type="Control" node_paths=PackedStringArray("statusBar", "titleLabel", "roomNameLabel", "roomProgressIcon", "roomProgressLabel", "roomProgressBar", "noiseIcon", "noiseLabel", "noiseBar")]
-layout_mode = 3
-anchors_preset = 0
-offset_right = 1080.0
-offset_bottom = 402.0
+[node name="RoomHeader" type="Control" node_paths=PackedStringArray("statusBar", "titleLabel", "roomNameLabel", "floor", "metrics", "roomProgressIcon", "roomProgressLabel", "totalLabel", "noiseIcon", "noiseLabel", "noiseBar", "descriptionScroll")]
+offset_left = 0
+offset_top = 0
+offset_right = 1080
+offset_bottom = 814
 mouse_filter = 2
-script = ExtResource("script")
+script = ExtResource("script_ExploreRoomHeader")
 statusBar = NodePath("StatusBar")
-titleLabel = NodePath("TitleLabel")
-roomNameLabel = NodePath("RoomNameLabel")
-roomProgressIcon = NodePath("RoomProgressIcon")
-roomProgressLabel = NodePath("RoomProgressLabel")
-roomProgressBar = NodePath("RoomProgressBar")
-noiseIcon = NodePath("NoiseIcon")
-noiseLabel = NodePath("NoiseLabel")
-noiseBar = NodePath("NoiseBar")
+titleLabel = NodePath("Title")
+roomNameLabel = NodePath("Description/Place")
+floor = NodePath("Floor")
+metrics = NodePath("Metrics")
+roomProgressIcon = NodePath("Metrics/Room")
+roomProgressLabel = NodePath("Metrics/Remaining")
+totalLabel = NodePath("Metrics/Total")
+noiseIcon = NodePath("Metrics/Noise")
+noiseLabel = NodePath("Metrics/Percent")
+noiseBar = NodePath("Metrics/Bar")
+descriptionScroll = NodePath("Description/Scroll")
 
-[node name="StatusBar" parent="." instance=ExtResource("status_bar")]
-layout_mode = 0
+[node name="StatusBar" instance=ExtResource("ExploreRefinedStatusBar") parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 1080
+offset_bottom = 154
 
-[node name="RoomInfoBg" type="NinePatchRect" parent="."]
-layout_mode = 0
-offset_left = 54.0
-offset_top = 166.0
-offset_right = 1026.0
-offset_bottom = 402.0
+[node name="Title" type="Label" parent="."]
+offset_left = 44
+offset_top = 195
+offset_right = 844
+offset_bottom = 305
 mouse_filter = 2
-texture = ExtResource("room_panel")
-patch_margin_left = 24
-patch_margin_top = 24
-patch_margin_right = 24
-patch_margin_bottom = 24
-
-[node name="TitleLabel" type="Label" parent="."]
-layout_mode = 0
-offset_left = 100.0
-offset_top = 176.0
-offset_right = 514.0
-offset_bottom = 242.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.94510, 0.90980, 0.82745, 1)
-theme_override_font_sizes/font_size = 45
+theme_override_colors/font_color = Color(0.9882, 0.9686, 0.902, 1)
+theme_override_colors/font_shadow_color = Color(0.01, 0.04, 0.06, 0.8)
+theme_override_constants/shadow_offset_y = 4
+theme_override_constants/shadow_offset_x = 2
+theme_override_font_sizes/font_size = 66
 text = "渔网网咖"
-text_overrun_behavior = 3
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Floor" type="NinePatchRect" parent="."]
+offset_left = 910
+offset_top = 209
+offset_right = 1040
+offset_bottom = 293
+mouse_filter = 2
+texture = ExtResource("selected")
+patch_margin_left = 17
+patch_margin_top = 17
+patch_margin_right = 17
+patch_margin_bottom = 17
+
+[node name="Number" type="Label" parent="Floor"]
+offset_left = 0
+offset_top = 0
+offset_right = 130
+offset_bottom = 82
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.9882, 0.9686, 0.902, 1)
+theme_override_colors/font_shadow_color = Color(0.01, 0.04, 0.06, 0.8)
+theme_override_constants/shadow_offset_y = 4
+theme_override_constants/shadow_offset_x = 2
+theme_override_font_sizes/font_size = 37
+text = "1层"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Description" instance=ExtResource("ExploreDescription") parent="."]
+offset_left = 40
+offset_top = 430
+offset_right = 1040
+offset_bottom = 660
+
+[node name="Metrics" type="NinePatchRect" parent="."]
+offset_left = 40
+offset_top = 690
+offset_right = 1040
+offset_bottom = 814
+mouse_filter = 2
+texture = ExtResource("inset")
+patch_margin_left = 22
+patch_margin_top = 22
+patch_margin_right = 22
+patch_margin_bottom = 22
+
+[node name="Room" type="TextureRect" parent="Metrics"]
+offset_left = 34
+offset_top = 31
+offset_right = 96
+offset_bottom = 93
+mouse_filter = 2
+texture = SubResource("door")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Caption" type="Label" parent="Metrics"]
+offset_left = 111
+offset_top = 30
+offset_right = 276
+offset_bottom = 94
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.6824, 0.8039, 0.8706, 1)
+theme_override_font_sizes/font_size = 36
+text = "剩余探索"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Remaining" type="Label" parent="Metrics"]
+offset_left = 275
+offset_top = 24
+offset_right = 379
+offset_bottom = 96
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.7255, 0.4118, 1)
+theme_override_font_sizes/font_size = 50
+text = "4"
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="LocationDivider" type="ColorRect" parent="."]
-layout_mode = 0
-offset_left = 538.5
-offset_top = 190.0
-offset_right = 541.5
-offset_bottom = 226.0
+[node name="Total" type="Label" parent="Metrics"]
+offset_left = 390
+offset_top = 30
+offset_right = 460
+offset_bottom = 96
 mouse_filter = 2
-color = Color(0.34510, 0.48235, 0.54510, 1)
-
-[node name="RoomNameLabel" type="Label" parent="."]
-layout_mode = 0
-offset_left = 566.0
-offset_top = 176.0
-offset_right = 980.0
-offset_bottom = 242.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.94510, 0.90980, 0.82745, 1)
-theme_override_font_sizes/font_size = 45
-text = "网吧大厅"
-text_overrun_behavior = 3
-horizontal_alignment = 0
+theme_override_colors/font_color = Color(0.851, 0.9137, 0.9529, 1)
+theme_override_font_sizes/font_size = 38
+text = "/ 8"
+horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="RoomDivider" type="ColorRect" parent="."]
-layout_mode = 0
-offset_left = 92.0
-offset_top = 242.0
-offset_right = 988.0
-offset_bottom = 244.0
+[node name="Line" type="TextureRect" parent="Metrics"]
+offset_left = 478
+offset_top = 22
+offset_right = 481
+offset_bottom = 102
 mouse_filter = 2
-color = Color(0.34510, 0.46667, 0.53725, 1)
+texture = ExtResource("rule")
+expand_mode = 1
+stretch_mode = 0
 
-[node name="RoomProgressIcon" type="TextureRect" parent="."]
-layout_mode = 0
-offset_left = 151.5
-offset_top = 258.5
-offset_right = 208.5
-offset_bottom = 315.5
+[node name="Noise" type="TextureRect" parent="Metrics"]
+offset_left = 512
+offset_top = 33
+offset_right = 568
+offset_bottom = 89
 mouse_filter = 2
-texture = ExtResource("icon_map")
+texture = ExtResource("noise")
 expand_mode = 1
 stretch_mode = 5
-texture_filter = 2
 
-[node name="RoomProgressCaption" type="Label" parent="."]
-layout_mode = 0
-offset_left = 240.0
-offset_top = 263.0
-offset_right = 342.0
-offset_bottom = 315.0
+[node name="NoiseCaption" type="Label" parent="Metrics"]
+offset_left = 585
+offset_top = 15
+offset_right = 755
+offset_bottom = 69
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.94510, 0.90980, 0.82745, 1)
-theme_override_font_sizes/font_size = 36
-text = "进度"
+theme_override_colors/font_color = Color(0.6824, 0.8039, 0.8706, 1)
+theme_override_font_sizes/font_size = 34
+text = "当前噪音"
 horizontal_alignment = 0
 vertical_alignment = 1
 
-[node name="RoomProgressBar" type="ProgressBar" parent="."]
-layout_mode = 0
-offset_left = 350.0
-offset_top = 267.0
-offset_right = 924.0
-offset_bottom = 307.0
+[node name="Percent" type="Label" parent="Metrics"]
+offset_left = 794
+offset_top = 10
+offset_right = 957
+offset_bottom = 72
 mouse_filter = 2
-theme_override_styles/background = SubResource("meter_track")
-theme_override_styles/fill = SubResource("progress_fill")
-max_value = 8.0
-value = 2.0
-show_percentage = false
-
-[node name="RoomProgressLabel" type="Label" parent="."]
-layout_mode = 0
-offset_left = 350.0
-offset_top = 262.0
-offset_right = 924.0
-offset_bottom = 316.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(1.00000, 0.95294, 0.87451, 1)
-theme_override_colors/font_outline_color = Color(0.09020, 0.18824, 0.27843, 1)
-theme_override_constants/outline_size = 2
-theme_override_font_sizes/font_size = 35
-text = "2/8"
-horizontal_alignment = 1
+theme_override_colors/font_color = Color(1, 0.4667, 0.4588, 1)
+theme_override_font_sizes/font_size = 42
+text = "72%"
+horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="NoiseIcon" type="TextureRect" parent="."]
-layout_mode = 0
-offset_left = 151.5
-offset_top = 318.5
-offset_right = 208.5
-offset_bottom = 375.5
+[node name="Bar" type="ProgressBar" parent="Metrics"]
+offset_left = 586
+offset_top = 77
+offset_right = 955
+offset_bottom = 97
 mouse_filter = 2
-texture = ExtResource("icon_noise")
+theme_override_styles/background = SubResource("track")
+theme_override_styles/fill = SubResource("fill")
+value = 72.0
+show_percentage = false
+
+[node name="Thresholds" type="TextureRect" parent="Metrics"]
+offset_left = 586
+offset_top = 73
+offset_right = 955
+offset_bottom = 101
+mouse_filter = 2
+texture = ExtResource("thresholds")
 expand_mode = 1
-stretch_mode = 5
-texture_filter = 2
-
-[node name="NoiseCaption" type="Label" parent="."]
-layout_mode = 0
-offset_left = 240.0
-offset_top = 323.0
-offset_right = 342.0
-offset_bottom = 375.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.94510, 0.90980, 0.82745, 1)
-theme_override_font_sizes/font_size = 36
-text = "噪音"
-horizontal_alignment = 0
-vertical_alignment = 1
-
-[node name="NoiseBar" type="ProgressBar" parent="."]
-layout_mode = 0
-offset_left = 350.0
-offset_top = 327.0
-offset_right = 924.0
-offset_bottom = 367.0
-mouse_filter = 2
-theme_override_styles/background = SubResource("meter_track")
-theme_override_styles/fill = SubResource("noise_fill")
-max_value = 100.0
-value = 80.0
-show_percentage = false
-
-[node name="NoiseLabel" type="Label" parent="."]
-layout_mode = 0
-offset_left = 350.0
-offset_top = 322.0
-offset_right = 924.0
-offset_bottom = 376.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(1.00000, 0.95294, 0.87451, 1)
-theme_override_colors/font_outline_color = Color(0.09020, 0.18824, 0.27843, 1)
-theme_override_constants/outline_size = 2
-theme_override_font_sizes/font_size = 35
-text = "80%"
-horizontal_alignment = 1
-vertical_alignment = 1
+stretch_mode = 0

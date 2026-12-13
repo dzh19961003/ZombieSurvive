@@ -2,21 +2,13 @@ using Godot;
 
 public partial class ExploreBackdrop : TextureRect
 {
-    [Export] private Texture2D corridor;
-    [Export] private Texture2D netbar;
+    // 入口和房间卡片使用同一套房间图，缺图时保留场景中的默认图。
+    public void ShowRoom(string roomImage) => Texture = RoomTexture(roomImage) ?? Texture;
 
-    public void ShowBuilding(string buildingImage) =>
-        Texture = LoadBackground("BuildingBg", buildingImage) ?? corridor;
-
-    public void ShowRoom(string buildingImage, string roomImage) =>
-        Texture = LoadBackground("RoomBg", roomImage)
-            ?? LoadBackground("BuildingBg", buildingImage)
-            ?? (buildingImage == "building_netbar" ? netbar : corridor);
-
-    private static Texture2D LoadBackground(string folder, string image)
+    internal static Texture2D RoomTexture(string image)
     {
         if (string.IsNullOrEmpty(image)) return null;
-        string path = $"res://Assets/Images/{folder}/{image}.png";
+        string path = $"res://Assets/Images/RoomBg/{image}.png";
         return ResourceLoader.Exists(path) ? GD.Load<Texture2D>(path) : null;
     }
 }

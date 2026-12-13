@@ -32,7 +32,7 @@ public partial class TentUpgradeUI : Control
             int row = i + 1;
             _stats[i] = (GetNode<Label>($"%Current{row}"), GetNode<Label>($"%Next{row}"),
                 GetNode<TextureRect>($"%Arrow{row}"));
-            var card = GetNode<Control>($"%Requirement{row}");
+            var card = _requirements.GetNode<Control>($"Cards/Req{row}");
             _cards[i] = (card, card.GetNode<TextureRect>("Icon"), card.GetNode<Label>("Name"), card.GetNode<Label>("Count"));
         }
         CallDeferred(nameof(DeferredInit));

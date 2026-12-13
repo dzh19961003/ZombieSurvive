@@ -1,188 +1,197 @@
 [gd_resource type="Theme" format=3 uid="uid://dn8lwoij4qegf"]
 
-[ext_resource type="Texture2D" uid="uid://cb4dpgvm2bub5" path="res://Assets/Images/UI/Explore/ExploreNew/desBg.png" id="blue_plate"]
-[ext_resource type="Texture2D" uid="uid://w6i3u6pcdd75" path="res://Assets/Images/UI/Explore/ExploreNew/leaveBtn.png" id="compact_plate"]
 [ext_resource type="FontVariation" uid="uid://c1sbqb3crvk3a" path="res://Assets/Fonts/font_bold.tres" id="font"]
-[ext_resource type="Texture2D" uid="uid://c8ulvhf7oi1m1" path="res://Assets/Images/UI/Explore/ActionButton/action_button.png" id="gold_plate"]
-[ext_resource type="Texture2D" uid="uid://osbw0dphvr8c" path="res://Assets/Images/UI/Battle/battle_main_part_frame_selectable.png" id="limb_selected"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/building/warehouse/tabNormal.png" id="compact"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/Main/attack.png" id="attack"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/Main/attack_disabled.png" id="attack_disabled"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/Main/panel.png" id="panel"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/Main/limb_active.png" id="limb_active"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/Main/limb_missing.png" id="limb_missing"]
 
-[sub_resource type="StyleBoxFlat" id="track"]
-bg_color = Color(0.022, 0.072, 0.11, 1)
+[sub_resource type="StyleBoxEmpty" id="empty"]
 
-[sub_resource type="StyleBoxFlat" id="armor"]
-bg_color = Color(0.22, 0.54, 0.78, 1)
+[sub_resource type="StyleBoxTexture" id="attack"]
+texture = ExtResource("attack")
+expand_margin_left = 3.0
+expand_margin_top = 3.0
+expand_margin_right = 3.0
+expand_margin_bottom = 8.0
 
-[sub_resource type="StyleBoxTexture" id="disabled"]
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-texture = ExtResource("blue_plate")
-texture_margin_left = 24.0
-texture_margin_top = 24.0
-texture_margin_right = 24.0
-texture_margin_bottom = 24.0
-modulate_color = Color(0.63, 0.71, 0.77, 1)
+[sub_resource type="StyleBoxTexture" id="attack_hover"]
+texture = ExtResource("attack")
+expand_margin_left = 3.0
+expand_margin_top = 3.0
+expand_margin_right = 3.0
+expand_margin_bottom = 8.0
+modulate_color = Color(1.1, 1.1, 1.1, 1)
 
-[sub_resource type="StyleBoxTexture" id="active_hover"]
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-texture = ExtResource("gold_plate")
-texture_margin_left = 38.0
-texture_margin_top = 38.0
-texture_margin_right = 38.0
-texture_margin_bottom = 38.0
-modulate_color = Color(1.08, 1.08, 1.08, 1)
+[sub_resource type="StyleBoxTexture" id="attack_pressed"]
+texture = ExtResource("attack")
+expand_margin_left = 3.0
+expand_margin_top = 3.0
+expand_margin_right = 3.0
+expand_margin_bottom = 8.0
+modulate_color = Color(0.85, 0.88, 0.91, 1)
 
-[sub_resource type="StyleBoxTexture" id="active_pressed"]
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-texture = ExtResource("gold_plate")
-texture_margin_left = 38.0
-texture_margin_top = 38.0
-texture_margin_right = 38.0
-texture_margin_bottom = 38.0
-modulate_color = Color(0.86, 0.9, 0.94, 1)
+[sub_resource type="StyleBoxTexture" id="limb_active"]
+texture = ExtResource("limb_active")
+expand_margin_left = 3.0
+expand_margin_top = 3.0
+expand_margin_right = 3.0
+expand_margin_bottom = 8.0
 
-[sub_resource type="StyleBoxTexture" id="active"]
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-texture = ExtResource("gold_plate")
-texture_margin_left = 38.0
-texture_margin_top = 38.0
-texture_margin_right = 38.0
-texture_margin_bottom = 38.0
+[sub_resource type="StyleBoxTexture" id="limb_active_hover"]
+texture = ExtResource("limb_active")
+expand_margin_left = 3.0
+expand_margin_top = 3.0
+expand_margin_right = 3.0
+expand_margin_bottom = 8.0
+modulate_color = Color(1.1, 1.1, 1.1, 1)
 
-[sub_resource type="StyleBoxFlat" id="health"]
-bg_color = Color(0.78, 0.22, 0.17, 1)
-
-[sub_resource type="StyleBoxFlat" id="missing_track"]
-bg_color = Color(0.21, 0.26, 0.29, 1)
-
-[sub_resource type="StyleBoxFlat" id="missing_tag"]
-bg_color = Color(0.7, 0.75, 0.78, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.13, 0.15, 0.16, 1)
-
-[sub_resource type="StyleBoxTexture" id="limb_selected"]
-texture = ExtResource("limb_selected")
-
-[sub_resource type="StyleBoxTexture" id="limb_selected_hover"]
-texture = ExtResource("limb_selected")
-modulate_color = Color(1.08, 1.08, 1.08, 1)
-
-[sub_resource type="StyleBoxTexture" id="limb_selected_pressed"]
-texture = ExtResource("limb_selected")
-modulate_color = Color(0.86, 0.9, 0.94, 1)
-
-[sub_resource type="StyleBoxTexture" id="idle"]
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-texture = ExtResource("blue_plate")
-texture_margin_left = 24.0
-texture_margin_top = 24.0
-texture_margin_right = 24.0
-texture_margin_bottom = 24.0
+[sub_resource type="StyleBoxTexture" id="limb_active_pressed"]
+texture = ExtResource("limb_active")
+expand_margin_left = 3.0
+expand_margin_top = 3.0
+expand_margin_right = 3.0
+expand_margin_bottom = 8.0
+modulate_color = Color(0.85, 0.88, 0.91, 1)
 
 [sub_resource type="StyleBoxTexture" id="compact"]
-content_margin_left = 8.0
-content_margin_top = 4.0
-content_margin_right = 8.0
-content_margin_bottom = 4.0
-texture = ExtResource("compact_plate")
-texture_margin_left = 16.0
-texture_margin_top = 16.0
-texture_margin_right = 16.0
-texture_margin_bottom = 16.0
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("compact")
+texture_margin_left = 15.0
+texture_margin_top = 15.0
+texture_margin_right = 15.0
+texture_margin_bottom = 15.0
 
 [sub_resource type="StyleBoxTexture" id="compact_hover"]
-content_margin_left = 8.0
-content_margin_top = 4.0
-content_margin_right = 8.0
-content_margin_bottom = 4.0
-texture = ExtResource("compact_plate")
-texture_margin_left = 16.0
-texture_margin_top = 16.0
-texture_margin_right = 16.0
-texture_margin_bottom = 16.0
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("compact")
+texture_margin_left = 15.0
+texture_margin_top = 15.0
+texture_margin_right = 15.0
+texture_margin_bottom = 15.0
 modulate_color = Color(1.1, 1.1, 1.1, 1)
 
 [sub_resource type="StyleBoxTexture" id="compact_pressed"]
-content_margin_left = 8.0
-content_margin_top = 4.0
-content_margin_right = 8.0
-content_margin_bottom = 4.0
-texture = ExtResource("compact_plate")
-texture_margin_left = 16.0
-texture_margin_top = 16.0
-texture_margin_right = 16.0
-texture_margin_bottom = 16.0
-modulate_color = Color(0.78, 0.85, 0.9, 1)
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("compact")
+texture_margin_left = 15.0
+texture_margin_top = 15.0
+texture_margin_right = 15.0
+texture_margin_bottom = 15.0
+modulate_color = Color(0.85, 0.88, 0.91, 1)
 
-[sub_resource type="StyleBoxEmpty" id="focus"]
+[sub_resource type="StyleBoxTexture" id="panel"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("panel")
+texture_margin_left = 30.0
+texture_margin_top = 30.0
+texture_margin_right = 30.0
+texture_margin_bottom = 30.0
+expand_margin_left = 3.0
+expand_margin_top = 3.0
+expand_margin_right = 3.0
+expand_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="limb_missing"]
+texture = ExtResource("limb_missing")
+expand_margin_left = 3.0
+expand_margin_top = 3.0
+expand_margin_right = 3.0
+expand_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxTexture" id="attack_disabled"]
+texture = ExtResource("attack_disabled")
+expand_margin_left = 3.0
+expand_margin_top = 3.0
+expand_margin_right = 3.0
+expand_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="BattleHealth"]
+bg_color = Color(0.8431, 0.3098, 0.2824, 1)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
+corner_detail = 1
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="BattleArmor"]
+bg_color = Color(0.2353, 0.5412, 0.7294, 1)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
+corner_detail = 1
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="LimbHealth"]
+bg_color = Color(0.9255, 0.3294, 0.302, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+corner_detail = 1
+anti_aliasing = false
 
 [resource]
 default_font = ExtResource("font")
-BattleArmor/base_type = &"ProgressBar"
-BattleArmor/styles/background = SubResource("track")
-BattleArmor/styles/fill = SubResource("armor")
 BattleAttack/base_type = &"Button"
-BattleAttack/styles/disabled = SubResource("disabled")
-BattleAttack/styles/hover = SubResource("active_hover")
-BattleAttack/styles/hover_pressed = SubResource("active_pressed")
-BattleAttack/styles/normal = SubResource("active")
-BattleAttack/styles/pressed = SubResource("active_pressed")
-BattleAttackUnavailable/base_type = &"Button"
-BattleAttackUnavailable/styles/disabled = SubResource("disabled")
-BattleAttackUnavailable/styles/hover = SubResource("disabled")
-BattleAttackUnavailable/styles/hover_pressed = SubResource("disabled")
-BattleAttackUnavailable/styles/normal = SubResource("disabled")
-BattleAttackUnavailable/styles/pressed = SubResource("disabled")
-BattleHealth/base_type = &"ProgressBar"
-BattleHealth/styles/background = SubResource("track")
-BattleHealth/styles/fill = SubResource("health")
-BattleMissingHealth/base_type = &"ProgressBar"
-BattleMissingHealth/styles/background = SubResource("missing_track")
-BattleMissingHealth/styles/fill = SubResource("health")
-BattleMissingTag/base_type = &"Panel"
-BattleMissingTag/styles/panel = SubResource("missing_tag")
-BattlePartMissing/base_type = &"Button"
-BattlePartMissing/styles/disabled = SubResource("disabled")
-BattlePartMissing/styles/hover = SubResource("disabled")
-BattlePartMissing/styles/hover_pressed = SubResource("disabled")
-BattlePartMissing/styles/normal = SubResource("disabled")
-BattlePartMissing/styles/pressed = SubResource("disabled")
+BattleAttack/styles/normal = SubResource("attack")
+BattleAttack/styles/hover = SubResource("attack_hover")
+BattleAttack/styles/pressed = SubResource("attack_pressed")
+BattleAttack/styles/hover_pressed = SubResource("attack_pressed")
+BattleAttack/styles/disabled = SubResource("attack_disabled")
 BattlePartSelectable/base_type = &"Button"
-BattlePartSelectable/styles/disabled = SubResource("limb_selected")
-BattlePartSelectable/styles/hover = SubResource("limb_selected_hover")
-BattlePartSelectable/styles/hover_pressed = SubResource("limb_selected_pressed")
-BattlePartSelectable/styles/normal = SubResource("limb_selected")
-BattlePartSelectable/styles/pressed = SubResource("limb_selected_pressed")
-BattlePartUnavailable/base_type = &"Button"
-BattlePartUnavailable/styles/disabled = SubResource("idle")
-BattlePartUnavailable/styles/hover = SubResource("idle")
-BattlePartUnavailable/styles/hover_pressed = SubResource("idle")
-BattlePartUnavailable/styles/normal = SubResource("idle")
-BattlePartUnavailable/styles/pressed = SubResource("idle")
+BattlePartSelectable/styles/normal = SubResource("limb_active")
+BattlePartSelectable/styles/hover = SubResource("limb_active_hover")
+BattlePartSelectable/styles/pressed = SubResource("limb_active_pressed")
+BattlePartSelectable/styles/hover_pressed = SubResource("limb_active_pressed")
+BattlePartSelectable/styles/disabled = SubResource("limb_active")
 BattleSpeed/base_type = &"Button"
-BattleSpeed/styles/disabled = SubResource("compact")
-BattleSpeed/styles/hover = SubResource("compact_hover")
-BattleSpeed/styles/hover_pressed = SubResource("compact_pressed")
 BattleSpeed/styles/normal = SubResource("compact")
+BattleSpeed/styles/hover = SubResource("compact_hover")
 BattleSpeed/styles/pressed = SubResource("compact_pressed")
-Button/colors/font_color = Color(0.96, 0.92, 0.82, 1)
-Button/colors/font_hover_color = Color(1, 0.96, 0.86, 1)
-Button/colors/font_pressed_color = Color(1, 0.96, 0.86, 1)
-Button/font_sizes/font_size = 32
-Button/styles/focus = SubResource("focus")
+BattleSpeed/styles/hover_pressed = SubResource("compact_pressed")
+BattleSpeed/styles/disabled = SubResource("compact")
+BattlePartUnavailable/base_type = &"Button"
+BattlePartUnavailable/styles/normal = SubResource("panel")
+BattlePartUnavailable/styles/hover = SubResource("panel")
+BattlePartUnavailable/styles/pressed = SubResource("panel")
+BattlePartUnavailable/styles/hover_pressed = SubResource("panel")
+BattlePartUnavailable/styles/disabled = SubResource("panel")
+BattlePartMissing/base_type = &"Button"
+BattlePartMissing/styles/normal = SubResource("limb_missing")
+BattlePartMissing/styles/hover = SubResource("limb_missing")
+BattlePartMissing/styles/pressed = SubResource("limb_missing")
+BattlePartMissing/styles/hover_pressed = SubResource("limb_missing")
+BattlePartMissing/styles/disabled = SubResource("limb_missing")
+BattlePanel/base_type = &"Panel"
+BattlePanel/styles/panel = SubResource("panel")
+BattleHealth/base_type = &"ProgressBar"
+BattleHealth/styles/background = SubResource("empty")
+BattleHealth/styles/fill = SubResource("BattleHealth")
+BattleArmor/base_type = &"ProgressBar"
+BattleArmor/styles/background = SubResource("empty")
+BattleArmor/styles/fill = SubResource("BattleArmor")
+LimbHealth/base_type = &"ProgressBar"
+LimbHealth/styles/background = SubResource("empty")
+LimbHealth/styles/fill = SubResource("LimbHealth")
+Button/colors/font_color = Color(0.9882, 0.9686, 0.902, 1)
+Button/colors/font_hover_color = Color(1, 1, 1, 1)
+Button/colors/font_pressed_color = Color(0.82, 0.92, 1, 1)
+Button/font_sizes/font_size = 34
+Button/styles/focus = SubResource("empty")

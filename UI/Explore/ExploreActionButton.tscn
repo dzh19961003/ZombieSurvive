@@ -1,0 +1,96 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/primary.png" id="primary"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/inset.png" id="inset"]
+[ext_resource type="Script" path="res://Scripts/UI/Explore/ExploreActionButton.cs" id="script_ExploreActionButton"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/done.png" id="done"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/next.png" id="next"]
+
+[sub_resource type="StyleBoxTexture" id="primary"]
+texture = ExtResource("primary")
+texture_margin_left = 26
+texture_margin_top = 26
+texture_margin_right = 26
+texture_margin_bottom = 26
+
+[sub_resource type="StyleBoxTexture" id="primary_pressed"]
+texture = ExtResource("primary")
+texture_margin_left = 26
+texture_margin_top = 26
+texture_margin_right = 26
+texture_margin_bottom = 26
+modulate_color = Color(0.8, 0.83, 0.86, 1)
+
+[sub_resource type="StyleBoxTexture" id="primary_hover"]
+texture = ExtResource("primary")
+texture_margin_left = 26
+texture_margin_top = 26
+texture_margin_right = 26
+texture_margin_bottom = 26
+modulate_color = Color(1.09, 1.09, 1.09, 1)
+
+[sub_resource type="StyleBoxTexture" id="disabled"]
+texture = ExtResource("inset")
+texture_margin_left = 22
+texture_margin_top = 22
+texture_margin_right = 22
+texture_margin_bottom = 22
+modulate_color = Color(0.84, 0.86, 0.9, 1)
+
+[sub_resource type="StyleBoxEmpty" id="empty"]
+
+
+[node name="Action" type="Button" node_paths=PackedStringArray("caption", "arrow", "tick")]
+offset_left = 0
+offset_top = 0
+offset_right = 278
+offset_bottom = 100
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("primary")
+theme_override_styles/pressed = SubResource("primary_pressed")
+theme_override_styles/hover = SubResource("primary_hover")
+theme_override_styles/hover_pressed = SubResource("primary_pressed")
+theme_override_styles/disabled = SubResource("disabled")
+theme_override_styles/focus = SubResource("empty")
+script = ExtResource("script_ExploreActionButton")
+caption = NodePath("Content/Caption")
+arrow = NodePath("Content/Arrow")
+tick = NodePath("Content/Tick")
+
+[node name="Content" type="HBoxContainer" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_top = -4.0
+offset_bottom = -4.0
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 12
+
+[node name="Tick" type="TextureRect" parent="Content"]
+custom_minimum_size = Vector2(48, 48)
+visible = false
+mouse_filter = 2
+texture = ExtResource("done")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Caption" type="Label" parent="Content"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.9804, 0.9412, 1)
+theme_override_colors/font_shadow_color = Color(0.01, 0.04, 0.06, 0.8)
+theme_override_constants/shadow_offset_y = 4
+theme_override_constants/shadow_offset_x = 2
+theme_override_font_sizes/font_size = 46
+text = "进入"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Arrow" type="TextureRect" parent="Content"]
+custom_minimum_size = Vector2(40, 32)
+mouse_filter = 2
+texture = ExtResource("next")
+expand_mode = 1
+stretch_mode = 5

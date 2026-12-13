@@ -1,11 +1,14 @@
+using System.Collections.Generic;
 using Godot;
 using MyProject;
 
 public partial class RoomChooseUI : Control
 {
-    [Export] private ExploreStatusBar statusBar;
-    [Export] public Label titleLabel;
-    [Export] private Label layerFinishedLabel;
+    [Export] private ExploreRoomHeader roomHeader;
+    [Export] private Control directions;
+    [Export] private Control complete;
+    [Export] private ExploreActionButton nextFloor;
+    [Export] private Label topFloor;
     [Export] public Label desLabel;
     [Export] public RoomChooseRoute route;
     [Export] public ExploreLayerDots layerDots;
@@ -16,13 +19,15 @@ public partial class RoomChooseUI : Control
     [Export] public bool previewAllFinished;
     [Export] public bool previewLastLayer;
     [Export(PropertyHint.Range, "1,3")] public int previewRoomCount = 3;
-    [Export(PropertyHint.Range, "1,4")] public int previewLayer = 1;
+    [Export(PropertyHint.Range, "1,4")] public int previewLayer = 2;
 
     private const string CardPath = "res://UI/Explore/roomCard.tscn";
     private const string RoomFinishedTip = "这里已经没有什么好探索的了。";
     private const string LockedLayerTip = "你还没有到达过这里。";
 
     private bool desTyped;
+    private int currentFloor;
+    private string buildingName;
     private bool lastLayerCleared;
     private int highestUnlockedLayer;
 
@@ -31,7 +36,8 @@ public partial class RoomChooseUI : Control
         leaveBtn.Pressed += OnLeaveClicked;
         layerDots.LayerSelected += OnLayerSelected;
 
-        if (!statusBar.BindToGame(this))
+        nextFloor.Pressed += () => OnLayerSelected(currentFloor + 1);
+        if (!roomHeader.InGame)
         {
             ShowPreview();
             return;
@@ -44,13 +50,18 @@ public partial class RoomChooseUI : Control
         RefreshNumbers();
         var gm = GameManager.Instance;
         Building building = ConfigManager.Instance.buildingDic[gm.currentBuildingID];
-        titleLabel.Text = building.Name;
+        buildingName = building.Name;
+        // 只显示本次进入建筑后真正到过的房间，切换楼层不会改变当前位置。
+        var rooms = ConfigManager.Instance.roomDic;
+        Room last = building.RoomID.Contains(gm.roomID) ? rooms.GetValueOrDefault(gm.roomID) : null;
+        roomHeader.SetLocation(buildingName, last?.Name ?? buildingName + "入口");
+        var backdrop = last ?? (building.RoomID.Count > 0 ? rooms.GetValueOrDefault(building.RoomID[0]) : null);
+        bgImage.ShowRoom(backdrop?.Image);
         RefreshFloor(building);
-        bgImage.ShowBuilding(building.Image);
 
         if (!desTyped)
         {
-            TextTyper.TypeText(desLabel, building.EnterDes);
+            TextTyper.TypeText(desLabel, last?.Des ?? building.EnterDes);
             desTyped = true;
         }
     }
@@ -67,16 +78,20 @@ public partial class RoomChooseUI : Control
 
     private void SetNavigationState(bool layerFinished, bool isLastLayer)
     {
-        layerFinishedLabel.Visible = layerFinished;
-        route.SetArrowsVisible(!layerFinished);
+        directions.Visible = route.Visible = !layerFinished;
+        complete.Visible = layerFinished;
+        topFloor.Visible = isLastLayer;
+        nextFloor.Visible = !isLastLayer;
+        nextFloor.SetState($"前往{currentFloor + 1}层", 41, false, false);
         lastLayerCleared = layerFinished && isLastLayer;
     }
 
-    public void RefreshNumbers() => statusBar.RefreshStats();
+    public void RefreshNumbers() => roomHeader.RefreshStats();
 
     private void ShowLayer(int total, int current, int unlocked)
     {
         int active = total > 0 ? Mathf.Clamp(current, 1, total) : 0;
+        currentFloor = active;
         highestUnlockedLayer = unlocked;
         layerDots.SetLayer(total, active, unlocked);
     }
@@ -101,19 +116,14 @@ public partial class RoomChooseUI : Control
         card.OnCardClicked = EnterRoom;
     }
 
-    // 一到三张卡片用同一尺寸，路线和卡片行共用间距。
-    public void LayoutRoomCards()
+    private void LayoutRoomCards()
     {
         int count = roomRow.GetChildCount();
-        const int gap = 24;
-        const float rowWidth = 1032;
-        float cardWidth = count > 0 ? Mathf.Min(RoomCard.DesignWidth, (rowWidth + gap) / count - gap) : 0;
-        foreach (Node node in roomRow.GetChildren())
-            if (node is RoomCard card)
-                card.SetDisplayWidth(cardWidth);
-
-        roomRow.AddThemeConstantOverride("separation", gap);
-        route.SetRooms(count, cardWidth, gap);
+        int gap = roomRow.GetThemeConstant("separation");
+        int width = count switch { 1 => 616, 2 => 500, _ => 328 };
+        foreach (RoomCard card in roomRow.GetChildren())
+            card.SetDisplayWidth(width);
+        route.SetRooms(roomRow, width, gap);
     }
 
     private void ClearRoomCards()
@@ -171,7 +181,7 @@ public partial class RoomChooseUI : Control
             return;
         }
 
-        CommonTips tips = UIManager.Instance.ShowCommonTips("离开地点", $"是否要离开{titleLabel.Text}？");
+        CommonTips tips = UIManager.Instance.ShowCommonTips("离开地点", $"是否要离开{buildingName}？");
         tips.OnConfirm = ExitBuilding;
     }
 
@@ -183,22 +193,24 @@ public partial class RoomChooseUI : Control
 
     private void ShowPreview()
     {
-        titleLabel.Text = "渔网网咖";
+        buildingName = "第一小学";
         int active = previewLastLayer ? 4 : Mathf.Clamp(previewLayer, 1, 4);
         bool layerFinished = previewAllFinished || previewLastLayer;
         ShowLayer(4, active, Mathf.Min(4, active + (layerFinished ? 1 : 0)));
-        desLabel.Text = "走廊一片寂静，两侧的门半掩着。";
+        roomHeader.SetLocation(buildingName, layerFinished ? "医务室" : "办公室");
+        bgImage.ShowRoom(layerFinished ? "room_37" : "room_36");
+        desLabel.Text = layerFinished ? "药柜和病床都检查过了。窗外吹进一阵风，床边的帘子轻轻晃动。" :
+            "办公桌上堆满了作业本，抽屉半开着。\n靠窗的柜子里还有几瓶常备药。";
 
         Room[] rooms =
         {
-            // 单独运行场景时，预览物资最高值为 3、4、5 的分档边界。
-            new() { ID = 9, Name = "网吧大厅", ExploreNum = 8, Medic = 1, Food = 2, Equip = 3 },
-            new() { ID = 10, Name = "散座区", ExploreNum = 8, Medic = 1, Food = 4 },
-            new() { ID = 11, Name = "包间区", ExploreNum = 16, Medic = 4, Food = 5 }
+            new() { ID = 35, Image = "room_35", Name = "教室区", ExploreNum = 20, Food = 2, Equip = 3, Material = 1 },
+            new() { ID = 36, Image = "room_36", Name = "办公室", ExploreNum = 16, Medic = 1, Food = 4, Material = 2 },
+            new() { ID = 37, Image = "room_37", Name = "医务室", ExploreNum = 8, Medic = 4, Equip = 5 }
         };
 
         var cardScene = GD.Load<PackedScene>(CardPath);
-        int[] remaining = { 8, 6, 12 };
+        int[] remaining = { 12, 7, 8 };
         int[] indices = previewRoomCount switch { 1 => new[] { 1 }, 2 => new[] { 0, 2 }, _ => new[] { 0, 1, 2 } };
         foreach (int index in indices)
             AddRoomCard(cardScene, rooms[index], layerFinished ? 0 : remaining[index]);

@@ -12,7 +12,7 @@ public partial class ExploreStatusBar : Control
     [Export] private PackedScene bagScene;
     [Export(PropertyHint.Range, "0,100")] private int bagWarningPercent = 90;
 
-    private static readonly Color NormalColor = new("#f4e7cd");
+    private static readonly Color NormalColor = new("#fcf7e6");
     private static readonly Color WarnColor = new(1f, 0.35f, 0.3f);
     private GameManager game;
     private Node bagOwner;
@@ -51,6 +51,7 @@ public partial class ExploreStatusBar : Control
     public void SetStamina(int stamina)
     {
         staminaLabel.Text = stamina.ToString();
+        staminaLabel.AddThemeColorOverride("font_color", new Color(stamina <= 0 ? "#ff7273" : "#ffb969"));
     }
 
     private void RefreshBagUsage()

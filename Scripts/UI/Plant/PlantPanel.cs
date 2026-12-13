@@ -204,7 +204,7 @@ public partial class PlantPanel : Control
             HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
             MouseFilter = MouseFilterEnum.Ignore
         };
-        days.AddThemeFontSizeOverride("font_size", 25);
+        days.AddThemeFontSizeOverride("font_size", 29);
         days.AddThemeConstantOverride("outline_size", 4);
         days.AddThemeColorOverride("font_outline_color", new Color("#132432"));
         track.AddChild(days);

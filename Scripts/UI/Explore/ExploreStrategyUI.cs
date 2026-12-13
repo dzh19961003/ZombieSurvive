@@ -14,10 +14,8 @@ public partial class ExploreStrategyUI : Control
     [Export] public Button leaveBtn;
     [Export] public ExploreBackdrop bgImage;
     [Export] private Control stage;
-    [Export] private Marker2D quickRoute;
-    [Export] private Marker2D carefulRoute;
-    [Export] private Label quickNoise;
-    [Export] private Label carefulNoise;
+    [Export] private Label heading;
+    [Export] private TextureRect done;
 
     // 完成房间后仍允许点击搜索区域以提示已探索完毕。
     [Export] public Button quickMaskBtn;
@@ -39,7 +37,7 @@ public partial class ExploreStrategyUI : Control
     private const double IconFlightDuration = 0.42;
     private const double NoiseIconStagger = 0.06;
 
-    private static readonly Color NormalColor = new("#f4e7cd");
+    private static readonly Color NormalColor = new("#d9e9f3");
 
     private Room currentRoom;
     private readonly HashSet<int> skippedKeySubTasks = new();
@@ -59,13 +57,10 @@ public partial class ExploreStrategyUI : Control
         searchPlayback = GetNode<Control>("SearchPlayback");
         searchSprite = searchPlayback.GetNode<AnimatedSprite2D>("Panel/Animation");
         searchProgress = searchPlayback.GetNode<ProgressBar>("Panel/Progress");
-        quickBtn.SetCost(QuickCost);
-        carefulBtn.SetCost(CarefulCost);
-        quickNoise.Text = FormatNoiseRange(Consts.quickNoiseProgress);
-        carefulNoise.Text = FormatNoiseRange(Consts.carefulNoiseProgress);
-
-        quickBtn.Pressed += () => DoSearch(1);
-        carefulBtn.Pressed += () => DoSearch(2);
+        quickBtn.Setup(false, QuickCost, FormatNoiseRange(Consts.quickNoiseProgress), 1);
+        carefulBtn.Setup(true, CarefulCost, FormatNoiseRange(Consts.carefulNoiseProgress), 2);
+        quickBtn.action.Pressed += () => DoSearch(1);
+        carefulBtn.action.Pressed += () => DoSearch(2);
         leaveBtn.Pressed += OnLeaveClicked;
         quickMaskBtn.Pressed += OnMaskClicked;
         carefulMaskBtn.Pressed += OnMaskClicked;
@@ -93,10 +88,10 @@ public partial class ExploreStrategyUI : Control
         var gm = GameManager.Instance;
         Building building = ConfigManager.Instance.buildingDic[gm.currentBuildingID];
         currentRoom = ConfigManager.Instance.roomDic[gm.roomID];
-        roomHeader.SetLocation(building.Name, currentRoom.Name);
+        roomHeader.SetLocation(building.Name, currentRoom.Name, currentRoom.RoomLayer);
         RefreshRoomProgress();
         RefreshNoise();
-        bgImage.ShowRoom(building.Image, currentRoom.Image);
+        bgImage.ShowRoom(currentRoom.Image);
 
         RefreshBlockState();
         RefreshNumbers();
@@ -156,8 +151,8 @@ public partial class ExploreStrategyUI : Control
     private void SetSearchAvailability(bool canSearchQuickly, bool canSearchCarefully)
     {
         bool blocked = finished || visitExhausted;
-        quickBtn.Disabled = blocked || !canSearchQuickly;
-        carefulBtn.Disabled = blocked || !canSearchCarefully;
+        quickBtn.SetAvailability(canSearchQuickly, finished, visitExhausted);
+        carefulBtn.SetAvailability(canSearchCarefully, finished, visitExhausted);
         quickMaskBtn.Visible = blocked;
         carefulMaskBtn.Visible = blocked;
     }
@@ -167,7 +162,11 @@ public partial class ExploreStrategyUI : Control
         bool blocked = finished || visitExhausted;
         desLabel.Text = blocked ? (finished ? FinishedTip : VisitExhaustedTip) : (currentRoom?.Des ?? "");
         desLabel.AddThemeColorOverride("font_color", blocked ? Colors.White : NormalColor);
-        desLabel.AddThemeFontSizeOverride("font_size", blocked ? 36 : 30);
+        roomHeader.ResetDescription();
+        heading.Text = finished ? "本房间已搜完" : visitExhausted ? "本次搜索已结束" : "选择搜索策略";
+        heading.AddThemeColorOverride("font_color", new Color(finished ? "#83e5c6" : "#fcf7e6"));
+        heading.Position = new Vector2(finished ? 376 : 352, heading.Position.Y);
+        done.Visible = finished;
         if (blocked) desTyped = true;
         leaveBtn.Text = blocked ? "离开区域" : "中断探索";
     }
@@ -234,7 +233,7 @@ public partial class ExploreStrategyUI : Control
         PlaySearch(type == 1, () =>
         {
             int remainingAfter = gm.GetRoomExploreNum(currentRoom.ID, currentRoom.ExploreNum);
-            Tween animation = AnimateSearchIcons(type == 1, addNoise, remainingAfter, targetNoise);
+            Tween animation = AnimateSearchIcons(type == 1, addNoise, targetNoise);
             roomHeader.AppendSearchGain(animation, remainingAfter, currentRoom.ExploreNum, targetNoise);
             animation.TweenCallback(Callable.From(() =>
             {
@@ -272,16 +271,17 @@ public partial class ExploreStrategyUI : Control
         stage.FocusBehaviorRecursive = active ? FocusBehaviorRecursiveEnum.Disabled : FocusBehaviorRecursiveEnum.Inherited;
     }
 
-    private Tween AnimateSearchIcons(bool quick, int addNoise, int remaining, int targetNoise)
+    private Tween AnimateSearchIcons(bool quick, int addNoise, int targetNoise)
     {
         Tween animation = CreateTween().SetParallel();
         Transform2D toStage = stage.GetGlobalTransformWithCanvas().AffineInverse();
-        Marker2D route = quick ? quickRoute : carefulRoute;
-        var (progressTexture, progressEnd) = roomHeader.GetProgressIconTarget(remaining, currentRoom.ExploreNum);
+        var card = quick ? quickBtn : carefulBtn;
+        Marker2D route = card.origin;
+        var (progressTexture, progressEnd) = roomHeader.GetProgressIconTarget();
         Vector2 progressStart = toStage * route.GetGlobalTransformWithCanvas().Origin;
         AddFlyingIcon(animation, progressTexture, 68, progressStart, toStage * progressEnd, 0);
 
-        Label noiseSource = quick ? quickNoise : carefulNoise;
+        Label noiseSource = card.noise;
         Transform2D noiseToStage = toStage * noiseSource.GetGlobalTransformWithCanvas();
         var (noiseTexture, noiseEnd) = roomHeader.GetNoiseIconTarget(targetNoise);
         int iconCount = Mathf.CeilToInt(addNoise / 10f);
@@ -357,16 +357,33 @@ public partial class ExploreStrategyUI : Control
 
         var gm = GameManager.Instance;
         int noise = gm == null ? 0 : gm.exploreNoise;
-        string tip;
-        if (noise <= 30) tip = "当前噪音低，撤离时不会引起丧尸注意，是否确定中途撤离？";
-        else if (noise <= 60) tip = "当前噪音较高，撤离时可能会引起丧尸注意，是否确定中途撤离？";
-        else tip = "当前噪音值高，撤离时会引发丧尸暴动，是否确定中途撤离？";
+        int encounterChance = noise switch
+        {
+            <= 30 => 0,
+            _ when currentRoom == null || !UIManager.HasBattleEnemies(currentRoom.EnemyPool) => 0,
+            <= 60 => noise,
+            _ => 100,
+        };
+        var (result, description, accent) = encounterChance switch
+        {
+            0 when noise <= 30 => ("安全撤离", "当前噪音较低，可以安全撤离。", new Color("#78d99b")),
+            0 => ("安全撤离", "从这里撤离不会触发战斗。", new Color("#78d99b")),
+            100 => ("必定遇敌", "当前噪音很高，撤离会引发丧尸暴动。", new Color("#ff6469")),
+            _ => ("可能遇敌", "当前噪音较高，撤离时可能遇到丧尸。", new Color("#ff985c")),
+        };
 
-        CommonTips tips = UIManager.Instance.ShowCommonTips("撤离提示", tip);
+        var tips = (CommonTips)UIManager.Instance.ShowUI(Paths.ExploreRetreat);
+        tips.SpawnTips("中断探索", description);
+        tips.GetNode<Label>("%Before").Text = $"噪音 {noise}%";
+        var outcome = tips.GetNode<Label>("%After");
+        outcome.Text = result;
+        outcome.AddThemeColorOverride("font_color", accent);
+        tips.GetNode<Label>("Dialog/Caption").AddThemeColorOverride("font_color", accent);
+        tips.GetNode<Polygon2D>("Dialog/Summary/Accent").Color = accent;
         tips.OnConfirm = () =>
         {
-            // 低噪音不触发；中噪音按 噪音/100 概率；高噪音必定触发
-            bool fight = noise > 60 || (noise > 30 && GD.RandRange(1, 100) <= noise);
+            bool fight = encounterChance == 100
+                || (encounterChance > 0 && GD.RandRange(1, 100) <= encounterChance);
             if (!fight || !TriggerBattle(BackToRoomChoose))
                 BackToRoomChoose();
         };
@@ -388,7 +405,7 @@ public partial class ExploreStrategyUI : Control
     {
         if (previewFinished)
             roomHeader.SetProgress(0, 8);
-        desLabel.Text = "网吧大厅一片寂静，电脑屏幕早已熄灭。";
+        desLabel.Text = "饮料柜还亮着灯，收银机半开着。\n吧台后面似乎有什么东西动了一下。";
 
         // 单跑预览：勾哪个开关就看哪种禁用样式
         if (previewFinished)

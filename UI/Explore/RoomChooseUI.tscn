@@ -1,234 +1,246 @@
 [gd_scene format=3 uid="uid://bl03ovy2cj0kr"]
 
-[ext_resource type="PackedScene" path="res://UI/Explore/ExploreLeaveButton.tscn" id="leave_button"]
-[ext_resource type="PackedScene" path="res://UI/Explore/ExploreBackdrop.tscn" id="backdrop"]
-[ext_resource type="PackedScene" path="res://UI/Explore/ExploreDescription.tscn" id="description"]
-[ext_resource type="Texture2D" uid="uid://draxc02qryab6" path="res://Assets/Images/UI/Explore/RoomChoose/room_choose_corridor.webp" id="corridor"]
-[ext_resource type="Script" uid="uid://w3vs4mritl5" path="res://Scripts/UI/Explore/ExploreLayerDots.cs" id="dots"]
-[ext_resource type="Texture2D" uid="uid://cfxyymr5h70yp" path="res://Assets/Images/UI/Explore/RoomChoose/Refined/location_plate.png" id="location"]
-[ext_resource type="Texture2D" uid="uid://qatpef4bk3jv" path="res://Assets/Images/UI/Explore/RoomChoose/Refined/description_panel.png" id="panel"]
-[ext_resource type="Texture2D" uid="uid://uyayd0helg2b" path="res://Assets/Images/UI/Explore/RoomChoose/Refined/route_plan.png" id="floor_plan"]
-[ext_resource type="Script" uid="uid://cbafhsv3ykw0x" path="res://Scripts/UI/Explore/RoomChooseRoute.cs" id="route"]
-[ext_resource type="Script" uid="uid://c43h2b64rdxv7" path="res://Scripts/UI/Explore/RoomChooseUI.cs" id="ui"]
-[ext_resource type="PackedScene" path="res://UI/Explore/ExploreRefinedStatusBar.tscn" id="status_bar"]
+[ext_resource type="Script" path="res://Scripts/UI/Explore/RoomChooseUI.cs" id="script_RoomChooseUI"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/backdrop.png" id="backdrop"]
+[ext_resource type="PackedScene" path="res://UI/Explore/ExploreBackdrop.tscn" id="ExploreBackdrop"]
+[ext_resource type="PackedScene" path="res://UI/Explore/ExploreRoomHeader.tscn" id="ExploreRoomHeader"]
+[ext_resource type="Script" path="res://Scripts/UI/Explore/ExploreLayerDots.cs" id="script_ExploreLayerDots"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/building/warehouse/tabSelectedl.png" id="selected"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/building/warehouse/tabNormal.png" id="normal"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/building/lock.png" id="lock"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/plan.png" id="plan"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/divider.png" id="divider"]
+[ext_resource type="Script" path="res://Scripts/UI/Explore/RoomChooseRoute.cs" id="script_RoomChooseRoute"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/direction.png" id="direction"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/cleared.png" id="cleared"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/dash.png" id="dash"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/marker.png" id="marker"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/done.png" id="done"]
+[ext_resource type="PackedScene" path="res://UI/Explore/ExploreActionButton.tscn" id="action"]
+[ext_resource type="PackedScene" path="res://UI/Explore/ExploreLeaveButton.tscn" id="ExploreLeaveButton"]
 
-[node name="RoomChooseUI" type="Control" unique_id=3200001 node_paths=PackedStringArray("statusBar", "titleLabel", "layerFinishedLabel", "desLabel", "route", "layerDots", "roomRow", "leaveBtn", "bgImage")]
-texture_filter = 1
+[node name="RoomChooseUI" type="Control" node_paths=PackedStringArray("roomHeader", "desLabel", "route", "layerDots", "roomRow", "leaveBtn", "bgImage", "directions", "complete", "nextFloor", "topFloor")]
 layout_mode = 3
-anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("ui")
-statusBar = NodePath("Stage/StatusBar")
-titleLabel = NodePath("Stage/TitleLabel")
-layerFinishedLabel = NodePath("Stage/LayerFinishedLabel")
-desLabel = NodePath("Stage/Description/Text")
+texture_filter = 1
+script = ExtResource("script_RoomChooseUI")
+roomHeader = NodePath("Stage/RoomHeader")
+desLabel = NodePath("Stage/RoomHeader/Description/Scroll/Text")
 route = NodePath("Stage/Route")
 layerDots = NodePath("Stage/LayerDots")
 roomRow = NodePath("Stage/RoomRow")
 leaveBtn = NodePath("Stage/LeaveBtn")
 bgImage = NodePath("Stage/BgImage")
+directions = NodePath("Stage/Directions")
+complete = NodePath("Stage/Complete")
+nextFloor = NodePath("Stage/Complete/NextFloor")
+topFloor = NodePath("Stage/Complete/TopFloor")
 
-[node name="BgColor" type="ColorRect" parent="." unique_id=722104963]
-layout_mode = 1
-anchors_preset = 15
+[node name="Base" type="TextureRect" parent="."]
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.02, 0.125, 0.19, 1)
+texture = ExtResource("backdrop")
+expand_mode = 1
+stretch_mode = 0
 
-[node name="Stage" type="Control" parent="." unique_id=93891362]
-layout_mode = 1
-anchors_preset = 8
+[node name="Stage" type="Control" parent="."]
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -540.0
-offset_top = -960.0
-offset_right = 540.0
-offset_bottom = 960.0
-grow_horizontal = 2
-grow_vertical = 2
+offset_left = -540
+offset_top = -960
+offset_right = 540
+offset_bottom = 960
 mouse_filter = 2
 
-[node name="BgImage" parent="Stage" unique_id=1292570267 instance=ExtResource("backdrop")]
-layout_mode = 0
-offset_bottom = 758.0
-texture = ExtResource("corridor")
+[node name="BgImage" instance=ExtResource("ExploreBackdrop") parent="Stage"]
+offset_left = 0
+offset_top = 70
+offset_right = 1080
+offset_bottom = 840
 
-[node name="BackgroundFade" parent="Stage/BgImage" index="0"]
-offset_top = -180.0
+[node name="RoomHeader" instance=ExtResource("ExploreRoomHeader") parent="Stage"]
+offset_left = 0
+offset_top = 0
+offset_right = 1080
+offset_bottom = 814
 
-[node name="StatusBar" parent="Stage" instance=ExtResource("status_bar")]
-layout_mode = 0
-bagWarningPercent = 100
+[node name="LayerDots" type="Control" parent="Stage"]
+offset_left = 496
+offset_top = 209
+offset_right = 1040
+offset_bottom = 293
+mouse_filter = 2
+script = ExtResource("script_ExploreLayerDots")
+selected = ExtResource("selected")
+normal = ExtResource("normal")
+lockIcon = ExtResource("lock")
 
-[node name="LocationBg" type="NinePatchRect" parent="Stage" unique_id=2007506298]
-layout_mode = 0
-offset_left = 230.0
-offset_top = 165.0
-offset_right = 850.0
-offset_bottom = 261.0
-texture = ExtResource("location")
-patch_margin_left = 24
-patch_margin_top = 24
-patch_margin_right = 24
-patch_margin_bottom = 24
+[node name="Plan" type="TextureRect" parent="Stage"]
+offset_left = 0
+offset_top = 681
+offset_right = 1080
+offset_bottom = 1151
+mouse_filter = 2
+texture = ExtResource("plan")
+expand_mode = 1
+stretch_mode = 0
+texture_filter = 2
 
-[node name="TitleLabel" type="Label" parent="Stage" unique_id=721517433]
-layout_mode = 0
-offset_left = 244.0
-offset_top = 169.0
-offset_right = 836.0
-offset_bottom = 254.0
-theme_override_colors/font_color = Color(0.94510, 0.90980, 0.82745, 1)
-theme_override_font_sizes/font_size = 53
-text = "渔网网咖"
-horizontal_alignment = 1
-vertical_alignment = 1
+[node name="Directions" type="Control" parent="Stage"]
+offset_left = 0
+offset_top = 681
+offset_right = 1080
+offset_bottom = 781
+mouse_filter = 2
 
-[node name="HintLabel" type="Label" parent="Stage" unique_id=1020983708]
-layout_mode = 0
-offset_top = 650.0
-offset_right = 1080.0
-offset_bottom = 752.0
-theme_override_colors/font_color = Color(0.94510, 0.90980, 0.82745, 1)
-theme_override_colors/font_outline_color = Color(0.05490, 0.15294, 0.21569, 1)
-theme_override_constants/outline_size = 2
-theme_override_font_sizes/font_size = 52
+[node name="CaptionLeft" type="TextureRect" parent="Stage/Directions"]
+offset_left = 111
+offset_top = 55
+offset_right = 352
+offset_bottom = 69
+mouse_filter = 2
+texture = ExtResource("divider")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="CaptionRight" type="TextureRect" parent="Stage/Directions"]
+offset_left = 728
+offset_top = 55
+offset_right = 969
+offset_bottom = 69
+mouse_filter = 2
+texture = ExtResource("divider")
+expand_mode = 1
+stretch_mode = 0
+flip_h = true
+
+[node name="Caption" type="Label" parent="Stage/Directions"]
+offset_left = 362
+offset_top = 22
+offset_right = 718
+offset_bottom = 98
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.9882, 0.9686, 0.902, 1)
+theme_override_colors/font_shadow_color = Color(0.01, 0.04, 0.06, 0.8)
+theme_override_constants/shadow_offset_y = 4
+theme_override_constants/shadow_offset_x = 2
+theme_override_font_sizes/font_size = 48
 text = "选择前进方向"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="LeftRule" type="ColorRect" parent="Stage/HintLabel" unique_id=1716301396]
-layout_mode = 0
-offset_left = 115.0
-offset_top = 48.0
-offset_right = 341.0
-offset_bottom = 50.0
+[node name="Route" type="Control" parent="Stage"]
+offset_left = 0
+offset_top = 782
+offset_right = 1080
+offset_bottom = 934
 mouse_filter = 2
-color = Color(0.38039, 0.50588, 0.56471, 1)
+script = ExtResource("script_RoomChooseRoute")
+direction = ExtResource("direction")
+cleared = ExtResource("cleared")
+dash = ExtResource("dash")
 
-[node name="RightRule" type="ColorRect" parent="Stage/HintLabel" unique_id=1276093638]
-layout_mode = 0
-offset_left = 739.0
-offset_top = 48.0
-offset_right = 965.0
-offset_bottom = 50.0
+[node name="Marker" type="TextureRect" parent="Stage/Route"]
+offset_left = 506
+offset_top = 0
+offset_right = 574
+offset_bottom = 80
 mouse_filter = 2
-color = Color(0.38039, 0.50588, 0.56471, 1)
+texture = ExtResource("marker")
+expand_mode = 1
+stretch_mode = 0
 
-[node name="LeftRuleCap" type="ColorRect" parent="Stage/HintLabel"]
-offset_left = 115.0
-offset_top = 46.0
-offset_right = 120.0
-offset_bottom = 52.0
+[node name="Complete" type="Control" parent="Stage"]
+offset_left = 0
+offset_top = 681
+offset_right = 1080
+offset_bottom = 906
 mouse_filter = 2
-color = Color(0.47059, 0.58824, 0.63529, 1)
+visible = false
 
-[node name="RightRuleCap" type="ColorRect" parent="Stage/HintLabel"]
-offset_left = 960.0
-offset_top = 46.0
-offset_right = 965.0
-offset_bottom = 52.0
+[node name="Left" type="TextureRect" parent="Stage/Complete"]
+offset_left = 112
+offset_top = 62
+offset_right = 314
+offset_bottom = 76
 mouse_filter = 2
-color = Color(0.47059, 0.58824, 0.63529, 1)
+texture = ExtResource("divider")
+expand_mode = 1
+stretch_mode = 0
 
-[node name="Route" type="Control" parent="Stage" unique_id=985555462]
-anchors_preset = 0
-offset_top = 1218.0
-offset_right = 1080.0
-offset_bottom = 1528.0
+[node name="Right" type="TextureRect" parent="Stage/Complete"]
+offset_left = 766
+offset_top = 62
+offset_right = 968
+offset_bottom = 76
 mouse_filter = 2
-script = ExtResource("route")
-floorPlan = ExtResource("floor_plan")
+texture = ExtResource("divider")
+expand_mode = 1
+stretch_mode = 0
+flip_h = true
 
-[node name="RoomRow" type="HBoxContainer" parent="Stage" unique_id=26400183]
-layout_mode = 0
-offset_left = 24.0
-offset_top = 778.0
-offset_right = 1056.0
-offset_bottom = 1218.0
+[node name="Tick" type="TextureRect" parent="Stage/Complete"]
+offset_left = 366
+offset_top = 42
+offset_right = 420
+offset_bottom = 96
 mouse_filter = 2
-theme_override_constants/separation = 24
+texture = ExtResource("done")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Title" type="Label" parent="Stage/Complete"]
+offset_left = 447
+offset_top = 28
+offset_right = 755
+offset_bottom = 106
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.5137, 0.898, 0.7765, 1)
+theme_override_colors/font_shadow_color = Color(0.01, 0.04, 0.06, 0.8)
+theme_override_constants/shadow_offset_y = 4
+theme_override_constants/shadow_offset_x = 2
+theme_override_font_sizes/font_size = 46
+text = "本层探索完成"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="TopFloor" type="Label" parent="Stage/Complete"]
+offset_left = 80
+offset_top = 139
+offset_right = 1000
+offset_bottom = 211
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.851, 0.9137, 0.9529, 1)
+theme_override_font_sizes/font_size = 37
+text = "已到达顶层，可切换楼层或离开地点。"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="NextFloor" parent="Stage/Complete" instance=ExtResource("action")]
+offset_left = 353
+offset_top = 126
+offset_right = 727
+offset_bottom = 222
+
+[node name="RoomRow" type="HBoxContainer" parent="Stage"]
+offset_left = 30
+offset_top = 958
+offset_right = 1050
+offset_bottom = 1654
+mouse_filter = 2
+theme_override_constants/separation = 18
 alignment = 1
 
-[node name="LayerFinishedLabel" type="Label" parent="Stage" unique_id=1647640845]
-visible = false
-layout_mode = 0
-offset_top = 1355.0
-offset_right = 1080.0
-offset_bottom = 1442.0
-theme_override_colors/font_color = Color(0.957, 0.906, 0.804, 1)
-theme_override_colors/font_shadow_color = Color(0.014, 0.063, 0.106, 1)
-theme_override_constants/shadow_offset_x = 2
-theme_override_constants/shadow_offset_y = 3
-theme_override_font_sizes/font_size = 58
-text = "这层已经探索完了。"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="LayerDots" type="Control" parent="Stage" unique_id=1211340542]
-anchors_preset = 0
-offset_top = 1446.0
-offset_right = 1080.0
-offset_bottom = 1532.0
-mouse_filter = 2
-script = ExtResource("dots")
-
-[node name="LocationBadge" type="NinePatchRect" parent="Stage" unique_id=123333434]
-visible = false
-layout_mode = 0
-offset_left = 410.0
-offset_top = 1534.0
-offset_right = 670.0
-offset_bottom = 1576.0
-texture = ExtResource("location")
-patch_margin_left = 21
-patch_margin_top = 21
-patch_margin_right = 21
-patch_margin_bottom = 21
-
-[node name="LocationLabel" type="Label" parent="Stage" unique_id=2385243]
-visible = false
-layout_mode = 0
-offset_left = 418.0
-offset_top = 1535.0
-offset_right = 662.0
-offset_bottom = 1575.0
-theme_override_colors/font_color = Color(0.957, 0.906, 0.804, 1)
-theme_override_font_sizes/font_size = 32
-text = "当前位置"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Description" parent="Stage" unique_id=2015442065 instance=ExtResource("description")]
-layout_mode = 0
-offset_left = 18.0
-offset_top = 1582.0
-offset_right = 1062.0
-offset_bottom = 1916.0
-texture = ExtResource("panel")
-
-[node name="Text" parent="Stage/Description" index="0"]
-offset_top = 22.0
-offset_right = -27.0
-offset_bottom = -129.0
-theme_override_font_sizes/font_size = 36
-text = "走廊一片寂静，两侧的门半掩着。"
-
-[node name="LeaveBtn" parent="Stage" unique_id=1843226935 instance=ExtResource("leave_button")]
-layout_mode = 0
-offset_left = 798.0
-offset_top = 1796.0
-offset_right = 1042.0
-offset_bottom = 1894.0
-text = "离开地点"
-
-[editable path="Stage/BgImage"]
-[editable path="Stage/Description"]
+[node name="LeaveBtn" instance=ExtResource("ExploreLeaveButton") parent="Stage"]
+offset_left = 298
+offset_top = 1743
+offset_right = 782
+offset_bottom = 1860

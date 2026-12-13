@@ -5,6 +5,7 @@
 
 [node name="CropPicker" type="Control"]
 visible = false
+top_level = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -26,37 +27,37 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -459.0
-offset_top = -366.0
-offset_right = 459.0
-offset_bottom = 366.0
+offset_left = -385.0
+offset_top = -304.0
+offset_right = 385.0
+offset_bottom = 304.0
 
 [node name="Heading" type="Label" parent="Card"]
-offset_left = 37.0
-offset_top = 31.0
-offset_right = 788.0
-offset_bottom = 106.0
-theme_override_font_sizes/font_size = 45
+offset_left = 28.0
+offset_top = 20.0
+offset_right = 648.0
+offset_bottom = 86.0
+theme_override_font_sizes/font_size = 39
 text = "选择作物"
 vertical_alignment = 1
 
 [node name="Close" type="Button" parent="Card"]
-offset_left = 806.0
-offset_top = 31.0
-offset_right = 880.0
-offset_bottom = 105.0
-theme_override_font_sizes/font_size = 50
+offset_left = 678.0
+offset_top = 19.0
+offset_right = 744.0
+offset_bottom = 85.0
+theme_override_font_sizes/font_size = 43
 text = "×"
 flat = true
 
 [node name="Scroll" type="ScrollContainer" parent="Card"]
-offset_left = 30.0
-offset_top = 125.0
-offset_right = 888.0
-offset_bottom = 697.0
+offset_left = 24.0
+offset_top = 100.0
+offset_right = 746.0
+offset_bottom = 584.0
 horizontal_scroll_mode = 0
 
 [node name="Rows" type="VBoxContainer" parent="Card/Scroll"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 13
+theme_override_constants/separation = 12

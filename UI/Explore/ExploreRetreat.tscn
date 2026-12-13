@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://UI/Explore/ExploreDeparture.tscn" id="base"]
+[ext_resource type="Texture2D" uid="uid://c85y6d1qvlegm" path="res://Assets/Images/UI/Explore/Strategy/Refined/icon_noise.png" id="noise"]
+
+[node name="ExploreRetreat" instance=ExtResource("base")]
+
+[node name="Dialog" parent="." index="1"]
+offset_top = -359.0
+offset_bottom = 359.0
+
+[node name="title" parent="Dialog" index="1"]
+text = "中断探索"
+
+[node name="tips" parent="Dialog/BodyScroll/BodyContent" index="0"]
+text = "当前噪音很高，撤离会引发丧尸暴动。"
+
+[node name="cancelButton" parent="Dialog/ActionRow" index="0"]
+text = "继续搜索"
+
+[node name="confirmButton" parent="Dialog/ActionRow" index="1"]
+text = "确认撤离"
+
+[node name="bagButton" parent="Dialog" index="5"]
+visible = false
+
+[node name="HeaderIcon" parent="Dialog" index="6"]
+offset_left = 61.0
+offset_top = 33.0
+offset_right = 177.0
+offset_bottom = 149.0
+texture = ExtResource("noise")
+
+[node name="Caption" parent="Dialog" index="7"]
+theme_override_colors/font_color = Color(1, 0.392157, 0.411765, 1)
+text = "撤离提示"
+
+[node name="Before" parent="Dialog/Summary" index="0"]
+text = "噪音 72%"
+
+[node name="Accent" parent="Dialog/Summary" index="2"]
+color = Color(1, 0.392157, 0.411765, 1)
+
+[node name="After" parent="Dialog/Summary" index="3"]
+theme_override_colors/font_color = Color(1, 0.392157, 0.411765, 1)
+text = "必定遇敌"

@@ -3,29 +3,6 @@
 [ext_resource type="Texture2D" uid="uid://c54a7glrhx26j" path="res://Assets/Images/UI/Common/dialog_confirm.png" id="ConfirmTexture"]
 [ext_resource type="FontVariation" uid="uid://c1sbqb3crvk3a" path="res://Assets/Fonts/font_bold.tres" id="UIFont"]
 
-[sub_resource type="StyleBoxFlat" id="DescriptionPanel"]
-bg_color = Color(0.055, 0.208, 0.306, 1)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(0.27, 0.55, 0.73, 1)
-corner_radius_top_left = 16
-corner_radius_top_right = 16
-corner_radius_bottom_right = 16
-corner_radius_bottom_left = 16
-corner_detail = 2
-anti_aliasing = false
-
-[sub_resource type="StyleBoxFlat" id="DifficultyPanel"]
-bg_color = Color(0.047, 0.208, 0.302, 1)
-corner_radius_top_left = 11
-corner_radius_top_right = 11
-corner_radius_bottom_right = 11
-corner_radius_bottom_left = 11
-corner_detail = 1
-anti_aliasing = false
-
 [sub_resource type="StyleBoxFlat" id="ProgressFrame"]
 bg_color = Color(0.037, 0.153, 0.225, 1)
 border_width_left = 5
@@ -48,10 +25,10 @@ content_margin_top = 12.0
 content_margin_right = 24.0
 content_margin_bottom = 12.0
 texture = ExtResource("ConfirmTexture")
-texture_margin_left = 18.0
-texture_margin_top = 18.0
-texture_margin_right = 18.0
-texture_margin_bottom = 18.0
+texture_margin_left = 28.0
+texture_margin_top = 28.0
+texture_margin_right = 28.0
+texture_margin_bottom = 28.0
 modulate_color = Color(1.08, 1.08, 1.04, 1)
 
 [sub_resource type="StyleBoxTexture" id="ConfirmNormal"]
@@ -60,10 +37,10 @@ content_margin_top = 12.0
 content_margin_right = 24.0
 content_margin_bottom = 12.0
 texture = ExtResource("ConfirmTexture")
-texture_margin_left = 18.0
-texture_margin_top = 18.0
-texture_margin_right = 18.0
-texture_margin_bottom = 18.0
+texture_margin_left = 28.0
+texture_margin_top = 28.0
+texture_margin_right = 28.0
+texture_margin_bottom = 28.0
 
 [sub_resource type="StyleBoxTexture" id="ConfirmPressed"]
 content_margin_left = 24.0
@@ -71,10 +48,10 @@ content_margin_top = 12.0
 content_margin_right = 24.0
 content_margin_bottom = 12.0
 texture = ExtResource("ConfirmTexture")
-texture_margin_left = 18.0
-texture_margin_top = 18.0
-texture_margin_right = 18.0
-texture_margin_bottom = 18.0
+texture_margin_left = 28.0
+texture_margin_top = 28.0
+texture_margin_right = 28.0
+texture_margin_bottom = 28.0
 modulate_color = Color(0.92, 0.88, 0.83, 1)
 
 [sub_resource type="StyleBoxFlat" id="ProgressFill"]
@@ -95,10 +72,6 @@ bg_color = Color(0.06, 0.19, 0.26, 0.5)
 [resource]
 default_font = ExtResource("UIFont")
 default_font_size = 44
-BuildingDescriptionPanel/base_type = &"Panel"
-BuildingDescriptionPanel/styles/panel = SubResource("DescriptionPanel")
-BuildingDifficultyPanel/base_type = &"Panel"
-BuildingDifficultyPanel/styles/panel = SubResource("DifficultyPanel")
 BuildingProgressFrame/base_type = &"Panel"
 BuildingProgressFrame/styles/panel = SubResource("ProgressFrame")
 BuildingSupplyLabel/base_type = &"Label"

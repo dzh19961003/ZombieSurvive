@@ -17,6 +17,9 @@ public static class Paths
     public const string PropertyUI = "res://UI/PropertyUI.tscn";
     public const string WarehouseUI = "res://UI/WarehouseUI.tscn";
     public const string DoorUI = "res://UI/DoorUI.tscn";
+    public const string ExploreDeparture = "res://UI/Explore/ExploreDeparture.tscn";
+    public const string ExploreAgain = "res://UI/Explore/ExploreAgain.tscn";
+    public const string ExploreRetreat = "res://UI/Explore/ExploreRetreat.tscn";
     public const string WorkstationUI = "res://UI/WorkstationUI.tscn";
     public const string TrainUI = "res://UI/TrainUI.tscn";
     public const string TentUI = "res://UI/TentUI.tscn";

@@ -21,6 +21,7 @@ public partial class CommonTips : Control
     public Action OnBag;       // 点击“背包”按钮时执行（外出探索准备用）
 
     [Export] private HBoxContainer actionRow;
+    [Export] private bool fixedActionLayout;
     [Export] public BaseButton bagBtn;
 
     public override void _Ready()
@@ -49,7 +50,7 @@ public partial class CommonTips : Control
 
     private void HideDialog()
     {
-        UIManager.Instance?.HideUI("res://UI/CommonTips.tscn");
+        // 各派生场景独立缓存，只关闭当前弹窗。
         Hide();
     }
 
@@ -81,16 +82,16 @@ public partial class CommonTips : Control
         confirmBtn.CallDeferred("grab_focus");
     }
 
-    // 显示弹窗下方的背包入口时，保持确认和取消按钮原来的宽度，并让它们居中。
+    // 探索弹窗把背包放在面板内，操作行始终使用场景中的边距。
     public void SetBagBtnVisible(bool visible)
     {
-        if (bagBtn != null)
-        {
-            bagBtn.Visible = visible;
-            float actionInset = visible ? 121.0f : 48.0f;
-            actionRow.OffsetLeft = actionInset;
-            actionRow.OffsetRight = -actionInset;
-        }
+        if (bagBtn == null) return;
+        bagBtn.Visible = visible;
+        if (fixedActionLayout) return;
+
+        float actionInset = visible ? 121.0f : 48.0f;
+        actionRow.OffsetLeft = actionInset;
+        actionRow.OffsetRight = -actionInset;
     }
 
 }

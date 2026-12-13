@@ -1,0 +1,226 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://UI/CommonTips.tscn" id="base"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/mapIcon.png" id="map"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Common/dialog_cancel.png" id="blue"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Common/dialog_panel.png" id="panel"]
+
+[sub_resource type="StyleBoxFlat" id="summary"]
+bg_color = Color(0.063, 0.216, 0.298, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.204, 0.424, 0.522, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+corner_detail = 1
+anti_aliasing = false
+
+[sub_resource type="StyleBoxTexture" id="bag"]
+content_margin_left = 112.0
+content_margin_right = 18.0
+texture = ExtResource("blue")
+texture_margin_left = 26.0
+texture_margin_top = 26.0
+texture_margin_right = 26.0
+texture_margin_bottom = 26.0
+
+[sub_resource type="StyleBoxTexture" id="bag_hover"]
+content_margin_left = 112.0
+content_margin_right = 18.0
+texture = ExtResource("blue")
+texture_margin_left = 26.0
+texture_margin_top = 26.0
+texture_margin_right = 26.0
+texture_margin_bottom = 26.0
+modulate_color = Color(1.1, 1.1, 1.1, 1)
+
+[sub_resource type="StyleBoxTexture" id="bag_pressed"]
+content_margin_left = 112.0
+content_margin_right = 18.0
+texture = ExtResource("blue")
+texture_margin_left = 26.0
+texture_margin_top = 26.0
+texture_margin_right = 26.0
+texture_margin_bottom = 26.0
+modulate_color = Color(0.86, 0.9, 0.94, 1)
+
+[node name="ExploreDeparture" instance=ExtResource("base")]
+fixedActionLayout = true
+
+[node name="Dialog" parent="." index="1"]
+offset_top = -429.0
+offset_bottom = 429.0
+
+[node name="bg2" parent="Dialog" index="0"]
+texture = null
+
+[node name="Header" type="NinePatchRect" parent="Dialog/bg2"]
+layout_mode = 1
+anchor_right = 1.0
+offset_bottom = 178.0
+mouse_filter = 2
+texture = ExtResource("panel")
+region_rect = Rect2(0, 0, 984, 144)
+patch_margin_left = 48
+patch_margin_top = 56
+patch_margin_right = 48
+patch_margin_bottom = 10
+
+[node name="Body" type="NinePatchRect" parent="Dialog/bg2"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 178.0
+mouse_filter = 2
+texture = ExtResource("panel")
+region_rect = Rect2(0, 144, 984, 464)
+patch_margin_left = 48
+patch_margin_right = 48
+patch_margin_bottom = 48
+
+[node name="title" parent="Dialog" index="1"]
+offset_left = 202.0
+offset_top = 75.0
+offset_bottom = 155.0
+theme_override_colors/font_shadow_color = Color(0.01, 0.05, 0.08, 0.8)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 4
+theme_override_font_sizes/font_size = 58
+text = "外出探索"
+horizontal_alignment = 0
+
+[node name="closeBtn" parent="Dialog" index="2"]
+offset_top = 52.0
+offset_bottom = 132.0
+
+[node name="BodyScroll" parent="Dialog" index="3"]
+offset_left = 62.0
+offset_top = 362.0
+offset_right = 922.0
+offset_bottom = 494.0
+
+[node name="BodyContent" parent="Dialog/BodyScroll" index="0"]
+size_flags_vertical = 3
+alignment = 1
+
+[node name="tips" parent="Dialog/BodyScroll/BodyContent" index="0"]
+theme_override_constants/line_spacing = 6
+theme_override_font_sizes/font_size = 43
+text = "现在出发，时间将从早晨推进到上午。"
+horizontal_alignment = 1
+
+[node name="ActionRow" parent="Dialog" index="4"]
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 62.0
+offset_top = -183.0
+offset_right = -62.0
+offset_bottom = -65.0
+theme_override_constants/separation = 27
+
+[node name="cancelButton" parent="Dialog/ActionRow" index="0"]
+custom_minimum_size = Vector2(338, 118)
+size_flags_horizontal = 1
+theme_override_colors/font_shadow_color = Color(0, 0.04, 0.07, 0.8)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 4
+theme_override_font_sizes/font_size = 54
+
+[node name="confirmButton" parent="Dialog/ActionRow" index="1"]
+theme_override_colors/font_shadow_color = Color(0.28, 0.1, 0.02, 0.92)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 4
+theme_override_font_sizes/font_size = 54
+text = "确认出发"
+
+[node name="bagButton" parent="Dialog" index="5"]
+visible = true
+offset_left = -430.0
+offset_top = -351.0
+offset_right = 430.0
+offset_bottom = -237.0
+theme_override_colors/font_shadow_color = Color(0, 0.04, 0.07, 0.8)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 4
+theme_override_font_sizes/font_size = 46
+theme_override_styles/normal = SubResource("bag")
+theme_override_styles/hover = SubResource("bag_hover")
+theme_override_styles/pressed = SubResource("bag_pressed")
+
+[node name="Icon" parent="Dialog/bagButton" index="0"]
+offset_left = 248.0
+offset_top = 12.0
+offset_right = 333.0
+offset_bottom = 97.0
+
+[node name="HeaderIcon" type="TextureRect" parent="Dialog"]
+layout_mode = 0
+offset_left = 54.0
+offset_top = 25.0
+offset_right = 184.0
+offset_bottom = 155.0
+mouse_filter = 2
+texture = ExtResource("map")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Caption" type="Label" parent="Dialog"]
+layout_mode = 0
+offset_left = 206.0
+offset_top = 34.0
+offset_right = 820.0
+offset_bottom = 84.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.439, 0.835, 1, 1)
+theme_override_font_sizes/font_size = 32
+text = "行前准备"
+vertical_alignment = 1
+
+[node name="Summary" type="Panel" parent="Dialog"]
+layout_mode = 0
+offset_left = 62.0
+offset_top = 222.0
+offset_right = 922.0
+offset_bottom = 344.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("summary")
+
+[node name="Before" type="Label" parent="Dialog/Summary"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 10.0
+offset_right = 396.0
+offset_bottom = 122.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.96, 0.99, 1, 1)
+theme_override_font_sizes/font_size = 46
+text = "早晨"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Chevron" type="Polygon2D" parent="Dialog/Summary"]
+position = Vector2(398, 40)
+color = Color(0.38, 0.6, 0.72, 1)
+polygon = PackedVector2Array(0, 0, 13, 0, 13, 6, 19, 6, 19, 12, 25, 12, 25, 18, 31, 18, 31, 24, 25, 24, 25, 30, 19, 30, 19, 36, 13, 36, 13, 42, 0, 42, 0, 36, 6, 36, 6, 30, 12, 30, 12, 24, 18, 24, 18, 18, 12, 18, 12, 12, 6, 12, 6, 6, 0, 6)
+
+[node name="Accent" type="Polygon2D" parent="Dialog/Summary"]
+position = Vector2(428, 40)
+color = Color(0.439, 0.835, 1, 1)
+polygon = PackedVector2Array(0, 0, 13, 0, 13, 6, 19, 6, 19, 12, 25, 12, 25, 18, 31, 18, 31, 24, 25, 24, 25, 30, 19, 30, 19, 36, 13, 36, 13, 42, 0, 42, 0, 36, 6, 36, 6, 30, 12, 30, 12, 24, 18, 24, 18, 18, 12, 18, 12, 12, 6, 12, 6, 6, 0, 6)
+
+[node name="After" type="Label" parent="Dialog/Summary"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 460.0
+offset_right = 846.0
+offset_bottom = 122.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.745, 0.345, 1)
+theme_override_font_sizes/font_size = 46
+text = "上午"
+horizontal_alignment = 1
+vertical_alignment = 1

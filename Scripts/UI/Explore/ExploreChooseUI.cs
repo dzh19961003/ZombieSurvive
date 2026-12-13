@@ -10,6 +10,7 @@ public partial class ExploreChooseUI : Control
     [Export] public ExploreRoomHeader roomHeader;
 
     // 事件区：大图、描述、选项容器、属性飘字层
+    [Export] private Label eventTitle;
     [Export] public Control eventFrame;
     [Export] public TextureRect eventImage;
     [Export] public Label desLabel;
@@ -75,11 +76,11 @@ public partial class ExploreChooseUI : Control
         var gm = GameManager.Instance;
         Building building = ConfigManager.Instance.buildingDic[gm.currentBuildingID];
         currentRoom = ConfigManager.Instance.roomDic[gm.roomID];
-        roomHeader.SetLocation(building.Name, currentRoom.Name);
+        roomHeader.SetLocation(building.Name, currentRoom.Name, currentRoom.RoomLayer);
         RefreshNumbers();
         RefreshRoomProgress();
         roomHeader.SetNoise(gm.exploreNoise);
-        bgImage.ShowRoom(building.Image, currentRoom.Image);
+        bgImage.ShowRoom(currentRoom.Image);
     }
 
     public void RefreshNumbers()
@@ -129,6 +130,15 @@ public partial class ExploreChooseUI : Control
             return;
         }
         currentEvent = ev;
+        roomHeader.ResetDescription();
+        // 事件表没有标题字段，不把示例中的杂物标题套到剧情和战斗上。
+        eventTitle.Text = ev.EventType switch
+        {
+            202 => "遭遇战斗",
+            102 or 103 => "探索线索",
+            _ when ev.Des?.Contains("建材") == true => "发现杂物",
+            _ => "探索事件"
+        };
         GameManager.Instance.currentEventID = eventID;
 
         // 普通支线(102)触发即算完成；关键支线(103)要走到 9998 才标记
@@ -148,6 +158,12 @@ public partial class ExploreChooseUI : Control
 
         // 描述逐字打印；打完才出选项和奖励
         TextTyper.OnTypeEnd -= OnDesTyped;
+        if (string.IsNullOrWhiteSpace(ev.Des))
+        {
+            desLabel.Text = "";
+            OnDesTyped();
+            return;
+        }
         TextTyper.OnTypeEnd += OnDesTyped;
         TextTyper.TypeText(desLabel, ev.Des);
     }
@@ -179,6 +195,14 @@ public partial class ExploreChooseUI : Control
     {
         var ev = currentEvent;
         var scene = GD.Load<PackedScene>(OptionPath);
+        if (ev.Option.Count == 0)
+        {
+            // 空配置也能正常收尾，不给有选项的事件追加任何退出行。
+            var only = scene.Instantiate<EventOptionBar>();
+            optionBox.AddChild(only);
+            only.Setup("继续", true, null, 0, () => FinishEvent(false));
+            return;
+        }
         for (int i = 0; i < ev.Option.Count; i++)
         {
             int rank = i;   // 闭包里要固定住当前序号
@@ -197,7 +221,7 @@ public partial class ExploreChooseUI : Control
 
             var bar = scene.Instantiate<EventOptionBar>();
             optionBox.AddChild(bar);
-            bar.Setup(ev.Option[i], enough, isExit, demandTex, need,
+            bar.Setup(ev.Option[i], enough, demandTex, need,
                 () => OnOptionClicked(rank));
         }
     }
@@ -424,14 +448,16 @@ public partial class ExploreChooseUI : Control
     #region F6 单跑预览（假数据，不读项目单例）
     private void ShowPreview()
     {
-        roomHeader.SetLocation("渔网网咖", "大厅吧台");
+        roomHeader.SetLocation("渔网网咖", "大厅吧台", 1);
+        roomHeader.SetStamina(16);
+        roomHeader.SetNoise(90);
+        roomHeader.SetProgress(3, 8);
         eventImage.Texture = GD.Load<Texture2D>(EventImagePath("material_image"));
-        desLabel.Text = "一堆散落的木板和碎石堵在通道中。\n交错的钉子让搬运变得麻烦，\n但里面可能还藏着可用的材料。\n你打算如何处理这堆杂物？";
+        desLabel.Text = "木板和碎石堵住了通道，几根钉子露在外面。\n木板下面似乎压着些能用的材料。";
 
         var scene = GD.Load<PackedScene>(OptionPath);
-        string[] texts = { "搬开杂物，回收可用材料", "分析结构，寻找省力办法", "不再停留，离开这里" };
+        string[] texts = { "抬起压在上面的木板，取出整块木料", "找出支撑点，用木板撬开碎石", "捡起散落在外面的零件" };
         bool[] enough = { true, false, true };
-        bool[] isExit = { false, false, true };
         int[] demands = { 10003, 10005, 0 };
         var effects = ConfigManager.Instance?.effectTypeDic
             ?? MyProject.Tools.JsonLoader.LoadToDic<EffectType>("effect_type");
@@ -439,7 +465,7 @@ public partial class ExploreChooseUI : Control
         {
             var bar = scene.Instantiate<EventOptionBar>();
             optionBox.AddChild(bar);
-            bar.Setup(texts[i], enough[i], isExit[i], UIManager.GetEffectIcon(demands[i], effects), 10, () => { });
+            bar.Setup(texts[i], enough[i], demands[i] == 0 ? null : UIManager.GetEffectIcon(demands[i], effects), demands[i] == 0 ? 0 : 10, () => { });
         }
 
         if (previewAnimateRewards)

@@ -24,7 +24,7 @@ namespace MyProject
             propertyBtn.Pressed += EnterPro;
             sleepBtn.Pressed += () =>
             {
-                CommonTips tips = new CommonTips();
+                CommonTips tips;
                 if (PlayerManager.Instance.Hunger != 1)
                 {
                     tips = UIManager.Instance.ShowCommonTips("上床休息", "是否确定上床休息并结束今天？");

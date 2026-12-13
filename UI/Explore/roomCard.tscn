@@ -1,163 +1,199 @@
 [gd_scene format=3 uid="uid://cdrlh6qioqrpp"]
 
-[ext_resource type="Script" path="res://Scripts/UI/Explore/RoomCard.cs" id="card"]
-[ext_resource type="Script" path="res://Scripts/UI/Explore/ExploreActionButton.cs" id="feedback"]
-[ext_resource type="Texture2D" uid="uid://jlqwghg2jhxp" path="res://Assets/Images/UI/Explore/RoomChoose/Refined/card_face.png" id="face"]
-[ext_resource type="Texture2D" uid="uid://ch4xbfcjfos4t" path="res://Assets/Images/UI/Explore/RoomChoose/Refined/categories.png" id="categories"]
-[ext_resource type="Texture2D" uid="uid://c6agowqbq2e12" path="res://Assets/Images/UI/Explore/RoomChoose/Refined/supplies.png" id="supplies"]
+[ext_resource type="Script" path="res://Scripts/UI/Explore/RoomCard.cs" id="script_RoomCard"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/RoomChoose/Refined/supplies.png" id="supplies"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/panel.png" id="panel"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/inset.png" id="inset"]
+[ext_resource type="Texture2D" path="res://Assets/Images/RoomBg/room_9.png" id="sample"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/room_fade.png" id="room_fade"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/RoomChoose/Refined/categories.png" id="categories"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/rule.png" id="rule"]
 
-[sub_resource type="StyleBoxEmpty" id="empty"]
+[ext_resource type="PackedScene" path="res://UI/Explore/ExploreActionButton.tscn" id="action"]
 
-[sub_resource type="AtlasTexture" id="example_category"]
+[sub_resource type="AtlasTexture" id="door"]
 atlas = ExtResource("categories")
-region = Rect2(0, 0, 48, 48)
+region = Rect2(336, 0, 48, 48)
 filter_clip = true
 
-[node name="RoomCard" type="Control" node_paths=PackedStringArray("nameLabel", "progressLabel", "supplyRow", "clickBtn", "mask", "categoryIcon", "rarityRail", "rarityUnderline")]
-custom_minimum_size = Vector2(326, 440)
-layout_mode = 3
-offset_right = 326.0
-offset_bottom = 440.0
+[node name="RoomCard" type="Control" node_paths=PackedStringArray("nameLabel", "progressLabel", "totalLabel", "supplyRow", "clickBtn", "photo", "content")]
+offset_left = 0
+offset_top = 0
+offset_right = 328
+offset_bottom = 696
+custom_minimum_size = Vector2(328, 696)
 mouse_filter = 2
-script = ExtResource("card")
-nameLabel = NodePath("Visual/ClickBtn/Content/NameLabel")
-progressLabel = NodePath("Visual/ClickBtn/Content/Progress/Value")
-supplyRow = NodePath("Visual/ClickBtn/Content/SupplyRow")
-clickBtn = NodePath("Visual/ClickBtn")
-mask = NodePath("Visual/Mask")
-face = ExtResource("face")
-categoryIcons = ExtResource("categories")
+script = ExtResource("script_RoomCard")
 supplyIcons = ExtResource("supplies")
-categoryIcon = NodePath("Visual/ClickBtn/Content/CategoryIcon")
-rarityRail = NodePath("Visual/ClickBtn/Content/RarityRail")
-rarityUnderline = NodePath("Visual/ClickBtn/Content/RarityUnderline")
-
-[node name="Visual" type="Control" parent="."]
-layout_mode = 0
-offset_right = 326.0
-offset_bottom = 440.0
-mouse_filter = 2
-
-[node name="ClickBtn" type="Button" parent="Visual" node_paths=PackedStringArray("content", "blockedOverlay")]
-layout_mode = 0
-offset_right = 326.0
-offset_bottom = 440.0
-texture_filter = 2
-focus_mode = 0
-mouse_default_cursor_shape = 2
-theme_override_styles/normal = SubResource("empty")
-theme_override_styles/hover = SubResource("empty")
-theme_override_styles/hover_pressed = SubResource("empty")
-theme_override_styles/pressed = SubResource("empty")
-theme_override_styles/disabled = SubResource("empty")
-script = ExtResource("feedback")
+nameLabel = NodePath("Content/Title/Name")
+progressLabel = NodePath("Content/Progress/Left")
+totalLabel = NodePath("Content/Progress/Total")
+supplyRow = NodePath("Content/SupplyRow")
+clickBtn = NodePath("Action")
+photo = NodePath("Content/Mask/Photo")
 content = NodePath("Content")
-blockedOverlay = NodePath("../Mask")
 
-[node name="Content" type="Control" parent="Visual/ClickBtn"]
-texture_filter = 1
-layout_mode = 0
-offset_right = 326.0
-offset_bottom = 440.0
+[node name="Content" type="Control" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 
-[node name="RarityRail" type="ColorRect" parent="Visual/ClickBtn/Content"]
-offset_left = 2.9
-offset_top = 24.0
-offset_right = 7.1
-offset_bottom = 404.0
+[node name="Plate" type="NinePatchRect" parent="Content"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
-color = Color(0.51373, 0.76471, 0.79216, 1)
+texture = ExtResource("panel")
+patch_margin_left = 32
+patch_margin_top = 32
+patch_margin_right = 32
+patch_margin_bottom = 32
 
-[node name="CategoryIcon" type="TextureRect" parent="Visual/ClickBtn/Content"]
+[node name="Mask" type="NinePatchRect" parent="Content"]
+anchor_right = 1.0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = -8.0
+offset_bottom = 311.0
+mouse_filter = 2
+texture = ExtResource("inset")
+patch_margin_left = 22
+patch_margin_top = 22
+patch_margin_right = 22
+patch_margin_bottom = 22
+clip_children = 1
+
+[node name="Photo" type="TextureRect" parent="Content/Mask"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("sample")
+expand_mode = 1
+stretch_mode = 6
 texture_filter = 2
-offset_left = 45.0
-offset_top = 59.0
-offset_right = 93.0
-offset_bottom = 107.0
+
+[node name="Fade" type="TextureRect" parent="Content"]
+anchor_right = 1.0
+offset_left = 8.0
+offset_top = 149.0
+offset_right = -8.0
+offset_bottom = 323.0
 mouse_filter = 2
-texture = SubResource("example_category")
+texture = ExtResource("room_fade")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Title" type="HBoxContainer" parent="Content"]
+anchor_right = 1.0
+offset_left = 18.0
+offset_top = 238.0
+offset_right = -18.0
+offset_bottom = 316.0
+mouse_filter = 2
+theme_override_constants/separation = 1
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Content/Title"]
+custom_minimum_size = Vector2(62, 62)
+size_flags_vertical = 4
+mouse_filter = 2
+texture = SubResource("door")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="NameLabel" type="Label" parent="Visual/ClickBtn/Content"]
-offset_left = 123.0
-offset_top = 52.0
-offset_right = 303.0
-offset_bottom = 112.0
+[node name="Name" type="Label" parent="Content/Title"]
+layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.94510, 0.90980, 0.82745, 1)
-theme_override_font_sizes/font_size = 38
-text = "网吧大厅"
+theme_override_colors/font_color = Color(0.9882, 0.9686, 0.902, 1)
+theme_override_colors/font_shadow_color = Color(0.01, 0.04, 0.06, 0.8)
+theme_override_constants/shadow_offset_y = 4
+theme_override_constants/shadow_offset_x = 2
+theme_override_font_sizes/font_size = 42
+text = "大厅吧台"
+horizontal_alignment = 0
 vertical_alignment = 1
-clip_text = true
-text_overrun_behavior = 3
 
-[node name="RarityUnderline" type="ColorRect" parent="Visual/ClickBtn/Content"]
-offset_left = 124.0
-offset_top = 117.7
-offset_right = 295.0
-offset_bottom = 120.3
+[node name="Separator" type="TextureRect" parent="Content"]
+anchor_right = 1.0
+offset_left = 26.0
+offset_top = 332.0
+offset_right = -26.0
+offset_bottom = 334.0
 mouse_filter = 2
-color = Color(0.51373, 0.76471, 0.79216, 1)
+texture = ExtResource("rule")
+expand_mode = 1
+stretch_mode = 0
 
-[node name="Progress" type="Control" parent="Visual/ClickBtn/Content"]
-offset_left = 27.0
-offset_top = 174.0
-offset_right = 296.0
-offset_bottom = 229.0
+[node name="Explores" type="Label" parent="Content"]
+offset_left = 26
+offset_top = 362
+offset_right = 159
+offset_bottom = 426
 mouse_filter = 2
-
-[node name="Caption" type="Label" parent="Visual/ClickBtn/Content/Progress"]
-offset_left = 14.0
-offset_top = 4.0
-offset_right = 167.0
-offset_bottom = 54.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.65490, 0.74118, 0.77255, 1)
-theme_override_font_sizes/font_size = 29
+theme_override_colors/font_color = Color(0.6824, 0.8039, 0.8706, 1)
+theme_override_font_sizes/font_size = 32
 text = "剩余探索"
+horizontal_alignment = 0
 vertical_alignment = 1
 
-[node name="Value" type="Label" parent="Visual/ClickBtn/Content/Progress"]
-offset_left = 160.0
-offset_top = 4.0
-offset_right = 254.0
-offset_bottom = 54.0
+[node name="Progress" type="HBoxContainer" parent="Content"]
+anchor_right = 1.0
+offset_left = 159.0
+offset_top = 360.0
+offset_right = -26.0
+offset_bottom = 428.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.94510, 0.90980, 0.82745, 1)
-theme_override_font_sizes/font_size = 34
-text = "8/8"
-horizontal_alignment = 2
+theme_override_constants/separation = 10
+alignment = 2
+
+[node name="Left" type="Label" parent="Content/Progress"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.7255, 0.4118, 1)
+theme_override_font_sizes/font_size = 46
+text = "12"
+horizontal_alignment = 0
 vertical_alignment = 1
 
-[node name="SupplyRow" type="HBoxContainer" parent="Visual/ClickBtn/Content"]
-offset_left = 24.0
-offset_top = 251.0
-offset_right = 298.0
-offset_bottom = 305.0
+[node name="Total" type="Label" parent="Content/Progress"]
+layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 8
-alignment = 1
-
-[node name="ActionText" type="Label" parent="Visual/ClickBtn/Content"]
-offset_left = 108.0
-offset_top = 347.0
-offset_right = 222.0
-offset_bottom = 403.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.04314, 0.14118, 0.19216, 1)
-theme_override_font_sizes/font_size = 37
-text = "进入"
-horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.7373, 0.8706, 0.9373, 1)
+theme_override_font_sizes/font_size = 33
+text = "/ 20"
+horizontal_alignment = 0
 vertical_alignment = 1
 
-[node name="Mask" type="Control" parent="Visual"]
-offset_right = 326.0
-offset_bottom = 440.0
-visible = false
+[node name="Stock" type="Label" parent="Content"]
+offset_left = 26
+offset_top = 459
+offset_right = 100
+offset_bottom = 523
 mouse_filter = 2
+theme_override_colors/font_color = Color(0.6824, 0.8039, 0.8706, 1)
+theme_override_font_sizes/font_size = 32
+text = "物资"
+horizontal_alignment = 0
+vertical_alignment = 1
 
-[node name="Shade" type="Polygon2D" parent="Visual/Mask"]
-color = Color(0.008, 0.031, 0.051, 0.56)
-polygon = PackedVector2Array(20, 0, 302, 0, 322, 20, 322, 412, 302, 432, 20, 432, 0, 412, 0, 20)
+[node name="SupplyRow" type="HBoxContainer" parent="Content"]
+anchor_right = 1.0
+offset_left = 105.0
+offset_top = 460.0
+offset_right = -26.0
+offset_bottom = 522.0
+mouse_filter = 2
+theme_override_constants/separation = 9
+alignment = 2
+
+[node name="Action" parent="." instance=ExtResource("action")]
+anchor_right = 1.0
+offset_left = 25.0
+offset_top = 565.0
+offset_right = -25.0
+offset_bottom = 665.0

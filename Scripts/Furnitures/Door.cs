@@ -27,9 +27,15 @@ public partial class Door : Area2D
 
     public void OpenDoor()
     {
-        if (GameManager.Instance.CurrentTimePeriod!=3)
+        var game = GameManager.Instance;
+        if (game.CurrentTimePeriod != GameManager.MaxTimePeriod)
         {
-            CommonTips tips = UIManager.Instance.ShowCommonTips("外出探索", "确认结束上午并进行外出探索吗？（时间将切换到中午）");
+            var tips = (CommonTips)UIManager.Instance.ShowUI(Paths.ExploreDeparture);
+            string current = game.CurrentTimePeriodName;
+            string next = game.GetTimePeriodName(game.CurrentTimePeriod + 1);
+            tips.SpawnTips("外出探索", $"现在出发，时间将从{current}推进到{next}。");
+            tips.GetNode<Label>("%Before").Text = current;
+            tips.GetNode<Label>("%After").Text = next;
             // 用 = 赋值（覆盖），不要用 += 累加，避免重复连接信号报错
             tips.OnConfirm = () =>
             {

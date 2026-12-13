@@ -22,9 +22,10 @@ public partial class BattleScreen : Control
     private static readonly BattlePart[] Parts = Enum.GetValues<BattlePart>();
     private static readonly string[] PartNames = { "头部", "身体", "手臂" };
     private static readonly string[] PartArt = { "head", "body", "arm" };
-    private static readonly Color Gold = new("#ffd377");
-    private static readonly Color Red = new("#ff6664");
-    private static readonly Color Pale = new("#dce5ed");
+    private static readonly Color Gold = new("#ffd08a");
+    private static readonly Color Red = new("#ff8484");
+    private static readonly Color Pale = new("#d8e9f5");
+    private static readonly Color Ivory = new("#fcf7e6");
     private static readonly Color HitFlashTint = new("#fff1ce");
     private static readonly Color BleedFlashTint = new("#ce3446");
 
@@ -35,6 +36,7 @@ public partial class BattleScreen : Control
     private readonly List<LimbCard> limbs = new();
     private readonly Label[] chanceLabels = new Label[3];
     private readonly Label[] chargeLabels = new Label[3];
+    private readonly TextureRect[] chargeIcons = new TextureRect[3];
     private readonly Label[] weightLabels = new Label[3];
     private readonly Label[] cooldownLabels = new Label[3];
     private readonly Texture2D[] partIcons = new Texture2D[3];
@@ -305,6 +307,7 @@ public partial class BattleScreen : Control
             int number = index + 1;
             chanceLabels[index] = stage.GetNode<Label>($"ChanceValue{number}");
             chargeLabels[index] = stage.GetNode<Label>($"UsesValue{number}");
+            chargeIcons[index] = stage.GetNode<TextureRect>($"UsesSymbol{number}");
             weightLabels[index] = CreateDetailLabel(chanceLabels[index]);
             cooldownLabels[index] = CreateDetailLabel(chargeLabels[index]);
             partIcons[index] = GD.Load<Texture2D>($"{ArtPath}battle_main_part_{PartArt[index]}_icon.tres");
@@ -408,10 +411,19 @@ public partial class BattleScreen : Control
         var header = stage.GetNode<Control>("EnemyHeader");
         var nameLabel = header.GetNode<Label>("EnemyName");
         nameLabel.Text = enemyName;
-        if (nameLabel.Text.Length >= 6)
-            nameLabel.AddThemeFontSizeOverride("font_size", 31);
+        int level = Math.Clamp(enemy.Level, 0, 5);
+        int fontSize = nameLabel.Text.Length >= 6 ? 33 : 45;
+        nameLabel.AddThemeFontSizeOverride("font_size", fontSize);
+        float nameWidth = Mathf.Ceil(nameLabel.GetThemeFont("font").GetStringSize(enemyName, fontSize: fontSize).X);
+        float groupWidth = nameWidth + (level > 0 ? 74 + 53 * level : 0);
+        float left = Mathf.Round((header.Size.X - groupWidth) / 2);
+        nameLabel.Position = new Vector2(left, nameLabel.Position.Y);
+        nameLabel.Size = new Vector2(nameWidth, nameLabel.Size.Y);
+        var divider = header.GetNode<Control>("Divider");
+        divider.Visible = level > 0;
+        divider.Position = new Vector2(left + nameWidth + 36, divider.Position.Y);
         var skull = GD.Load<Texture2D>($"{ArtPath}battle_main_danger.tres");
-        for (int index = 0; index < Math.Clamp(enemy.Level, 0, 5); index++)
+        for (int index = 0; index < level; index++)
         {
             var badge = new TextureRect
             {
@@ -419,8 +431,8 @@ public partial class BattleScreen : Control
                 StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = MouseFilterEnum.Ignore
             };
             header.AddChild(badge);
-            badge.Position = new Vector2(249 + index * 53, 20);
-            badge.Size = new Vector2(43, 50);
+            badge.Position = new Vector2(left + nameWidth + 76 + index * 53, 19);
+            badge.Size = new Vector2(48, 51);
         }
         string imagePath = $"{ArtPath}{enemy.Image}.png";
         if (!string.IsNullOrWhiteSpace(enemy.Image) && ResourceLoader.Exists(imagePath))
@@ -429,37 +441,41 @@ public partial class BattleScreen : Control
 
     private void AddLimbs(PackedScene cardScene, BattlePart part, int count, List<double> hitPoints, bool previewMissingArm)
     {
-        // 为每张卡片右侧的肢体状态列留出空间。
-        const float columnWidth = 264f;
-        int cols = Math.Clamp(count, 1, 6);
-        int rows = Math.Max(1, (count + cols - 1) / cols);
+        // 每类部位在立绘两侧排布，按行预留晃动、残缺标签和流血提示的空间。
+        const float rowHeight = 241;
+        int rows = Math.Max(1, (count + 1) / 2);
+        float fit = 1f / rows;
         int partIndex = (int)part;
-        float laneY = part switch { BattlePart.Head => 326, BattlePart.Body => 585, _ => 806 };
-        float fit = Math.Min(1, Math.Min(820f / (cols * columnWidth), 205f / (rows * 200)));
+        float inset = part switch { BattlePart.Head => 108, BattlePart.Body => 80, _ => 64 };
+        float laneTop = 309 + partIndex * rowHeight;
+        if (part == BattlePart.Body && count == 1 && enemy.HeadNum == 1)
+            laneTop = 480;
         for (int index = 0; index < count; index++)
         {
             double configuredHp = hitPoints != null && index < hitPoints.Count ? Math.Max(0, hitPoints[index]) : 0;
             var card = cardScene.Instantiate<Button>();
             card.Name = $"{part}{index + 1}";
             partContainer.AddChild(card);
-            card.Size = new Vector2(192, 200);
             card.Scale = Vector2.One * fit;
             card.PivotOffset = card.Size / 2;
-            int row = index / cols;
-            int itemsInRow = Math.Min(cols, count - row * cols);
-            float separation = part == BattlePart.Arm && count == 2 ? 560 : columnWidth * fit;
-            card.Position = new Vector2(540 + (index % cols - (itemsInRow - 1) / 2f) * separation - 96, laneY + (row * 200 + 100) * fit - 100);
+            bool right = (index % 2 == 1) != (part == BattlePart.Body);
+            float x = inset + card.Size.X / 2;
+            float y = laneTop + card.Size.Y / 2 + ((index / 2) - (rows - 1) / 2f) * rowHeight * fit;
+            card.Position = new Vector2(right ? partContainer.Size.X - x : x, y) - card.PivotOffset;
             string displayName = part == BattlePart.Arm && count == 2
                 ? (index == 0 ? "左臂" : "右臂")
                 : count > 1 ? $"{PartNames[partIndex]} {index + 1}" : PartNames[partIndex];
             card.SetMeta("fit", fit);
             var target = encounter.AddLimb(part, configuredHp, previewMissingArm && index == 1);
             var bleed = card.GetNode<BaseButton>("LimbStatuses/Bleed");
-            var brokenLimb = card.GetNode<BaseButton>("LimbStatuses/BrokenLimb");
-            brokenLimb.GetNode<TextureRect>("Glyph").Texture = missingIcons[partIndex];
+            var brokenLimb = card.GetNode<BaseButton>("MissingBadge");
             statusDisplay.RegisterBadge(bleed);
             statusDisplay.RegisterBadge(brokenLimb);
-            var health = card.GetNode<BattleDamageBar>("Content/Column/Health/Bar");
+            var health = card.GetNode<BattleDamageBar>("Health/Bar");
+            var label = card.GetNode<Label>("PartName");
+            label.Text = displayName;
+            if (count > 1 && !(part == BattlePart.Arm && count == 2))
+                label.AddThemeFontSizeOverride("font_size", 30);
             var limb = new LimbCard(target, displayName, card, health, bleed, brokenLimb);
             limbs.Add(limb);
             card.Pressed += () => PrecisionAttack(limb);
@@ -513,7 +529,7 @@ public partial class BattleScreen : Control
             return;
 
         bar.SetAmount(current, maximum);
-        bar.GetParent().GetNode<Label>("Value").Text = $"{current:0.#}/{maximum:0.#}";
+        bar.GetParent().GetNode<Label>("Value").Text = $"{current:0.#} / {maximum:0.#}";
     }
 
     private void RefreshTurnControls()
@@ -536,6 +552,7 @@ public partial class BattleScreen : Control
         for (int index = 0; index < Parts.Length; index++)
         {
             int count = session.Charges(Parts[index]);
+            chargeIcons[index].SelfModulate = count == 0 ? new Color(1, 1, 1, 0.55f) : Colors.White;
             chargeLabels[index].Text = $"{count}/{capacity}";
             chargeLabels[index].AddThemeColorOverride("font_color", count == 0 ? Red : Pale);
             cooldownLabels[index].Text = count >= capacity ? "已满" : $"◷ {session.Remaining(Parts[index])}回合";
@@ -546,11 +563,11 @@ public partial class BattleScreen : Control
     {
         button.Disabled = !available;
         string suffix = available ? "" : "_disabled";
-        button.GetNode<TextureRect>("Symbol").SelfModulate = available ? Colors.White : new Color("#92959c");
+        button.GetNode<TextureRect>("Symbol").SelfModulate = available ? Colors.White : new Color(1, 1, 1, 0.47f);
         button.GetNode<TextureRect>("DamageIcon").Texture = GD.Load<Texture2D>($"{ArtPath}battle_main_swords{suffix}.png");
-        var muted = new Color("#939da6");
+        var muted = new Color("#98adbb");
         button.GetNode<Label>("ActionName").AddThemeColorOverride("font_color", available ? Gold : muted);
-        button.GetNode<Label>("DamageValue").AddThemeColorOverride("font_color", available ? new Color("#f5ead1") : muted);
+        button.GetNode<Label>("DamageValue").AddThemeColorOverride("font_color", available ? Ivory : muted);
     }
 
     private void RenderLimb(LimbCard limb, bool selectable)
@@ -559,13 +576,17 @@ public partial class BattleScreen : Control
         var target = limb.Target;
         bool missing = !target.Alive;
         button.Disabled = !selectable;
-        button.ThemeTypeVariation = selectable ? "BattlePartSelectable" : missing ? "BattlePartMissing" : "BattlePartUnavailable";
+        button.ThemeTypeVariation = missing ? "BattlePartMissing" : selectable ? "BattlePartSelectable" : "BattlePartUnavailable";
         button.RotationDegrees = 0;
-        button.GetNode<Control>("MissingBadge").Visible = missing;
+        // 残缺部位偶尔仍可用来打断行动，保留灰色卡面，用底线提示可以点选。
+        button.GetNode<Control>("InterruptAccent").Visible = missing && selectable;
         statusDisplay.RefreshLimbStatuses(encounter, target, limb.Bleed, limb.BrokenLimb);
-        const string column = "Content/Column/";
-        button.GetNode<TextureRect>($"{column}Symbol").Texture = (missing ? missingIcons : partIcons)[(int)target.Part];
-        button.GetNode<Label>($"{column}PartName").Text = limb.DisplayName;
+        button.GetNode<TextureRect>("Symbol").Texture = (missing ? missingIcons : partIcons)[(int)target.Part];
+        button.GetNode<Label>("PartName").AddThemeColorOverride("font_color", missing ? new Color("#c2ccd2") : Ivory);
+        button.GetNode<Control>("Health/EmptyTrack").Visible = missing;
+        var value = button.GetNode<Label>("Health/Value");
+        value.Position = new Vector2(value.Position.X, selectable ? 15 : 19);
+        value.AddThemeColorOverride("font_color", missing ? new Color("#b4c1cb") : Ivory);
         SetVital(limb.Health, target.Hp, target.MaxHp);
     }
 
@@ -763,10 +784,16 @@ public partial class BattleScreen : Control
 
     private void UpdateMarkers()
     {
-        float left = track.Position.X + 13;
-        float distance = track.Size.X - 26;
-        playerMarker.Position = new Vector2(left + distance * (float)playerProgress - playerMarker.Size.X / 2, playerMarker.Position.Y);
-        enemyMarker.Position = new Vector2(left + distance * (float)enemyProgress - enemyMarker.Size.X / 2, enemyMarker.Position.Y);
+        var bar = track.GetRect();
+        float halfWidth = Mathf.Max(playerMarker.Size.X, enemyMarker.Size.X) / 2;
+        float left = bar.Position.X + halfWidth + 13;
+        float right = bar.End.X - halfWidth;
+        // 两个头像各自跟随真实行动进度，进度相同时允许重叠。
+        float heroX = Mathf.Lerp(left, right, (float)playerProgress);
+        float enemyX = Mathf.Lerp(left, right, (float)enemyProgress);
+        float y = bar.GetCenter().Y;
+        playerMarker.Position = new Vector2(heroX, y) - playerMarker.Size / 2;
+        enemyMarker.Position = new Vector2(enemyX, y) - enemyMarker.Size / 2;
     }
 
     private void OpenBag()

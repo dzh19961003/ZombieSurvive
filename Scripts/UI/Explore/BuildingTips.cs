@@ -4,10 +4,10 @@ using MyProject;
 public partial class BuildingTips : Control
 {
     private const string ScenePath = "res://UI/Explore/BuildingTips.tscn";
-    private static readonly Color DifficultyFull = new("#F9902F");
-    private static readonly Color DifficultyEmpty = new("#567487");
-    private static readonly Color SupplyFull = new Color(0.29f, 0.70f, 0.91f);
-    private static readonly Color SupplyEmpty = new Color(0.11f, 0.27f, 0.36f);
+    private static readonly Color DifficultyFull = new("#FF9B38");
+    private static readonly Color DifficultyEmpty = new("#55778B");
+    private static readonly Color SupplyFull = new("#50B9ED");
+    private static readonly Color SupplyEmpty = new("#24516A");
 
     [Export] private Label nameLabel;
     [Export] private TextureRect buildingPortrait;
@@ -22,7 +22,7 @@ public partial class BuildingTips : Control
     [Export] private ProgressBar progressBar;
     [Export] private Label progressLabel;
     [Export] private ScrollContainer descriptionScroll;
-    [Export(PropertyHint.Range, "0,100,1")] public int previewProgress = 90;
+    [Export(PropertyHint.Range, "0,100,1")] public int previewProgress = 10;
 
     private int buildingID;
 
@@ -38,14 +38,11 @@ public partial class BuildingTips : Control
         // 单独运行场景时保留可检查的示例；游戏内由 InitialTips 绑定真实建筑。
         if (ConfigManager.Instance == null || GameManager.Instance == null)
         {
-            nameLabel.Text = "实验小学";
-            buildingPortrait.Texture = Buildings.LoadPortrait("building_school");
-            desLabel.Text = "旧日的教学楼依然矗立，教室与库房中可能留有可用物资，探索时请保持警惕。";
-            SetDifficulty(5);
-            SetSupply(foodStars, 5);
-            SetSupply(medicStars, 5);
-            SetSupply(equipStars, 5);
-            SetSupply(materialStars, 5);
+            SetDifficulty(2);
+            SetSupply(foodStars, 2);
+            SetSupply(medicStars, 1);
+            SetSupply(equipStars, 1);
+            SetSupply(materialStars, 3);
             SetProgress(previewProgress);
         }
     }
@@ -113,7 +110,8 @@ public partial class BuildingTips : Control
         }
         else if (game.CurrentTimePeriod == 2)
         {
-            var tips = (CommonTips)ui.ShowCommonTips("探索提示", "确定进入今天的第二次探索吗？临近黄昏丧尸的能力会显著提升");
+            var tips = (CommonTips)ui.ShowUI(Paths.ExploreAgain);
+            tips.SpawnTips("第二次探索", "临近黄昏，丧尸的能力会显著提升。");
             tips.OnConfirm = () =>
             {
                 EnterExplore();
@@ -134,6 +132,7 @@ public partial class BuildingTips : Control
 
         ui.HideUI(ScenePath);
         game.currentBuildingID = buildingID;
+        game.roomID = 0; // 新一轮探索从建筑入口开始，选房后再记录实际房间。
         game.exploreState = 1;
         game.exploreLayer = 1;
         ui.CreateUI("res://UI/Explore/RoomChooseUI.tscn");
