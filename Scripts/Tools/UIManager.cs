@@ -34,13 +34,13 @@ public partial class UIManager : Node
     {
         _attributePlayer = PlayerManager.Instance;
         if (IsInstanceValid(_attributePlayer))
-            _attributePlayer.AttributeChanged += QueueAttributeNotice;
+            _attributePlayer.BaseAttributeChanged += QueueAttributeNotice;
     }
 
     public override void _ExitTree()
     {
         if (IsInstanceValid(_attributePlayer))
-            _attributePlayer.AttributeChanged -= QueueAttributeNotice;
+            _attributePlayer.BaseAttributeChanged -= QueueAttributeNotice;
     }
 
     private void QueueAttributeNotice(PlayerManager.TrainStatType attribute, int before, int after)

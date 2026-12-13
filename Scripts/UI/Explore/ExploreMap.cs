@@ -3,8 +3,6 @@ using Godot.Collections;
 
 public partial class ExploreMap : Control
 {
-    private const string ScenePath = "res://UI/Explore/ExploreMap.tscn";
-
     [Export] public Buildings[] buildings;
     [Export] public TextureButton backBtn;
 
@@ -25,7 +23,7 @@ public partial class ExploreMap : Control
             buildings[i].InitialBuilding(buildingArry[i]);
     }
 
-    private static void ConfirmReturnToBase()
+    private void ConfirmReturnToBase()
     {
         var game = GameManager.Instance;
         var ui = UIManager.Instance;
@@ -33,15 +31,7 @@ public partial class ExploreMap : Control
             ? "已经晚上了，赶紧回基地吧"
             : "确定返回基地吗？（时间将切换到夜晚）";
         CommonTips tips = ui.ShowCommonTips("返回基地", message);
-        tips.OnConfirm = () =>
-        {
-            ui.HideUI(ScenePath);
-            ui.ShowUI(Paths.MainUI);
-
-            while (game.CurrentTimePeriod != 3)
-                game.AdvanceTime();
-
-            game.EndExplorationBattleSession();
-        };
+        var rooftop = GetTree().GetFirstNodeInGroup("base_facility_anchors");
+        tips.OnConfirm = rooftop.GetNode<Door>("Door").ReturnToBase;
     }
 }

@@ -18,6 +18,8 @@ public static class Paths
     public const string WarehouseUI = "res://UI/WarehouseUI.tscn";
     public const string DoorUI = "res://UI/DoorUI.tscn";
     public const string ExploreDeparture = "res://UI/Explore/ExploreDeparture.tscn";
+    public const string DepartureTransition = "res://UI/Explore/DepartureTransition.tscn";
+    public const string ExploreMap = "res://UI/Explore/ExploreMap.tscn";
     public const string ExploreAgain = "res://UI/Explore/ExploreAgain.tscn";
     public const string ExploreRetreat = "res://UI/Explore/ExploreRetreat.tscn";
     public const string WorkstationUI = "res://UI/WorkstationUI.tscn";

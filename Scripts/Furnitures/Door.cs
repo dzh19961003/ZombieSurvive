@@ -1,32 +1,26 @@
 using Godot;
-using System;
 
 public partial class Door : Area2D
 {
-	// Called when the node enters the scene tree for the first time.
-	public override void _Ready()
-	{
-		this.InputEvent += OnMousePressed;
-	}
+    private Control _curtain;
 
-  
-    // Called every frame. 'delta' is the elapsed time since the previous frame.
-    public override void _Process(double delta)
-	{
-	}
-    private void OnMousePressed(Node viewport, InputEvent @event, long shapeIdx)
+    public override void _Ready()
     {
-		if (@event is InputEventMouseButton mouseButton && mouseButton.Pressed && mouseButton.ButtonIndex == MouseButton.Left )
-		{
-			// 有全屏面板（探索界面等）盖在上面时，忽略这次点击
-			if (UIManager.Instance.IsSceneClickBlocked()) return;
-			OpenDoor();
-        }
+        SetProcessInput(false);
+        InputEvent += OnMousePressed;
     }
 
+    public override void _Input(InputEvent input) => GetViewport().SetInputAsHandled();
+
+    private void OnMousePressed(Node viewport, InputEvent input, long shapeIdx)
+    {
+        if (input is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left })
+            OpenDoor();
+    }
 
     public void OpenDoor()
     {
+        if (_curtain != null || UIManager.Instance.IsSceneClickBlocked()) return;
         var game = GameManager.Instance;
         if (game.CurrentTimePeriod != GameManager.MaxTimePeriod)
         {
@@ -36,14 +30,7 @@ public partial class Door : Area2D
             tips.SpawnTips("外出探索", $"现在出发，时间将从{current}推进到{next}。");
             tips.GetNode<Label>("%Before").Text = current;
             tips.GetNode<Label>("%After").Text = next;
-            // 用 = 赋值（覆盖），不要用 += 累加，避免重复连接信号报错
-            tips.OnConfirm = () =>
-            {
-                GameManager.Instance.BeginExplorationBattleSession();
-                UIManager.Instance.HideUI(Paths.MainUI);
-                UIManager.Instance.ShowUI("res://UI/Explore/ExploreMap.tscn");
-                GameManager.Instance.AdvanceTime();
-            };
+            tips.OnConfirm = Depart;
             // 背包按钮：打开出门装物品界面（仓库+背包组合）
             tips.SetBagBtnVisible(true);
             tips.OnBag = () =>
@@ -61,4 +48,100 @@ public partial class Door : Area2D
             };
         }
     }
+
+    private void Depart() => PlayTransition(false);
+    internal void ReturnToBase() => PlayTransition(true);
+
+    private void PlayTransition(bool returning)
+    {
+        var ui = UIManager.Instance;
+        if (_curtain != null || (!returning && ui.IsSceneClickBlocked())) return;
+
+        // 透明阶段也要挡住设施点击、相机拖动和键盘确认。
+        _curtain = ui.CreateUI(Paths.DepartureTransition);
+        var title = _curtain.GetNode<Label>("Title");
+        SetProcessInput(true);
+        var rooftop = GetParent<Base>();
+        rooftop.SetDeparting(true);
+        var animation = GetNode<StairwellDeparture>("Door/Departure");
+        var camera = rooftop.GetNode<Camera2D>("Camera2D");
+        var originalPosition = camera.GlobalPosition;
+        var originalZoom = camera.Zoom;
+        var center = camera.GetScreenCenterPosition();
+        var focus = animation.GlobalPosition + Vector2.Up * 76;
+
+        void Animate(float progress)
+        {
+            animation.SetProgress(progress, returning);
+            float push = returning ? 1 : Mathf.SmoothStep(0, 0.64f, progress);
+            camera.Zoom = originalZoom * (1 + 0.4f * push);
+            camera.GlobalPosition = center.Lerp(focus, push);
+        }
+
+        void RestoreBase()
+        {
+            // 黑幕完全遮住楼顶后才复位镜头和关门。
+            animation.Hide();
+            camera.Zoom = originalZoom;
+            camera.GlobalPosition = originalPosition;
+            rooftop.SetDeparting(false);
+        }
+
+        void EnterMap()
+        {
+            RestoreBase();
+            if (ui.ShowUI(Paths.ExploreMap) == null) return;
+            ui.HideUI(Paths.MainUI);
+            GameManager.Instance.BeginExplorationBattleSession();
+            GameManager.Instance.AdvanceTime();
+        }
+
+        var sequence = CreateTween().SetIgnoreTimeScale(true);
+        if (returning)
+        {
+            var game = GameManager.Instance;
+            while (game.CurrentTimePeriod < GameManager.MaxTimePeriod)
+                game.AdvanceTime();
+            game.EndExplorationBattleSession();
+            // 等基地延迟刷新完夜间贴图再揭开地图，避免闪过白天的门。
+            sequence.TweenInterval(0.06);
+            sequence.TweenCallback(Callable.From(() =>
+            {
+                Animate(0);
+                animation.Show();
+                ui.HideUI(Paths.ExploreMap);
+                ui.ShowUI(Paths.MainUI);
+            }));
+            sequence.TweenInterval(0.16);
+            sequence.TweenMethod(Callable.From<float>(Animate), 0f, 1f, 1.18);
+            sequence.TweenInterval(0.25);
+            sequence.TweenProperty(_curtain, "modulate:a", 1f, 0.18);
+            sequence.TweenCallback(Callable.From(RestoreBase));
+            sequence.TweenInterval(0.15);
+            sequence.TweenProperty(_curtain, "modulate:a", 0f, 0.32);
+            sequence.TweenCallback(Callable.From(FinishDeparture));
+            return;
+        }
+
+        Animate(0);
+        animation.Show();
+        sequence.TweenMethod(Callable.From<float>(Animate), 0f, 1f, 1.0);
+        sequence.TweenProperty(_curtain, "modulate:a", 1f, 0.18);
+        sequence.TweenProperty(title, "modulate:a", 1f, 0.12);
+        sequence.TweenInterval(0.06);
+        sequence.TweenCallback(Callable.From(EnterMap));
+        sequence.TweenInterval(0.62);
+        sequence.TweenProperty(title, "modulate:a", 0f, 0.12);
+        sequence.TweenProperty(_curtain, "modulate:a", 0f, 0.34);
+        sequence.TweenCallback(Callable.From(FinishDeparture));
+    }
+
+    private void FinishDeparture()
+    {
+        SetProcessInput(false);
+        if (IsInstanceValid(_curtain)) _curtain.QueueFree();
+        _curtain = null;
+    }
+
+    public override void _ExitTree() => FinishDeparture();
 }

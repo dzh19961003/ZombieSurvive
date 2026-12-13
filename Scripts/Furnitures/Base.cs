@@ -19,6 +19,7 @@ public partial class Base : Node2D
     private Node2D _heroActivities;
     private readonly Dictionary<HeroActivity, Node2D> _heroAnimations = new();
     private Node2D _activeHeroAnimation;
+    private bool _departing;
 
     private const string TexDir = "res://Assets/Images/Base/";
 
@@ -80,9 +81,16 @@ public partial class Base : Node2D
         _heroAnimations.Add(activity, animation);
     }
 
+    internal void SetDeparting(bool departing)
+    {
+        _departing = departing;
+        ShowHeroAnimation(GameManager.Instance.CurrentHeroActivity);
+    }
+
     private void ShowHeroAnimation(HeroActivity activity)
     {
-        _heroAnimations.TryGetValue(activity, out var nextAnimation);
+        // 跑步和夜读分别挂在跑步机和帐篷上，也要与出门动作互斥。
+        _heroAnimations.TryGetValue(_departing ? HeroActivity.None : activity, out var nextAnimation);
         if (_activeHeroAnimation == nextAnimation) return;
         if (_activeHeroAnimation != null)
         {

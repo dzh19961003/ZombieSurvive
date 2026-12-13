@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://dh312wub7p60c" path="res://Assets/Images/Base/warehouse.png" id="2_7lj54"]
 [ext_resource type="Script" uid="uid://bbjo6et3yuko2" path="res://Scripts/Furnitures/Door.cs" id="4_vtgk1"]
 [ext_resource type="Texture2D" uid="uid://c42gj00wry1vu" path="res://Assets/Images/Base/door.png" id="5_grk85"]
+[ext_resource type="PackedScene" path="res://Assets/Animations/Characters/Hero/Departure/hero_departure.tscn" id="hero_departure"]
 [ext_resource type="Script" uid="uid://cvm1aqi8gvins" path="res://Scripts/Furnitures/Train.cs" id="6_4pfap"]
 [ext_resource type="Script" uid="uid://c17xbx6y137dw" path="res://Scripts/Furnitures/Workstation.cs" id="6_p35hx"]
 [ext_resource type="Texture2D" uid="uid://cim3wacu5b7io" path="res://Assets/Images/Base/train_1.png" id="7_ma5s7"]
@@ -142,6 +143,10 @@ texture = ExtResource("5_grk85")
 script = ExtResource("21_night_light")
 _strength = 0.7
 _phase = 9.1
+
+[node name="Departure" parent="Door/Door" instance=ExtResource("hero_departure")]
+visible = false
+position = Vector2(1.5, 157)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Door" unique_id=404287943]
 position = Vector2(29, 20)
