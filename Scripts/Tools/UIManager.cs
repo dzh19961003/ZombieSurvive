@@ -9,6 +9,7 @@ public partial class UIManager : Node
 {
     // 全局单例
     public static UIManager Instance { get; private set; }
+    internal Control StartMenuPanel { get; private set; }
 
     // 记录已经加载过的面板，避免重复创建
     // key = 面板场景的路径，value = 面板节点本身
@@ -26,7 +27,7 @@ public partial class UIManager : Node
     {
         Instance = this;
         // 启动先显示开始菜单，点"新游戏"后再进主界面
-        ShowUI(Paths.StartMenu);
+        StartMenuPanel = ShowUI(Paths.StartMenu);
         CallDeferred(nameof(ConnectAttributeNotices));
     }
 

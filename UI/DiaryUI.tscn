@@ -6,6 +6,9 @@
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Diary/notebook-open.png" id="6_open"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Diary/notebook-cover.png" id="7_cover"]
 
+[ext_resource type="AudioStream" path="res://Assets/sound/notebook_open.mp3" id="8_open"]
+[ext_resource type="AudioStream" path="res://Assets/sound/pen_writing.mp3" id="9_write"]
+
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_diary"]
 
 [node name="DiaryUI" type="Control" unique_id=140796564]
@@ -16,6 +19,16 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_diary")
+
+[node name="OpenSound" type="AudioStreamPlayer" parent="."]
+bus = &"Effects"
+stream = ExtResource("8_open")
+volume_db = -6.09804
+
+[node name="WritingSound" type="AudioStreamPlayer" parent="."]
+bus = &"Effects"
+stream = ExtResource("9_write")
+volume_db = -5.72113
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=1951146355]
 layout_mode = 1

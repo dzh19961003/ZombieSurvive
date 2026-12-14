@@ -20,6 +20,10 @@ public partial class Base : Node2D
     private readonly Dictionary<HeroActivity, Node2D> _heroAnimations = new();
     private Node2D _activeHeroAnimation;
     private bool _departing;
+    private AudioStreamPlayer _dayAmbience;
+    private Control _startMenu;
+    private Tween _ambienceFade;
+    private bool _dayAudible;
 
     private const string TexDir = "res://Assets/Images/Base/";
 
@@ -59,6 +63,18 @@ public partial class Base : Node2D
             return;
         }
         RefreshAllTextures();
+        _dayAmbience = new AudioStreamPlayer
+        {
+            Name = "DayAmbience",
+            Bus = "Ambience",
+            Stream = GD.Load<AudioStream>("res://Assets/sound/day_grove.mp3"),
+            VolumeDb = -60f
+        };
+        AddChild(_dayAmbience);
+        _startMenu = UIManager.Instance?.StartMenuPanel;
+        if (_startMenu != null) _startMenu.VisibilityChanged += UpdateDayAmbience;
+        VisibilityChanged += UpdateDayAmbience;
+        UpdateDayAmbience();
         GameManager.Instance.TimeChanged += OnTimeChanged;
         GameManager.Instance.HeroActivityChanged += ShowHeroAnimation;
         ShowHeroAnimation(GameManager.Instance.CurrentHeroActivity);
@@ -66,6 +82,14 @@ public partial class Base : Node2D
 
     public override void _ExitTree()
     {
+        if (_dayAmbience != null)
+        {
+            VisibilityChanged -= UpdateDayAmbience;
+            if (IsInstanceValid(_startMenu)) _startMenu.VisibilityChanged -= UpdateDayAmbience;
+            _ambienceFade?.Kill();
+            _dayAmbience.Stop();
+            _dayAmbience.Stream = null;
+        }
         if (GameManager.Instance != null)
         {
             GameManager.Instance.TimeChanged -= OnTimeChanged;
@@ -108,7 +132,21 @@ public partial class Base : Node2D
 
     private void OnTimeChanged(int period, int day)
     {
+        UpdateDayAmbience();
         CallDeferred(nameof(RefreshAllTextures));
+    }
+
+    private void UpdateDayAmbience()
+    {
+        bool audible = IsVisibleInTree() && _startMenu?.Visible != true
+            && GameManager.Instance?.CurrentTimePeriod < GameManager.MaxTimePeriod;
+        if (audible == _dayAudible) return;
+        _dayAudible = audible;
+        _ambienceFade?.Kill();
+        if (audible && !_dayAmbience.Playing) _dayAmbience.Play();
+        _ambienceFade = CreateTween();
+        _ambienceFade.TweenProperty(_dayAmbience, "volume_linear", audible ? 0.55f : 0.001f, 1.2);
+        if (!audible) _ambienceFade.TweenCallback(Callable.From(_dayAmbience.Stop));
     }
 
     private void RefreshAllTextures()

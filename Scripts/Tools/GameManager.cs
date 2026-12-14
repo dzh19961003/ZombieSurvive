@@ -205,7 +205,7 @@ public partial class GameManager : Node2D,ISaveable
             return;
         }
 
-        if (hunger >= 3 && !HasNegativeState(player))
+        if (DayCount >= 3 && hunger == 2 && !HasNegativeState(player))
         {
             SetHeroActivity(HeroActivity.Guitar);
             return;

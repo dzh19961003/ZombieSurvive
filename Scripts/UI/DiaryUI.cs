@@ -38,6 +38,9 @@ public partial class DiaryUI : Control
     private bool canClose;
     private bool closeTapStarted;
     private Node2D _pen;
+    private AudioStreamPlayer _openSound;
+    private AudioStreamPlayer _writingSound;
+    private float _writingVolume;
     private Label _pendingParagraph;
     private Label _penParagraph;
     private int _penPasses;
@@ -55,6 +58,14 @@ public partial class DiaryUI : Control
         panel = GetNode<Panel>("Panel");
         backdrop = GetNode<ColorRect>("ColorRect");
         _pen = GetNode<Node2D>("Panel/Pen");
+        _openSound = GetNode<AudioStreamPlayer>("OpenSound");
+        _writingSound = GetNode<AudioStreamPlayer>("WritingSound");
+        _writingVolume = _writingSound.VolumeLinear;
+        Hidden += () =>
+        {
+            _openSound.Stop();
+            _writingSound.Stop();
+        };
         // 提示 Label 在 Panel 下（不在 ContentBox 里），自己控制坐标
         hintLabel = GetNode<Label>("Panel/HintLabel");
 
@@ -175,6 +186,7 @@ public partial class DiaryUI : Control
         long startedAt = Stopwatch.GetTimestamp();
         entranceStartedAt = review ? startedAt : null;
         openingStartedAt = review ? null : startedAt;
+        if (!review) _openSound.Play();
 
         Vector2 closedCenter = notebook.ClosedCenter;
         panel.PivotOffset = review
@@ -194,6 +206,7 @@ public partial class DiaryUI : Control
 
         entranceStartedAt = null;
         openingStartedAt = startedAt + (long)(ReviewEntranceSeconds * Stopwatch.Frequency);
+        _openSound.Play();
     }
 
     private void ApplyEntrance(float progress)
@@ -269,6 +282,8 @@ public partial class DiaryUI : Control
         _pen.Scale = Vector2.One * (panel.Size.Y / PenReferencePageHeight);
         UpdatePen(0.0f, 0);
         _pen.Show();
+        float maxStart = Mathf.Max(0f, (float)_writingSound.Stream.GetLength() - PenPassSeconds * _penPasses - 0.1f);
+        _writingSound.Play(Random.Shared.NextSingle() * Mathf.Min(1.4f, maxStart));
     }
 
     private void AdvancePen()
@@ -321,6 +336,7 @@ public partial class DiaryUI : Control
         float fadeIn = Mathf.SmoothStep(0.0f, PenFadeInSeconds, elapsed);
         float fadeOut = 1.0f - Mathf.SmoothStep(PenFadeOutStart, PenPassSeconds, elapsed);
         _pen.Modulate = new Color(1.0f, 1.0f, 1.0f, fadeIn * fadeOut);
+        _writingSound.VolumeLinear = _writingVolume * Mathf.Lerp(0.001f, 1f, fadeIn * fadeOut);
     }
 
     private void StopPenAnimation()
@@ -329,6 +345,7 @@ public partial class DiaryUI : Control
         _penParagraph = null;
         _penStartedAt = null;
         _pen.Hide();
+        _writingSound.Stop();
     }
 
     private void CloseDiary()

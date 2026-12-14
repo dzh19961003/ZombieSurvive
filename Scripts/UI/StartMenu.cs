@@ -3,37 +3,129 @@ using MyProject;
 using System.Threading.Tasks;
 
 /// <summary>
-/// 开始菜单：新游戏 / 继续游戏。
+/// 开始菜单：新游戏、继续游戏、游戏设置。
 /// 由 UIManager 在启动时显示（ShowUI 缓存，关闭后可直接 HideUI）。
-/// 没有存档时"继续游戏"按钮直接隐藏（Visible=false）。
 /// </summary>
 public partial class StartMenu : Control
 {
-    private Label titleLabel;
-    private Button newGameBtn;
+    private const double PullbackSeconds = 2.0;
+
+    private StartMenuSunset _sunset;
+    private TextureRect _title;
+    private Control _buttons;
     private Button continueBtn;
+    private StartMenuSettings _settings;
+    private AudioStreamPlayer _theme;
+    private Tween _themeFade;
+    private Tween _intro;
 
     public override void _Ready()
     {
-        // 不依赖 Export 解析，显式取节点
-        titleLabel = GetNode<Label>("TitleLabel");
-        newGameBtn = GetNode<Button>("BtnBox/NewGameBtn");
+        _theme = new AudioStreamPlayer
+        {
+            Name = "MenuTheme",
+            Bus = "Music",
+            Stream = GD.Load<AudioStream>("res://Assets/sound/daybreak.mp3"),
+            VolumeDb = -5f
+        };
+        AddChild(_theme);
+        _sunset = GetNode<StartMenuSunset>("Sunset");
+        _title = GetNode<TextureRect>("Title");
+        _buttons = GetNode<Control>("BtnBox");
+        _settings = GetNode<StartMenuSettings>("Settings");
         continueBtn = GetNode<Button>("BtnBox/ContinueBtn");
 
-        newGameBtn.Pressed += OnNewGamePressed;
+        GetNode<Button>("BtnBox/NewGameBtn").Pressed += OnNewGamePressed;
         continueBtn.Pressed += OnContinuePressed;
+        GetNode<Button>("BtnBox/SettingsBtn").Pressed += _settings.Show;
+        _settings.VisibilityChanged += () => _buttons.Visible = !_settings.Visible;
 
-        // 延迟到 SaveManager 就绪后同步一次
-        CallDeferred(nameof(SyncContinueBtn));
+        Resized += PositionMenu;
+        VisibilityChanged += OnMenuVisibilityChanged;
+        PositionMenu();
+        OnMenuVisibilityChanged();
     }
 
-    /// <summary>
-    /// 按"有没有存档"决定"继续游戏"按钮显隐。没存档就隐藏，有存档就显示。
-    /// </summary>
+    private void PositionMenu()
+    {
+        if (Size.Y <= 0f) return;
+
+        // 在平板比例下人物的腿已经靠近底边，先把按钮移到人物右侧。
+        float aspect = Size.X / Size.Y;
+        float buttonX = Mathf.Lerp(0.5f, 0.75f, Mathf.SmoothStep(0.58f, 0.69f, aspect));
+        float bottom = Mathf.Lerp(0.858f, 0.88f, Mathf.SmoothStep(0.56f, 0.65f, aspect));
+        CenterAt(_buttons, buttonX, Mathf.Lerp(bottom, 0.7f, Mathf.SmoothStep(0.68f, 1.55f, aspect)));
+
+        // 横屏时天空变窄，标题收至右侧并让出太阳所在的中线。
+        float landscape = Mathf.SmoothStep(1f, 1.3f, aspect);
+        float titleY = Mathf.Lerp(0.16f, 0.29f, Mathf.SmoothStep(1.25f, 1.65f, aspect));
+        CenterAt(_title, Mathf.Lerp(0.5f, 0.75f, landscape), titleY);
+        float halfWidth = Mathf.Min(Size.X * Mathf.Lerp(0.425f, 0.19f, landscape), 620f);
+        _title.OffsetLeft = -halfWidth;
+        _title.OffsetRight = halfWidth;
+    }
+
+    private static void CenterAt(Control control, float x, float y)
+    {
+        control.SetAnchor(Side.Left, x, keepOffset: true);
+        control.SetAnchor(Side.Right, x, keepOffset: true);
+        control.SetAnchor(Side.Top, y, keepOffset: true);
+        control.SetAnchor(Side.Bottom, y, keepOffset: true);
+    }
+
+    private void OnMenuVisibilityChanged()
+    {
+        UpdateTheme();
+        _intro?.Kill();
+        if (!IsVisibleInTree())
+        {
+            _settings.Hide();
+            return;
+        }
+
+        // 只锁定交互，避免淡入完成时三个按钮突然从灰色变亮。
+        _buttons.MouseBehaviorRecursive = MouseBehaviorRecursiveEnum.Disabled;
+        _buttons.FocusBehaviorRecursive = FocusBehaviorRecursiveEnum.Disabled;
+        CallDeferred(nameof(SyncContinueBtn));
+        UpdateIntro(0f);
+        _intro = CreateTween();
+        _intro.TweenMethod(Callable.From<float>(UpdateIntro), 0f, 1f, PullbackSeconds);
+        _intro.TweenCallback(Callable.From(() =>
+        {
+            _buttons.MouseBehaviorRecursive = MouseBehaviorRecursiveEnum.Inherited;
+            _buttons.FocusBehaviorRecursive = FocusBehaviorRecursiveEnum.Inherited;
+        }));
+    }
+
+    private void UpdateIntro(float progress)
+    {
+        _sunset.SetPullbackProgress(progress);
+        float titleAlpha = Mathf.SmoothStep(0.53f, 0.92f, progress);
+        _title.Modulate = new Color(1f, 1f, 1f, titleAlpha);
+        _title.OffsetTop = -128f + 22f * (1f - titleAlpha);
+        _title.OffsetBottom = _title.OffsetTop + 256f;
+        _buttons.Modulate = new Color(1f, 1f, 1f, Mathf.SmoothStep(0.72f, 1f, progress));
+    }
+
     public void SyncContinueBtn()
     {
-        if (continueBtn == null || SaveManager.Instance == null) return;
-        continueBtn.Visible = SaveManager.Instance.HasSaveFile();
+        continueBtn.Disabled = SaveManager.Instance?.HasSaveFile() != true;
+    }
+
+    private void UpdateTheme()
+    {
+        _themeFade?.Kill();
+        if (IsVisibleInTree())
+        {
+            _theme.VolumeDb = -5f;
+            _theme.Play();
+        }
+        else if (_theme.Playing)
+        {
+            _themeFade = CreateTween();
+            _themeFade.TweenProperty(_theme, "volume_linear", 0f, 0.85);
+            _themeFade.TweenCallback(Callable.From(_theme.Stop));
+        }
     }
 
     private void OnNewGamePressed()
@@ -72,7 +164,7 @@ public partial class StartMenu : Control
 
     private void OnContinuePressed()
     {
-        // 兜底：没存档时按钮已隐藏，点不到；万一被点到也拦一下
+        // 点击时再次确认存档仍然存在。
         if (SaveManager.Instance == null || !SaveManager.Instance.HasSaveFile())
         {
             return;

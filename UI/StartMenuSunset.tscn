@@ -1,0 +1,127 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/UI/StartMenuSunset.cs" id="1_motion"]
+[ext_resource type="Texture2D" uid="uid://w1aslcct1sho" path="res://Assets/Images/UI/StartMenu/rooftop_sunset_wide_clear.png" id="1_sunset"]
+[ext_resource type="Texture2D" uid="uid://wjwm518vqypg" path="res://Assets/Images/UI/StartMenu/sunset_clouds.png" id="2_clouds"]
+[ext_resource type="Shader" path="res://Assets/Images/UI/StartMenu/sunset_hero_motion.gdshader" id="3_shader"]
+[ext_resource type="Texture2D" uid="uid://bkivdumyopo6i" path="res://Assets/Images/UI/StartMenu/sunset_hero_motion.png" id="4_mask"]
+[ext_resource type="Shader" path="res://Assets/Images/UI/StartMenu/sunset_smoke.gdshader" id="5_smoke"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_motion"]
+resource_local_to_scene = true
+shader = ExtResource("3_shader")
+shader_parameter/motion_map = ExtResource("4_mask")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_smoke_left"]
+shader = ExtResource("5_smoke")
+shader_parameter/region_size = Vector2(172, 112)
+shader_parameter/origin = Vector2(38, 87)
+shader_parameter/drift = Vector2(84, -55)
+shader_parameter/puff_size = Vector2(13, 8)
+shader_parameter/lifetime = 7.5
+shader_parameter/phase = 0.13
+shader_parameter/smoke_color = Color(0.38, 0.25, 0.29, 0.39)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_smoke_right"]
+shader = ExtResource("5_smoke")
+shader_parameter/region_size = Vector2(144, 106)
+shader_parameter/origin = Vector2(32, 79)
+shader_parameter/drift = Vector2(69, -47)
+shader_parameter/puff_size = Vector2(10, 6)
+shader_parameter/lifetime = 6.0
+shader_parameter/phase = 0.41
+shader_parameter/smoke_color = Color(0.36, 0.24, 0.29, 0.33)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_high"]
+atlas = ExtResource("2_clouds")
+region = Rect2(93, 134, 1588, 127)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mid"]
+atlas = ExtResource("2_clouds")
+region = Rect2(430, 455, 900, 90)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_low"]
+atlas = ExtResource("2_clouds")
+region = Rect2(659, 739, 456, 47)
+filter_clip = true
+
+[node name="StartMenuSunset" type="Control"]
+clip_contents = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_motion")
+
+[node name="Artwork" type="Control" parent="."]
+layout_mode = 0
+offset_right = 941.0
+offset_bottom = 1672.0
+mouse_filter = 2
+
+[node name="Illustration" type="TextureRect" parent="Artwork"]
+material = SubResource("ShaderMaterial_motion")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("1_sunset")
+expand_mode = 1
+
+[node name="SmokeLeft" type="ColorRect" parent="Artwork"]
+material = SubResource("ShaderMaterial_smoke_left")
+layout_mode = 0
+offset_left = 218.0
+offset_top = 627.0
+offset_right = 390.0
+offset_bottom = 739.0
+mouse_filter = 2
+
+[node name="SmokeRight" type="ColorRect" parent="Artwork"]
+material = SubResource("ShaderMaterial_smoke_right")
+layout_mode = 0
+offset_left = 782.0
+offset_top = 693.0
+offset_right = 926.0
+offset_bottom = 799.0
+mouse_filter = 2
+
+[node name="CloudHigh" type="TextureRect" parent="Artwork"]
+self_modulate = Color(1, 1, 1, 0.62)
+layout_mode = 0
+offset_left = -42.0
+offset_top = 363.0
+offset_right = 587.0
+offset_bottom = 413.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_high")
+expand_mode = 1
+
+[node name="CloudMid" type="TextureRect" parent="Artwork"]
+self_modulate = Color(1, 1, 1, 0.69)
+layout_mode = 0
+offset_left = 594.0
+offset_top = 518.0
+offset_right = 1003.0
+offset_bottom = 559.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_mid")
+expand_mode = 1
+
+[node name="CloudLow" type="TextureRect" parent="Artwork"]
+self_modulate = Color(1, 1, 1, 0.55)
+layout_mode = 0
+offset_left = 730.0
+offset_top = 592.0
+offset_right = 888.0
+offset_bottom = 608.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_low")
+expand_mode = 1
