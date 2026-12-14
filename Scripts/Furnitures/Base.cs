@@ -138,12 +138,21 @@ public partial class Base : Node2D
 
     private void UpdateDayAmbience()
     {
+        var game = GameManager.Instance;
+        bool exploring = game?.ExplorationBattle != null;
         bool audible = IsVisibleInTree() && _startMenu?.Visible != true
-            && GameManager.Instance?.CurrentTimePeriod < GameManager.MaxTimePeriod;
+            && !exploring && game?.CurrentTimePeriod < GameManager.MaxTimePeriod;
         if (audible == _dayAudible) return;
         _dayAudible = audible;
         _ambienceFade?.Kill();
-        if (audible && !_dayAmbience.Playing) _dayAmbience.Play();
+        if (exploring)
+        {
+            _dayAmbience.Stop();
+            _dayAmbience.VolumeLinear = 0.001f;
+            return;
+        }
+        // 睡觉会在同一帧经过夜晚和清晨，旧音轨可能还没淡出完。
+        if (audible) _dayAmbience.Play(0f);
         _ambienceFade = CreateTween();
         _ambienceFade.TweenProperty(_dayAmbience, "volume_linear", audible ? 0.55f : 0.001f, 1.2);
         if (!audible) _ambienceFade.TweenCallback(Callable.From(_dayAmbience.Stop));

@@ -1,0 +1,15 @@
+warehouse_door.wav
+explore_door_open.wav (door-07.flac)
+explore_door_close.wav (door-05.flac)
+Door open, door close — Iwan Gabovitch (qubodup), warehouse uses door-01.flac
+https://opengameart.org/content/door-open-door-close
+Trimmed, resampled to mono 44.1 kHz and level adjusted.
+
+plant_shovel.wav
+Shovel Sound — themightyglider, shovel_0.ogg
+https://opengameart.org/content/shovel-sound
+Based on RavenWolfProds https://freesound.org/people/RavenWolfProds/sounds/503672/
+Trimmed and mixed as two strokes with timing and level variations.
+
+Both sources are CC0 1.0
+https://creativecommons.org/publicdomain/zero/1.0/

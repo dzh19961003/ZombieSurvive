@@ -16,6 +16,7 @@ public partial class DiaryUI : Control
     private const float ReviewStartScale = 0.4f;
     private const float PenFadeInSeconds = 0.18f;
     private const float PenPassSeconds = 0.75f;
+    private const float WritingTailSeconds = 0.3f;
     private const float PenFadeOutStart = PenPassSeconds - 0.15f;
     private const float PenReferencePageHeight = 1695.0f;
     private const float PenLowestTipRatio = 5.0f / 6.0f;
@@ -39,6 +40,7 @@ public partial class DiaryUI : Control
     private bool closeTapStarted;
     private Node2D _pen;
     private AudioStreamPlayer _openSound;
+    private AudioStreamPlayer _writingTemplate;
     private AudioStreamPlayer _writingSound;
     private float _writingVolume;
     private Label _pendingParagraph;
@@ -59,12 +61,12 @@ public partial class DiaryUI : Control
         backdrop = GetNode<ColorRect>("ColorRect");
         _pen = GetNode<Node2D>("Panel/Pen");
         _openSound = GetNode<AudioStreamPlayer>("OpenSound");
-        _writingSound = GetNode<AudioStreamPlayer>("WritingSound");
-        _writingVolume = _writingSound.VolumeLinear;
+        _writingTemplate = GetNode<AudioStreamPlayer>("WritingSound");
+        _writingVolume = _writingTemplate.VolumeLinear;
         Hidden += () =>
         {
             _openSound.Stop();
-            _writingSound.Stop();
+            StopPenAnimation();
         };
         // 提示 Label 在 Panel 下（不在 ContentBox 里），自己控制坐标
         hintLabel = GetNode<Label>("Panel/HintLabel");
@@ -273,6 +275,20 @@ public partial class DiaryUI : Control
         PlayPen(paragraph);
     }
 
+    // Closing the diary frees the panel immediately. Let its final sounds finish independently.
+    private AudioStreamPlayer CreatePlayback(AudioStreamPlayer source)
+    {
+        var player = new AudioStreamPlayer
+        {
+            Stream = source.Stream,
+            Bus = source.Bus,
+            VolumeDb = source.VolumeDb
+        };
+        GetTree().Root.AddChild(player);
+        player.Finished += player.QueueFree;
+        return player;
+    }
+
     private void PlayPen(Label paragraph)
     {
         // Count wrapped lines once the container has assigned the paragraph its width.
@@ -280,9 +296,10 @@ public partial class DiaryUI : Control
         _penPasses = paragraph.GetLineCount() <= 2 ? 1 : 2;
         // The sprite is authored at the reference page height, with its origin at the nib.
         _pen.Scale = Vector2.One * (panel.Size.Y / PenReferencePageHeight);
+        _writingSound = CreatePlayback(_writingTemplate);
         UpdatePen(0.0f, 0);
         _pen.Show();
-        float maxStart = Mathf.Max(0f, (float)_writingSound.Stream.GetLength() - PenPassSeconds * _penPasses - 0.1f);
+        float maxStart = Mathf.Max(0f, (float)_writingSound.Stream.GetLength() - PenPassSeconds * _penPasses - WritingTailSeconds - 0.1f);
         _writingSound.Play(Random.Shared.NextSingle() * Mathf.Min(1.4f, maxStart));
     }
 
@@ -295,7 +312,7 @@ public partial class DiaryUI : Control
         bool writingDate = _penParagraph == dateLabel;
         if (elapsed >= PenPassSeconds * _penPasses)
         {
-            StopPenAnimation();
+            StopPenAnimation(playTail: true);
             if (writingDate)
             {
                 dateLabel.Modulate = Colors.White;
@@ -336,16 +353,28 @@ public partial class DiaryUI : Control
         float fadeIn = Mathf.SmoothStep(0.0f, PenFadeInSeconds, elapsed);
         float fadeOut = 1.0f - Mathf.SmoothStep(PenFadeOutStart, PenPassSeconds, elapsed);
         _pen.Modulate = new Color(1.0f, 1.0f, 1.0f, fadeIn * fadeOut);
-        _writingSound.VolumeLinear = _writingVolume * Mathf.Lerp(0.001f, 1f, fadeIn * fadeOut);
+        _writingSound.VolumeLinear = _writingVolume * Mathf.Lerp(0.001f, 1f, section == 0 ? fadeIn : 1f);
     }
 
-    private void StopPenAnimation()
+    private void StopPenAnimation(bool playTail = false)
     {
         _pendingParagraph = null;
         _penParagraph = null;
         _penStartedAt = null;
         _pen.Hide();
-        _writingSound.Stop();
+        if (!IsInstanceValid(_writingSound)) return;
+        var sound = _writingSound;
+        _writingSound = null;
+        if (!playTail)
+        {
+            sound.QueueFree();
+            return;
+        }
+
+        var tail = sound.CreateTween();
+        tail.TweenInterval(WritingTailSeconds - 0.1f);
+        tail.TweenProperty(sound, "volume_linear", 0f, 0.1f);
+        tail.TweenCallback(Callable.From(sound.QueueFree));
     }
 
     private void CloseDiary()
@@ -357,6 +386,7 @@ public partial class DiaryUI : Control
         pendingBody = null;
         StopPenAnimation();
         TextTyper.CancelClickTyping();
+        CreatePlayback(_openSound).Play();
         if (UIManager.Instance != null)
             UIManager.Instance.DeleteUI(this);
         else

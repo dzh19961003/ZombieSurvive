@@ -197,6 +197,7 @@ public partial class UIManager : Node
             }
             var panel = scene.Instantiate<Control>();
             AddChild(panel);
+            BindFacilitySound(panel, scenePath);
             // 加到 UIManager 节点下面
             _panels[scenePath] = panel;
         }
@@ -206,6 +207,35 @@ public partial class UIManager : Node
         this.MoveChild(_panels[scenePath], this.GetChildCount() - 1);
         return _panels[scenePath];
 
+    }
+
+    private static void BindFacilitySound(Control panel, string scenePath)
+    {
+        string sound = scenePath switch
+        {
+            Paths.WarehouseUI => "warehouse_door",
+            Paths.TentUI => "tent_canvas",
+            Paths.WorkstationUI => "workbench_hammer",
+            Paths.PlantUI => "plant_shovel",
+            Paths.TrainUI => "train_dumbbell",
+            _ => null
+        };
+        if (sound == null) return;
+
+        var player = new AudioStreamPlayer
+        {
+            Name = "FacilitySound",
+            Bus = "Effects",
+            Stream = GD.Load<AudioStream>($"res://Assets/sound/{sound}.wav"),
+            VolumeDb = -5f
+        };
+        panel.AddChild(player);
+        void PlayOnOpen()
+        {
+            if (panel.IsVisibleInTree()) player.Play();
+        }
+        panel.VisibilityChanged += PlayOnOpen;
+        PlayOnOpen();
     }
 
     // ─────────────────────────────────────────────────────────

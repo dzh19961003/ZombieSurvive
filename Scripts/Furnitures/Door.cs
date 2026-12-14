@@ -3,10 +3,17 @@ using Godot;
 public partial class Door : Area2D
 {
     private Control _curtain;
+    private AudioStreamPlayer _doorSound;
+    private AudioStream _openSound;
+    private AudioStream _closeSound;
 
     public override void _Ready()
     {
         SetProcessInput(false);
+        _openSound = GD.Load<AudioStream>("res://Assets/sound/explore_door_open.wav");
+        _closeSound = GD.Load<AudioStream>("res://Assets/sound/explore_door_close.wav");
+        _doorSound = new AudioStreamPlayer { Name = "DoorSound", Bus = "Effects", VolumeDb = -5f };
+        AddChild(_doorSound);
         InputEvent += OnMousePressed;
     }
 
@@ -70,8 +77,20 @@ public partial class Door : Area2D
         var center = camera.GetScreenCenterPosition();
         var focus = animation.GlobalPosition + Vector2.Up * 76;
 
+        void PlayDoorSound(AudioStream sound)
+        {
+            _doorSound.Stream = sound;
+            _doorSound.Play();
+        }
+
+        bool started = false;
         void Animate(float progress)
         {
+            if (!started && progress >= 0.02f)
+            {
+                started = true;
+                PlayDoorSound(returning ? _closeSound : _openSound);
+            }
             animation.SetProgress(progress, returning);
             float push = returning ? 1 : Mathf.SmoothStep(0, 0.64f, progress);
             camera.Zoom = originalZoom * (1 + 0.4f * push);
@@ -81,6 +100,7 @@ public partial class Door : Area2D
         void RestoreBase()
         {
             // 黑幕完全遮住楼顶后才复位镜头和关门。
+            PlayDoorSound(returning ? _openSound : _closeSound);
             animation.Hide();
             camera.Zoom = originalZoom;
             camera.GlobalPosition = originalPosition;

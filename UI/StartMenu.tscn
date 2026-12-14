@@ -7,10 +7,6 @@
 [ext_resource type="Texture2D" uid="uid://6fc6c7jwwqny" path="res://Assets/Images/UI/StartMenu/menu_button.png" id="4_button"]
 [ext_resource type="PackedScene" path="res://UI/StartMenuSettings.tscn" id="5_settings"]
 
-[sub_resource type="AtlasTexture" id="Title"]
-atlas = ExtResource("3_title")
-region = Rect2(30, 161, 2130, 437)
-
 [sub_resource type="StyleBoxTexture" id="Normal"]
 texture = ExtResource("4_button")
 region_rect = Rect2(29, 210, 2115, 299)
@@ -83,7 +79,7 @@ offset_right = 459.0
 offset_bottom = 128.0
 mouse_filter = 2
 accessibility_name = "楼顶生存日记"
-texture = SubResource("Title")
+texture = ExtResource("3_title")
 expand_mode = 1
 stretch_mode = 5
 
