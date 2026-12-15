@@ -10,6 +10,9 @@ using System.Diagnostics;
 /// </summary>
 public partial class DiaryUI : Control
 {
+    [Signal]
+    public delegate void WritingStartedEventHandler();
+
     private const double OpeningSeconds = 1.0;
     private const double BodyStartDelaySeconds = 0.5;
     private const double ReviewEntranceSeconds = 0.35;
@@ -239,6 +242,7 @@ public partial class DiaryUI : Control
         else
         {
             PlayPen(dateLabel);
+            EmitSignal(SignalName.WritingStarted);
         }
     }
 

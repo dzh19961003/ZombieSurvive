@@ -1,0 +1,7 @@
+天台余光（木吉他版） / Rooftop Afterlight (Acoustic)
+64-second solo loop for the character's morning guitar performance.
+Acoustic guitar samples by nbrosowsky, Tonejs-Instruments
+https://github.com/nbrosowsky/tonejs-instruments/tree/master/samples/guitar-acoustic
+Creative Commons Attribution 3.0 Unported
+https://creativecommons.org/licenses/by/3.0/
+Samples trimmed, filtered, level adjusted, sequenced and mixed with stereo ambience for this original composition.

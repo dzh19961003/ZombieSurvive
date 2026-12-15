@@ -15,6 +15,7 @@ public partial class RoomChooseUI : Control
     [Export] public HBoxContainer roomRow;
     [Export] public Button leaveBtn;
     [Export] public ExploreBackdrop bgImage;
+    [Export] private AudioStream entryFootsteps;
 
     [Export] public bool previewAllFinished;
     [Export] public bool previewLastLayer;
@@ -22,6 +23,10 @@ public partial class RoomChooseUI : Control
     [Export(PropertyHint.Range, "1,4")] public int previewLayer = 2;
 
     private const string CardPath = "res://UI/Explore/roomCard.tscn";
+    private const string StrategyPath = "res://UI/Explore/ExploreStrategyUI.tscn";
+    private const double PushInSeconds = 0.72;
+    private const double HoldSeconds = 0.70;
+    private const double RevealSeconds = 0.58;
     private const string RoomFinishedTip = "这里已经没有什么好探索的了。";
     private const string LockedLayerTip = "你还没有到达过这里。";
 
@@ -30,6 +35,7 @@ public partial class RoomChooseUI : Control
     private string buildingName;
     private bool lastLayerCleared;
     private int highestUnlockedLayer;
+    private bool enteringRoom;
 
     public override void _Ready()
     {
@@ -138,7 +144,8 @@ public partial class RoomChooseUI : Control
     private void EnterRoom(int roomID)
     {
         var gm = GameManager.Instance;
-        if (gm == null)
+        var ui = UIManager.Instance;
+        if (enteringRoom || gm == null || ui == null)
             return;
 
         foreach (Node node in roomRow.GetChildren())
@@ -150,14 +157,107 @@ public partial class RoomChooseUI : Control
             }
         }
 
-        gm.roomID = roomID;
-        gm.exploreState = 1;
-        UIManager.Instance.CreateUI("res://UI/Explore/ExploreStrategyUI.tscn");
-        UIManager.Instance.DeleteUI(this);
+        enteringRoom = true;
+        PlayRoomEntry(roomID, gm, ui);
+    }
+
+    private void PlayRoomEntry(int roomID, GameManager game, UIManager ui)
+    {
+        var stage = GetNode<Control>("Stage");
+        var foreground = new List<(CanvasItem Node, Color Color)>();
+        foreach (var child in stage.GetChildren())
+        {
+            if (child is CanvasItem item && item != bgImage)
+                foreground.Add((item, item.Modulate));
+        }
+
+        var startPosition = bgImage.Position;
+        var startScale = bgImage.Scale;
+        var startPivot = bgImage.PivotOffset;
+        bgImage.PivotOffset = bgImage.Size * 0.5f;
+        Vector2 pushDirection = stage.Size * 0.5f - (startPosition + bgImage.PivotOffset);
+        var layer = new CanvasLayer { Name = "RoomEntryTransition", Layer = 120 };
+        AddChild(layer);
+        var cover = new ColorRect
+        {
+            Name = "Cover",
+            Color = Colors.Black,
+            Modulate = new Color(1f, 1f, 1f, 0f),
+            MouseFilter = MouseFilterEnum.Stop
+        };
+        layer.AddChild(cover);
+        cover.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        var caption = new Label
+        {
+            Name = "Caption",
+            Text = "进入区域中...",
+            Visible = false,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+            MouseFilter = MouseFilterEnum.Ignore
+        };
+        cover.AddChild(caption);
+        caption.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+        caption.AddThemeFontSizeOverride("font_size", 48);
+        var footsteps = new AudioStreamPlayer
+        {
+            Name = "Footsteps",
+            Stream = entryFootsteps,
+            Bus = "Effects",
+            VolumeDb = -8f
+        };
+        layer.AddChild(footsteps);
+
+        void FramePush(float progress)
+        {
+            float camera = Mathf.SmoothStep(0f, 1f, progress);
+            float uiOpacity = 1f - Mathf.SmoothStep(0f, 0.78f, progress);
+            bgImage.Scale = startScale * Mathf.Lerp(1f, 1.65f, camera);
+            bgImage.Position = startPosition + pushDirection * camera;
+            foreach (var (item, color) in foreground)
+                item.Modulate = new Color(color, color.A * uiOpacity);
+            cover.Modulate = new Color(1f, 1f, 1f, Mathf.SmoothStep(0.12f, 1f, progress));
+        }
+
+        bool switched = false;
+        if (entryFootsteps != null)
+            footsteps.Play();
+        var transition = CreateTween().SetIgnoreTimeScale(true);
+        transition.TweenMethod(Callable.From<float>(FramePush), 0f, 1f, PushInSeconds);
+        transition.TweenCallback(Callable.From(caption.Show));
+        transition.TweenInterval(HoldSeconds);
+        transition.TweenCallback(Callable.From(() =>
+        {
+            int previousRoom = game.roomID;
+            int previousState = game.exploreState;
+            game.roomID = roomID;
+            game.exploreState = 1;
+            switched = ui.CreateUI(StrategyPath) != null;
+            if (switched) return;
+
+            game.roomID = previousRoom;
+            game.exploreState = previousState;
+            caption.Hide();
+            bgImage.Scale = startScale;
+            bgImage.Position = startPosition;
+            bgImage.PivotOffset = startPivot;
+            foreach (var (item, color) in foreground)
+                item.Modulate = color;
+        }));
+        transition.TweenProperty(cover, "modulate:a", 0f, RevealSeconds)
+            .SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
+        transition.TweenCallback(Callable.From(() =>
+        {
+            footsteps.Stop();
+            layer.QueueFree();
+            if (switched) ui.DeleteUI(this);
+            else enteringRoom = false;
+        }));
     }
 
     private void OnLayerSelected(int layer)
     {
+        if (enteringRoom) return;
         if (layer > highestUnlockedLayer)
         {
             UIManager.Instance?.ShowCommonTips2(LockedLayerTip, allowClickThrough: true);
@@ -172,7 +272,7 @@ public partial class RoomChooseUI : Control
 
     private void OnLeaveClicked()
     {
-        if (UIManager.Instance == null)
+        if (enteringRoom || UIManager.Instance == null)
             return;
 
         if (lastLayerCleared)

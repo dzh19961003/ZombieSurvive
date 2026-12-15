@@ -24,6 +24,7 @@
 [ext_resource type="PackedScene" uid="uid://diqjof7ffrcgr" path="res://UI/Plant/MatureTip.tscn" id="22_mtip"]
 [ext_resource type="PackedScene" path="res://Assets/Animations/Characters/Hero/Dumbbell/hero_dumbbell.tscn" id="hero_dumbbell"]
 [ext_resource type="PackedScene" path="res://Assets/Animations/Characters/Hero/Guitar/hero_guitar.tscn" id="hero_guitar"]
+[ext_resource type="AudioStream" uid="uid://c6rqbj0ey16ab" path="res://Assets/sound/rooftop_afterlight_acoustic.mp3" id="guitar_audio"]
 [ext_resource type="PackedScene" path="res://Assets/Animations/Characters/Hero/Lookout/hero_lookout.tscn" id="hero_lookout"]
 [ext_resource type="PackedScene" path="res://Assets/Animations/Characters/Hero/Reading/hero_night_reading.tscn" id="hero_night_reading"]
 [ext_resource type="PackedScene" path="res://Assets/Animations/Characters/Hero/Reading/hero_reading.tscn" id="hero_reading"]
@@ -97,6 +98,11 @@ size = Vector2(398.63223, 315.2644)
 
 [node name="Base" type="Node2D" unique_id=1002387130 groups=["base_facility_anchors"]]
 script = ExtResource("1_ktgr2")
+
+[node name="MorningGuitar" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("guitar_audio")
+volume_db = -6.0
+bus = &"Music"
 
 [node name="Bg" type="Sprite2D" parent="." unique_id=508625364]
 position = Vector2(0, -2.842171e-14)

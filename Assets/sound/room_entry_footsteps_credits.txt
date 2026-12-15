@@ -1,0 +1,5 @@
+room_entry_footsteps.wav
+Four recorded subway footsteps by GboxMikeFozzy, from Footsteps on OpenGameArt.
+https://opengameart.org/content/footsteps-0
+CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+Samples 02–05 trimmed, spaced, level-adjusted, and assembled into a two-second sequence.

@@ -162,6 +162,7 @@ public partial class GameManager : Node2D,ISaveable
 
     public HeroActivity CurrentHeroActivity { get; private set; }
     public event Action<HeroActivity> HeroActivityChanged;
+    public event Action MorningGuitarStarted;
     private bool _morningHeroActivityPending;
 
     public void RecordHeroActivity(HeroActivity activity)
@@ -208,6 +209,7 @@ public partial class GameManager : Node2D,ISaveable
         if (DayCount >= 3 && hunger == 2 && !HasNegativeState(player))
         {
             SetHeroActivity(HeroActivity.Guitar);
+            MorningGuitarStarted?.Invoke();
             return;
         }
 

@@ -14,11 +14,10 @@ public partial class UIManager : Node
     // 记录已经加载过的面板，避免重复创建
     // key = 面板场景的路径，value = 面板节点本身
     private Dictionary<string, Control> _panels = new();
+    private readonly Dictionary<string, AudioStreamPlayer> _facilitySounds = new();
 
     private BattleScreen activeBattle;
     private FurnitureActivityPopup _furnitureActivityPopup;
-    private PlayerManager _attributePlayer;
-    private AttributeUpgradeNotice _attributeNotice;
     private ItemPickupFeed _itemPickupFeed;
     private ItemPickupFeed _workbenchPickupFeed;
     private const int DebugTalentCount = 2;
@@ -26,33 +25,10 @@ public partial class UIManager : Node
     public override void _Ready()
     {
         Instance = this;
+        PrepareFacilitySounds();
         // 启动先显示开始菜单，点"新游戏"后再进主界面
         StartMenuPanel = ShowUI(Paths.StartMenu);
-        CallDeferred(nameof(ConnectAttributeNotices));
-    }
-
-    private void ConnectAttributeNotices()
-    {
-        _attributePlayer = PlayerManager.Instance;
-        if (IsInstanceValid(_attributePlayer))
-            _attributePlayer.BaseAttributeChanged += QueueAttributeNotice;
-    }
-
-    public override void _ExitTree()
-    {
-        if (IsInstanceValid(_attributePlayer))
-            _attributePlayer.BaseAttributeChanged -= QueueAttributeNotice;
-    }
-
-    private void QueueAttributeNotice(PlayerManager.TrainStatType attribute, int before, int after)
-    {
-        if (_attributeNotice == null)
-        {
-            _attributeNotice = GD.Load<PackedScene>(Paths.AttributeUpgradeNotice).Instantiate<AttributeUpgradeNotice>();
-            AddChild(_attributeNotice);
-        }
-
-        _attributeNotice.RecordChange(attribute, before, after);
+        AddChild(new PlayerGainNotices { Name = "PlayerGainNotices" });
     }
 
     internal void ShowItemPickup(int itemId, int count) =>
@@ -186,56 +162,56 @@ public partial class UIManager : Node
     // ─────────────────────────────────────────────────────────
     public Control ShowUI(string scenePath)
     {
-        // 如果这个面板从来没打开过，就创建它
-        if (!_panels.ContainsKey(scenePath))
+        bool cached = _panels.TryGetValue(scenePath, out var panel);
+        _facilitySounds.TryGetValue(scenePath, out var openingSound);
+
+        // 先播放点击反馈，再加载场景或由 VisibilityChanged 刷新面板内容。
+        if (!cached || !panel.Visible)
+            openingSound?.Play();
+
+        if (!cached)
         {
             var scene = GD.Load<PackedScene>(scenePath);
             if (scene == null)
             {
+                openingSound?.Stop();
                 GD.PrintErr("找不到这个面板场景：" + scenePath);
                 return null;
             }
-            var panel = scene.Instantiate<Control>();
+            panel = scene.Instantiate<Control>();
             AddChild(panel);
-            BindFacilitySound(panel, scenePath);
-            // 加到 UIManager 节点下面
             _panels[scenePath] = panel;
         }
 
-        // 把面板显示出来
-        _panels[scenePath].Visible = true;
-        this.MoveChild(_panels[scenePath], this.GetChildCount() - 1);
-        return _panels[scenePath];
-
+        panel.Visible = true;
+        MoveChild(panel, GetChildCount() - 1);
+        return panel;
     }
 
-    private static void BindFacilitySound(Control panel, string scenePath)
+    private void PrepareFacilitySounds()
     {
-        string sound = scenePath switch
-        {
-            Paths.WarehouseUI => "warehouse_door",
-            Paths.TentUI => "tent_canvas",
-            Paths.WorkstationUI => "workbench_hammer",
-            Paths.PlantUI => "plant_shovel",
-            Paths.TrainUI => "train_dumbbell",
-            _ => null
-        };
-        if (sound == null) return;
+        var audio = new Node { Name = "FacilityAudio" };
+        AddChild(audio);
+        CacheSound(Paths.WarehouseUI, "warehouse_door");
+        CacheSound(Paths.TentUI, "tent_canvas");
+        CacheSound(Paths.WorkstationUI, "workbench_hammer");
+        CacheSound(Paths.PlantUI, "plant_shovel");
+        CacheSound(Paths.TrainUI, "train_dumbbell");
 
-        var player = new AudioStreamPlayer
+        void CacheSound(string scenePath, string file)
         {
-            Name = "FacilitySound",
-            Bus = "Effects",
-            Stream = GD.Load<AudioStream>($"res://Assets/sound/{sound}.wav"),
-            VolumeDb = -5f
-        };
-        panel.AddChild(player);
-        void PlayOnOpen()
-        {
-            if (panel.IsVisibleInTree()) player.Play();
+            var stream = GD.Load<AudioStream>($"res://Assets/sound/{file}.wav");
+            if (stream == null) return;
+            var player = new AudioStreamPlayer
+            {
+                Name = file,
+                Bus = "Effects",
+                Stream = stream,
+                VolumeDb = -5f
+            };
+            audio.AddChild(player);
+            _facilitySounds.Add(scenePath, player);
         }
-        panel.VisibilityChanged += PlayOnOpen;
-        PlayOnOpen();
     }
 
     // ─────────────────────────────────────────────────────────

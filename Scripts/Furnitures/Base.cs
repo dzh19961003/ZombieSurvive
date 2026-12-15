@@ -21,6 +21,9 @@ public partial class Base : Node2D
     private Node2D _activeHeroAnimation;
     private bool _departing;
     private AudioStreamPlayer _dayAmbience;
+    private AudioStreamPlayer _morningGuitar;
+    private AudioStreamPlayer _previewTheme;
+    private bool _guitarToday;
     private Control _startMenu;
     private Tween _ambienceFade;
     private bool _dayAudible;
@@ -41,6 +44,7 @@ public partial class Base : Node2D
         _tent = GetNodeOrNull<Tent>("Tent");
         _plant = GetNodeOrNull<Plant>("Plant");
         _heroActivities = GetNodeOrNull<Node2D>("HeroActivities");
+        _morningGuitar = GetNode<AudioStreamPlayer>("MorningGuitar");
         RegisterHeroAnimation(HeroActivity.Sick, "HeroActivities/HeroSick");
         RegisterHeroAnimation(HeroActivity.Resting, "HeroActivities/HeroResting");
         RegisterHeroAnimation(HeroActivity.Lookout, "HeroActivities/HeroLookout");
@@ -72,10 +76,11 @@ public partial class Base : Node2D
         };
         AddChild(_dayAmbience);
         _startMenu = UIManager.Instance?.StartMenuPanel;
-        if (_startMenu != null) _startMenu.VisibilityChanged += UpdateDayAmbience;
-        VisibilityChanged += UpdateDayAmbience;
-        UpdateDayAmbience();
+        if (_startMenu != null) _startMenu.VisibilityChanged += UpdateRooftopAudio;
+        VisibilityChanged += UpdateRooftopAudio;
+        UpdateRooftopAudio();
         GameManager.Instance.TimeChanged += OnTimeChanged;
+        GameManager.Instance.MorningGuitarStarted += StartMorningGuitar;
         GameManager.Instance.HeroActivityChanged += ShowHeroAnimation;
         ShowHeroAnimation(GameManager.Instance.CurrentHeroActivity);
     }
@@ -84,8 +89,10 @@ public partial class Base : Node2D
     {
         if (_dayAmbience != null)
         {
-            VisibilityChanged -= UpdateDayAmbience;
-            if (IsInstanceValid(_startMenu)) _startMenu.VisibilityChanged -= UpdateDayAmbience;
+            VisibilityChanged -= UpdateRooftopAudio;
+            if (IsInstanceValid(_startMenu)) _startMenu.VisibilityChanged -= UpdateRooftopAudio;
+            EndMenuPreview();
+            _morningGuitar.Stop();
             _ambienceFade?.Kill();
             _dayAmbience.Stop();
             _dayAmbience.Stream = null;
@@ -93,6 +100,7 @@ public partial class Base : Node2D
         if (GameManager.Instance != null)
         {
             GameManager.Instance.TimeChanged -= OnTimeChanged;
+            GameManager.Instance.MorningGuitarStarted -= StartMorningGuitar;
             GameManager.Instance.HeroActivityChanged -= ShowHeroAnimation;
         }
     }
@@ -108,6 +116,11 @@ public partial class Base : Node2D
     internal void SetDeparting(bool departing)
     {
         _departing = departing;
+        if (departing)
+        {
+            _guitarToday = false;
+            _morningGuitar.Stop();
+        }
         ShowHeroAnimation(GameManager.Instance.CurrentHeroActivity);
     }
 
@@ -132,16 +145,65 @@ public partial class Base : Node2D
 
     private void OnTimeChanged(int period, int day)
     {
-        UpdateDayAmbience();
+        // 跨天和读档后，等起床结算完成再由 GameManager 判定当天是否弹琴。
+        if (period == 0 || period == GameManager.MaxTimePeriod || GameManager.Instance.ExplorationBattle != null)
+            _guitarToday = false;
+        UpdateRooftopAudio();
         CallDeferred(nameof(RefreshAllTextures));
     }
 
-    private void UpdateDayAmbience()
+    private void StartMorningGuitar()
     {
+        // 当天曲目独立于当前动作，浇水、制作等只切换角色动画。
+        _guitarToday = true;
+        UpdateRooftopAudio();
+    }
+
+    public override void _UnhandledKeyInput(InputEvent input)
+    {
+        if (!OS.IsDebugBuild() || input is not InputEventKey
+            { Keycode: Key.F1, ShiftPressed: true, Pressed: true, Echo: false }) return;
+
+        if (_startMenu?.Visible == true)
+        {
+            if (_previewTheme != null)
+                EndMenuPreview();
+            else
+            {
+                _previewTheme = _startMenu.GetNode<AudioStreamPlayer>("MenuTheme");
+                _previewTheme.StreamPaused = true;
+                _morningGuitar.Play();
+            }
+        }
+        else if (_dayAudible && !_departing)
+        {
+            _guitarToday = !_guitarToday;
+            UpdateRooftopAudio();
+        }
+        else return;
+
+        GetViewport().SetInputAsHandled();
+    }
+
+    private void EndMenuPreview()
+    {
+        if (_previewTheme == null) return;
+        _morningGuitar.Stop();
+        if (IsInstanceValid(_previewTheme)) _previewTheme.StreamPaused = false;
+        _previewTheme = null;
+    }
+
+    private void UpdateRooftopAudio()
+    {
+        EndMenuPreview();
         var game = GameManager.Instance;
         bool exploring = game?.ExplorationBattle != null;
         bool audible = IsVisibleInTree() && _startMenu?.Visible != true
             && !exploring && game?.CurrentTimePeriod < GameManager.MaxTimePeriod;
+        bool playGuitar = audible && _guitarToday && !_departing;
+        if (playGuitar && !_morningGuitar.Playing) _morningGuitar.Play();
+        if (!playGuitar && _morningGuitar.Playing) _morningGuitar.Stop();
+
         if (audible == _dayAudible) return;
         _dayAudible = audible;
         _ambienceFade?.Kill();

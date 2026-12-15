@@ -22,6 +22,8 @@ public partial class PlayerManager : Node, ISaveable
     public event Action<Array<int>> GetTalent;
     public event Action EquipmentChanged;
     internal event Action<TrainStatType, int, int> BaseAttributeChanged;
+    internal event Action<int, int> HungerChanged;
+    internal event Action<int> StateAcquired;
 
     // 三项属性对应的经验值。满 ExpMax 时，对应属性 +1 并清零。
     public const int ExpMax = 100;
@@ -92,6 +94,8 @@ public partial class PlayerManager : Node, ISaveable
     public int Strength {get{return strengthBase + GetAddition(10003);}private set{}}
     public int Agility {get{return agilityBase + GetAddition(10004);}private set{}}
     public int Intelligence {get{return intelligenceBase + GetAddition(10005);}private set{}}
+    internal (int Strength, int Agility, int Intelligence) BaseAttributes =>
+        (strengthBase, agilityBase, intelligenceBase);
     public int Strength_exp {get{return (int)(strength_exp + GetAddition(10006)* Exp_acq_rate); }private set{}}
     public int Agility_exp {get{return (int)(agility_exp + GetAddition(10007) * Exp_acq_rate); }private set{}}
     public int Intelligence_exp {get{return (int)(intelligence_exp + GetAddition(10008) * Exp_acq_rate); }private set{}}
@@ -329,10 +333,13 @@ public partial class PlayerManager : Node, ISaveable
         }
         if (IsStateBlocked(ID)) return;
 
+        int previousDays = GetStateRemainingDays(ID);
         var previousLimits = CaptureResourceLimits();
         ApplyState(state);
         ApplyResourceLimitChanges(previousLimits);
         NotifyStatesChanged();
+        if (GetStateRemainingDays(ID) > previousDays)
+            StateAcquired?.Invoke(ID);
     }
 
     private void ApplyState(State state)
@@ -854,9 +861,15 @@ public partial class PlayerManager : Node, ISaveable
                 exploreStamina = Mathf.Min(exploreStamina, MaxexploreStamina);
                 break;
             case 10019:
+            {
+                int before = Mathf.Clamp(Hunger, 0, MaxHunger);
                 hunger = Mathf.Clamp(hunger + (int)amount, 0, MaxHunger);
                 RefreshHungerState();
+                int after = Mathf.Clamp(Hunger, 0, MaxHunger);
+                if (before != after)
+                    HungerChanged?.Invoke(before, after);
                 return;
+            }
             case 10020:
                 playerMakeLevel += (int)amount;
                 break;

@@ -3,17 +3,7 @@
 [ext_resource type="Script" path="res://Scripts/UI/AttributeUpgradeNotice.cs" id="1_notice"]
 [ext_resource type="Theme" path="res://Assets/Images/UI/building/furniture_theme.tres" id="2_theme"]
 [ext_resource type="Shader" path="res://Assets/Images/UI/Property/attribute_upgrade_sweep.gdshader" id="3_sweep"]
-
-[sub_resource type="Gradient" id="Gradient_screen"]
-offsets = PackedFloat32Array(0, 0.2, 0.56, 0.81, 1)
-colors = PackedColorArray(0, 0, 0, 0.86, 0, 0, 0, 0.79, 0, 0, 0, 0.48, 0, 0, 0, 0.16, 0, 0, 0, 0)
-
-[sub_resource type="GradientTexture2D" id="GradientTexture_screen"]
-gradient = SubResource("Gradient_screen")
-width = 2
-height = 356
-fill_from = Vector2(0, 0)
-fill_to = Vector2(0, 1)
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Property/gain_notice_shade.tres" id="4_shade"]
 
 [sub_resource type="Gradient" id="Gradient_icon"]
 offsets = PackedFloat32Array(0, 0.45, 1)
@@ -64,7 +54,7 @@ texture_filter = 2
 anchor_right = 1.0
 offset_bottom = 356.0
 mouse_filter = 2
-texture = SubResource("GradientTexture_screen")
+texture = ExtResource("4_shade")
 expand_mode = 1
 
 [node name="Card" type="Control" parent="Overlay"]

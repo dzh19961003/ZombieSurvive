@@ -1,0 +1,135 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/UI/HungerGainNotice.cs" id="1_notice"]
+[ext_resource type="Theme" path="res://Assets/Images/UI/building/furniture_theme.tres" id="2_theme"]
+[ext_resource type="Texture2D" path="res://Assets/Images/Items/rice_icon.png" id="3_rice"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Main/Status/status_empty.png" id="4_empty"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Main/Status/status_full.png" id="5_full"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Property/gain_notice_shade.tres" id="6_shade"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_badge"]
+bg_color = Color(0.17, 0.235, 0.125, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.40, 0.49, 0.29, 1)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_left = 9
+corner_radius_bottom_right = 9
+corner_detail = 1
+
+[node name="HungerGainNotice" type="CanvasLayer"]
+process_mode = 3
+layer = 110
+script = ExtResource("1_notice")
+_filledSlotTexture = ExtResource("5_full")
+
+[node name="Overlay" type="Control" parent="."]
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+mouse_behavior_recursive = 1
+theme = ExtResource("2_theme")
+
+[node name="ScreenShade" type="TextureRect" parent="Overlay"]
+texture_filter = 2
+anchor_right = 1.0
+offset_bottom = 356.0
+mouse_filter = 2
+texture = ExtResource("6_shade")
+expand_mode = 1
+
+[node name="Card" type="Control" parent="Overlay"]
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -232.0
+offset_top = 28.0
+offset_right = 232.0
+offset_bottom = 144.0
+mouse_filter = 2
+texture_filter = 1
+
+[node name="Shadow" type="Polygon2D" parent="Overlay/Card"]
+position = Vector2(0, 7)
+color = Color(0.008, 0.016, 0.023, 0.72)
+polygon = PackedVector2Array(16, 0, 448, 0, 464, 16, 464, 100, 448, 116, 16, 116, 0, 100, 0, 16)
+
+[node name="Edge" type="Polygon2D" parent="Overlay/Card"]
+color = Color(0.48, 0.56, 0.35, 1)
+polygon = PackedVector2Array(16, 0, 448, 0, 464, 16, 464, 100, 448, 116, 16, 116, 0, 100, 0, 16)
+
+[node name="Face" type="Polygon2D" parent="Overlay/Card"]
+color = Color(0.055, 0.105, 0.151, 1)
+polygon = PackedVector2Array(17, 2, 447, 2, 462, 17, 462, 99, 447, 114, 17, 114, 2, 99, 2, 17)
+
+[node name="IconPanel" type="Polygon2D" parent="Overlay/Card"]
+color = Color(0.106, 0.16, 0.14, 1)
+polygon = PackedVector2Array(22, 11, 106, 11, 121, 26, 121, 90, 106, 105, 22, 105, 11, 94, 11, 22)
+
+[node name="Rice" type="TextureRect" parent="Overlay/Card"]
+offset_left = 23.0
+offset_top = 16.0
+offset_right = 109.0
+offset_bottom = 102.0
+mouse_filter = 2
+texture = ExtResource("3_rice")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Divider" type="ColorRect" parent="Overlay/Card"]
+offset_left = 131.0
+offset_top = 23.0
+offset_right = 133.0
+offset_bottom = 93.0
+mouse_filter = 2
+color = Color(0.17, 0.24, 0.26, 1)
+
+[node name="Slots" type="HBoxContainer" parent="Overlay/Card"]
+offset_left = 151.0
+offset_top = 40.0
+offset_right = 337.0
+offset_bottom = 76.0
+mouse_filter = 2
+theme_override_constants/separation = 15
+
+[node name="Slot1" type="TextureRect" parent="Overlay/Card/Slots"]
+custom_minimum_size = Vector2(52, 36)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("4_empty")
+expand_mode = 1
+
+[node name="Slot2" type="TextureRect" parent="Overlay/Card/Slots"]
+custom_minimum_size = Vector2(52, 36)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("4_empty")
+expand_mode = 1
+
+[node name="Slot3" type="TextureRect" parent="Overlay/Card/Slots"]
+custom_minimum_size = Vector2(52, 36)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("4_empty")
+expand_mode = 1
+
+[node name="Badge" type="Panel" parent="Overlay/Card"]
+modulate = Color(1, 1, 1, 0)
+offset_left = 355.0
+offset_top = 27.0
+offset_right = 443.0
+offset_bottom = 89.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_badge")
+
+[node name="Gain" type="Label" parent="Overlay/Card/Badge"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.87, 0.98, 0.71, 1)
+theme_override_font_sizes/font_size = 41
+horizontal_alignment = 1
+vertical_alignment = 1

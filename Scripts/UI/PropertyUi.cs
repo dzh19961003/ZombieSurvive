@@ -18,9 +18,9 @@ namespace MyProject
         private Label _emptyTraits;
         private (ProgressBar Bar, Label Text) _health;
         private (ProgressBar Bar, Label Text) _armor;
-        private (Label Value, ProgressBar Bar, Label Experience) _strength;
-        private (Label Value, ProgressBar Bar, Label Experience) _agility;
-        private (Label Value, ProgressBar Bar, Label Experience) _intelligence;
+        private PropertyAttributeCard _strength;
+        private PropertyAttributeCard _agility;
+        private PropertyAttributeCard _intelligence;
         private WarehouseDetails _equipmentDetails;
         private (EquipmentSlot Slot, Button HitArea, TextureRect Icon, TextureRect Plus, Label Name)[] _equipmentSlots;
 
@@ -30,9 +30,10 @@ namespace MyProject
             _emptyTraits = GetNode<Label>("%EmptyTraits");
             _health = (GetNode<ProgressBar>("%HealthBar"), GetNode<Label>("%HealthText"));
             _armor = (GetNode<ProgressBar>("%ArmorBar"), GetNode<Label>("%ArmorText"));
-            _strength = FindAttribute("Strength");
-            _agility = FindAttribute("Agility");
-            _intelligence = FindAttribute("Intelligence");
+            var attributes = GetNode<Control>("Panel/Content/Sections/Profile/Stats/Attributes");
+            _strength = attributes.GetNode<PropertyAttributeCard>("Strength");
+            _agility = attributes.GetNode<PropertyAttributeCard>("Agility");
+            _intelligence = attributes.GetNode<PropertyAttributeCard>("Intelligence");
             _equipmentDetails = GetNode<WarehouseDetails>("WarehouseDetails");
 
             close_button.Pressed += Hide;
@@ -63,12 +64,6 @@ namespace MyProject
             _player.GetItem2 -= SpawnStateList;
             _player.GetTalent -= SpawnTalentList;
             _player.EquipmentChanged -= RefreshEquipmentSlots;
-        }
-
-        private (Label Value, ProgressBar Bar, Label Experience) FindAttribute(string name)
-        {
-            return (GetNode<Label>($"%{name}Value"), GetNode<ProgressBar>($"%{name}Bar"),
-                GetNode<Label>($"%{name}Experience"));
         }
 
         private void RefreshWhenVisible()
@@ -138,9 +133,10 @@ namespace MyProject
             UpdateVital(_health, _player.Hp, _player.MaxHp);
             UpdateVital(_armor, _player.Armor, _player.MaxArmor);
             _armor.Bar.Visible = _player.Armor > 0;
-            UpdateAttribute(_strength, _player.Strength, _player.Strength_exp);
-            UpdateAttribute(_agility, _player.Agility, _player.Agility_exp);
-            UpdateAttribute(_intelligence, _player.Intelligence, _player.Intelligence_exp);
+            var original = _player.BaseAttributes;
+            _strength.UpdateValues(original.Strength, _player.Strength, _player.Strength_exp);
+            _agility.UpdateValues(original.Agility, _player.Agility, _player.Agility_exp);
+            _intelligence.UpdateValues(original.Intelligence, _player.Intelligence, _player.Intelligence_exp);
         }
 
         private static void UpdateVital((ProgressBar Bar, Label Text) vital, double value, double maximum)
@@ -148,15 +144,6 @@ namespace MyProject
             vital.Bar.MaxValue = Math.Max(0, maximum);
             vital.Bar.Value = Math.Clamp(value, 0, vital.Bar.MaxValue);
             vital.Text.Text = $"{value:0.#} / {maximum:0.#}";
-        }
-
-        private static void UpdateAttribute((Label Value, ProgressBar Bar, Label Experience) attribute,
-            int value, int experience)
-        {
-            attribute.Value.Text = value.ToString();
-            attribute.Bar.MaxValue = PlayerManager.ExpMax;
-            attribute.Bar.Value = Mathf.Clamp(experience, 0, PlayerManager.ExpMax);
-            attribute.Experience.Text = $"{experience} / {PlayerManager.ExpMax}";
         }
 
         public void SpawnStateList(Array<int> states)

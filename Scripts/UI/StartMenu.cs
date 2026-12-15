@@ -191,32 +191,33 @@ public partial class StartMenu : Control
 
     /// <summary>
     /// 打开日记面板，打印当前天数 + 当前剧本对应的内容。
-    /// 先播一段"第X天"黑屏转场（0.5s淡入→停留1s→0.5s淡出），结束后再弹日记。
+    /// 转场淡出后保留透明黑幕，直到日记第一行开始书写。
     /// 没有对应日记时仍会弹出（只是正文为空），避免"漏天"。
     /// </summary>
     public static async void OpenDiary()
     {
-        // 1. 播黑屏转场（"第X天"淡入淡出）
         int day = GameManager.Instance.DayCount;
-        await ShowDayTransition(day);
+        var layer = await ShowDayTransition(day);
 
-        // 2. 回到正常主界面后，停顿 1 秒再弹日记（给玩家一点缓冲）
+        // 主界面已可见，停顿和翻页期间仍由黑幕拦截点击。
         await Task.Delay(500);
-
-        // 3. 弹日记
-        DiaryUI diary = (DiaryUI)UIManager.Instance.ShowUI(Paths.DiaryUI);
-        if (diary == null) return;
+        if (UIManager.Instance.ShowUI(Paths.DiaryUI) is not DiaryUI diary)
+        {
+            layer.QueueFree();
+            return;
+        }
 
         string text = GameManager.Instance.GetDiaryTextForCurrentDay();
+        diary.WritingStarted += layer.QueueFree;
+        diary.Hidden += layer.QueueFree; // 翻页中途关闭时也要解除遮挡
         diary.Show(day, text);
     }
 
     /// <summary>
-    /// 黑屏转场：不透明黑屏淡入0.5s（屏幕中央"第X天"同步淡入），停留1s，再淡出0.5s。
-    /// 全程挂在一个 CanvasLayer(100) 上保证盖住所有UI；结束后自行销毁。
+    /// 黑屏和“第X天”同步淡入，停留 1 秒后淡出。返回的全屏遮挡层由 OpenDiary 释放。
     /// 16ms一帧的 Task.Delay 控制节奏（项目里 TextTyper 已验证此写法可用）。
     /// </summary>
-    private static async Task ShowDayTransition(int day)
+    private static async Task<CanvasLayer> ShowDayTransition(int day)
     {
         var layer = new CanvasLayer { Layer = 100 };
         UIManager.Instance.AddChild(layer);
@@ -276,7 +277,6 @@ public partial class StartMenu : Control
             await Task.Delay(16);
         }
 
-        // 转场结束，销毁挂层
-        layer.QueueFree();
+        return layer;
     }
 }
