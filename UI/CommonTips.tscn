@@ -1,10 +1,10 @@
 [gd_scene format=3 uid="uid://c51i3w42dmgai"]
 
 [ext_resource type="Script" uid="uid://m8g4ncuhax6q" path="res://Scripts/UI/CommonTips.cs" id="1_script"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Common/dialog_panel.png" id="2_panel"]
-[ext_resource type="Theme" path="res://Assets/Images/UI/Common/common_tips_theme.tres" id="3_theme"]
+[ext_resource type="Texture2D" uid="uid://bx30m7ws166x7" path="res://Assets/Images/UI/Common/dialog_panel.png" id="2_panel"]
+[ext_resource type="Theme" uid="uid://ggbkibme25xp" path="res://Assets/Images/UI/Common/common_tips_theme.tres" id="3_theme"]
 [ext_resource type="Texture2D" uid="uid://cnwymxlj1c1mn" path="res://Assets/Images/UI/Details/close.svg" id="4_close"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Common/dialog_bag_icon.png" id="5_bag"]
+[ext_resource type="Texture2D" uid="uid://wd0nf3t3eepf" path="res://Assets/Images/UI/Common/dialog_bag_icon.png" id="5_bag"]
 
 [node name="CommonTips" type="Control" unique_id=1772226433 node_paths=PackedStringArray("closeBtn", "confirmBtn", "cancelBtn", "titleLabel", "tipsLabel", "bodyScroll", "actionRow", "bagBtn")]
 texture_filter = 1
@@ -122,6 +122,7 @@ autowrap_mode = 3
 
 [node name="ActionRow" type="HBoxContainer" parent="Dialog" unique_id=586152876]
 layout_mode = 1
+anchors_preset = 10
 anchor_right = 1.0
 offset_left = 48.0
 offset_top = 438.0
@@ -163,7 +164,7 @@ mouse_default_cursor_shape = 2
 theme_type_variation = &"CommonBag"
 text = "收拾背包"
 
-[node name="Icon" type="TextureRect" parent="Dialog/bagButton"]
+[node name="Icon" type="TextureRect" parent="Dialog/bagButton" unique_id=1445734203]
 layout_mode = 0
 offset_left = 8.0
 offset_top = 1.0

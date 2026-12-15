@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://5baoyfyikksa"
-path="res://.godot/imported/plant_title_icon.png-a14c7b1fdbd1c33ae6fd8d0cbb836bdb.ctex"
+uid="uid://c16huqgrkp642"
+path="res://.godot/imported/quest-mark.png-8d97e530f0def070524fc8a37df5031e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Images/UI/building/plant_title_icon.png"
-dest_files=["res://.godot/imported/plant_title_icon.png-a14c7b1fdbd1c33ae6fd8d0cbb836bdb.ctex"]
+source_file="res://Assets/Images/UI/Explore/Strategy/Cards/quest-mark.png"
+dest_files=["res://.godot/imported/quest-mark.png-8d97e530f0def070524fc8a37df5031e.ctex"]
 
 [params]
 

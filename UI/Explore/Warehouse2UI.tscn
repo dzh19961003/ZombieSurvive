@@ -3,7 +3,7 @@
 [ext_resource type="Texture2D" uid="uid://daqmratf5luly" path="res://Assets/Images/UI/building/warehouse/all_2.png" id="all2"]
 [ext_resource type="Texture2D" uid="uid://c7dptawswqo1q" path="res://Assets/Images/UI/Explore/ExploreNew/Bag/bagBg.png" id="bag"]
 [ext_resource type="Texture2D" uid="uid://cnwymxlj1c1mn" path="res://Assets/Images/UI/Details/close.svg" id="close"]
-[ext_resource type="Texture2D" uid="uid://dmlotrx3g7a8l" path="res://Assets/Images/UI/building/warehouse/crates.png" id="crates"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Main/facility_entry_icons.png" id="facility_icons"]
 [ext_resource type="Texture2D" uid="uid://b06vc5v6cfuy1" path="res://Assets/Images/UI/building/warehouse/equip_1.png" id="equip1"]
 [ext_resource type="Texture2D" uid="uid://jeog8j8gph3t" path="res://Assets/Images/UI/building/warehouse/food_1.png" id="food1"]
 [ext_resource type="Texture2D" uid="uid://b6iokpivhkmhb" path="res://Assets/Images/UI/building/warehouse/medicine_1.png" id="medicine1"]
@@ -13,6 +13,11 @@
 [ext_resource type="Texture2D" uid="uid://ctx1m46xdonlg" path="res://Assets/Images/UI/building/warehouse/tabNormal.png" id="tab"]
 [ext_resource type="Theme" uid="uid://ti650xftyxm1" path="res://Assets/Images/UI/building/warehouse/inventory_theme.tres" id="theme"]
 [ext_resource type="Texture2D" uid="uid://cfwsyer0x2m1f" path="res://Assets/Images/UI/building/warehouse/tools_1.png" id="tools1"]
+
+[sub_resource type="AtlasTexture" id="FacilityIcon"]
+atlas = ExtResource("facility_icons")
+region = Rect2(0, 0, 52, 48)
+filter_clip = true
 
 [node name="Warehouse2UI" type="Control" unique_id=171929351 node_paths=PackedStringArray("closeBtn", "warehouseList", "bagList", "bagNumLabel", "tabButton")]
 texture_filter = 1
@@ -49,14 +54,16 @@ patch_margin_right = 28
 patch_margin_bottom = 28
 
 [node name="Crates" type="TextureRect" parent="." unique_id=2064329294]
+texture_filter = 1
 layout_mode = 0
 offset_left = 128.0
 offset_top = 112.0
 offset_right = 269.0
 offset_bottom = 206.0
 mouse_filter = 2
-texture = ExtResource("crates")
+texture = SubResource("FacilityIcon")
 expand_mode = 1
+stretch_mode = 5
 
 [node name="WHTitle" type="Label" parent="." unique_id=1888564066]
 layout_mode = 0

@@ -1,4 +1,5 @@
 using Godot;
+using System.Linq;
 using MyProject;
 using System;
 
@@ -22,7 +23,13 @@ public partial class RoomCard : Control
     public void Setup(Room room, int left)
     {
         RoomID = room.ID;
-        IsFinished = left <= 0;
+        var gm = GameManager.Instance;
+        var deck = gm?.FindDeck(room.ID);
+        IsFinished = left <= 0 && (deck == null || deck.Empty);
+        if (room.BossPool > 0 && left > 0 && UIManager.HasBattleEnemies(room.BossPool) ||
+            deck?.All.Any(c => c.Kind == CardKind.Elite) == true)
+            AddBadge("elite-mark", false);
+        if (deck?.HasQuest == true) AddBadge("quest-mark", true);
         nameLabel.Text = room.Name;
         progressLabel.Text = left.ToString();
         totalLabel.Text = $"/ {room.ExploreNum}";
@@ -47,6 +54,23 @@ public partial class RoomCard : Control
                 MouseFilter = MouseFilterEnum.Ignore
             });
         }
+    }
+
+    private void AddBadge(string icon, bool right)
+    {
+        var mark = new TextureRect {
+            Texture = GD.Load<Texture2D>($"res://Assets/Images/UI/Explore/Strategy/Cards/{icon}.png"),
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+            MouseFilter = MouseFilterEnum.Ignore
+        };
+        content.AddChild(mark);
+        mark.SetAnchorsPreset(right ? LayoutPreset.TopRight : LayoutPreset.TopLeft);
+        mark.Size = new Vector2(76, 86);
+        mark.OffsetLeft = right ? -96 : 20;
+        mark.OffsetRight = right ? -20 : 96;
+        mark.OffsetTop = 20;
+        mark.OffsetBottom = 106;
     }
 
     public void SetDisplayWidth(int width)

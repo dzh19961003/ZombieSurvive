@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bscvc14353e7q"
-path="res://.godot/imported/train_title_icon.png-950b49fc9809bf2fe9b4a841b9a4586d.ctex"
+uid="uid://dvrlw48dt5yy1"
+path="res://.godot/imported/zombie.png-36e94b08dcac7a4c1daf0aea75c4692a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Images/UI/building/train_title_icon.png"
-dest_files=["res://.godot/imported/train_title_icon.png-950b49fc9809bf2fe9b4a841b9a4586d.ctex"]
+source_file="res://Assets/Images/UI/Explore/Strategy/Cards/zombie.png"
+dest_files=["res://.godot/imported/zombie.png-36e94b08dcac7a4c1daf0aea75c4692a.ctex"]
 
 [params]
 

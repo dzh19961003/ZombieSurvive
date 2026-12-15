@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dmlotrx3g7a8l"
-path="res://.godot/imported/crates.png-036b12dfd68458dbb3829d950727de26.ctex"
+uid="uid://ckyq2uglg0qcg"
+path="res://.godot/imported/elite-zombie.png-90386f958998a02e75709874b40c208f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Images/UI/building/warehouse/crates.png"
-dest_files=["res://.godot/imported/crates.png-036b12dfd68458dbb3829d950727de26.ctex"]
+source_file="res://Assets/Images/UI/Explore/Strategy/Cards/elite-zombie.png"
+dest_files=["res://.godot/imported/elite-zombie.png-90386f958998a02e75709874b40c208f.ctex"]
 
 [params]
 

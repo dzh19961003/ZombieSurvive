@@ -5,13 +5,18 @@
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/building/plant/panel.png" id="panel"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/building/plant/preview_stage.png" id="stage"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/building/closeBtn.png" id="close"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/building/tent_title_icon.png" id="title"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Main/facility_entry_icons.png" id="facility_icons"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/building/plant/arrow.png" id="arrow"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/stamina.png" id="base"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Strategy/strategy_stamina.png" id="explore"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_vital_health.tres" id="health"]
 [ext_resource type="ShaderMaterial" path="res://Assets/Images/UI/building/furniture_action_disabled.tres" id="disabled"]
 [ext_resource type="PackedScene" path="res://UI/FacilityRequirementCards.tscn" id="requirement_cards"]
+
+[sub_resource type="AtlasTexture" id="FacilityIcon"]
+atlas = ExtResource("facility_icons")
+region = Rect2(52, 0, 52, 48)
+filter_clip = true
 
 [sub_resource type="StyleBoxEmpty" id="close_style"]
 
@@ -80,6 +85,7 @@ mouse_filter = 2
 color = Color(0.08, 0.32, 0.47, 1)
 
 [node name="TitleIcon" type="TextureRect" parent="Frame"]
+texture_filter = 1
 offset_left = 32.0
 offset_top = 17.0
 offset_right = 98.0
@@ -87,7 +93,7 @@ offset_bottom = 83.0
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
-texture = ExtResource("title")
+texture = SubResource("FacilityIcon")
 
 [node name="TentName" type="Label" parent="Frame"]
 offset_left = 118.0

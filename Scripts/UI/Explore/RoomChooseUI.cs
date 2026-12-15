@@ -27,6 +27,9 @@ public partial class RoomChooseUI : Control
     private const double PushInSeconds = 0.72;
     private const double HoldSeconds = 0.70;
     private const double RevealSeconds = 0.58;
+    private const double ExitFadeSeconds = 0.32;
+    private const double PullbackSeconds = PushInSeconds + RevealSeconds - ExitFadeSeconds;
+    private const float LowerUiFadeSeconds = 0.3f;
     private const string RoomFinishedTip = "这里已经没有什么好探索的了。";
     private const string LockedLayerTip = "你还没有到达过这里。";
 
@@ -35,7 +38,7 @@ public partial class RoomChooseUI : Control
     private string buildingName;
     private bool lastLayerCleared;
     private int highestUnlockedLayer;
-    private bool enteringRoom;
+    private bool transitioning;
 
     public override void _Ready()
     {
@@ -88,7 +91,7 @@ public partial class RoomChooseUI : Control
         complete.Visible = layerFinished;
         topFloor.Visible = isLastLayer;
         nextFloor.Visible = !isLastLayer;
-        nextFloor.SetState($"前往{currentFloor + 1}层", 41, false, false);
+        nextFloor.SetState($"前往区域{currentFloor + 1}", 41, false, false);
         lastLayerCleared = layerFinished && isLastLayer;
     }
 
@@ -145,7 +148,7 @@ public partial class RoomChooseUI : Control
     {
         var gm = GameManager.Instance;
         var ui = UIManager.Instance;
-        if (enteringRoom || gm == null || ui == null)
+        if (transitioning || gm == null || ui == null)
             return;
 
         foreach (Node node in roomRow.GetChildren())
@@ -157,12 +160,26 @@ public partial class RoomChooseUI : Control
             }
         }
 
-        enteringRoom = true;
-        PlayRoomEntry(roomID, gm, ui);
+        PlayRoomTransition(roomID, gm, ui);
     }
 
-    private void PlayRoomEntry(int roomID, GameManager game, UIManager ui)
+    internal void ReturnFromRoom(ExploreStrategyUI previous)
     {
+        // Keep the old room visible through the fade. The transition layer draws above both panels.
+        previous.Show();
+        previous.MoveToFront();
+        PlayRoomTransition(GameManager.Instance.roomID, GameManager.Instance, UIManager.Instance, previous);
+    }
+
+    public override void _Input(InputEvent input)
+    {
+        if (transitioning) GetViewport().SetInputAsHandled();
+    }
+
+    private void PlayRoomTransition(int roomID, GameManager game, UIManager ui, ExploreStrategyUI previous = null)
+    {
+        transitioning = true;
+        bool leaving = previous != null;
         var stage = GetNode<Control>("Stage");
         var foreground = new List<(CanvasItem Node, Color Color)>();
         foreach (var child in stage.GetChildren())
@@ -176,7 +193,7 @@ public partial class RoomChooseUI : Control
         var startPivot = bgImage.PivotOffset;
         bgImage.PivotOffset = bgImage.Size * 0.5f;
         Vector2 pushDirection = stage.Size * 0.5f - (startPosition + bgImage.PivotOffset);
-        var layer = new CanvasLayer { Name = "RoomEntryTransition", Layer = 120 };
+        var layer = new CanvasLayer { Name = leaving ? "RoomExitTransition" : "RoomEntryTransition", Layer = 120 };
         AddChild(layer);
         var cover = new ColorRect
         {
@@ -190,7 +207,7 @@ public partial class RoomChooseUI : Control
         var caption = new Label
         {
             Name = "Caption",
-            Text = "进入区域中...",
+            Text = leaving ? "离开当前区域中..." : "进入区域中...",
             Visible = false,
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
@@ -204,7 +221,7 @@ public partial class RoomChooseUI : Control
             Name = "Footsteps",
             Stream = entryFootsteps,
             Bus = "Effects",
-            VolumeDb = -8f
+            VolumeDb = -4f
         };
         layer.AddChild(footsteps);
 
@@ -212,52 +229,78 @@ public partial class RoomChooseUI : Control
         {
             float camera = Mathf.SmoothStep(0f, 1f, progress);
             float uiOpacity = 1f - Mathf.SmoothStep(0f, 0.78f, progress);
+            float lowerOpacity = leaving
+                ? 1f - Mathf.SmoothStep(0f, LowerUiFadeSeconds, progress * (float)PullbackSeconds)
+                : uiOpacity;
             bgImage.Scale = startScale * Mathf.Lerp(1f, 1.65f, camera);
             bgImage.Position = startPosition + pushDirection * camera;
             foreach (var (item, color) in foreground)
-                item.Modulate = new Color(color, color.A * uiOpacity);
-            cover.Modulate = new Color(1f, 1f, 1f, Mathf.SmoothStep(0.12f, 1f, progress));
+                item.Modulate = new Color(color, color.A * (item == roomHeader || item == layerDots ? uiOpacity : lowerOpacity));
+            float opacity = leaving ? Mathf.SmoothStep(0.60f, 1f, progress) : Mathf.SmoothStep(0.12f, 1f, progress);
+            cover.Modulate = new Color(1f, 1f, 1f, opacity);
+        }
+
+        void RestoreFrame()
+        {
+            bgImage.Scale = startScale;
+            bgImage.Position = startPosition;
+            bgImage.PivotOffset = startPivot;
+            foreach (var (item, color) in foreground)
+                item.Modulate = color;
         }
 
         bool switched = false;
         if (entryFootsteps != null)
             footsteps.Play();
         var transition = CreateTween().SetIgnoreTimeScale(true);
-        transition.TweenMethod(Callable.From<float>(FramePush), 0f, 1f, PushInSeconds);
-        transition.TweenCallback(Callable.From(caption.Show));
-        transition.TweenInterval(HoldSeconds);
-        transition.TweenCallback(Callable.From(() =>
+        if (leaving)
         {
-            int previousRoom = game.roomID;
-            int previousState = game.exploreState;
-            game.roomID = roomID;
-            game.exploreState = 1;
-            switched = ui.CreateUI(StrategyPath) != null;
-            if (switched) return;
+            transition.TweenProperty(cover, "modulate:a", 1f, ExitFadeSeconds);
+            transition.TweenCallback(Callable.From(() =>
+            {
+                FramePush(1f);
+                ui.DeleteUI(previous);
+                caption.Show();
+            }));
+            transition.TweenInterval(HoldSeconds);
+            transition.TweenCallback(Callable.From(caption.Hide));
+            transition.TweenMethod(Callable.From<float>(FramePush), 1f, 0f, PullbackSeconds);
+            transition.TweenCallback(Callable.From(RestoreFrame));
+        }
+        else
+        {
+            transition.TweenMethod(Callable.From<float>(FramePush), 0f, 1f, PushInSeconds);
+            transition.TweenCallback(Callable.From(caption.Show));
+            transition.TweenInterval(HoldSeconds);
+            transition.TweenCallback(Callable.From(() =>
+            {
+                int previousRoom = game.roomID;
+                int previousState = game.exploreState;
+                game.roomID = roomID;
+                game.exploreState = 1;
+                switched = ui.CreateUI(StrategyPath) != null;
+                if (switched) return;
 
-            game.roomID = previousRoom;
-            game.exploreState = previousState;
-            caption.Hide();
-            bgImage.Scale = startScale;
-            bgImage.Position = startPosition;
-            bgImage.PivotOffset = startPivot;
-            foreach (var (item, color) in foreground)
-                item.Modulate = color;
-        }));
-        transition.TweenProperty(cover, "modulate:a", 0f, RevealSeconds)
-            .SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
+                game.roomID = previousRoom;
+                game.exploreState = previousState;
+                caption.Hide();
+                RestoreFrame();
+            }));
+            transition.TweenProperty(cover, "modulate:a", 0f, RevealSeconds)
+                .SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
+        }
         transition.TweenCallback(Callable.From(() =>
         {
             footsteps.Stop();
             layer.QueueFree();
             if (switched) ui.DeleteUI(this);
-            else enteringRoom = false;
+            else transitioning = false;
         }));
     }
 
     private void OnLayerSelected(int layer)
     {
-        if (enteringRoom) return;
+        if (transitioning) return;
         if (layer > highestUnlockedLayer)
         {
             UIManager.Instance?.ShowCommonTips2(LockedLayerTip, allowClickThrough: true);
@@ -272,7 +315,7 @@ public partial class RoomChooseUI : Control
 
     private void OnLeaveClicked()
     {
-        if (enteringRoom || UIManager.Instance == null)
+        if (transitioning || UIManager.Instance == null)
             return;
 
         if (lastLayerCleared)

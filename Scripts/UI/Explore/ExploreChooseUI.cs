@@ -29,7 +29,7 @@ public partial class ExploreChooseUI : Control
 
     private Room currentRoom;
     private ExploreEvent currentEvent;
-    private int keySubTaskId;
+    private int subTaskId;
     private readonly List<int> eventPool = new List<int>();
 
     public override void _Ready()
@@ -66,7 +66,7 @@ public partial class ExploreChooseUI : Control
             BackToStrategy();
             return;
         }
-        keySubTaskId = GameManager.Instance.IsKeySubTask(forcedSubTask) ? forcedSubTask : 0;
+        subTaskId = forcedSubTask;
         EnterEvent(eventID);
     }
 
@@ -140,9 +140,6 @@ public partial class ExploreChooseUI : Control
             _ => "探索事件"
         };
         GameManager.Instance.currentEventID = eventID;
-
-        // 普通支线(102)触发即算完成；关键支线(103)要走到 9998 才标记
-        if (ev.EventType == 102) GameManager.Instance.MarkRoomSubTaskDone(currentRoom.ID, eventID);
 
         // 事件大图，读 explore_event 表 image 字段
         string imgPath = EventImagePath(ev.Image);
@@ -396,7 +393,7 @@ public partial class ExploreChooseUI : Control
         if (ConfigManager.Instance.exploreEventDic.TryGetValue(eventId, out var nextEvent) && nextEvent.EventType == 202)
         {
             int pool = nextEvent.EnemyPool > 0 ? nextEvent.EnemyPool : currentRoom.EnemyPool;
-            if (UIManager.Instance.OpenBattleFromPool(pool, () => ResumeEvent(eventId), BackToStrategy))
+            if (UIManager.Instance.OpenBattleFromPool(pool, () => ResumeEvent(eventId), OnDefeat))
             {
                 Hide();
                 return;
@@ -416,21 +413,18 @@ public partial class ExploreChooseUI : Control
 
     private void FinishEvent(bool keySubTaskDone)
     {
-        if (keySubTaskId > 0)
-        {
-            var gm = GameManager.Instance;
-            if (keySubTaskDone)
-            {
-                if (gm.MarkRoomSubTaskDone(currentRoom.ID, keySubTaskId))
-                    gm.CostRoomExploreNum(currentRoom.ID);
-            }
-            else if (GodotObject.IsInstanceValid(strategy))
-            {
-                strategy.SkipKeySubTask(keySubTaskId);
-            }
-        }
-
+        // Commit once per card. A skipped key task keeps its card and reserved attempt.
+        var gm = GameManager.Instance;
+        if (subTaskId > 0 && (keySubTaskDone || !gm.IsKeySubTask(subTaskId))
+            && gm.MarkRoomSubTaskDone(currentRoom.ID, subTaskId))
+            gm.CostRoomExploreNum(currentRoom.ID);
         BackToStrategy();
+    }
+
+    private void OnDefeat()
+    {
+        UIManager.Instance.DeleteUI(this);
+        if (GodotObject.IsInstanceValid(strategy)) strategy.Defeat();
     }
 
     private void BackToStrategy()

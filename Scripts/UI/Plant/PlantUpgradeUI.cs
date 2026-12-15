@@ -270,12 +270,13 @@ public partial class PlantUpgradeUI : Control
 
     private void OnUpgradePressed() => ApplyUpgrade();
 
-    private void ApplyUpgrade(bool completingRepair = false)
+    private void ApplyUpgrade(int? expectedLevel = null)
     {
         if (PlantManager.Instance == null || ConfigManager.Instance == null) return;
 
+        currentLevel = PlantManager.Instance.PlantLevel;
+        if (expectedLevel.HasValue && expectedLevel != currentLevel) return;
         bool isUnlock = currentLevel == 1 && !PlantManager.Instance.PlantUnlocked;
-        if (completingRepair && !isUnlock) return;
 
         var cfg = isUnlock ? FindConfig() : FindNextConfig();
         if (cfg == null)
@@ -299,11 +300,12 @@ public partial class PlantUpgradeUI : Control
             }
         }
 
-        if (isUnlock && !completingRepair && UIManager.Instance is { } ui)
+        if (!expectedLevel.HasValue)
         {
-            ui.ShowFurnitureRepair(FurnitureActivityPopup.RepairTarget.Plant, () =>
+            int level = currentLevel;
+            UIManager.Instance.ShowFurnitureUpgrade(FurnitureActivityPopup.UpgradeTarget.Plant, () =>
             {
-                if (IsInstanceValid(this) && IsInsideTree()) ApplyUpgrade(completingRepair: true);
+                if (IsInstanceValid(this) && IsInsideTree()) ApplyUpgrade(level);
             });
             return;
         }

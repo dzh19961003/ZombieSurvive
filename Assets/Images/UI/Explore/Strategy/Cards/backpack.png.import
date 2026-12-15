@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://gs71cmh0iey4"
-path="res://.godot/imported/tent_title_icon.png-c97cf832b023bf7e1c91b9a8c382e899.ctex"
+uid="uid://vftx8ev5vdmp"
+path="res://.godot/imported/backpack.png-7d3901a47bc5b3820e99a7a5095a390e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Images/UI/building/tent_title_icon.png"
-dest_files=["res://.godot/imported/tent_title_icon.png-c97cf832b023bf7e1c91b9a8c382e899.ctex"]
+source_file="res://Assets/Images/UI/Explore/Strategy/Cards/backpack.png"
+dest_files=["res://.godot/imported/backpack.png-7d3901a47bc5b3820e99a7a5095a390e.ctex"]
 
 [params]
 

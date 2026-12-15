@@ -25,6 +25,8 @@
 	  1138
 	],
 	"enemyPool(int)": 1001,
+	"bagChance(int)": 5,
+	"bossPool(int)": 1001,
 	"subTask(int)": [
 	  5001
 	],
@@ -58,6 +60,8 @@
 	  1140
 	],
 	"enemyPool(int)": 1001,
+	"bagChance(int)": 5,
+	"bossPool(int)": 1001,
 	"subTask(int)": [
 	  5020
 	],
@@ -91,6 +95,8 @@
 	  1142
 	],
 	"enemyPool(int)": 1001,
+	"bagChance(int)": 5,
+	"bossPool(int)": 1001,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -118,6 +124,8 @@
 	  1144
 	],
 	"enemyPool(int)": 1001,
+	"bagChance(int)": 5,
+	"bossPool(int)": 1001,
 	"subTask(int)": [
 	  5040
 	],
@@ -151,6 +159,8 @@
 	  1146
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -178,6 +188,8 @@
 	  1148
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -207,6 +219,8 @@
 	  1150
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -236,6 +250,8 @@
 	  1152
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -265,6 +281,8 @@
 	  1154
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -294,6 +312,8 @@
 	  1156
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -323,6 +343,8 @@
 	  1158
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -350,6 +372,8 @@
 	  1160
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -379,6 +403,8 @@
 	  1162
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -408,6 +434,8 @@
 	  1164
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -435,6 +463,8 @@
 	  1166
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -464,6 +494,8 @@
 	  1168
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -491,6 +523,8 @@
 	  1170
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -520,6 +554,8 @@
 	  1172
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -549,6 +585,8 @@
 	  1174
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -578,6 +616,8 @@
 	  1176
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -607,6 +647,8 @@
 	  1178
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -636,6 +678,8 @@
 	  1180
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -665,6 +709,8 @@
 	  1182
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -694,6 +740,8 @@
 	  1184
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -723,6 +771,8 @@
 	  1186
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -752,6 +802,8 @@
 	  1188
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -781,6 +833,8 @@
 	  1190
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -808,6 +862,8 @@
 	  1192
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -837,6 +893,8 @@
 	  1194
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -866,6 +924,8 @@
 	  1196
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -893,6 +953,8 @@
 	  1198
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -920,6 +982,8 @@
 	  1200
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -947,6 +1011,8 @@
 	  1202
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -976,6 +1042,8 @@
 	  1204
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -1005,6 +1073,8 @@
 	  1206
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -1034,6 +1104,8 @@
 	  1208
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -1063,6 +1135,8 @@
 	  1210
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -1092,6 +1166,8 @@
 	  1212
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -1121,6 +1197,8 @@
 	  1214
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -1150,6 +1228,8 @@
 	  1216
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -1177,6 +1257,8 @@
 	  1218
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -1204,6 +1286,8 @@
 	  1220
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -1233,6 +1317,8 @@
 	  1222
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -1260,6 +1346,8 @@
 	  1224
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -1289,6 +1377,8 @@
 	  1226
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -1318,6 +1408,8 @@
 	  1228
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -1347,6 +1439,8 @@
 	  1230
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -1376,6 +1470,8 @@
 	  1232
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -1405,6 +1501,8 @@
 	  1234
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -1434,6 +1532,8 @@
 	  1236
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -1463,6 +1563,8 @@
 	  1238
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -1492,6 +1594,8 @@
 	  1240
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -1521,6 +1625,8 @@
 	  1242
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -1550,6 +1656,8 @@
 	  1244
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -1579,6 +1687,8 @@
 	  1246
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -1606,6 +1716,8 @@
 	  1248
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -1633,6 +1745,8 @@
 	  1250
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -1662,6 +1776,8 @@
 	  1252
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -1691,6 +1807,8 @@
 	  1254
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -1720,6 +1838,8 @@
 	  1256
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -1747,6 +1867,8 @@
 	  1258
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -1774,6 +1896,8 @@
 	  1260
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -1801,6 +1925,8 @@
 	  1262
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -1830,6 +1956,8 @@
 	  1264
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -1857,6 +1985,8 @@
 	  1266
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -1886,6 +2016,8 @@
 	  1268
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -1915,6 +2047,8 @@
 	  1270
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -1942,6 +2076,8 @@
 	  1272
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -1971,6 +2107,8 @@
 	  1274
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -2000,6 +2138,8 @@
 	  1276
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -2029,6 +2169,8 @@
 	  1278
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -2056,6 +2198,8 @@
 	  1280
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -2085,6 +2229,8 @@
 	  1282
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -2114,6 +2260,8 @@
 	  1284
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -2143,6 +2291,8 @@
 	  1286
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   },
@@ -2172,6 +2322,8 @@
 	  1288
 	],
 	"enemyPool(int)": null,
+	"bagChance(int)": 5,
+	"bossPool(int)": null,
 	"subTask(int)": [],
 	"triggerProgress(int)": []
   }

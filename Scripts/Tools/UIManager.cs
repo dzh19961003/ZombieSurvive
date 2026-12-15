@@ -361,8 +361,8 @@ public partial class UIManager : Node
             RevealPickups();
     }
 
-    internal void ShowFurnitureRepair(FurnitureActivityPopup.RepairTarget target, Action completed)
-        => CreateFurnitureActivityPopup()?.PlayRepair(target, completed);
+    internal void ShowFurnitureUpgrade(FurnitureActivityPopup.UpgradeTarget target, Action completed)
+        => CreateFurnitureActivityPopup()?.PlayUpgrade(target, completed);
 
     private FurnitureActivityPopup CreateFurnitureActivityPopup()
     {

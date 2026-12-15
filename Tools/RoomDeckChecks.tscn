@@ -1,0 +1,4 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://Tools/RoomDeckChecks.cs" id="tests"]
+[node name="Checks" type="Node"]
+script = ExtResource("tests")

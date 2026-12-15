@@ -5,10 +5,15 @@
 [ext_resource type="PackedScene" uid="uid://cqgxxnp0f3lfa" path="res://UI/Train/TUpgradeUI.tscn" id="3_upgradeui"]
 [ext_resource type="PackedScene" uid="uid://q5r8k0qci4am" path="res://UI/Train/TExerciseUI.tscn" id="4_exerciseui"]
 [ext_resource type="Texture2D" uid="uid://0ioky7hovi26" path="res://Assets/Images/UI/building/closeBtn.png" id="5_close"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/building/train/exercise_dumbbell.png" id="6_titleicon"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Main/facility_entry_icons.png" id="facility_icons"]
 [ext_resource type="Texture2D" uid="uid://n1duxrt38s0a" path="res://Assets/Images/UI/building/tab_selected.png" id="7_tabsel"]
 [ext_resource type="Texture2D" uid="uid://dm8dejofcv83d" path="res://Assets/Images/UI/building/tab_unselected.png" id="8_tabunsel"]
 [ext_resource type="Theme" path="res://Assets/Images/UI/building/furniture_theme.tres" id="theme"]
+
+[sub_resource type="AtlasTexture" id="FacilityIcon"]
+atlas = ExtResource("facility_icons")
+region = Rect2(208, 0, 52, 48)
+filter_clip = true
 
 [sub_resource type="StyleBoxEmpty" id="close_style"]
 
@@ -103,13 +108,14 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="TitleIcon" type="TextureRect" parent="Frame"]
+texture_filter = 1
 layout_mode = 0
 offset_left = 32.0
 offset_top = 17.0
 offset_right = 98.0
 offset_bottom = 83.0
 mouse_filter = 2
-texture = ExtResource("6_titleicon")
+texture = SubResource("FacilityIcon")
 expand_mode = 1
 stretch_mode = 5
 

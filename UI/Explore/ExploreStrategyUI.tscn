@@ -10,10 +10,7 @@
 [ext_resource type="PackedScene" path="res://UI/Explore/ExploreLeaveButton.tscn" id="ExploreLeaveButton"]
 [ext_resource type="PackedScene" path="res://UI/Explore/ExploreSearchPlayback.tscn" id="ExploreSearchPlayback"]
 
-[sub_resource type="StyleBoxEmpty" id="empty"]
-
-
-[node name="ExploreStrategyUI" type="Control" node_paths=PackedStringArray("roomHeader", "desLabel", "quickBtn", "carefulBtn", "leaveBtn", "bgImage", "stage", "quickMaskBtn", "carefulMaskBtn", "heading", "done")]
+[node name="ExploreStrategyUI" type="Control" node_paths=PackedStringArray("roomHeader", "desLabel", "quickBtn", "carefulBtn", "leaveBtn", "bgImage", "stage", "heading", "done")]
 layout_mode = 3
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -28,8 +25,6 @@ carefulBtn = NodePath("Stage/Careful")
 leaveBtn = NodePath("Stage/LeaveBtn")
 bgImage = NodePath("Stage/BgImage")
 stage = NodePath("Stage")
-quickMaskBtn = NodePath("Stage/QuickMask")
-carefulMaskBtn = NodePath("Stage/CarefulMask")
 heading = NodePath("Stage/Heading")
 done = NodePath("Stage/Done")
 
@@ -119,47 +114,17 @@ offset_top = 958
 offset_right = 531
 offset_bottom = 1654
 
-[node name="QuickMask" type="Button" parent="Stage"]
-offset_left = 31
-offset_top = 958
-offset_right = 531
-offset_bottom = 1654
-mouse_default_cursor_shape = 2
-theme_override_styles/normal = SubResource("empty")
-theme_override_styles/pressed = SubResource("empty")
-theme_override_styles/hover = SubResource("empty")
-theme_override_styles/hover_pressed = SubResource("empty")
-theme_override_styles/disabled = SubResource("empty")
-theme_override_styles/focus = SubResource("empty")
-visible = false
-focus_mode = 0
-
 [node name="Careful" instance=ExtResource("ExploreStrategyAction") parent="Stage"]
 offset_left = 549
 offset_top = 958
 offset_right = 1049
 offset_bottom = 1654
 
-[node name="CarefulMask" type="Button" parent="Stage"]
-offset_left = 549
-offset_top = 958
-offset_right = 1049
-offset_bottom = 1654
-mouse_default_cursor_shape = 2
-theme_override_styles/normal = SubResource("empty")
-theme_override_styles/pressed = SubResource("empty")
-theme_override_styles/hover = SubResource("empty")
-theme_override_styles/hover_pressed = SubResource("empty")
-theme_override_styles/disabled = SubResource("empty")
-theme_override_styles/focus = SubResource("empty")
-visible = false
-focus_mode = 0
-
 [node name="LeaveBtn" instance=ExtResource("ExploreLeaveButton") parent="Stage"]
 offset_left = 298
 offset_top = 1743
 offset_right = 782
 offset_bottom = 1860
-text = "中断探索"
+text = "离开区域"
 
 [node name="SearchPlayback" instance=ExtResource("ExploreSearchPlayback") parent="."]

@@ -251,12 +251,13 @@ public partial class WsUpgradeUi : Control
 
 	private void OnUpgradePressed() => ApplyUpgrade();
 
-	private void ApplyUpgrade(bool completingRepair = false)
+	private void ApplyUpgrade(int? expectedLevel = null)
 	{
 		if (PlayerManager.Instance == null || ConfigManager.Instance == null) return;
 
+		currentLevel = PlayerManager.Instance.WorkStationLevel;
+		if (expectedLevel.HasValue && expectedLevel != currentLevel) return;
 		bool isUnlock = currentLevel == 1 && !PlayerManager.Instance.WorkstationUnlocked;
-		if (completingRepair && !isUnlock) return;
 
 		var cfg = isUnlock ? FindUpgradeConfig() : FindNextUpgradeConfig();
 		if (cfg == null)
@@ -280,11 +281,12 @@ public partial class WsUpgradeUi : Control
 			}
 		}
 
-		if (isUnlock && !completingRepair && UIManager.Instance is { } ui)
+		if (!expectedLevel.HasValue)
 		{
-			ui.ShowFurnitureRepair(FurnitureActivityPopup.RepairTarget.Workstation, () =>
+			int level = currentLevel;
+			UIManager.Instance.ShowFurnitureUpgrade(FurnitureActivityPopup.UpgradeTarget.Workstation, () =>
 			{
-				if (IsInstanceValid(this) && IsInsideTree()) ApplyUpgrade(completingRepair: true);
+				if (IsInstanceValid(this) && IsInsideTree()) ApplyUpgrade(level);
 			});
 			return;
 		}

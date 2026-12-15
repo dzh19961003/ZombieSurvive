@@ -15,7 +15,7 @@ public partial class FurnitureActivityPopup : CanvasLayer
     private Action _revealPickups;
     private HeroRepairAnimation _repairHero;
 
-    internal enum RepairTarget { Workstation, Plant, Train }
+    internal enum UpgradeTarget { Workstation, Plant, Train, Tent }
 
     private sealed record Display(
         string Building, Vector2 EquipmentPosition, float EquipmentScale,
@@ -57,13 +57,14 @@ public partial class FurnitureActivityPopup : CanvasLayer
         Begin(title, completed);
     }
 
-    internal void PlayRepair(RepairTarget target, Action completed)
+    internal void PlayUpgrade(UpgradeTarget target, Action completed)
     {
         var (building, equipmentPosition, equipmentScale, heroPosition) = target switch
         {
-            RepairTarget.Workstation => ("workstation", new Vector2(272, 204), 0.65f, new Vector2(414, 271)),
-            RepairTarget.Plant => ("plant", new Vector2(258, 244), 0.72f, new Vector2(420, 271)),
-            RepairTarget.Train => ("train", new Vector2(266, 191), 0.68f, new Vector2(415, 271)),
+            UpgradeTarget.Workstation => ("workstation", new Vector2(272, 204), 0.65f, new Vector2(414, 271)),
+            UpgradeTarget.Plant => ("plant", new Vector2(258, 244), 0.72f, new Vector2(420, 271)),
+            UpgradeTarget.Tent => ("tent", new Vector2(265, 158), 0.6f, new Vector2(432, 261)),
+            UpgradeTarget.Train => ("train", new Vector2(266, 191), 0.68f, new Vector2(415, 271)),
             _ => throw new ArgumentOutOfRangeException(nameof(target)),
         };
         var stage = GetNode<Control>("Overlay/Frame/Stage");
@@ -71,8 +72,10 @@ public partial class FurnitureActivityPopup : CanvasLayer
         _repairHero = GD.Load<PackedScene>($"{HeroDirectory}Repair/hero_repair.tscn")
             .Instantiate<HeroRepairAnimation>();
         _repairHero.Position = heroPosition;
+        if (target == UpgradeTarget.Tent)
+            _repairHero.Scale = Vector2.One * 0.82f;
         stage.AddChild(_repairHero);
-        Begin("修复中...", completed);
+        Begin("升级中...", completed);
     }
 
     private static void AddEquipment(Control stage, string building, int level, Vector2 position, float scale)
@@ -80,7 +83,9 @@ public partial class FurnitureActivityPopup : CanvasLayer
         stage.AddChild(new Sprite2D
         {
             Name = "Train", // The treadmill character follows this sibling's belt anchor.
-            Texture = GD.Load<Texture2D>($"{PreviewDirectory}{building}/preview_level_{level}.png"),
+            Texture = GD.Load<Texture2D>(building == "tent"
+                ? $"res://Assets/Images/Base/tent_{level}.png"
+                : $"{PreviewDirectory}{building}/preview_level_{level}.png"),
             Position = position,
             Scale = Vector2.One * scale,
         });

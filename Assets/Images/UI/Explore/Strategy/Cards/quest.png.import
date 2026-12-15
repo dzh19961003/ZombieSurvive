@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://17teate0lp2m"
-path="res://.godot/imported/value.png-912d0416706e45f9c2ea1194cd7e596f.ctex"
+uid="uid://bkwekh2805cga"
+path="res://.godot/imported/quest.png-46c28afcffaebf764a77f35b266c39d6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Images/UI/Explore/Expedition/value.png"
-dest_files=["res://.godot/imported/value.png-912d0416706e45f9c2ea1194cd7e596f.ctex"]
+source_file="res://Assets/Images/UI/Explore/Strategy/Cards/quest.png"
+dest_files=["res://.godot/imported/quest.png-46c28afcffaebf764a77f35b266c39d6.ctex"]
 
 [params]
 

@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://UI/CommonTips.tscn" id="base"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/mapIcon.png" id="map"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/RoomChoose/enter.png" id="door"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Common/dialog_cancel.png" id="blue"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Common/dialog_panel.png" id="panel"]
 
@@ -158,13 +158,14 @@ offset_right = 333.0
 offset_bottom = 97.0
 
 [node name="HeaderIcon" type="TextureRect" parent="Dialog"]
+texture_filter = 1
 layout_mode = 0
-offset_left = 54.0
-offset_top = 25.0
-offset_right = 184.0
-offset_bottom = 155.0
+offset_left = 67.0
+offset_top = 38.0
+offset_right = 171.0
+offset_bottom = 142.0
 mouse_filter = 2
-texture = ExtResource("map")
+texture = ExtResource("door")
 expand_mode = 1
 stretch_mode = 5
 

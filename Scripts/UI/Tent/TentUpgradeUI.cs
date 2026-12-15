@@ -156,11 +156,14 @@ public partial class TentUpgradeUI : Control
         }
     }
 
-    private void OnUpgradePressed()
+    private void OnUpgradePressed() => ApplyUpgrade();
+
+    private void ApplyUpgrade(int? expectedLevel = null)
     {
         if (PlayerManager.Instance == null || ConfigManager.Instance == null) return;
 
         currentLevel = PlayerManager.Instance.TentLevel;
+        if (expectedLevel.HasValue && expectedLevel != currentLevel) return;
         var cfg = FindNextConfig();
         if (cfg == null)
         {
@@ -181,6 +184,16 @@ public partial class TentUpgradeUI : Control
                     return;
                 }
             }
+        }
+
+        if (!expectedLevel.HasValue)
+        {
+            int level = currentLevel;
+            UIManager.Instance.ShowFurnitureUpgrade(FurnitureActivityPopup.UpgradeTarget.Tent, () =>
+            {
+                if (IsInstanceValid(this) && IsInsideTree()) ApplyUpgrade(level);
+            });
+            return;
         }
 
         // 扣材料（物品 + 属性类）

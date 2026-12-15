@@ -280,12 +280,13 @@ public partial class TUpgradeUI : Control
 
 	private void OnUpgradePressed() => ApplyUpgrade();
 
-	private void ApplyUpgrade(bool completingRepair = false)
+	private void ApplyUpgrade(int? expectedLevel = null)
 	{
 		if (PlayerManager.Instance == null || ConfigManager.Instance == null) return;
 
+		currentLevel = PlayerManager.Instance.TrainLevel;
+		if (expectedLevel.HasValue && expectedLevel != currentLevel) return;
 		bool isUnlock = currentLevel == 1 && !PlayerManager.Instance.TrainUnlocked;
-		if (completingRepair && !isUnlock) return;
 
 		var cfg = isUnlock ? FindUpgradeConfig() : FindNextUpgradeConfig();
 		if (cfg == null)
@@ -309,11 +310,12 @@ public partial class TUpgradeUI : Control
 			}
 		}
 
-		if (isUnlock && !completingRepair && UIManager.Instance is { } ui)
+		if (!expectedLevel.HasValue)
 		{
-			ui.ShowFurnitureRepair(FurnitureActivityPopup.RepairTarget.Train, () =>
+			int level = currentLevel;
+			UIManager.Instance.ShowFurnitureUpgrade(FurnitureActivityPopup.UpgradeTarget.Train, () =>
 			{
-				if (IsInstanceValid(this) && IsInsideTree()) ApplyUpgrade(completingRepair: true);
+				if (IsInstanceValid(this) && IsInsideTree()) ApplyUpgrade(level);
 			});
 			return;
 		}

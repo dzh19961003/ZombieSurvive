@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" path="res://Scripts/UI/Explore/ExploreStrategyButton.cs" id="script_ExploreStrategyButton"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Strategy/Refined/search_careful.png" id="careful"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/value.png" id="value"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/panel.png" id="panel"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/inset.png" id="inset"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/search_grid.png" id="search_grid"]
@@ -11,7 +10,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Strategy/strategy_stamina.png" id="stamina"]
 [ext_resource type="PackedScene" path="res://UI/Explore/ExploreActionButton.tscn" id="ExploreActionButton"]
 
-[node name="StrategyCard" type="Control" node_paths=PackedStringArray("action", "content", "art", "caption", "costAmount", "noise", "stars", "origin")]
+[node name="StrategyCard" type="Control" node_paths=PackedStringArray("action", "content", "art", "caption", "costAmount", "noise", "origin")]
 offset_left = 0
 offset_top = 0
 offset_right = 500
@@ -19,14 +18,12 @@ offset_bottom = 696
 mouse_filter = 2
 script = ExtResource("script_ExploreStrategyButton")
 carefulArt = ExtResource("careful")
-star = ExtResource("value")
 action = NodePath("Action")
 content = NodePath("Content")
 art = NodePath("Content/Illustration")
 caption = NodePath("Content/Caption")
 costAmount = NodePath("Content/Cost")
 noise = NodePath("Content/Noise")
-stars = NodePath("Content/Stars")
 origin = NodePath("Origin")
 
 [node name="Content" type="Control" parent="."]
@@ -92,7 +89,7 @@ theme_override_colors/font_shadow_color = Color(0.01, 0.04, 0.06, 0.8)
 theme_override_constants/shadow_offset_y = 4
 theme_override_constants/shadow_offset_x = 2
 theme_override_font_sizes/font_size = 49
-text = "快速搜索"
+text = "快速探索"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -138,7 +135,7 @@ offset_bottom = 535
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.6824, 0.8039, 0.8706, 1)
 theme_override_font_sizes/font_size = 34
-text = "物品价值"
+text = "次数耗尽"
 horizontal_alignment = 0
 vertical_alignment = 1
 
@@ -172,18 +169,9 @@ offset_bottom = 466
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.6157, 0.8, 0.9451, 1)
 theme_override_font_sizes/font_size = 38
-text = "+10–11%"
+text = "+10%"
 horizontal_alignment = 2
 vertical_alignment = 1
-
-[node name="Stars" type="HBoxContainer" parent="Content"]
-offset_left = 222
-offset_top = 479
-offset_right = 466
-offset_bottom = 526
-mouse_filter = 2
-alignment = 2
-theme_override_constants/separation = 3
 
 [node name="Action" instance=ExtResource("ExploreActionButton") parent="."]
 offset_left = 25

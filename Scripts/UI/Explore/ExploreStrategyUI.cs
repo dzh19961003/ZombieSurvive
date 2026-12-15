@@ -1,7 +1,6 @@
 using System;
 using Godot;
 using MyProject;
-using System.Collections.Generic;
 using System.Linq;
 
 public partial class ExploreStrategyUI : Control
@@ -17,161 +16,103 @@ public partial class ExploreStrategyUI : Control
     [Export] private Label heading;
     [Export] private TextureRect done;
 
-    // 完成房间后仍允许点击搜索区域以提示已探索完毕。
-    [Export] public Button quickMaskBtn;
-    [Export] public Button carefulMaskBtn;
-
     // F6 单跑这个场景时，勾选其中一个可以看对应的禁用样式
     [Export] public bool previewFinished = false;
     [Export] public bool previewNoStamina = false;
 
     private const string RoomChoosePath = "res://UI/Explore/RoomChooseUI.tscn";
     private const string ExploreChoosePath = "res://UI/Explore/ExploreChooseUI.tscn";
-    private const string FinishedTip = "这里已经没有什么好探索的了。";
-    private const string VisitExhaustedTip = "本次搜索已结束，离开区域后可继续未完成的关键支线。";
-    private const int QuickCost = 1;
-    private const int CarefulCost = 2;
+    private const string FinishedTip = "这里已经没有什么可探索的了。";
+    private const int RewardPool = 5001;
     private const double SearchDuration = 2.0;
     private const double IconAppearDuration = 0.12;
     private const double IconFlightDelay = 0.19;
     private const double IconFlightDuration = 0.42;
     private const double NoiseIconStagger = 0.06;
 
-    private static readonly Color NormalColor = new("#d9e9f3");
-
     private Room currentRoom;
-    private readonly HashSet<int> skippedKeySubTasks = new();
+    private RoomDeck deck;
     private readonly RandomNumberGenerator iconRandom = new();
-    private bool desTyped = false;
-    private bool finished;
-    private bool visitExhausted;
     private bool searchInProgress;
     private Control searchPlayback;
     private AnimatedSprite2D searchSprite;
     private ProgressBar searchProgress;
-
-    internal void SkipKeySubTask(int id) => skippedKeySubTasks.Add(id);
+    private int eventSlot = -1;
+    private int Left => GameManager.Instance.GetRoomExploreNum(currentRoom.ID, currentRoom.ExploreNum);
 
     public override void _Ready()
     {
         searchPlayback = GetNode<Control>("SearchPlayback");
         searchSprite = searchPlayback.GetNode<AnimatedSprite2D>("Panel/Animation");
         searchProgress = searchPlayback.GetNode<ProgressBar>("Panel/Progress");
-        quickBtn.Setup(false, QuickCost, FormatNoiseRange(Consts.quickNoiseProgress), 1);
-        carefulBtn.Setup(true, CarefulCost, FormatNoiseRange(Consts.carefulNoiseProgress), 2);
-        quickBtn.action.Pressed += () => DoSearch(1);
-        carefulBtn.action.Pressed += () => DoSearch(2);
+        quickBtn.action.Pressed += () => SelectCard(0);
+        carefulBtn.action.Pressed += () => SelectCard(1);
         leaveBtn.Pressed += OnLeaveClicked;
-        quickMaskBtn.Pressed += OnMaskClicked;
-        carefulMaskBtn.Pressed += OnMaskClicked;
-        roomHeader.StatsRefreshed += RefreshSearchAvailability;
-
-        // F6 单跑这个场景时单例都不存在，用假数据把界面画出来
         if (GameManager.Instance == null || PlayerManager.Instance == null || ConfigManager.Instance == null)
         {
-            ShowPreview();
+            quickBtn.Display(new(CardKind.Quick), 10, previewFinished, previewNoStamina, previewFinished ? 0 : 8);
+            carefulBtn.Display(new(CardKind.Careful), 20, previewFinished, previewNoStamina, previewFinished ? 0 : 8);
+            if (previewFinished)
+            {
+                roomHeader.SetProgress(0, 8);
+                desLabel.Text = FinishedTip;
+                done.Visible = true;
+            }
+            if (previewNoStamina) roomHeader.SetStamina(0);
             return;
         }
+        var gm = GameManager.Instance;
+        currentRoom = ConfigManager.Instance.roomDic[gm.roomID];
+        deck = gm.EnterDeck(currentRoom);
+        roomHeader.SetLocation(ConfigManager.Instance.buildingDic[gm.currentBuildingID].Name,
+            currentRoom.Name, currentRoom.RoomLayer);
+        bgImage.ShowRoom(currentRoom.Image);
+        roomHeader.StatsRefreshed += RefreshCards;
         RefreshAll();
     }
 
-    private static string FormatNoiseRange(List<int> values)
+    private void RefreshCards()
     {
-        int min = values.Min();
-        int max = values.Max();
-        return min == max ? $"+{min}%" : $"+{min}–{max}%";
+        if (deck == null || searchInProgress) return;
+        for (int i = 0; i < 2; i++)
+        {
+            var card = deck.Slots[i];
+            var button = i == 0 ? quickBtn : carefulBtn;
+            button.Display(card, deck.Noise(card), card.Search && !deck.CanSearch(Left),
+                card.Search && !PlayerManager.Instance.CanAffordExploreStamina(card.Cost), Left);
+        }
     }
 
-    // 统一刷新入口，后续别的流程可以直接调
     public void RefreshAll()
     {
-        var gm = GameManager.Instance;
-        Building building = ConfigManager.Instance.buildingDic[gm.currentBuildingID];
-        currentRoom = ConfigManager.Instance.roomDic[gm.roomID];
-        roomHeader.SetLocation(building.Name, currentRoom.Name, currentRoom.RoomLayer);
-        RefreshRoomProgress();
+        bool finished = Left == 0 && deck.Empty;
+        heading.Text = finished ? "本房间已搜完" : "选择探索策略";
+        done.Visible = finished;
+        leaveBtn.Text = deck.Blocked ? "敌人阻拦" : "离开区域";
+        desLabel.Text = finished ? FinishedTip : deck.Waiting.Any(c => c.Enemy)
+            ? "附近还有敌人，清除全部敌人后才能撤离。" : currentRoom.Des;
+        roomHeader.ResetDescription();
         RefreshNoise();
-        bgImage.ShowRoom(currentRoom.Image);
-
-        RefreshBlockState();
+        RefreshRoomProgress();
         RefreshNumbers();
-
-        // 描述只在进界面时打印一次，后面刷新不重复打字；探索完毕时显示固定文案，不打印房间描述
-        if (!finished && !visitExhausted && !desTyped)
-        {
-            TextTyper.TypeText(desLabel, currentRoom.Des);
-            desTyped = true;
-        }
     }
 
-    // 事件结算（含关键支线保留次数）之后才判断是否清空整层。
     public void ReturnFromSearch()
     {
-        RefreshAll();
-        TryLeaveCompletedLayer();
-    }
-
-    private bool TryLeaveCompletedLayer()
-    {
-        if (!finished) return false;
         var gm = GameManager.Instance;
-        Building building = ConfigManager.Instance.buildingDic[gm.currentBuildingID];
-        if (!gm.IsExploreLayerFinished(building, gm.exploreLayer)) return false;
-
-        if (gm.GetBuildingExploreProgress(building.ID) == 100)
-            PlayerManager.Instance.FillExplorationArmor();
-
-        if (gm.exploreLayer < building.LayerNum)
-            gm.exploreLayer++;
-        BackToRoomChoose();
-        return true;
-    }
-
-    private void RefreshBlockState()
-    {
-        var gm = GameManager.Instance;
-        if (gm == null || currentRoom == null) return;
-        int remaining = gm.GetRoomExploreNum(currentRoom.ID, currentRoom.ExploreNum);
-        bool nowFinished = remaining <= 0;
-        bool nowVisitExhausted = !nowFinished && remaining <= skippedKeySubTasks.Count;
-        if (nowFinished != finished || nowVisitExhausted != visitExhausted)
+        if (eventSlot >= 0)
         {
-            finished = nowFinished;
-            visitExhausted = nowVisitExhausted;
-            ApplyFinishedLook();
+            var card = deck.Slots[eventSlot];
+            if (card.Kind == CardKind.Quest && gm.IsRoomSubTaskDone(currentRoom.ID, card.Id))
+            {
+                gm.RefreshDeck(currentRoom, eventSlot);
+            }
         }
+        eventSlot = -1;
+        Show();
+        SetSearchInProgress(false);
+        RefreshAll();
     }
-
-    private void RefreshSearchAvailability()
-    {
-        var player = PlayerManager.Instance;
-        SetSearchAvailability(player.CanAffordExploreStamina(QuickCost), player.CanAffordExploreStamina(CarefulCost));
-    }
-
-    private void SetSearchAvailability(bool canSearchQuickly, bool canSearchCarefully)
-    {
-        bool blocked = finished || visitExhausted;
-        quickBtn.SetAvailability(canSearchQuickly, finished, visitExhausted);
-        carefulBtn.SetAvailability(canSearchCarefully, finished, visitExhausted);
-        quickMaskBtn.Visible = blocked;
-        carefulMaskBtn.Visible = blocked;
-    }
-
-    private void ApplyFinishedLook()
-    {
-        bool blocked = finished || visitExhausted;
-        desLabel.Text = blocked ? (finished ? FinishedTip : VisitExhaustedTip) : (currentRoom?.Des ?? "");
-        desLabel.AddThemeColorOverride("font_color", blocked ? Colors.White : NormalColor);
-        roomHeader.ResetDescription();
-        heading.Text = finished ? "本房间已搜完" : visitExhausted ? "本次搜索已结束" : "选择搜索策略";
-        heading.AddThemeColorOverride("font_color", new Color(finished ? "#83e5c6" : "#fcf7e6"));
-        heading.Position = new Vector2(finished ? 376 : 352, heading.Position.Y);
-        done.Visible = finished;
-        if (blocked) desTyped = true;
-        leaveBtn.Text = blocked ? "离开区域" : "中断探索";
-    }
-
-    private void OnMaskClicked() => UIManager.Instance?.ShowCommonTips2(finished ? FinishedTip : VisitExhaustedTip);
 
     public void RefreshNumbers()
     {
@@ -189,59 +130,70 @@ public partial class ExploreStrategyUI : Control
         roomHeader.SetProgress(remaining, currentRoom.ExploreNum);
     }
 
-    // type: 1=快速搜索 2=仔细搜索
-    private void DoSearch(int type)
+    private void SelectCard(int slot)
     {
-        if (searchInProgress) return;
-
-        var pm = PlayerManager.Instance;
+        if (deck == null || searchInProgress || UIManager.Instance == null) return;
+        var card = deck.Slots[slot];
         var gm = GameManager.Instance;
-        if (pm == null || gm == null || ConfigManager.Instance == null)
+        var ui = UIManager.Instance;
+        if (card.Enemy)
         {
-            PlaySearch(type == 1, () => SetSearchInProgress(false));
-            return;
-        }
-
-        if (finished || visitExhausted)
-        {
-            OnMaskClicked();
-            return;
-        }
-
-        int forcedSubTask = gm.GetForcedRoomSubTask(currentRoom, skippedKeySubTasks);
-        bool keySearch = gm.IsKeySubTask(forcedSubTask);
-        int remaining = gm.GetRoomExploreNum(currentRoom.ID, currentRoom.ExploreNum);
-        if (!keySearch && remaining <= gm.CountUnfinishedKeySubTasks(currentRoom))
-            return;
-
-        int cost = type == 1 ? QuickCost : CarefulCost;
-        if (!pm.CostExploreStamina(cost))
-        {
-            RefreshNumbers();
-            return;
-        }
-
-        // 普通搜索立即扣次数；关键支线只在 9998 结算时扣次数。
-        if (!keySearch)
-            gm.CostRoomExploreNum(currentRoom.ID);
-
-        int addNoise = Tools.GetRandomNumber(type == 1 ? Consts.quickNoiseProgress : Consts.carefulNoiseProgress);
-        int targetNoise = gm.exploreNoise + addNoise;
-        bool triggersBattle = targetNoise >= 100;
-        gm.exploreNoise = triggersBattle ? targetNoise - 100 : targetNoise;
-
-        PlaySearch(type == 1, () =>
-        {
-            int remainingAfter = gm.GetRoomExploreNum(currentRoom.ID, currentRoom.ExploreNum);
-            Tween animation = AnimateSearchIcons(type == 1, addNoise, targetNoise);
-            roomHeader.AppendSearchGain(animation, remainingAfter, currentRoom.ExploreNum, targetNoise);
-            animation.TweenCallback(Callable.From(() =>
+            int pool = card.Kind == CardKind.Elite ? currentRoom.BossPool : currentRoom.EnemyPool;
+            SetSearchInProgress(true);
+            if (ui.OpenBattleFromPool(pool, () =>
+            {
+                if (card.Kind == CardKind.Elite) deck.EliteDefeated = true;
+                gm.RefreshDeck(currentRoom, slot);
+                ReturnFromSearch();
+            }, Defeat))
+                Hide();
+            else
             {
                 SetSearchInProgress(false);
-                if (triggersBattle && TriggerBattle(() => ContinueSearch(type, forcedSubTask)))
-                    return;
-
-                ContinueSearch(type, forcedSubTask);
+                ui.ShowCommonTips2("无法开始战斗，请检查敌人配置。");
+            }
+            return;
+        }
+        if (card.Kind == CardKind.Bag)
+        {
+            if (!ConfigManager.Instance.itemPoolDic.TryGetValue(RewardPool, out var pool) ||
+                pool.Item == null || pool.Item.Count == 0) { ui.ShowCommonTips2("奖励池为空"); return; }
+            if (!gm.AddBagItem(Tools.GetRandomNumber(pool.Item), 1))
+            {
+                ui.ShowCommonTips2("背包已满，请先整理背包。");
+                return;
+            }
+            gm.RefreshDeck(currentRoom, slot);
+            RefreshAll();
+            return;
+        }
+        if (card.Kind == CardKind.Quest)
+        {
+            if (Left <= 0) return;
+            eventSlot = slot;
+            ContinueSearch(0, card.Id);
+            return;
+        }
+        if (!deck.CanSearch(Left) || !PlayerManager.Instance.CostExploreStamina(card.Cost)) return;
+        gm.CostRoomExploreNum(currentRoom.ID);
+        int addNoise = deck.Noise(card);
+        int targetNoise = gm.exploreNoise + addNoise;
+        gm.exploreNoise = targetNoise % 100;
+        bool quick = card.Kind == CardKind.Quick;
+        bool miss = quick && deck.Miss(GD.RandRange(0, 99));
+        gm.RefreshDeck(currentRoom, slot, targetNoise >= 100, true);
+        PlaySearch(quick, () =>
+        {
+            Tween animation = AnimateSearchIcons(slot == 0, addNoise, targetNoise);
+            roomHeader.AppendSearchGain(animation, Left, currentRoom.ExploreNum, targetNoise);
+            animation.TweenCallback(Callable.From(() =>
+            {
+                if (miss)
+                {
+                    ReturnFromSearch();
+                    ui.ShowCommonTips2("翻找了一圈，没找到有用的东西。");
+                }
+                else ContinueSearch(quick ? 1 : 2, 0);
             }));
         });
         RefreshNumbers();
@@ -271,11 +223,11 @@ public partial class ExploreStrategyUI : Control
         stage.FocusBehaviorRecursive = active ? FocusBehaviorRecursiveEnum.Disabled : FocusBehaviorRecursiveEnum.Inherited;
     }
 
-    private Tween AnimateSearchIcons(bool quick, int addNoise, int targetNoise)
+    private Tween AnimateSearchIcons(bool leftSlot, int addNoise, int targetNoise)
     {
         Tween animation = CreateTween().SetParallel();
         Transform2D toStage = stage.GetGlobalTransformWithCanvas().AffineInverse();
-        var card = quick ? quickBtn : carefulBtn;
+        var card = leftSlot ? quickBtn : carefulBtn;
         Marker2D route = card.origin;
         var (progressTexture, progressEnd) = roomHeader.GetProgressIconTarget();
         Vector2 progressStart = toStage * route.GetGlobalTransformWithCanvas().Origin;
@@ -320,7 +272,7 @@ public partial class ExploreStrategyUI : Control
 
     private void ContinueSearch(int type, int forcedSubTask)
     {
-        Show();
+        SetSearchInProgress(true);
         RefreshNumbers();
         RefreshNoise();
         RefreshRoomProgress();
@@ -329,95 +281,41 @@ public partial class ExploreStrategyUI : Control
         // 本界面不销毁，事件链走完删掉详情界面后直接露出来并 RefreshAll
         var ui = UIManager.Instance.CreateUI(ExploreChoosePath);
         if (ui is ExploreChooseUI choose) choose.Init(type, this, forcedSubTask);
+        else ReturnFromSearch();
     }
 
-    private bool TriggerBattle(System.Action resume)
+    // 测试阶段保留存档和未击败的敌人，仅退出房间。
+    internal void Defeat()
     {
-        if (!UIManager.Instance.OpenBattleFromPool(currentRoom.EnemyPool, resume, () =>
-        {
-            Show();
-            RefreshAll();
-        }))
-            return false;
-        Hide();
-        return true;
+        ReturnFromSearch();
+        BackToRoomChoose();
     }
 
     private void OnLeaveClicked()
     {
-        if (searchInProgress || UIManager.Instance == null) return;
-
-        // 真清空才可能自动进下一层；本次预留次数用尽也可直接离开区域。
-        if (finished || visitExhausted)
+        if (searchInProgress || deck == null) return;
+        if (deck.Blocked)
         {
-            if (!TryLeaveCompletedLayer())
-                BackToRoomChoose();
+            UIManager.Instance.ShowCommonTips2("击败所有敌人后才能撤离。");
             return;
         }
-
         var gm = GameManager.Instance;
-        int noise = gm == null ? 0 : gm.exploreNoise;
-        int encounterChance = noise switch
-        {
-            <= 30 => 0,
-            _ when currentRoom == null || !UIManager.HasBattleEnemies(currentRoom.EnemyPool) => 0,
-            <= 60 => noise,
-            _ => 100,
-        };
-        var (result, description, accent) = encounterChance switch
-        {
-            0 when noise <= 30 => ("安全撤离", "当前噪音较低，可以安全撤离。", new Color("#78d99b")),
-            0 => ("安全撤离", "从这里撤离不会触发战斗。", new Color("#78d99b")),
-            100 => ("必定遇敌", "当前噪音很高，撤离会引发丧尸暴动。", new Color("#ff6469")),
-            _ => ("可能遇敌", "当前噪音较高，撤离时可能遇到丧尸。", new Color("#ff985c")),
-        };
-
-        var tips = (CommonTips)UIManager.Instance.ShowUI(Paths.ExploreRetreat);
-        tips.SpawnTips("中断探索", description);
-        tips.GetNode<Label>("%Before").Text = $"噪音 {noise}%";
-        var outcome = tips.GetNode<Label>("%After");
-        outcome.Text = result;
-        outcome.AddThemeColorOverride("font_color", accent);
-        tips.GetNode<Label>("Dialog/Caption").AddThemeColorOverride("font_color", accent);
-        tips.GetNode<Polygon2D>("Dialog/Summary/Accent").Color = accent;
-        tips.OnConfirm = () =>
-        {
-            bool fight = encounterChance == 100
-                || (encounterChance > 0 && GD.RandRange(1, 100) <= encounterChance);
-            if (!fight || !TriggerBattle(BackToRoomChoose))
-                BackToRoomChoose();
-        };
+        if (Left == 0 && deck.Empty && gm.GetBuildingExploreProgress(gm.currentBuildingID) == 100)
+            PlayerManager.Instance.FillExplorationArmor();
+        BackToRoomChoose();
     }
 
-    // 中断或离开单个房间时，返回选房。只有整层探索完毕才推进楼层。
     private void BackToRoomChoose()
     {
         var gm = GameManager.Instance;
-        if (gm == null) return;
+        if (gm == null || searchInProgress) return;
 
         gm.exploreState = 1;
-        UIManager.Instance.DeleteUI(this);
-        UIManager.Instance.CreateUI(RoomChoosePath);
-    }
-
-    // F6 单跑预览用的假数据（不读项目单例）
-    private void ShowPreview()
-    {
-        if (previewFinished)
-            roomHeader.SetProgress(0, 8);
-        desLabel.Text = "饮料柜还亮着灯，收银机半开着。\n吧台后面似乎有什么东西动了一下。";
-
-        // 单跑预览：勾哪个开关就看哪种禁用样式
-        if (previewFinished)
+        if (UIManager.Instance.CreateUI(RoomChoosePath) is RoomChooseUI rooms)
         {
-            finished = true;
-            ApplyFinishedLook();
-            SetSearchAvailability(false, false);
-        }
-        else if (previewNoStamina)
-        {
-            roomHeader.SetStamina(0);
-            SetSearchAvailability(false, false);
+            searchInProgress = true;
+            rooms.ReturnFromRoom(this);
         }
     }
+
 }

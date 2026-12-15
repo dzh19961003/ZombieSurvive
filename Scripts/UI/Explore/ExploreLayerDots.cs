@@ -25,7 +25,7 @@ public partial class ExploreLayerDots : Control
             var button = new Button
             {
                 Name = $"Layer{layer}",
-                Text = $"{layer}层",
+                Text = $"区域{layer}",
                 Position = new Vector2(Size.X - width - (total - layer) * (width + 16), 0),
                 MouseDefaultCursorShape = CursorShape.PointingHand,
                 FocusMode = FocusModeEnum.None
@@ -35,7 +35,7 @@ public partial class ExploreLayerDots : Control
             plate.SetContentMarginAll(0);
             foreach (string state in new[] { "normal", "pressed", "hover", "hover_pressed" })
                 button.AddThemeStyleboxOverride(state, plate);
-            button.AddThemeFontSizeOverride("font_size", 35);
+            button.AddThemeFontSizeOverride("font_size", total > 4 ? 28 : 32);
             button.AddThemeColorOverride("font_color", new Color(active ? "#fcf7e6" : locked ? "#829eb0" : "#aecdde"));
             button.Size = new Vector2(width, Size.Y);
             button.Pressed += () => LayerSelected?.Invoke(layer);
