@@ -21,12 +21,18 @@ public partial class UIManager : Node
     internal OverflowSuppliesUI ActiveOverflowSupplies =>
         IsInstanceValid(overflowSupplies) && !overflowSupplies.IsQueuedForDeletion() ? overflowSupplies : null;
     private AudioStreamPlayer explorationMusic;
+    private AudioStreamPlayer backpackOpenSound;
     private Tween musicFade;
     private bool insideExplorationBuilding;
     private ExploreEncounterWarning encounterWarning;
     private FurnitureActivityPopup _furnitureActivityPopup;
     private ItemPickupFeed _itemPickupFeed;
     private ItemPickupFeed _workbenchPickupFeed;
+    private ItemPickupFeed _statusFeed;
+    private PlayerManager statusPlayer;
+    private double shownHealth;
+    private double shownArmor;
+    private int shownExploreStamina;
     private const int DebugTalentCount = 2;
 
     public override void _Ready()
@@ -34,10 +40,66 @@ public partial class UIManager : Node
         Instance = this;
         explorationMusic = new AudioStreamPlayer { Name = "ExplorationMusic", Bus = "Music" };
         AddChild(explorationMusic);
+        backpackOpenSound = new AudioStreamPlayer
+        {
+            Name = "BackpackOpenSound",
+            Bus = "Effects",
+            Stream = GD.Load<AudioStream>("res://Assets/sound/backpack_unzip.wav")
+        };
+        AddChild(backpackOpenSound);
         PrepareFacilitySounds();
         // 启动先显示开始菜单，点"新游戏"后再进主界面
         StartMenuPanel = ShowUI(Paths.StartMenu);
         AddChild(new PlayerGainNotices { Name = "PlayerGainNotices" });
+        CallDeferred(nameof(ConnectVitalNotices));
+    }
+
+    internal void PlayBackpackOpenSound() => backpackOpenSound.Play();
+
+    private void ConnectVitalNotices()
+    {
+        statusPlayer = PlayerManager.Instance;
+        if (!IsInstanceValid(statusPlayer)) return;
+        shownHealth = statusPlayer.Hp;
+        shownArmor = statusPlayer.Armor;
+        shownExploreStamina = statusPlayer.ExploreStamina;
+        statusPlayer.GetItem += RefreshVitalNotices;
+    }
+
+    public override void _ExitTree()
+    {
+        if (IsInstanceValid(statusPlayer))
+            statusPlayer.GetItem -= RefreshVitalNotices;
+    }
+
+    private void RefreshVitalNotices()
+    {
+        double health = statusPlayer.Hp;
+        double armor = statusPlayer.Armor;
+        int stamina = statusPlayer.ExploreStamina;
+        double healthDelta = health - shownHealth;
+        double armorDelta = armor - shownArmor;
+        int staminaDelta = stamina - shownExploreStamina;
+        shownHealth = health;
+        shownArmor = armor;
+        shownExploreStamina = stamina;
+        ShowStatusChange(ExplorationNoticeKind.Health, healthDelta);
+        ShowStatusChange(ExplorationNoticeKind.Armor, armorDelta);
+        ShowStatusChange(ExplorationNoticeKind.ExploreStamina, staminaDelta);
+    }
+
+    internal void ShowStatusChange(ExplorationNoticeKind kind, double delta)
+    {
+        delta = Math.Round(delta, 1);
+        if (delta == 0 || !IsInsideTree() || StartMenuPanel?.Visible == true) return;
+        if (_statusFeed == null)
+        {
+            _statusFeed = GD.Load<PackedScene>(Paths.ItemPickupFeed).Instantiate<ItemPickupFeed>();
+            _statusFeed.Name = "StatusChangeFeed";
+            _statusFeed.IsStatusFeed = true;
+            AddChild(_statusFeed);
+        }
+        _statusFeed.Enqueue(kind, delta);
     }
 
     internal void SetInsideExplorationBuilding(bool inside)
@@ -79,7 +141,7 @@ public partial class UIManager : Node
     internal OverflowSuppliesUI OpenOverflowSupplies() =>
         ActiveOverflowSupplies ?? (overflowSupplies = CreateUI(OverflowSuppliesUI.ScenePath) as OverflowSuppliesUI);
 
-    private void EnqueueItemPickup(int itemId, int count, ref ItemPickupFeed feed, Rect2? popupFrame = null)
+    private void EnqueueItemPickup(int itemId, int count, ref ItemPickupFeed feed, bool workbench = false)
     {
         if (itemId <= 0 || itemId >= 10000 || count <= 0 ||
             ConfigManager.Instance?.itemDic?.TryGetValue(itemId, out var item) != true)
@@ -88,7 +150,7 @@ public partial class UIManager : Node
         if (feed == null)
         {
             feed = GD.Load<PackedScene>(Paths.ItemPickupFeed).Instantiate<ItemPickupFeed>();
-            if (popupFrame.HasValue)
+            if (workbench)
             {
                 feed.Name = "WorkbenchPickupFeed";
                 feed.PlaybackSpeed = 2f;
@@ -96,8 +158,6 @@ public partial class UIManager : Node
             AddChild(feed);
         }
 
-        if (popupFrame is Rect2 frame)
-            feed.AlignAbovePopup(frame);
         feed.Enqueue(item, count);
     }
 
@@ -428,13 +488,10 @@ public partial class UIManager : Node
     internal void ShowWorkbenchActivity(string title, IReadOnlyList<(int ItemId, int Count)> pickups, bool revealHalfway)
     {
         var popup = CreateFurnitureActivityPopup();
-        var frameOwner = popup ?? _furnitureActivityPopup;
-
         void RevealPickups()
         {
-            Rect2 frame = frameOwner.GetFrameRect();
             foreach (var (itemId, count) in pickups)
-                EnqueueItemPickup(itemId, count, ref _workbenchPickupFeed, frame);
+                EnqueueItemPickup(itemId, count, ref _workbenchPickupFeed, workbench: true);
         }
 
         popup?.Play(GameManager.HeroActivity.Workbench, title, completed: null,

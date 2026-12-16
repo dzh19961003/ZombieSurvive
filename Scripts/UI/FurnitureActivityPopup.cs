@@ -23,7 +23,6 @@ public partial class FurnitureActivityPopup : CanvasLayer
 
     public override void _Input(InputEvent input) => GetViewport().SetInputAsHandled();
 
-    internal Rect2 GetFrameRect() => GetNode<Control>("Overlay/Frame").GetGlobalRect();
 
     internal void Play(HeroActivity activity, string title, Action completed, Action revealPickups = null)
     {

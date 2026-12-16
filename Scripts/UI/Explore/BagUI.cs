@@ -45,6 +45,7 @@ public partial class BagUI : Control
         if (onBattleItemUsed == null)
             game.BagItemsChanged += Refresh;
         Refresh();
+        UIManager.Instance?.PlayBackpackOpenSound();
     }
 
     public override void _ExitTree()

@@ -1,5 +1,7 @@
 using Godot;
 
+internal enum ExplorationNoticeKind { Health, Armor, Noise, ExploreStamina }
+
 public partial class ItemPickupCard : Control
 {
     private readonly record struct Finish(Color Edge, Color Face, Color Highlight, Color IconPanel);
@@ -11,12 +13,45 @@ public partial class ItemPickupCard : Control
         new(new("#9472b7"), new("#272139"), new("#46345c"), new("#242035")),
         new(new("#b28a55"), new("#31291f"), new("#554028"), new("#2e251a")),
     };
+    private static readonly Finish StatusFinish =
+        new(new("#548ba3"), new("#102a37"), new("#264654"), new("#102738"));
 
     internal void SetItem(MyProject.Item item, int count)
     {
         int rarity = item.Rarity is >= 1 and <= 4 ? item.Rarity : 1;
         var (_, accent) = WarehouseItem.GetRarityStyle(rarity);
-        var finish = Finishes[rarity - 1];
+        SetContents(Finishes[rarity - 1], accent, accent, Item.GetIcon(item), item.Name, $"+{count}");
+    }
+
+    internal void SetStatus(ExplorationNoticeKind kind, double delta)
+    {
+        var (name, iconPath) = kind switch
+        {
+            ExplorationNoticeKind.Health => ("生命", "res://Assets/Images/UI/Battle/battle_vital_health.tres"),
+            ExplorationNoticeKind.Armor => ("护甲", "res://Assets/Images/UI/Battle/battle_vital_armor.tres"),
+            ExplorationNoticeKind.ExploreStamina => ("探索体力", "res://Assets/Images/UI/Explore/Strategy/strategy_stamina.png"),
+            _ => ("噪音", "res://Assets/Images/UI/Explore/Strategy/Refined/icon_noise.png"),
+        };
+        Color valueColor = new(kind == ExplorationNoticeKind.Noise && delta > 0 ? "#ffc477" :
+            delta < 0 ? "#ff8e7e" : "#a2e5b1");
+        string amount = delta.ToString("+0.#;−0.#");
+        SetContents(StatusFinish, StatusFinish.Edge, valueColor, GD.Load<Texture2D>(iconPath), name, amount);
+        if (kind == ExplorationNoticeKind.Noise)
+            GetNode<TextureRect>("Icon").Modulate = new Color("#ffc477");
+        var panel = GetNode<Control>("AmountPanel");
+        var divider = GetNode<Control>("AmountDivider");
+        var value = GetNode<Label>("Amount");
+        float dividerX = kind == ExplorationNoticeKind.ExploreStamina ? 213 : 166;
+        panel.OffsetLeft = divider.OffsetLeft = dividerX;
+        divider.OffsetRight = dividerX + 2;
+        value.OffsetLeft = dividerX + 8;
+        value.HorizontalAlignment = HorizontalAlignment.Right;
+        FitText(value, amount, 32, 20);
+        GetNode<Label>("ItemName").OffsetRight = dividerX - 4;
+    }
+
+    private void SetContents(Finish finish, Color accent, Color valueColor, Texture2D icon, string name, string amountText)
+    {
         Color dark = new("#07121b");
 
         Shade(GetNode<Polygon2D>("Frame"), accent, finish.Edge.Darkened(0.28f));
@@ -27,12 +62,12 @@ public partial class ItemPickupCard : Control
         GetNode<ColorRect>("IconPanel").Color = finish.IconPanel;
         GetNode<ColorRect>("AmountPanel").Color = finish.Highlight.Lerp(new Color("#0b1621"), 0.6f);
         GetNode<ColorRect>("AmountDivider").Color = finish.Edge.Lerp(dark, 0.55f);
-        GetNode<TextureRect>("Icon").Texture = WarehouseItem.GetFittedIcon(Item.GetIcon(item));
+        GetNode<TextureRect>("Icon").Texture = WarehouseItem.GetFittedIcon(icon);
 
-        FitText(GetNode<Label>("ItemName"), item.Name, 30, 22);
+        FitText(GetNode<Label>("ItemName"), name, 30, 22);
         var amount = GetNode<Label>("Amount");
-        amount.AddThemeColorOverride("font_color", accent);
-        FitText(amount, $"+{count}", 32, 8);
+        amount.AddThemeColorOverride("font_color", valueColor);
+        FitText(amount, amountText, 32, 8);
     }
 
     private void Shade(Polygon2D polygon, Color left, Color right)

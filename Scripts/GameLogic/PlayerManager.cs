@@ -635,7 +635,18 @@ public partial class PlayerManager : Node, ISaveable
     {
         if (!CanAffordExploreStamina(cost)) return false;
         exploreStamina -= cost;
+        GetItem?.Invoke();
         return true;
+    }
+
+    internal void RestInSafeHouse()
+    {
+        int staminaBonus = GetAddition(10016);
+        exploreStamina = Math.Min(MaxexploreStamina - staminaBonus,
+            exploreStamina + Consts.SafeHouseExploreStaminaRecovery);
+        double recovery = MaxHp * Consts.SafeHouseHealthRecovery;
+        hpBase = Math.Min(MaxHp, Math.Round(Hp + recovery, 1)) - GetAddition(10001);
+        GetItem?.Invoke();
     }
 
     public void SleepRefillAll()

@@ -136,6 +136,9 @@ public partial class BuildingTips : Control
         game.exploreState = 1;
         game.exploreLayer = 1;
         if (ui.CreateUI("res://UI/Explore/RoomChooseUI.tscn") != null)
+        {
+            game.BeginBuildingExploration();
             ui.SetInsideExplorationBuilding(true);
+        }
     }
 }

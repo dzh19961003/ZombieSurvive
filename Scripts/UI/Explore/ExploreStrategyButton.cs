@@ -20,6 +20,9 @@ public partial class ExploreStrategyButton : Control
     internal const int NoiseMarkerWidth = 52;
     internal HBoxContainer NoiseMarkers { get; private set; }
     private const string Cards = "res://Assets/Images/UI/Explore/Strategy/Cards/";
+    private const int FirstRowCenter = 368;
+    private const int SecondRowCenter = 436;
+    private const int ThirdRowCenter = 504;
 
     private Label AddLabel(int y, int size)
     {
@@ -63,18 +66,19 @@ public partial class ExploreStrategyButton : Control
                 StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = MouseFilterEnum.Ignore
             });
         }
-        detail = AddLabel(365, 34);
+        detail = AddLabel(FirstRowCenter, 32);
         detail.HorizontalAlignment = HorizontalAlignment.Right;
-        detail.Size = new Vector2(440, 64);
+        detail.Position = new Vector2(188, FirstRowCenter - 32);
+        detail.Size = new Vector2(272, 64);
         message = AddLabel(397, 34);
         bonus = AddLabel(478, 39);
-        remainingTime = AddLabel(392, 46);
+        remainingTime = AddLabel(FirstRowCenter, 46);
         remainingTime.HorizontalAlignment = HorizontalAlignment.Right;
         remainingTime.Size = new Vector2(440, 64);
         remainingTime.AddThemeColorOverride("font_color", new Color("#ffc269"));
         hourglass = new TextureRect
         {
-            Position = new Vector2(350, 359), Size = new Vector2(58, 64),
+            Position = new Vector2(350, FirstRowCenter - 32), Size = new Vector2(58, 64),
             Texture = GD.Load<Texture2D>("res://Assets/Images/UI/state_time.png"),
             ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
             StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = MouseFilterEnum.Ignore
@@ -115,7 +119,7 @@ public partial class ExploreStrategyButton : Control
     {
         var kind = card.Kind;
         bool quick = kind == CardKind.Quick, careful = kind == CardKind.Careful;
-        bool elite = kind == CardKind.Elite, bag = kind == CardKind.Bag;
+        bool elite = kind == CardKind.Elite, bag = kind == CardKind.Bag, safeHouse = kind == CardKind.SafeHouse;
         var (title, button, icon, accent) = kind switch
         {
             CardKind.Quick => ("快速探索","开始探索","","#fcf7e6"),
@@ -124,13 +128,14 @@ public partial class ExploreStrategyButton : Control
             CardKind.WanderingZombie => ("游荡丧尸","偷袭丧尸","zombie","#ffad8d"),
             CardKind.Elite => ("精英丧尸","挑战精英","elite-zombie","#ff7779"),
             CardKind.Quest => ("特殊事件","查看线索","quest","#d2acff"),
+            CardKind.SafeHouse => ("安全屋","休息","safehouse-door","#f5f4df"),
             _ => ("遗落的背包","打开背包","backpack","#ffd569")
         };
         caption.Text = title;
         caption.AddThemeColorOverride("font_color", new Color(accent));
         art.Texture = quick ? quickArt : careful ? carefulArt : GD.Load<Texture2D>(Cards + icon + ".png");
-        art.Position = card.Search ? new Vector2(100,-1) : new Vector2(100,20);
-        art.Size = new Vector2(300, card.Search ? 232 : 210);
+        art.Position = new Vector2(100, 16);
+        art.Size = new Vector2(300, 200);
         mark.Visible = elite;
         var row0 = content.GetNode<Label>("Row0");
         var row1 = content.GetNode<Label>("Row1");
@@ -142,11 +147,12 @@ public partial class ExploreStrategyButton : Control
         row0.Text = card.Wandering ? "剩余时间" : card.Search ? "消耗体力" : elite ? "遭遇类型" : "在场效果";
         row1.Text = card.Search ? "制造噪音" : "消耗体力";
         row2.Text = "撤离条件";
-        int offset = card.Enemy ? 69 : 26;
-        row0.Position = new Vector2(40, card.Search || card.Wandering ? 361 : 335);
-        row1.Position = new Vector2(40,404 + (card.Search ? 43 : 0));
-        stamina.Position = new Vector2(366,339 + offset);
-        costAmount.Position = new Vector2(421,333 + offset);
+        row0.Position = new Vector2(40, FirstRowCenter - 31);
+        row1.Position = new Vector2(40, SecondRowCenter - 31);
+        row2.Position = new Vector2(40, ThirdRowCenter - 31);
+        int staminaRow = card.Enemy ? SecondRowCenter : FirstRowCenter;
+        stamina.Position = new Vector2(366, staminaRow - 27);
+        costAmount.Position = new Vector2(421, staminaRow - 32);
         costAmount.Text = card.Cost.ToString();
         detail.Visible = card.BlocksRetreat;
         detail.Text = elite ? "区域精英" : $"探索噪音 +{Consts.ZombieExploreNoisePenalty:0.#} 格";
@@ -154,10 +160,11 @@ public partial class ExploreStrategyButton : Control
         remainingTime.Visible = hourglass.Visible = card.Wandering;
         remainingTime.Text = card.Wandering ? card.Id.ToString() : "";
         noise.Visible = card.Enemy;
-        noise.Position = new Vector2(238, 471);
+        noise.Position = new Vector2(238, ThirdRowCenter - 32);
         noise.Text = card.Wandering ? "可直接撤离" : elite ? "击败精英" : "击败丧尸";
         noise.AddThemeColorOverride("font_color", new Color(card.Wandering ? "#a2e0cf" : "#ff8880"));
         NoiseMarkers.Visible = card.Search;
+        NoiseMarkers.Position = new Vector2(238, SecondRowCenter - 32);
         NoiseMarkers.Modulate = new Color(quick ? "#94d2fa" : "#d5acff");
         for (int i = 0; i < NoiseMarkers.GetChildCount(); i++)
         {
@@ -167,17 +174,22 @@ public partial class ExploreStrategyButton : Control
             marker.Texture = fraction < 1 ? halfNoiseTexture : noiseTexture;
             marker.CustomMinimumSize = new Vector2(NoiseMarkerWidth * fraction, NoiseMarkerWidth);
         }
-        message.Visible = bonus.Visible = bag || kind == CardKind.Quest;
-        message.Text = bag ? "拉链完好，里面沉甸甸的" : "发现了一条新的线索";
-        bonus.Text = bag ? "一看就有好东西" : "消耗 1 次探索机会";
-        bonus.AddThemeColorOverride("font_color",new Color(accent));
+        message.Visible = bonus.Visible = bag || safeHouse || kind == CardKind.Quest;
+        message.HorizontalAlignment = bonus.HorizontalAlignment =
+            safeHouse ? HorizontalAlignment.Left : HorizontalAlignment.Center;
+        message.Position = new Vector2(safeHouse ? 40 : 20, 366);
+        bonus.Position = new Vector2(safeHouse ? 40 : 20, 442);
+        message.Size = bonus.Size = new Vector2(safeHouse ? 420 : 460, 64);
+        message.Text = safeHouse ? "休息一下" : bag ? "拉链完好，里面沉甸甸的" : "发现了一条新的线索";
+        bonus.Text = safeHouse ? "回复体力与生命" : bag ? "一看就有好东西" : "消耗 1 次探索机会";
+        bonus.AddThemeColorOverride("font_color", new Color(safeHouse ? "#a2e0cf" : accent));
         bool disabled = tired || exhausted;
         content.Modulate = disabled ? new Color(0.52f,0.59f,0.63f) : Colors.White;
-        var plate = new Color(quick ? "#4caee7" : careful ? "#ad73ed" : bag ? "#d78112" : elite ? "#c52a39" :
+        var plate = new Color(quick ? "#4caee7" : careful ? "#ad73ed" : bag ? "#d78112" : safeHouse ? "#4fbb79" : elite ? "#c52a39" :
             card.Wandering ? "#a6453e" : card.Enemy ? "#80392f" : "#7942ca");
-        var fill = new Color(quick ? "#489ad5" : careful ? "#9a71d7" : bag ? "#ffb41a" : elite ? "#da2435" : card.Enemy ? "#e05430" : "#9354d7");
+        var fill = new Color(quick ? "#489ad5" : careful ? "#9a71d7" : bag ? "#ffb41a" : safeHouse ? "#4caa66" : elite ? "#da2435" : card.Enemy ? "#e05430" : "#9354d7");
         plateTint.SetShaderParameter("hue", new Vector3(plate.R, plate.G, plate.B));
-        plateTint.SetShaderParameter("search_card", card.Search);
+        plateTint.SetShaderParameter("search_card", card.Search || safeHouse);
         buttonTint.SetShaderParameter("hue", new Vector3(fill.R, fill.G, fill.B));
         action.SetState(exhausted ? (left == 0 ? "已搜完" : "支线预留") : tired ? "体力不足" : button,
             disabled ? 40 : 44, false, disabled);

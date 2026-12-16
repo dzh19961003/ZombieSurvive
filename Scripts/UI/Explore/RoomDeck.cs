@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json.Serialization;
 
-internal enum CardKind { Quick, Careful, Zombie, Elite, Quest, Bag, WanderingZombie }
+internal enum CardKind { Quick, Careful, Zombie, Elite, Quest, Bag, WanderingZombie, SafeHouse }
 
 internal readonly record struct RoomAction(CardKind Kind, int Id = 0)
 {
@@ -14,7 +14,7 @@ internal readonly record struct RoomAction(CardKind Kind, int Id = 0)
     [JsonIgnore] public int Cost => Kind switch { CardKind.Quick => 1, CardKind.Careful => 2, _ => 0 };
 }
 
-// One persistent hand per room. Only paid searches roll loot, never free actions or re-entry.
+// 房间手牌持久保存。黄金背包和游荡丧尸仍只在消耗体力搜索时抽取。
 internal sealed class RoomDeck
 {
     public RoomAction[] Slots { get; set; } = new RoomAction[2];
@@ -68,7 +68,7 @@ internal sealed class RoomDeck
 
     // A quest uses one search opportunity. Reserve its last available turn even at a 100% trigger.
     public void Deal(int slot, int left, List<int> due, bool elite, bool zombie, bool bag, int roll,
-        bool wandering = false, int expirationRoll = 0)
+        bool wandering = false, int expirationRoll = 0, bool safeHouse = false)
     {
         if (slot >= 0) SetSlot(slot, left <= 0 ? new(CardKind.Quick) : Ordinary(roll));
         int first = slot < 0 ? 0 : slot;
@@ -82,7 +82,8 @@ internal sealed class RoomDeck
         int wanderSlot = Array.FindIndex(Slots, card => card.Wandering);
         if (Waiting.Count == 0 && slot >= 0)
         {
-            if (bag) SetSlot(slot, new(CardKind.Bag));
+            if (safeHouse) SetSlot(slot, new(CardKind.SafeHouse));
+            else if (bag) SetSlot(slot, new(CardKind.Bag));
             else if (wandering && left > 0 && CanSpawnWandering)
             {
                 SetSlot(slot, new(CardKind.WanderingZombie, Consts.WanderingZombieTurns));

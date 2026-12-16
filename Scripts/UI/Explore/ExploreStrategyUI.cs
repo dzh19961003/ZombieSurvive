@@ -124,7 +124,7 @@ public partial class ExploreStrategyUI : Control
             var card = deck.Slots[eventSlot];
             if (card.Kind == CardKind.Quest && gm.IsRoomSubTaskDone(currentRoom.ID, card.Id))
             {
-                gm.RefreshDeck(currentRoom, eventSlot);
+                gm.RefreshDeck(currentRoom, eventSlot, afterFlip: true);
             }
         }
         eventSlot = -1;
@@ -205,7 +205,7 @@ public partial class ExploreStrategyUI : Control
             if (ui.OpenBattleFromPool(pool, this, bgImage.Texture, () =>
             {
                 if (card.Kind == CardKind.Elite) deck.EliteDefeated = true;
-                gm.RefreshDeck(currentRoom, slot);
+                gm.RefreshDeck(currentRoom, slot, afterFlip: true);
                 ReturnFromSearch();
             }, () =>
             {
@@ -214,6 +214,7 @@ public partial class ExploreStrategyUI : Control
                 Defeat();
             }, warningDelay: CardDissolveSeconds))
             {
+                gm.RecordExplorationCardFlip();
                 DissolveCard(slot);
                 bool expired = deck.AdvanceWandering();
                 if (expired && !card.Wandering)
@@ -226,14 +227,28 @@ public partial class ExploreStrategyUI : Control
             }
             return;
         }
-        if (card.Kind == CardKind.Bag)
+        if (card.Kind is CardKind.Bag or CardKind.SafeHouse)
         {
-            if (!ConfigManager.Instance.itemPoolDic.TryGetValue(RewardPool, out var pool) ||
-                pool.Item == null || pool.Item.Count == 0) { ui.ShowCommonTips2("奖励池为空"); return; }
+            int rewardItem = 0;
+            if (card.Kind == CardKind.Bag)
+            {
+                if (!ConfigManager.Instance.itemPoolDic.TryGetValue(RewardPool, out var pool) ||
+                    pool.Item == null || pool.Item.Count == 0)
+                {
+                    ui.ShowCommonTips2("奖励池为空");
+                    return;
+                }
+                rewardItem = Tools.GetRandomNumber(pool.Item);
+            }
+
             var animation = DissolveCard(slot);
-            gm.CollectExplorationLoot(Tools.GetRandomNumber(pool.Item), 1);
+            if (card.Kind == CardKind.Bag)
+                gm.CollectExplorationLoot(rewardItem, 1);
+            else
+                PlayerManager.Instance.RestInSafeHouse();
+            gm.RecordExplorationCardFlip();
             deck.AdvanceWandering();
-            gm.RefreshDeck(currentRoom, slot);
+            gm.RefreshDeck(currentRoom, slot, afterFlip: true);
             animation.TweenCallback(Callable.From(() =>
             {
                 SetSearchInProgress(false);
@@ -245,6 +260,7 @@ public partial class ExploreStrategyUI : Control
         if (card.Kind == CardKind.Quest)
         {
             if (Left <= 0) return;
+            gm.RecordExplorationCardFlip();
             if (deck.AdvanceWandering())
                 gm.RefreshDeck(currentRoom, -1);
             eventSlot = slot;
@@ -252,13 +268,13 @@ public partial class ExploreStrategyUI : Control
             return;
         }
         if (!deck.CanSearch(Left) || !PlayerManager.Instance.CostExploreStamina(card.Cost)) return;
+        gm.RecordExplorationCardFlip();
         gm.CostRoomExploreNum(currentRoom.ID);
-        float targetNoise = gm.exploreNoise + deck.Noise(card);
-        gm.exploreNoise = targetNoise % Consts.ExploreNoiseCapacity;
+        float targetNoise = gm.ChangeExplorationNoise(deck.Noise(card));
         bool quick = card.Kind == CardKind.Quick;
         bool miss = quick && deck.Miss(GD.RandRange(0, 99));
         deck.AdvanceWandering();
-        gm.RefreshDeck(currentRoom, slot, targetNoise >= Consts.ExploreNoiseCapacity, true);
+        gm.RefreshDeck(currentRoom, slot, targetNoise >= Consts.ExploreNoiseCapacity, search: true, afterFlip: true);
         var searchAnimation = DissolveCard(slot).SetParallel();
         AppendSearchIcons(searchAnimation, slot == 0, targetNoise);
         roomHeader.AppendSearchGain(searchAnimation, Left, currentRoom.ExploreNum, targetNoise,

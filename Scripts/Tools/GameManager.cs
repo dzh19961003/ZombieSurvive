@@ -40,7 +40,33 @@ public partial class GameManager : Node2D,ISaveable
 
     // 建筑探索噪音，以格为单位。
     public float exploreNoise;
+
+    // 返回回卷前的噪音，探索卡与事件据此判断是否触发遭遇。
+    internal float ChangeExplorationNoise(float amount)
+    {
+        float before = exploreNoise;
+        float target = Mathf.Max(0f, before + amount);
+        exploreNoise = target % Consts.ExploreNoiseCapacity;
+        UIManager.Instance?.ShowStatusChange(ExplorationNoticeKind.Noise, target - before);
+        return target;
+    }
+
+    internal void ApplyEventNoise(Room room, float amount)
+    {
+        if (ChangeExplorationNoise(amount) < Consts.ExploreNoiseCapacity) return;
+        if (FindDeck(room.ID) == null) EnterDeck(room);
+        RefreshDeck(room, -1, noisy: true);
+    }
     private DeckMap decks = new();
+    internal int SafeHouseChance { get; private set; }
+
+    internal void BeginBuildingExploration() => SafeHouseChance = 0;
+
+    internal void RecordExplorationCardFlip()
+    {
+        SafeHouseChance = Mathf.Min(100, SafeHouseChance + Consts.SafeHouseChancePerFlip);
+    }
+
     internal RoomDeck FindDeck(int id) => decks.TryGetValue(id, out var deck) ? deck : null;
 
     internal RoomDeck EnterDeck(Room room)
@@ -54,7 +80,7 @@ public partial class GameManager : Node2D,ISaveable
         return deck;
     }
 
-    internal void RefreshDeck(Room room, int slot, bool noisy = false, bool search = false)
+    internal void RefreshDeck(Room room, int slot, bool noisy = false, bool search = false, bool afterFlip = false)
     {
         var deck = decks[room.ID];
         int left = GetRoomExploreNum(room.ID, room.ExploreNum);
@@ -83,7 +109,10 @@ public partial class GameManager : Node2D,ISaveable
         bool wandering = search && left > 0 && canSpawnEnemy && deck.CanSpawnWandering
             && GD.RandRange(0, 99) < Consts.WanderingZombieChance;
         int expirationRoll = deck.Slots.Any(card => card.Wandering && card.Id <= 0) ? GD.RandRange(0, 99) : 0;
-        deck.Deal(slot, left, due, elite, zombie, bag, roll, wandering, expirationRoll);
+        bool safeHouse = slot >= 0 && afterFlip && SafeHouseChance > 0 && GD.RandRange(0, 99) < SafeHouseChance;
+        deck.Deal(slot, left, due, elite, zombie, bag, roll, wandering, expirationRoll, safeHouse);
+        if (safeHouse && deck.Slots[slot].Kind == CardKind.SafeHouse)
+            SafeHouseChance = 0;
     }
 
     //局内探索背包物品（不接入存档，只在一次外出探索中使用）
@@ -117,6 +146,7 @@ public partial class GameManager : Node2D,ISaveable
     public void EndExplorationBattleSession()
     {
         ExplorationBattle = null;
+        SafeHouseChance = 0;
         UIManager.Instance?.SetInsideExplorationBuilding(false);
         exploreNoise = 0;
     }

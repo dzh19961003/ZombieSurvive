@@ -287,10 +287,16 @@ public partial class ExploreChooseUI : Control
                 continue;
             }
 
-            if (id >= 10000)
+            if (id == Consts.ExplorationNoiseEffectId)
+            {
+                gm.ApplyEventNoise(currentRoom, num);
+                roomHeader.SetNoise(gm.exploreNoise);
+            }
+            else if (id >= 10000)
             {
                 pm.AddItem(id, num);
-                SpawnAttributeFloat(UIManager.Instance.GetItemIcon(id), num, order++);
+                if (id is not (10001 or 10010 or 10016))
+                    SpawnAttributeFloat(UIManager.Instance.GetItemIcon(id), num, order++);
             }
             else
             {

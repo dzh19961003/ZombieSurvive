@@ -133,5 +133,10 @@
 	"ID(int)": 10027,
 	"type(string)": "玩家体力",
 	"imageIcon(string)": "heart_icon.png"
+  },
+  {
+	"ID(int)": 10028,
+	"type(string)": "探索噪音",
+	"imageIcon(string)": "Explore/Strategy/Refined/icon_noise.png"
   }
 ]

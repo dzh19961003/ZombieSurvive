@@ -14,6 +14,9 @@ public static class Consts
 
     // 消耗体力探索后独立判定，敌人与特殊事件卡优先。
     public const int GoldenBackpackChance = 10;
+    public const int SafeHouseChancePerFlip = 3;
+    public const int SafeHouseExploreStaminaRecovery = 5;
+    public const double SafeHouseHealthRecovery = 0.20;
 
     // 有普通敌人池的房间，消耗体力探索后判定，低于强制卡和背包的优先级。
     public const int WanderingZombieChance = 20;
@@ -21,6 +24,7 @@ public static class Consts
     public const int WanderingZombieMaxPerRoom = 2;
 
     public const int ExploreNoiseCapacity = 10;
+    public const int ExplorationNoiseEffectId = 10028;
     public const float ZombieExploreNoisePenalty = 0.5f;
 
     public static readonly List<int> carefulExploreProgress = new List<int> { 7, 8 };

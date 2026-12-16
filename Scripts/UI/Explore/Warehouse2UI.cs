@@ -43,6 +43,7 @@ public partial class Warehouse2UI : Control
             tabButton[i].Pressed += () => SwitchType(index);
         }
         SetTabState(0);
+        UIManager.Instance?.PlayBackpackOpenSound();
         // 延迟初始化，确保 PlayerManager / ConfigManager 就绪
         CallDeferred(nameof(Init));
     }
