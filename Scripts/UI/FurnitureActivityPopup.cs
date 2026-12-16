@@ -76,6 +76,7 @@ public partial class FurnitureActivityPopup : CanvasLayer
             _repairHero.Scale = Vector2.One * 0.82f;
         stage.AddChild(_repairHero);
         Begin("升级中...", completed);
+        GetNode<AudioStreamPlayer>("ConstructionSound").Play();
     }
 
     private static void AddEquipment(Control stage, string building, int level, Vector2 position, float scale)

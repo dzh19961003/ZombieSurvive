@@ -135,6 +135,7 @@ public partial class BuildingTips : Control
         game.roomID = 0; // 新一轮探索从建筑入口开始，选房后再记录实际房间。
         game.exploreState = 1;
         game.exploreLayer = 1;
-        ui.CreateUI("res://UI/Explore/RoomChooseUI.tscn");
+        if (ui.CreateUI("res://UI/Explore/RoomChooseUI.tscn") != null)
+            ui.SetInsideExplorationBuilding(true);
     }
 }

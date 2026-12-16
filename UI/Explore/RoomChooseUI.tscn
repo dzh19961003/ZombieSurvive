@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bl03ovy2cj0kr"]
 
 [ext_resource type="Script" path="res://Scripts/UI/Explore/RoomChooseUI.cs" id="script_RoomChooseUI"]
-[ext_resource type="AudioStream" path="res://Assets/sound/room_entry_footsteps.wav" id="entry_steps"]
+[ext_resource type="AudioStream" path="res://Assets/sound/explore_room_footsteps.wav" id="entry_steps"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/backdrop.png" id="backdrop"]
 [ext_resource type="PackedScene" path="res://UI/Explore/ExploreBackdrop.tscn" id="ExploreBackdrop"]
 [ext_resource type="PackedScene" path="res://UI/Explore/ExploreRoomHeader.tscn" id="ExploreRoomHeader"]

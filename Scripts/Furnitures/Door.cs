@@ -4,6 +4,7 @@ public partial class Door : Area2D
 {
     private Control _curtain;
     private AudioStreamPlayer _doorSound;
+    private AudioStreamPlayer _footsteps;
     private AudioStream _openSound;
     private AudioStream _closeSound;
 
@@ -14,6 +15,15 @@ public partial class Door : Area2D
         _closeSound = GD.Load<AudioStream>("res://Assets/sound/explore_door_close.wav");
         _doorSound = new AudioStreamPlayer { Name = "DoorSound", Bus = "Effects", VolumeDb = -5f };
         AddChild(_doorSound);
+        _footsteps = new AudioStreamPlayer
+        {
+            Name = "Footsteps",
+            Stream = GD.Load<AudioStream>("res://Assets/sound/explore_room_footsteps.wav"),
+            Bus = "Effects",
+            PitchScale = 1.2f,
+            VolumeDb = -4f
+        };
+        AddChild(_footsteps);
         InputEvent += OnMousePressed;
     }
 
@@ -90,6 +100,7 @@ public partial class Door : Area2D
             {
                 started = true;
                 PlayDoorSound(returning ? _closeSound : _openSound);
+                _footsteps.Play();
             }
             animation.SetProgress(progress, returning);
             float push = returning ? 1 : Mathf.SmoothStep(0, 0.64f, progress);

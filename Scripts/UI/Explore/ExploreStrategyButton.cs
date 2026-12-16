@@ -4,25 +4,21 @@ public partial class ExploreStrategyButton : Control
 {
     [Export] public ExploreActionButton action;
     [Export] public Marker2D origin;
-    [Export] public Label noise;
+    [Export] private Label noise;
     [Export] private Label costAmount;
     [Export] private Control content;
     [Export] private Label caption;
     [Export] private TextureRect art;
     [Export] private Texture2D carefulArt;
-    private static readonly Shader Tint = new() { Code = @"
-shader_type canvas_item;
-uniform vec3 hue : source_color;
-uniform bool button;
-void fragment(){
-    vec3 base = COLOR.rgb;
-    COLOR.rgb = button ? hue * base.r + vec3(0.4 * base.b - 0.04)
-                       : vec3(0.7 * base.r, 0.23 * base.g, 0.0) + hue * base.b;
-}" };
-    private ShaderMaterial plateTint, buttonTint;
+    private static readonly Shader CardShader =
+        GD.Load<Shader>("res://Assets/Images/UI/Explore/explore_card_dissolve.gdshader");
+    private ShaderMaterial plainMaterial, plateTint, buttonTint;
     private Texture2D quickArt;
-    private Label hint, detail, message, bonus;
-    private TextureRect mark;
+    private Texture2D noiseTexture, halfNoiseTexture;
+    private Label detail, message, bonus, remainingTime;
+    private TextureRect mark, hourglass;
+    internal const int NoiseMarkerWidth = 52;
+    internal HBoxContainer NoiseMarkers { get; private set; }
     private const string Cards = "res://Assets/Images/UI/Explore/Strategy/Cards/";
 
     private Label AddLabel(int y, int size)
@@ -39,27 +35,83 @@ void fragment(){
 
     public override void _Ready()
     {
-        plateTint = new ShaderMaterial { Shader = Tint };
-        buttonTint = new ShaderMaterial { Shader = Tint };
-        buttonTint.SetShaderParameter("button", true);
+        plainMaterial = new ShaderMaterial { Shader = CardShader };
+        plateTint = new ShaderMaterial { Shader = CardShader };
+        plateTint.SetShaderParameter("tint_mode", 1);
+        buttonTint = new ShaderMaterial { Shader = CardShader };
+        buttonTint.SetShaderParameter("tint_mode", 2);
         quickArt = art.Texture;
-        hint = AddLabel(42, 27);
-        hint.HorizontalAlignment = HorizontalAlignment.Right;
-        hint.Size = new Vector2(445, 64);
+        NoiseMarkers = new HBoxContainer
+        {
+            Position = new Vector2(238, 445), Size = new Vector2(222, 64),
+            Alignment = BoxContainer.AlignmentMode.End, MouseFilter = MouseFilterEnum.Ignore
+        };
+        NoiseMarkers.AddThemeConstantOverride("separation", 8);
+        content.AddChild(NoiseMarkers);
+        noiseTexture = GD.Load<Texture2D>("res://Assets/Images/UI/Explore/Strategy/Refined/icon_noise.png");
+        halfNoiseTexture = new AtlasTexture
+        {
+            Atlas = noiseTexture, FilterClip = true,
+            Region = new Rect2(0, 0, noiseTexture.GetWidth() / 2f, noiseTexture.GetHeight())
+        };
+        for (int i = 0; i < 3; i++)
+        {
+            NoiseMarkers.AddChild(new TextureRect
+            {
+                Texture = noiseTexture, SizeFlagsVertical = SizeFlags.ShrinkCenter,
+                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = MouseFilterEnum.Ignore
+            });
+        }
         detail = AddLabel(365, 34);
         detail.HorizontalAlignment = HorizontalAlignment.Right;
         detail.Size = new Vector2(440, 64);
         message = AddLabel(397, 34);
         bonus = AddLabel(478, 39);
+        remainingTime = AddLabel(392, 46);
+        remainingTime.HorizontalAlignment = HorizontalAlignment.Right;
+        remainingTime.Size = new Vector2(440, 64);
+        remainingTime.AddThemeColorOverride("font_color", new Color("#ffc269"));
+        hourglass = new TextureRect
+        {
+            Position = new Vector2(350, 359), Size = new Vector2(58, 64),
+            Texture = GD.Load<Texture2D>("res://Assets/Images/UI/state_time.png"),
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = MouseFilterEnum.Ignore
+        };
+        content.AddChild(hourglass);
         mark = new TextureRect {
             Position = new Vector2(25, 27), Size = new Vector2(70, 75),
             ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
             Texture = GD.Load<Texture2D>(Cards + "elite-mark.png"), MouseFilter = MouseFilterEnum.Ignore
         };
         content.AddChild(mark);
+        ApplyDissolveMaterial(this);
+        foreach (string path in new[] { "Plate", "GridClip", "GridClip/Grid", "Separator" })
+            content.GetNode<CanvasItem>(path).Material = plateTint;
+        action.Material = buttonTint;
     }
 
-    internal void Display(RoomAction card, int amount, bool exhausted, bool tired, int left = 8)
+    private void ApplyDissolveMaterial(CanvasItem item)
+    {
+        item.Material = plainMaterial;
+        foreach (Node child in item.GetChildren())
+            if (child is CanvasItem canvasItem)
+                ApplyDissolveMaterial(canvasItem);
+    }
+
+    internal void SetDissolve(float amount)
+    {
+        Vector2 cardOrigin = GetGlobalTransform().Origin;
+        plainMaterial.SetShaderParameter("card_origin", cardOrigin);
+        plateTint.SetShaderParameter("card_origin", cardOrigin);
+        buttonTint.SetShaderParameter("card_origin", cardOrigin);
+        plainMaterial.SetShaderParameter("dissolve", amount);
+        plateTint.SetShaderParameter("dissolve", amount);
+        buttonTint.SetShaderParameter("dissolve", amount);
+    }
+
+    internal void Display(RoomAction card, float amount, bool exhausted, bool tired, int left = 8)
     {
         var kind = card.Kind;
         bool quick = kind == CardKind.Quick, careful = kind == CardKind.Careful;
@@ -69,6 +121,7 @@ void fragment(){
             CardKind.Quick => ("快速探索","开始探索","","#fcf7e6"),
             CardKind.Careful => ("仔细探索","开始探索","","#fcf7e6"),
             CardKind.Zombie => ("丧尸","迎战丧尸","zombie","#ffad8d"),
+            CardKind.WanderingZombie => ("游荡丧尸","偷袭丧尸","zombie","#ffad8d"),
             CardKind.Elite => ("精英丧尸","挑战精英","elite-zombie","#ff7779"),
             CardKind.Quest => ("特殊事件","查看线索","quest","#d2acff"),
             _ => ("遗落的背包","打开背包","backpack","#ffd569")
@@ -79,46 +132,53 @@ void fragment(){
         art.Position = card.Search ? new Vector2(100,-1) : new Vector2(100,20);
         art.Size = new Vector2(300, card.Search ? 232 : 210);
         mark.Visible = elite;
-        hint.Text = quick ? "30% 落空" : careful ? "必有事件" : "";
-        hint.AddThemeColorOverride("font_color", new Color(quick ? "#ffd294" : "#99e8d2"));
         var row0 = content.GetNode<Label>("Row0");
         var row1 = content.GetNode<Label>("Row1");
         var row2 = content.GetNode<Label>("Row2");
         var stamina = content.GetNode<TextureRect>("Stamina");
-        row0.Visible = row1.Visible = stamina.Visible = costAmount.Visible = card.Search || card.Enemy;
+        row0.Visible = card.Search || card.Enemy;
+        row1.Visible = stamina.Visible = costAmount.Visible = card.Search || card.BlocksRetreat;
         row2.Visible = card.Enemy;
-        row0.Text = card.Search ? "消耗体力" : elite ? "遭遇类型" : "在场效果";
-        row1.Text = card.Search ? "噪音增量" : "消耗体力";
+        row0.Text = card.Wandering ? "剩余时间" : card.Search ? "消耗体力" : elite ? "遭遇类型" : "在场效果";
+        row1.Text = card.Search ? "制造噪音" : "消耗体力";
         row2.Text = "撤离条件";
         int offset = card.Enemy ? 69 : 26;
-        row0.Position = new Vector2(40,335 + (card.Search ? 26 : 0));
+        row0.Position = new Vector2(40, card.Search || card.Wandering ? 361 : 335);
         row1.Position = new Vector2(40,404 + (card.Search ? 43 : 0));
         stamina.Position = new Vector2(366,339 + offset);
         costAmount.Position = new Vector2(421,333 + offset);
         costAmount.Text = card.Cost.ToString();
-        detail.Text = !card.Enemy ? "" : elite ? "区域精英" : "探索噪音 +5%";
+        detail.Visible = card.BlocksRetreat;
+        detail.Text = elite ? "区域精英" : $"探索噪音 +{Consts.ZombieExploreNoisePenalty:0.#} 格";
         detail.AddThemeColorOverride("font_color", new Color("#ffb969"));
-        noise.Visible = card.Search || card.Enemy;
-        noise.Position = new Vector2(238,card.Enemy ? 471 : 445);
-        noise.Text = card.Search ? $"+{amount}%" : elite ? "击败精英" : "击败丧尸";
-        noise.AddThemeColorOverride("font_color", new Color(card.Enemy || amount % 10 != 0
-            ? "#ff8880" : quick ? "#9cccf1" : "#ffb969"));
+        remainingTime.Visible = hourglass.Visible = card.Wandering;
+        remainingTime.Text = card.Wandering ? card.Id.ToString() : "";
+        noise.Visible = card.Enemy;
+        noise.Position = new Vector2(238, 471);
+        noise.Text = card.Wandering ? "可直接撤离" : elite ? "击败精英" : "击败丧尸";
+        noise.AddThemeColorOverride("font_color", new Color(card.Wandering ? "#a2e0cf" : "#ff8880"));
+        NoiseMarkers.Visible = card.Search;
+        NoiseMarkers.Modulate = new Color(quick ? "#94d2fa" : "#d5acff");
+        for (int i = 0; i < NoiseMarkers.GetChildCount(); i++)
+        {
+            var marker = NoiseMarkers.GetChild<TextureRect>(i);
+            float fraction = Mathf.Clamp(amount - i, 0, 1);
+            marker.Visible = fraction > 0;
+            marker.Texture = fraction < 1 ? halfNoiseTexture : noiseTexture;
+            marker.CustomMinimumSize = new Vector2(NoiseMarkerWidth * fraction, NoiseMarkerWidth);
+        }
         message.Visible = bonus.Visible = bag || kind == CardKind.Quest;
         message.Text = bag ? "拉链完好，里面沉甸甸的" : "发现了一条新的线索";
         bonus.Text = bag ? "一看就有好东西" : "消耗 1 次探索机会";
         bonus.AddThemeColorOverride("font_color",new Color(accent));
         bool disabled = tired || exhausted;
         content.Modulate = disabled ? new Color(0.52f,0.59f,0.63f) : Colors.White;
-        if (!card.Search)
-        {
-            var plate = new Color(bag ? "#d78112" : elite ? "#c52a39" : card.Enemy ? "#80392f" : "#7942ca");
-            var fill = new Color(bag ? "#ffb41a" : elite ? "#da2435" : card.Enemy ? "#e05430" : "#9354d7");
-            plateTint.SetShaderParameter("hue", new Vector3(plate.R, plate.G, plate.B));
-            buttonTint.SetShaderParameter("hue", new Vector3(fill.R, fill.G, fill.B));
-        }
-        foreach (string path in new[] { "Plate", "GridClip", "GridClip/Grid", "Separator" })
-            content.GetNode<CanvasItem>(path).Material = card.Search ? null : plateTint;
-        action.Material = card.Search ? null : buttonTint;
+        var plate = new Color(quick ? "#4caee7" : careful ? "#ad73ed" : bag ? "#d78112" : elite ? "#c52a39" :
+            card.Wandering ? "#a6453e" : card.Enemy ? "#80392f" : "#7942ca");
+        var fill = new Color(quick ? "#489ad5" : careful ? "#9a71d7" : bag ? "#ffb41a" : elite ? "#da2435" : card.Enemy ? "#e05430" : "#9354d7");
+        plateTint.SetShaderParameter("hue", new Vector3(plate.R, plate.G, plate.B));
+        plateTint.SetShaderParameter("search_card", card.Search);
+        buttonTint.SetShaderParameter("hue", new Vector3(fill.R, fill.G, fill.B));
         action.SetState(exhausted ? (left == 0 ? "已搜完" : "支线预留") : tired ? "体力不足" : button,
             disabled ? 40 : 44, false, disabled);
     }

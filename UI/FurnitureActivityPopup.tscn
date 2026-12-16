@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://Scripts/UI/FurnitureActivityPopup.cs" id="1_popup"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/building/plant/panel.png" id="2_frame"]
 [ext_resource type="Theme" path="res://Assets/Images/UI/building/furniture_theme.tres" id="3_theme"]
+[ext_resource type="AudioStream" path="res://Assets/sound/furniture_repair_upgrade.wav" id="4_construction"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_shadow"]
 bg_color = Color(0, 0.02, 0.035, 0.42)
@@ -72,6 +73,10 @@ height = 20
 layer = 100
 process_mode = 3
 script = ExtResource("1_popup")
+
+[node name="ConstructionSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4_construction")
+bus = &"Effects"
 
 [node name="Overlay" type="ColorRect" parent="."]
 anchors_preset = 15

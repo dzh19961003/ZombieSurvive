@@ -9,6 +9,8 @@
 [ext_resource type="PackedScene" path="res://UI/Explore/ExploreStrategyAction.tscn" id="ExploreStrategyAction"]
 [ext_resource type="PackedScene" path="res://UI/Explore/ExploreLeaveButton.tscn" id="ExploreLeaveButton"]
 [ext_resource type="PackedScene" path="res://UI/Explore/ExploreSearchPlayback.tscn" id="ExploreSearchPlayback"]
+[ext_resource type="AudioStream" path="res://Assets/sound/zombie_appear.mp3" id="zombie_appear"]
+[ext_resource type="AudioStream" path="res://Assets/sound/bag_appear.mp3" id="bag_appear"]
 
 [node name="ExploreStrategyUI" type="Control" node_paths=PackedStringArray("roomHeader", "desLabel", "quickBtn", "carefulBtn", "leaveBtn", "bgImage", "stage", "heading", "done")]
 layout_mode = 3
@@ -27,6 +29,14 @@ bgImage = NodePath("Stage/BgImage")
 stage = NodePath("Stage")
 heading = NodePath("Stage/Heading")
 done = NodePath("Stage/Done")
+
+[node name="ZombieAppearSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("zombie_appear")
+bus = &"Effects"
+
+[node name="BagAppearSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("bag_appear")
+bus = &"Effects"
 
 [node name="Base" type="TextureRect" parent="."]
 anchor_right = 1.0

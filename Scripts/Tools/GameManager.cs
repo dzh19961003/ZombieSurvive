@@ -38,8 +38,8 @@ public partial class GameManager : Node2D,ISaveable
     // 保留旧版关键支线的存档字段，普通支线跟随房间卡牌保存。
     private readonly Dictionary<int, Array<int>> completedKeySubTasks = new();
 
-    //建筑探索噪音值
-    public int exploreNoise=0;
+    // 建筑探索噪音，以格为单位。
+    public float exploreNoise;
     private DeckMap decks = new();
     internal RoomDeck FindDeck(int id) => decks.TryGetValue(id, out var deck) ? deck : null;
 
@@ -75,9 +75,15 @@ public partial class GameManager : Node2D,ISaveable
                 due.Add(task.id);
         }
         bool elite = left == 0 && room.BossPool > 0 && UIManager.HasBattleEnemies(room.BossPool);
-        bool zombie = noisy && room.EnemyPool > 0 && UIManager.HasBattleEnemies(room.EnemyPool);
-        deck.Deal(slot, left, due, elite, zombie,
-            search && GD.RandRange(0, 99) < room.BagChance, GD.RandRange(0, 99));
+        bool canSpawnEnemy = (noisy || search && left > 0) && room.EnemyPool > 0 &&
+            UIManager.HasBattleEnemies(room.EnemyPool);
+        bool zombie = noisy && canSpawnEnemy;
+        bool bag = search && GD.RandRange(0, 99) < Consts.GoldenBackpackChance;
+        int roll = GD.RandRange(0, 99);
+        bool wandering = search && left > 0 && canSpawnEnemy && deck.CanSpawnWandering
+            && GD.RandRange(0, 99) < Consts.WanderingZombieChance;
+        int expirationRoll = deck.Slots.Any(card => card.Wandering && card.Id <= 0) ? GD.RandRange(0, 99) : 0;
+        deck.Deal(slot, left, due, elite, zombie, bag, roll, wandering, expirationRoll);
     }
 
     //局内探索背包物品（不接入存档，只在一次外出探索中使用）
@@ -111,6 +117,7 @@ public partial class GameManager : Node2D,ISaveable
     public void EndExplorationBattleSession()
     {
         ExplorationBattle = null;
+        UIManager.Instance?.SetInsideExplorationBuilding(false);
         exploreNoise = 0;
     }
 
@@ -148,6 +155,12 @@ public partial class GameManager : Node2D,ISaveable
         decks = data.TryGetValue("roomDecks", out Variant hands)
             ? JsonSerializer.Deserialize<DeckMap>(hands.AsString()) ?? new()
             : new();
+        foreach (var deck in decks.Values)
+        {
+            // 旧档没有历史计数，但已经存入牌组的游荡丧尸至少出现过一次。
+            if (deck.WanderingAppearances == 0 && deck.All.Any(card => card.Wandering))
+                deck.WanderingAppearances = 1;
+        }
         roomExploreNum.Clear();
         if (data.ContainsKey("roomExploreNum"))
         {
@@ -488,6 +501,24 @@ public partial class GameManager : Node2D,ISaveable
 
     // 往背包加物品。返回 true=成功；false=背包已满且不是已有物品类型
     public bool AddBagItem(int itemID, int amount) => AddBagItem(itemID, amount, showPickup: true);
+
+    internal void CollectExplorationLoot(int itemID, int amount)
+    {
+        if (amount <= 0) return;
+        var ui = UIManager.Instance;
+        if (ui?.ActiveOverflowSupplies is OverflowSuppliesUI sorting)
+            sorting.ReceiveLoot(itemID, amount);
+        else if (!AddBagItem(itemID, amount))
+            ui?.OpenOverflowSupplies()?.ReceiveLoot(itemID, amount);
+    }
+
+    internal void CommitSortedExplorationBag(System.Collections.Generic.IReadOnlyDictionary<int, int> sortedBag)
+    {
+        BagItemDic.Clear();
+        foreach (var (id, count) in sortedBag)
+            BagItemDic[id] = count;
+        BagItemsChanged?.Invoke();
+    }
 
     internal bool AddBagItem(int itemID, int amount, bool showPickup)
     {

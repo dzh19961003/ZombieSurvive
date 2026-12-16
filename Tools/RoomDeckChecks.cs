@@ -24,15 +24,17 @@ public partial class RoomDeckChecks : Node
             var ui = new UIManager();
             AddChild(ui);
             var room = config.roomDic[1];
-            Check(room.BagChance is >= 0 and <= 100, "room config");
             room.BossPool = room.EnemyPool = 1001;
             room.SubTask = new();
             room.TriggerProgress = new();
             var deck = gm.EnterDeck(room);
             Check(deck.Slots[0].Kind == CardKind.Quick && deck.Empty, "initial hand");
-            Check(deck.Miss(29) && deck.Miss(0) && !deck.Miss(0) && !deck.Miss(30), "miss protection");
+            int missChance = Consts.QuickExploreMissChance;
+            Check(!deck.Miss(missChance), "miss threshold");
+            if (missChance > 0)
+                Check(deck.Miss(missChance - 1) && deck.Miss(0) && !deck.Miss(0), "miss protection");
             gm.RefreshDeck(room, 0, true, true);
-            Check(deck.Blocked && deck.Noise(new(CardKind.Quick)) == 15, "noise penalty");
+            Check(deck.Blocked && deck.Noise(new(CardKind.Quick)) == 1.5f, "noise penalty");
             gm.RefreshDeck(room, 1, true, true);
             Check(deck.Slots.All(c => c.Kind == CardKind.Zombie), "two zombies");
             var saved = gm.GetSaveData();
@@ -41,10 +43,9 @@ public partial class RoomDeckChecks : Node
             Check(deck.Slots.All(c => c.Kind == CardKind.Zombie), "persistent hand");
             gm.RefreshDeck(room, 0);
             gm.RefreshDeck(room, 1);
-            room.BagChance = 100;
             for (int i = 0; i < 2; i++)
             {
-                gm.RefreshDeck(room, 0, false, true);
+                deck.Deal(0, room.ExploreNum, new(), false, false, true, 0);
                 Check(deck.Slots[0].Kind == CardKind.Bag, "repeat reward");
                 gm.RefreshDeck(room, 0);
                 Check(deck.Empty, "free actions cannot farm");
@@ -81,31 +82,67 @@ public partial class RoomDeckChecks : Node
             Check(queue.Waiting.Count == 1 && queue.Slots[0].Kind == CardKind.Bag, "preserve held reward");
             queue.Deal(1, 3, new(){5}, false, false, false, 80);
             Check(queue.Waiting.Count == 0 && queue.Slots[1].Kind == CardKind.Quest, "drain queue");
-            deck.Slots[1] = new(CardKind.Bag);
+            var wandering = new RoomDeck();
+            wandering.Deal(0, 3, new(), false, false, false, 80, wandering: true);
+            Check(wandering.Slots[0] == new RoomAction(CardKind.WanderingZombie, 2) &&
+                !wandering.Blocked && wandering.Noise(new(CardKind.Quick)) == 1, "neutral wandering card");
+            Check(!wandering.AdvanceWandering() && wandering.Slots[0].Id == 1, "first wandering turn");
+            var savedCountdown = System.Text.Json.JsonSerializer.Serialize(wandering);
+            wandering = System.Text.Json.JsonSerializer.Deserialize<RoomDeck>(savedCountdown);
+            Check(wandering.Slots[0].Id == 1 && wandering.AdvanceWandering(), "wandering countdown persists and expires");
+            wandering.Deal(1, 2, new(), false, false, false, 80, wandering: true, expirationRoll: 0);
+            Check(wandering.Slots.All(card => card.Search), "expired wanderer becomes an ordinary draw");
+            wandering.Deal(0, 3, new(), false, false, false, 80, wandering: true);
+            wandering.Deal(-1, 3, new(){5}, false, false, false, 80);
+            Check(wandering.Slots[0].Wandering && wandering.Slots[1].Kind == CardKind.Quest,
+                "mandatory card replaces search before wanderer");
+            wandering.Deal(-1, 3, new(){5}, false, true, false, 80);
+            Check(wandering.Slots[0].Kind == CardKind.Zombie && wandering.Slots[1].Kind == CardKind.Quest,
+                "mandatory card replaces wanderer before queueing");
+            deck.Deal(1, 0, new(), false, false, true, 80);
             scene.RefreshAll();
+            var bagAppear = scene.GetNode<AudioStreamPlayer>("BagAppearSound");
+            var zombieAppear = scene.GetNode<AudioStreamPlayer>("ZombieAppearSound");
+            Check(bagAppear.Playing && bagAppear.Stream.ResourcePath.EndsWith("/bag_appear.mp3"),
+                "new bag plays appearance audio");
+            bagAppear.Stop();
+            scene.RefreshAll();
+            Check(!bagAppear.Playing, "refresh does not replay held bag");
             int before = gm.GetBagItemCount(8);
             scene.carefulBtn.action.EmitSignal(Button.SignalName.Pressed);
             Check(gm.GetBagItemCount(8) == before + 1 && deck.Empty, "bag pickup after last attempt");
             gm.SetRoomExploreNum(1, 3);
-            gm.exploreNoise = 99;
+            gm.exploreNoise = 9.5f;
             deck.Misses = 2;
             Engine.TimeScale = 5;
+            deck.Slots[0] = new(CardKind.WanderingZombie, 2);
             deck.Slots[1] = new(CardKind.Quick);
             scene.RefreshAll();
             int stamina = PlayerManager.Instance.ExploreStamina;
             scene.carefulBtn.action.EmitSignal(Button.SignalName.Pressed);
-            Check(gm.exploreNoise == 9 && gm.GetRoomExploreNum(1,8) == 2 &&
+            var quickSound = scene.GetNode<AudioStreamPlayer>("SearchPlayback/QuickSound");
+            var carefulSound = scene.GetNode<AudioStreamPlayer>("SearchPlayback/CarefulSound");
+            Check(quickSound.Playing && !carefulSound.Playing, "quick search sound follows card kind");
+            Check(!zombieAppear.Playing, "zombie sound waits for card reveal");
+            Check(gm.exploreNoise == 0.5f && gm.GetRoomExploreNum(1,8) == 2 &&
                 PlayerManager.Instance.ExploreStamina == stamina-1 &&
-                deck.Slots[1].Kind == CardKind.Zombie, "second slot quick search and overflow");
+                deck.Slots[1].Kind == CardKind.Zombie && deck.Slots[0].Id == 1,
+                "quick search advances wandering countdown without adding noise");
             await ToSignal(GetTree().CreateTimer(4), SceneTreeTimer.SignalName.Timeout);
             var choices = ui.GetChildren().OfType<ExploreChooseUI>().Single();
             Check(choices.strategy == scene, "quick event pool opened");
             ui.DeleteUI(choices);
             scene.ReturnFromSearch();
+            Check(zombieAppear.Playing && zombieAppear.Stream.ResourcePath.EndsWith("/zombie_appear.mp3"),
+                "new zombie plays appearance audio after search");
+            zombieAppear.Stop();
+            scene.RefreshAll();
+            Check(!zombieAppear.Playing, "refresh does not replay held zombie");
             deck.Slots[0] = new(CardKind.Careful);
             scene.RefreshAll();
             scene.quickBtn.action.EmitSignal(Button.SignalName.Pressed);
-            Check(gm.exploreNoise == 34 && PlayerManager.Instance.ExploreStamina == stamina-3,
+            Check(carefulSound.Playing && !quickSound.Playing, "careful search sound follows card kind");
+            Check(gm.exploreNoise == 3 && PlayerManager.Instance.ExploreStamina == stamina-3,
                 "careful search with zombie");
             await ToSignal(GetTree().CreateTimer(4), SceneTreeTimer.SignalName.Timeout);
             choices = ui.GetChildren().OfType<ExploreChooseUI>().Single();
@@ -114,10 +151,27 @@ public partial class RoomDeckChecks : Node
             scene.ReturnFromSearch();
             scene.Defeat();
             await ToSignal(GetTree().CreateTimer(5), SceneTreeTimer.SignalName.Timeout);
-            Check(ui.GetChildren().OfType<RoomChooseUI>().Any() && deck.Blocked, "test defeat returns to room selection");
+            var roomChoose = ui.GetChildren().OfType<RoomChooseUI>().Single();
+            Check(deck.Blocked, "test defeat returns to room selection");
+            var footsteps = roomChoose.Get("entryFootsteps").AsGodotObject() as AudioStream;
+            Check(footsteps?.ResourcePath == "res://Assets/sound/explore_room_footsteps.wav",
+                "room transition uses new footsteps");
+            Engine.TimeScale = 1;
+            var encounterSource = new Control();
+            encounterSource.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+            ui.AddChild(encounterSource);
+            Check(ui.OpenBattleFromPool(1001, encounterSource, null, () => { }),
+                "exploration encounter accepted");
+            Check(encounterSource.IsVisibleInTree() &&
+                encounterSource.GetNodeOrNull<ExploreEncounterWarning>("ExploreEncounterWarning") != null &&
+                !ui.GetChildren().OfType<BattleScreen>().Any(), "warning appears before battle");
+            Check(!ui.OpenBattleFromPool(1001, encounterSource, null, () => { }),
+                "warning blocks duplicate battles");
+            await ToSignal(GetTree().CreateTimer(1.8), SceneTreeTimer.SignalName.Timeout);
+            Check(!encounterSource.Visible && ui.GetChildren().OfType<BattleScreen>().Count() == 1,
+                "warning hands off to a single battle");
             foreach (var audio in ui.FindChildren("*", "AudioStreamPlayer", true, false).OfType<AudioStreamPlayer>())
                 audio.Stop();
-            Engine.TimeScale = 1;
             ui.QueueFree();
             await ToSignal(GetTree().CreateTimer(0.75), SceneTreeTimer.SignalName.Timeout);
             GD.Print("ROOM TESTS PASSED");

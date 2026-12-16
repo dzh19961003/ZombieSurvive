@@ -5,6 +5,24 @@ public static class Consts
 {
     public const double UnarmedDamageMultiplier = 0.6;
 
+    // 普通探索牌二选一，调整仔细探索的百分比后，快速探索自动补足。
+    public const int CarefulExploreChance = 40;
+    public const int QuickExploreChance = 100 - CarefulExploreChance;
+
+    // 选中快速探索后，普通探索事件落空的基础百分比。
+    public const int QuickExploreMissChance = 30;
+
+    // 消耗体力探索后独立判定，敌人与特殊事件卡优先。
+    public const int GoldenBackpackChance = 10;
+
+    // 有普通敌人池的房间，消耗体力探索后判定，低于强制卡和背包的优先级。
+    public const int WanderingZombieChance = 20;
+    public const int WanderingZombieTurns = 2;
+    public const int WanderingZombieMaxPerRoom = 2;
+
+    public const int ExploreNoiseCapacity = 10;
+    public const float ZombieExploreNoisePenalty = 0.5f;
+
     public static readonly List<int> carefulExploreProgress = new List<int> { 7, 8 };
     public static readonly List<int> quickExploreProgress = new List<int> { 15, 16, 17 };
 

@@ -208,8 +208,20 @@ public partial class StartMenu : Control
         }
 
         string text = GameManager.Instance.GetDiaryTextForCurrentDay();
-        diary.WritingStarted += layer.QueueFree;
-        diary.Hidden += layer.QueueFree; // 翻页中途关闭时也要解除遮挡
+        if (OS.IsDebugBuild())
+        {
+            // 日记接管输入后，GM 按钮可以在翻页期间直接关闭。
+            layer.QueueFree();
+        }
+        else
+        {
+            void ReleaseCurtain()
+            {
+                if (IsInstanceValid(layer)) layer.QueueFree();
+            }
+            diary.WritingStarted += ReleaseCurtain;
+            diary.Hidden += ReleaseCurtain;
+        }
         diary.Show(day, text);
     }
 

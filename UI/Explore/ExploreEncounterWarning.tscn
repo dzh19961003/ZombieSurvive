@@ -1,0 +1,134 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/UI/Explore/ExploreEncounterWarning.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/encounter_courier.png" id="courier"]
+[ext_resource type="Texture2D" path="res://Assets/Images/RoomBg/room_9.png" id="room"]
+
+[sub_resource type="Gradient" id="shade_gradient"]
+offsets = PackedFloat32Array(0, 0.52, 1)
+colors = PackedColorArray(0.011, 0.043, 0.071, 0.53, 0.011, 0.044, 0.074, 0.38, 0.008, 0.029, 0.049, 1)
+
+[sub_resource type="GradientTexture2D" id="shade"]
+gradient = SubResource("shade_gradient")
+fill_from = Vector2(0, 0)
+fill_to = Vector2(0, 1)
+
+[sub_resource type="Shader" id="warning_shader"]
+code = "shader_type canvas_item;
+
+void fragment() {
+    vec3 brick = mix(vec3(0.64, 0.22, 0.16), vec3(0.45, 0.13, 0.11), UV.y);
+    float stripe = step(0.50, fract(UV.x * 22.0 - UV.y * 1.05));
+    float end_mask = step(0.32, abs(UV.x - 0.5));
+    vec3 band_color = mix(brick, vec3(0.19, 0.062, 0.058), stripe * end_mask);
+    float edge = max(1.0 - step(0.035, UV.y), step(0.965, UV.y));
+    COLOR *= vec4(mix(band_color, vec3(0.84, 0.32, 0.22), edge), 1.0);
+}"
+
+[sub_resource type="ShaderMaterial" id="warning_material"]
+shader = SubResource("warning_shader")
+
+[node name="ExploreEncounterWarning" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+clip_contents = true
+script = ExtResource("script")
+
+[node name="Backdrop" type="TextureRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("room")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Shade" type="TextureRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = SubResource("shade")
+expand_mode = 1
+
+[node name="Portrait" type="TextureRect" parent="."]
+anchor_left = 0.09
+anchor_top = 0.18
+anchor_right = 0.91
+anchor_bottom = 0.79
+mouse_filter = 2
+texture_filter = 2
+texture = ExtResource("courier")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Band" type="ColorRect" parent="."]
+material = SubResource("warning_material")
+anchor_top = 0.145
+anchor_right = 1.0
+anchor_bottom = 0.145
+offset_left = -180.0
+offset_right = 180.0
+offset_bottom = 138.0
+rotation = -0.13
+mouse_filter = 2
+
+[node name="Headline" type="Label" parent="Band"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -5.0
+offset_bottom = -5.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.92, 0.77, 1)
+theme_override_colors/font_shadow_color = Color(0.18, 0.044, 0.025, 0.82)
+theme_override_constants/shadow_offset_y = 4
+theme_override_font_sizes/font_size = 88
+text = "遭遇丧尸！"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="EnemyName" type="Label" parent="."]
+anchor_top = 0.79
+anchor_right = 1.0
+anchor_bottom = 0.79
+offset_bottom = 82.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.95, 0.83, 1)
+theme_override_colors/font_shadow_color = Color(0.01, 0.02, 0.03, 0.9)
+theme_override_constants/shadow_offset_y = 4
+theme_override_font_sizes/font_size = 68
+text = "外卖员感染者"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Difficulty" type="HBoxContainer" parent="."]
+anchor_top = 0.79
+anchor_right = 1.0
+anchor_bottom = 0.79
+offset_top = 88.0
+offset_bottom = 145.0
+mouse_filter = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="Label" type="Label" parent="Difficulty"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.60, 0.77, 0.86, 1)
+theme_override_font_sizes/font_size = 42
+text = "难度"
+
+[node name="Value" type="Label" parent="Difficulty"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.68, 0.29, 1)
+theme_override_font_sizes/font_size = 42
+text = "普通"
+
+[node name="Curtain" type="ColorRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.008, 0.024, 0.039, 0)

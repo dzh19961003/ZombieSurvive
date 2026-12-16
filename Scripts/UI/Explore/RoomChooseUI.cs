@@ -249,7 +249,7 @@ public partial class RoomChooseUI : Control
                 item.Modulate = color;
         }
 
-        bool switched = false;
+        ExploreStrategyUI strategy = null;
         if (entryFootsteps != null)
             footsteps.Play();
         var transition = CreateTween().SetIgnoreTimeScale(true);
@@ -278,8 +278,8 @@ public partial class RoomChooseUI : Control
                 int previousState = game.exploreState;
                 game.roomID = roomID;
                 game.exploreState = 1;
-                switched = ui.CreateUI(StrategyPath) != null;
-                if (switched) return;
+                strategy = ui.CreateUI(StrategyPath) as ExploreStrategyUI;
+                if (strategy != null) return;
 
                 game.roomID = previousRoom;
                 game.exploreState = previousState;
@@ -293,7 +293,11 @@ public partial class RoomChooseUI : Control
         {
             footsteps.Stop();
             layer.QueueFree();
-            if (switched) ui.DeleteUI(this);
+            if (strategy != null)
+            {
+                strategy.RevealCards();
+                ui.DeleteUI(this);
+            }
             else transitioning = false;
         }));
     }
@@ -331,6 +335,7 @@ public partial class RoomChooseUI : Control
     private void ExitBuilding()
     {
         PlayerManager.Instance?.FillExplorationArmor();
+        UIManager.Instance.SetInsideExplorationBuilding(false);
         UIManager.Instance.DeleteUI(this);
     }
 

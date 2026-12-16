@@ -123,7 +123,7 @@ offset_bottom = 466
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.6824, 0.8039, 0.8706, 1)
 theme_override_font_sizes/font_size = 34
-text = "噪音增量"
+text = "制造噪音"
 horizontal_alignment = 0
 vertical_alignment = 1
 
@@ -169,7 +169,7 @@ offset_bottom = 466
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.6157, 0.8, 0.9451, 1)
 theme_override_font_sizes/font_size = 38
-text = "+10%"
+visible = false
 horizontal_alignment = 2
 vertical_alignment = 1
 

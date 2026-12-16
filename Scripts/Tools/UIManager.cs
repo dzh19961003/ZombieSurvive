@@ -17,6 +17,13 @@ public partial class UIManager : Node
     private readonly Dictionary<string, AudioStreamPlayer> _facilitySounds = new();
 
     private BattleScreen activeBattle;
+    private OverflowSuppliesUI overflowSupplies;
+    internal OverflowSuppliesUI ActiveOverflowSupplies =>
+        IsInstanceValid(overflowSupplies) && !overflowSupplies.IsQueuedForDeletion() ? overflowSupplies : null;
+    private AudioStreamPlayer explorationMusic;
+    private Tween musicFade;
+    private bool insideExplorationBuilding;
+    private ExploreEncounterWarning encounterWarning;
     private FurnitureActivityPopup _furnitureActivityPopup;
     private ItemPickupFeed _itemPickupFeed;
     private ItemPickupFeed _workbenchPickupFeed;
@@ -25,14 +32,52 @@ public partial class UIManager : Node
     public override void _Ready()
     {
         Instance = this;
+        explorationMusic = new AudioStreamPlayer { Name = "ExplorationMusic", Bus = "Music" };
+        AddChild(explorationMusic);
         PrepareFacilitySounds();
         // 启动先显示开始菜单，点"新游戏"后再进主界面
         StartMenuPanel = ShowUI(Paths.StartMenu);
         AddChild(new PlayerGainNotices { Name = "PlayerGainNotices" });
     }
 
+    internal void SetInsideExplorationBuilding(bool inside)
+    {
+        insideExplorationBuilding = inside;
+        RefreshExplorationMusic();
+    }
+
+    private void RefreshExplorationMusic()
+    {
+        if (!IsInsideTree() || explorationMusic?.IsInsideTree() != true)
+            return;
+
+        bool inBattle = activeBattle != null;
+        string path = inBattle ? "res://Assets/sound/battle_bgm.ogg"
+            : insideExplorationBuilding ? "res://Assets/sound/explore_bgm.ogg"
+            : null;
+        if (explorationMusic.Stream?.ResourcePath == path)
+            return;
+
+        musicFade?.Kill();
+        musicFade = null;
+        explorationMusic.Stop();
+        explorationMusic.Stream = path == null ? null : GD.Load<AudioStreamOggVorbis>(path);
+        if (explorationMusic.Stream == null)
+            return;
+
+        float targetVolume = inBattle ? 0.6f : 1f;
+        double fadeSeconds = inBattle ? 10.0 : 5.0;
+        explorationMusic.VolumeLinear = 0.0001f;
+        explorationMusic.Play(0f);
+        musicFade = CreateTween().SetIgnoreTimeScale(true);
+        musicFade.TweenProperty(explorationMusic, "volume_linear", targetVolume, fadeSeconds);
+    }
+
     internal void ShowItemPickup(int itemId, int count) =>
         EnqueueItemPickup(itemId, count, ref _itemPickupFeed);
+
+    internal OverflowSuppliesUI OpenOverflowSupplies() =>
+        ActiveOverflowSupplies ?? (overflowSupplies = CreateUI(OverflowSuppliesUI.ScenePath) as OverflowSuppliesUI);
 
     private void EnqueueItemPickup(int itemId, int count, ref ItemPickupFeed feed, Rect2? popupFrame = null)
     {
@@ -97,7 +142,8 @@ public partial class UIManager : Node
         return true;
     }
 
-    public bool OpenBattleFromPool(int poolId, System.Action resume, System.Action onDefeat = null)
+    public bool OpenBattleFromPool(int poolId, Control source, Texture2D backdrop,
+        Action resume, Action onDefeat = null, double warningDelay = 0)
     {
         var candidates = GetBattleCandidates(poolId).ToArray();
         long total = candidates.Sum(candidate => (long)candidate.Weight);
@@ -109,7 +155,7 @@ public partial class UIManager : Node
                 ticket -= candidate.Weight;
                 if (ticket < 0)
                     return OpenBattle(candidate.Enemy, GameManager.Instance.ExplorationBattle ?? new BattleSession(PlayerManager.Instance),
-                        resume, onDefeat: onDefeat);
+                        resume, onDefeat: onDefeat, source: source, backdrop: backdrop, warningDelay: warningDelay);
             }
         }
 
@@ -136,22 +182,58 @@ public partial class UIManager : Node
     }
 
     private bool OpenBattle(Enemy enemy, BattleSession session, System.Action resume, BattleDebugLoadout debugLoadout = null,
-        System.Action onDefeat = null)
+        System.Action onDefeat = null, Control source = null, Texture2D backdrop = null, double warningDelay = 0)
     {
         if (GodotObject.IsInstanceValid(activeBattle) && !activeBattle.IsQueuedForDeletion())
+            return false;
+        if (GodotObject.IsInstanceValid(encounterWarning) && !encounterWarning.IsQueuedForDeletion())
             return false;
         var scene = GD.Load<PackedScene>(BattleScreen.ScenePath);
         if (scene == null)
             return false;
-        var screen = scene.Instantiate<BattleScreen>();
-        screen.Initialize(enemy, session, resume, debugLoadout, onDefeat);
-        activeBattle = screen;
-        screen.TreeExited += () =>
+
+        void StartBattle()
         {
-            if (activeBattle == screen)
-                activeBattle = null;
-        };
-        AddChild(screen);
+            var screen = scene.Instantiate<BattleScreen>();
+            screen.Initialize(enemy, session, resume, debugLoadout, onDefeat);
+            activeBattle = screen;
+            screen.TreeExited += () =>
+            {
+                if (activeBattle == screen)
+                {
+                    activeBattle = null;
+                    RefreshExplorationMusic();
+                }
+            };
+            source?.Hide();
+            AddChild(screen);
+            RefreshExplorationMusic();
+        }
+
+        if (source == null)
+        {
+            StartBattle();
+            return true;
+        }
+
+        var warningScene = GD.Load<PackedScene>(ExploreEncounterWarning.ScenePath);
+        if (warningScene == null)
+            return false;
+        var warning = warningScene.Instantiate<ExploreEncounterWarning>();
+        encounterWarning = warning;
+        source.AddChild(warning);
+        if (warningDelay > 0)
+        {
+            warning.Hide();
+            var transition = warning.CreateTween();
+            transition.TweenInterval(warningDelay);
+            transition.TweenCallback(Callable.From(() =>
+            {
+                warning.Show();
+                warning.Play(backdrop, StartBattle);
+            }));
+        }
+        else warning.Play(backdrop, StartBattle);
         return true;
     }
 

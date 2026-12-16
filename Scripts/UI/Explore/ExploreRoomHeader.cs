@@ -10,10 +10,11 @@ public partial class ExploreRoomHeader : Control
     [Export] private ScrollContainer descriptionScroll;
     [Export] private TextureRect roomProgressIcon;
     [Export] private Label roomProgressLabel;
-    [Export] private Label totalLabel;
+    [Export] private ProgressBar roomProgressBar;
     [Export] private TextureRect noiseIcon;
     [Export] private Label noiseLabel;
     [Export] private ProgressBar noiseBar;
+    private StyleBoxTexture noiseFill;
 
     internal bool InGame { get; private set; }
     internal event System.Action StatsRefreshed
@@ -25,7 +26,10 @@ public partial class ExploreRoomHeader : Control
     public override void _Ready()
     {
         InGame = statusBar.BindToGame(GetParent().GetParent());
-        SetNoise((int)noiseBar.Value);
+        noiseFill = (StyleBoxTexture)noiseBar.GetThemeStylebox("fill").Duplicate();
+        noiseBar.AddThemeStyleboxOverride("fill", noiseFill);
+        noiseBar.MaxValue = Consts.ExploreNoiseCapacity;
+        SetNoise((float)noiseBar.Value);
         SetProgress(4, 8);
     }
 
@@ -38,7 +42,7 @@ public partial class ExploreRoomHeader : Control
         titleLabel.Text = buildingName;
         roomNameLabel.Text = place;
         floor.Visible = metrics.Visible = layer > 0;
-        if (layer > 0) floor.GetNode<Label>("Number").Text = $"{layer}层";
+        if (layer > 0) floor.GetNode<Label>("Number").Text = $"区域{layer}";
         int size = 66;
         var font = titleLabel.GetThemeFont("font");
         while (size > 42 && font.GetStringSize(buildingName, fontSize: size).X > (layer > 0 ? 820 : 426))
@@ -50,22 +54,19 @@ public partial class ExploreRoomHeader : Control
     {
         total = Mathf.Max(0, total);
         remaining = Mathf.Clamp(remaining, 0, total);
-        totalLabel.Text = $"/ {total}";
-        float width = Mathf.Ceil(totalLabel.GetThemeFont("font").GetStringSize(totalLabel.Text, fontSize: 38).X) + 2;
-        totalLabel.Size = new Vector2(width, totalLabel.Size.Y);
-        totalLabel.Position = new Vector2(447 - width, totalLabel.Position.Y);
-        roomProgressLabel.Size = new Vector2(433 - width - roomProgressLabel.Position.X, roomProgressLabel.Size.Y);
-        roomProgressLabel.Text = remaining.ToString();
-        roomProgressLabel.AddThemeColorOverride("font_color", new Color(remaining == 0 ? "#83e5c6" : "#ffb969"));
+        roomProgressLabel.Text = $"{remaining} / {total}";
+        roomProgressBar.MaxValue = Mathf.Max(1, total);
+        roomProgressBar.Value = remaining;
     }
 
-    public void SetNoise(int noise)
+    public void SetNoise(float noise)
     {
-        noise = Mathf.Clamp(noise, 0, 100);
-        var color = new Color(noise > 60 ? "#ff7775" : noise > 30 ? "#ffae56" : "#76dbb0");
-        noiseBar.SelfModulate = color;
+        noise = Mathf.Clamp(noise, 0, Consts.ExploreNoiseCapacity);
+        float displayed = Mathf.Snapped(noise, 0.5f);
+        var color = new Color(displayed > 6 ? "#ff7775" : displayed > 3 ? "#ffae56" : "#76dbb0");
+        noiseFill.ModulateColor = color;
         noiseBar.Value = noise;
-        noiseLabel.Text = $"{noise}%";
+        noiseLabel.Text = $"{displayed:0.#} / {Consts.ExploreNoiseCapacity}";
         noiseLabel.AddThemeColorOverride("font_color", color);
     }
 
@@ -73,16 +74,17 @@ public partial class ExploreRoomHeader : Control
         (roomProgressIcon.Texture, roomProgressLabel.GetGlobalTransformWithCanvas() *
             new Vector2(roomProgressLabel.Size.X - 18, roomProgressLabel.Size.Y / 2));
 
-    internal (Texture2D Texture, Vector2 Position) GetNoiseIconTarget(int noise) =>
+    internal (Texture2D Texture, Vector2 Position) GetNoiseIconTarget(float noise) =>
         (noiseIcon.Texture, noiseBar.GetGlobalTransformWithCanvas() *
-            new Vector2(noiseBar.Size.X * Mathf.Clamp(noise, 0, 100) / 100f, noiseBar.Size.Y / 2));
+            new Vector2(noiseBar.Size.X * Mathf.Clamp(noise / Consts.ExploreNoiseCapacity, 0, 1), noiseBar.Size.Y / 2));
 
-    internal void AppendSearchGain(Tween animation, int remaining, int total, int noise)
+    internal void AppendSearchGain(Tween animation, int remaining, int total, float noise, double delay, double duration)
     {
-        animation.TweenCallback(Callable.From(() => SetProgress(remaining, total)));
-        animation.TweenMethod(Callable.From<float>(n => SetNoise(Mathf.RoundToInt(n))),
-            (float)noiseBar.Value, (float)Mathf.Clamp(noise, 0, 100), 0.22)
+        animation.TweenCallback(Callable.From(() => roomProgressLabel.Text = $"{remaining} / {total}")).SetDelay(delay);
+        animation.TweenProperty(roomProgressBar, "value", remaining, duration).SetDelay(delay)
             .SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
-        animation.TweenInterval(0.12);
+        animation.TweenMethod(Callable.From<float>(SetNoise),
+            (float)noiseBar.Value, Mathf.Clamp(noise, 0, Consts.ExploreNoiseCapacity), duration).SetDelay(delay)
+            .SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
     }
 }

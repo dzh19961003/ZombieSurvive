@@ -40,12 +40,15 @@ public partial class ExploreChooseUI : Control
             ShowPreview();
             return;
         }
+        GameManager.Instance.BagItemsChanged += RefreshVisibleOptions;
     }
 
     public override void _ExitTree()
     {
         // TextTyper 的结束事件是全局静态的，界面销毁时一定要退订
         TextTyper.OnTypeEnd -= OnDesTyped;
+        if (GodotObject.IsInstanceValid(GameManager.Instance))
+            GameManager.Instance.BagItemsChanged -= RefreshVisibleOptions;
     }
 
     // 由 ExploreStrategyUI 在 CreateUI 之后调用；searchType: 1=快速 2=仔细
@@ -169,8 +172,15 @@ public partial class ExploreChooseUI : Control
     {
         TextTyper.OnTypeEnd -= OnDesTyped;
         if (!GodotObject.IsInstanceValid(this)) return;
-        SpawnOptions();
         GiveRewards();
+        SpawnOptions();
+    }
+
+    private void RefreshVisibleOptions()
+    {
+        if (IsQueuedForDeletion() || optionBox.GetChildCount() == 0) return;
+        ClearChildren(optionBox);
+        SpawnOptions();
     }
 
     private static string EventImagePath(string image)
@@ -294,8 +304,7 @@ public partial class ExploreChooseUI : Control
                 }
                 foreach (var (itemID, count) in drawn)
                 {
-                    if (!gm.AddBagItem(itemID, count))
-                        GD.Print($"[ExploreChooseUI] 背包已满，未加入物品 {itemID} ×{count}");
+                    gm.CollectExplorationLoot(itemID, count);
                 }
             }
         }
@@ -393,11 +402,9 @@ public partial class ExploreChooseUI : Control
         if (ConfigManager.Instance.exploreEventDic.TryGetValue(eventId, out var nextEvent) && nextEvent.EventType == 202)
         {
             int pool = nextEvent.EnemyPool > 0 ? nextEvent.EnemyPool : currentRoom.EnemyPool;
-            if (UIManager.Instance.OpenBattleFromPool(pool, () => ResumeEvent(eventId), OnDefeat))
-            {
-                Hide();
+            if (UIManager.Instance.OpenBattleFromPool(pool, this, bgImage.Texture,
+                () => ResumeEvent(eventId), OnDefeat))
                 return;
-            }
         }
 
         ResumeEvent(eventId);
@@ -434,8 +441,8 @@ public partial class ExploreChooseUI : Control
         ui.DeleteUI(this);
         if (strategy != null && GodotObject.IsInstanceValid(strategy))
             strategy.ReturnFromSearch();
-        else
-            ui.CreateUI(StrategyPath);
+        else if (ui.CreateUI(StrategyPath) is ExploreStrategyUI replacement)
+            replacement.RevealCards();
     }
     #endregion
 
@@ -444,7 +451,7 @@ public partial class ExploreChooseUI : Control
     {
         roomHeader.SetLocation("渔网网咖", "大厅吧台", 1);
         roomHeader.SetStamina(16);
-        roomHeader.SetNoise(90);
+        roomHeader.SetNoise(9);
         roomHeader.SetProgress(3, 8);
         eventImage.Texture = GD.Load<Texture2D>(EventImagePath("material_image"));
         desLabel.Text = "木板和碎石堵住了通道，几根钉子露在外面。\n木板下面似乎压着些能用的材料。";

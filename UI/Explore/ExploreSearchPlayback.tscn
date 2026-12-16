@@ -2,6 +2,8 @@
 
 [ext_resource type="Texture2D" uid="uid://be46e0eqe2nss" path="res://Assets/Images/UI/Explore/Strategy/search_quick_frames.png" id="quick"]
 [ext_resource type="Texture2D" uid="uid://cg36cpl0rdppt" path="res://Assets/Images/UI/Explore/Strategy/search_careful_frames.png" id="careful"]
+[ext_resource type="AudioStream" path="res://Assets/sound/explore_quick_search.wav" id="quick_sound"]
+[ext_resource type="AudioStream" path="res://Assets/sound/explore_careful_search.wav" id="careful_sound"]
 
 [sub_resource type="AtlasTexture" id="quick_0"]
 atlas = ExtResource("quick")
@@ -118,6 +120,14 @@ offset_right = 450.0
 offset_bottom = 365.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("panel")
+
+[node name="QuickSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("quick_sound")
+bus = &"Effects"
+
+[node name="CarefulSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("careful_sound")
+bus = &"Effects"
 
 [node name="Animation" type="AnimatedSprite2D" parent="Panel"]
 position = Vector2(450, 290)

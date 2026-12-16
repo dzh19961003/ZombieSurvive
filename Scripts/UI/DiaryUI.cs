@@ -66,6 +66,9 @@ public partial class DiaryUI : Control
         _openSound = GetNode<AudioStreamPlayer>("OpenSound");
         _writingTemplate = GetNode<AudioStreamPlayer>("WritingSound");
         _writingVolume = _writingTemplate.VolumeLinear;
+        var debugClose = GetNode<Button>("DebugClose");
+        debugClose.Visible = OS.IsDebugBuild();
+        debugClose.Pressed += CloseDiary;
         Hidden += () =>
         {
             _openSound.Stop();
@@ -383,6 +386,7 @@ public partial class DiaryUI : Control
 
     private void CloseDiary()
     {
+        if (IsQueuedForDeletion()) return;
         canClose = false;
         entranceStartedAt = null;
         openingStartedAt = null;
