@@ -39,7 +39,7 @@ texture_margin_bottom = 8
 modulate_color = Color(0.38, 0.83, 0.91, 1)
 
 
-[node name="RoomHeader" type="Control" node_paths=PackedStringArray("statusBar", "titleLabel", "roomNameLabel", "floor", "metrics", "roomProgressIcon", "roomProgressLabel", "roomProgressBar", "noiseIcon", "noiseLabel", "noiseBar", "descriptionScroll")]
+[node name="RoomHeader" type="Control" node_paths=PackedStringArray("statusBar", "titleLabel", "roomNameLabel", "floor", "metrics", "roomProgressLabel", "roomProgressBar", "noiseLabel", "noiseBar", "descriptionScroll")]
 offset_left = 0
 offset_top = 0
 offset_right = 1080
@@ -51,10 +51,8 @@ titleLabel = NodePath("Title")
 roomNameLabel = NodePath("Description/Place")
 floor = NodePath("Floor")
 metrics = NodePath("Metrics")
-roomProgressIcon = NodePath("Metrics/Room")
 roomProgressLabel = NodePath("Metrics/Remaining")
 roomProgressBar = NodePath("Metrics/RemainingBar")
-noiseIcon = NodePath("Metrics/Noise")
 noiseLabel = NodePath("Metrics/NoiseValue")
 noiseBar = NodePath("Metrics/NoiseBar")
 descriptionScroll = NodePath("Description/Scroll")

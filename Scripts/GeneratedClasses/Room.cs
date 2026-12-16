@@ -48,9 +48,6 @@ namespace MyProject
         /// <summary>原始字段: enemyPool(int)</summary>
         public int EnemyPool { get; set; }
 
-        /// <summary>原始字段: bagChance(int)</summary>
-        public int BagChance { get; set; }
-
         /// <summary>原始字段: bossPool(int)</summary>
         public int BossPool { get; set; }
 

@@ -5,7 +5,7 @@ using System.Text.Json.Serialization;
 
 internal enum CardKind { Quick, Careful, Zombie, Elite, Quest, Bag, WanderingZombie, SafeHouse }
 
-internal readonly record struct RoomAction(CardKind Kind, int Id = 0)
+internal readonly record struct RoomAction(CardKind Kind, int Id = 0, bool NoiseWarningPending = false)
 {
     [JsonIgnore] public bool Search => Kind is CardKind.Quick or CardKind.Careful;
     [JsonIgnore] public bool Wandering => Kind == CardKind.WanderingZombie;
@@ -24,6 +24,7 @@ internal sealed class RoomDeck
     public int Misses { get; set; }
     public int WanderingAppearances { get; set; }
     private readonly HashSet<int> unannouncedSlots = new();
+    private bool wanderingDeparturePending;
 
     [JsonIgnore] public IEnumerable<RoomAction> All => Slots.Concat(Waiting);
     [JsonIgnore] public bool Blocked => All.Any(c => c.BlocksRetreat);
@@ -60,6 +61,13 @@ internal sealed class RoomDeck
 
     internal bool ConsumeCardAppearance(int slot) => unannouncedSlots.Remove(slot);
 
+    internal bool ConsumeWanderingDeparture()
+    {
+        bool pending = wanderingDeparturePending;
+        wanderingDeparturePending = false;
+        return pending;
+    }
+
     private void SetSlot(int slot, RoomAction card)
     {
         Slots[slot] = card;
@@ -74,7 +82,7 @@ internal sealed class RoomDeck
         int first = slot < 0 ? 0 : slot;
         if (elite && !EliteDefeated && !All.Any(c => c.Kind == CardKind.Elite))
             Waiting.Insert(0, new(CardKind.Elite));
-        if (zombie && !elite) Waiting.Add(new(CardKind.Zombie));
+        if (zombie && !elite) Waiting.Add(new(CardKind.Zombie, NoiseWarningPending: true));
         foreach (int id in due)
             if (!Completed.Contains(id) && !All.Contains(new RoomAction(CardKind.Quest, id)))
                 Waiting.Add(new(CardKind.Quest, id));
@@ -102,11 +110,15 @@ internal sealed class RoomDeck
         {
             if (Waiting.Count > 0)
             {
+                wanderingDeparturePending = true;
                 SetSlot(wanderSlot, Waiting[0]);
                 Waiting.RemoveAt(0);
             }
             else if (Slots[wanderSlot].Id <= 0)
+            {
+                wanderingDeparturePending = true;
                 SetSlot(wanderSlot, left <= 0 ? new(CardKind.Quick) : Ordinary(expirationRoll));
+            }
         }
     }
 

@@ -8,10 +8,8 @@ public partial class ExploreRoomHeader : Control
     [Export] private Control floor;
     [Export] private Control metrics;
     [Export] private ScrollContainer descriptionScroll;
-    [Export] private TextureRect roomProgressIcon;
     [Export] private Label roomProgressLabel;
     [Export] private ProgressBar roomProgressBar;
-    [Export] private TextureRect noiseIcon;
     [Export] private Label noiseLabel;
     [Export] private ProgressBar noiseBar;
     private StyleBoxTexture noiseFill;
@@ -70,21 +68,13 @@ public partial class ExploreRoomHeader : Control
         noiseLabel.AddThemeColorOverride("font_color", color);
     }
 
-    internal (Texture2D Texture, Vector2 Position) GetProgressIconTarget() =>
-        (roomProgressIcon.Texture, roomProgressLabel.GetGlobalTransformWithCanvas() *
-            new Vector2(roomProgressLabel.Size.X - 18, roomProgressLabel.Size.Y / 2));
-
-    internal (Texture2D Texture, Vector2 Position) GetNoiseIconTarget(float noise) =>
-        (noiseIcon.Texture, noiseBar.GetGlobalTransformWithCanvas() *
-            new Vector2(noiseBar.Size.X * Mathf.Clamp(noise / Consts.ExploreNoiseCapacity, 0, 1), noiseBar.Size.Y / 2));
-
-    internal void AppendSearchGain(Tween animation, int remaining, int total, float noise, double delay, double duration)
+    internal void AppendSearchGain(Tween animation, int remaining, int total, float noise, double duration)
     {
-        animation.TweenCallback(Callable.From(() => roomProgressLabel.Text = $"{remaining} / {total}")).SetDelay(delay);
-        animation.TweenProperty(roomProgressBar, "value", remaining, duration).SetDelay(delay)
+        animation.Parallel().TweenCallback(Callable.From(() => roomProgressLabel.Text = $"{remaining} / {total}"));
+        animation.Parallel().TweenProperty(roomProgressBar, "value", remaining, duration)
             .SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
-        animation.TweenMethod(Callable.From<float>(SetNoise),
-            (float)noiseBar.Value, Mathf.Clamp(noise, 0, Consts.ExploreNoiseCapacity), duration).SetDelay(delay)
+        animation.Parallel().TweenMethod(Callable.From<float>(SetNoise),
+            (float)noiseBar.Value, Mathf.Clamp(noise, 0, Consts.ExploreNoiseCapacity), duration)
             .SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
     }
 }

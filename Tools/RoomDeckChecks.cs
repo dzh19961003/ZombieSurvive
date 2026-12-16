@@ -24,6 +24,12 @@ public partial class RoomDeckChecks : Node
             var ui = new UIManager();
             AddChild(ui);
             var room = config.roomDic[1];
+            gm.RecordExplorationCardFlip();
+            gm.RecordExplorationCardFlip();
+            Check(gm.SafeHouseChance == 4 && Consts.SafeHouseExploreStaminaRecovery == 5 &&
+                Consts.SafeHouseHealthRecovery == 0.20, "safe house progression and recovery");
+            gm.BeginBuildingExploration();
+            Check(gm.SafeHouseChance == 0, "safe house resets on building entry");
             room.BossPool = room.EnemyPool = 1001;
             room.SubTask = new();
             room.TriggerProgress = new();
@@ -34,7 +40,8 @@ public partial class RoomDeckChecks : Node
             if (missChance > 0)
                 Check(deck.Miss(missChance - 1) && deck.Miss(0) && !deck.Miss(0), "miss protection");
             gm.RefreshDeck(room, 0, true, true);
-            Check(deck.Blocked && deck.Noise(new(CardKind.Quick)) == 1.5f, "noise penalty");
+            Check(deck.Blocked && deck.Noise(new(CardKind.Quick)) == 2f &&
+                deck.Noise(new(CardKind.Careful)) == 3f, "noise penalty");
             gm.RefreshDeck(room, 1, true, true);
             Check(deck.Slots.All(c => c.Kind == CardKind.Zombie), "two zombies");
             var saved = gm.GetSaveData();
@@ -115,6 +122,13 @@ public partial class RoomDeckChecks : Node
             gm.exploreNoise = 9.5f;
             deck.Misses = 2;
             Engine.TimeScale = 5;
+            var stage = scene.GetNode<Control>("Stage");
+            async System.Threading.Tasks.Task WaitForCardInput()
+            {
+                for (int i = 0; i < 150 && stage.MouseBehaviorRecursive == Control.MouseBehaviorRecursiveEnum.Disabled; i++)
+                    await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            }
+            await WaitForCardInput();
             deck.Slots[0] = new(CardKind.WanderingZombie, 2);
             deck.Slots[1] = new(CardKind.Quick);
             scene.RefreshAll();
@@ -122,6 +136,8 @@ public partial class RoomDeckChecks : Node
             scene.carefulBtn.action.EmitSignal(Button.SignalName.Pressed);
             var quickSound = scene.GetNode<AudioStreamPlayer>("SearchPlayback/QuickSound");
             var carefulSound = scene.GetNode<AudioStreamPlayer>("SearchPlayback/CarefulSound");
+            for (int i = 0; i < 150 && !quickSound.Playing; i++)
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             Check(quickSound.Playing && !carefulSound.Playing, "quick search sound follows card kind");
             Check(!zombieAppear.Playing, "zombie sound waits for card reveal");
             Check(gm.exploreNoise == 0.5f && gm.GetRoomExploreNum(1,8) == 2 &&
@@ -136,13 +152,16 @@ public partial class RoomDeckChecks : Node
             Check(zombieAppear.Playing && zombieAppear.Stream.ResourcePath.EndsWith("/zombie_appear.mp3"),
                 "new zombie plays appearance audio after search");
             zombieAppear.Stop();
+            await WaitForCardInput();
             scene.RefreshAll();
             Check(!zombieAppear.Playing, "refresh does not replay held zombie");
             deck.Slots[0] = new(CardKind.Careful);
             scene.RefreshAll();
             scene.quickBtn.action.EmitSignal(Button.SignalName.Pressed);
+            for (int i = 0; i < 150 && !carefulSound.Playing; i++)
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             Check(carefulSound.Playing && !quickSound.Playing, "careful search sound follows card kind");
-            Check(gm.exploreNoise == 3 && PlayerManager.Instance.ExploreStamina == stamina-3,
+            Check(gm.exploreNoise == 3.5f && PlayerManager.Instance.ExploreStamina == stamina-3,
                 "careful search with zombie");
             await ToSignal(GetTree().CreateTimer(4), SceneTreeTimer.SignalName.Timeout);
             choices = ui.GetChildren().OfType<ExploreChooseUI>().Single();

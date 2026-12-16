@@ -444,6 +444,7 @@ public partial class ExploreChooseUI : Control
     {
         TextTyper.OnTypeEnd -= OnDesTyped;
         var ui = UIManager.Instance;
+        Hide();
         ui.DeleteUI(this);
         if (strategy != null && GodotObject.IsInstanceValid(strategy))
             strategy.ReturnFromSearch();

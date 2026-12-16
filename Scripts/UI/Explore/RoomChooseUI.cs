@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Godot;
 using MyProject;
@@ -148,7 +149,8 @@ public partial class RoomChooseUI : Control
     {
         var gm = GameManager.Instance;
         var ui = UIManager.Instance;
-        if (transitioning || gm == null || ui == null)
+        if (transitioning || gm == null || ui == null ||
+            ConfigManager.Instance?.roomDic.TryGetValue(roomID, out var room) != true)
             return;
 
         foreach (Node node in roomRow.GetChildren())
@@ -160,7 +162,24 @@ public partial class RoomChooseUI : Control
             }
         }
 
-        PlayRoomTransition(roomID, gm, ui);
+        ExploreStrategyUI strategy = null;
+        PlayRoomTransition($"进入{room.Name}中", onCovered: () =>
+        {
+            int previousRoom = gm.roomID;
+            int previousState = gm.exploreState;
+            gm.roomID = roomID;
+            gm.exploreState = 1;
+            strategy = ui.CreateUI(StrategyPath) as ExploreStrategyUI;
+            if (strategy != null) return;
+
+            gm.roomID = previousRoom;
+            gm.exploreState = previousState;
+        }, onRevealed: () =>
+        {
+            if (strategy == null) return;
+            strategy.RevealCards();
+            ui.DeleteUI(this);
+        });
     }
 
     internal void ReturnFromRoom(ExploreStrategyUI previous)
@@ -168,7 +187,8 @@ public partial class RoomChooseUI : Control
         // Keep the old room visible through the fade. The transition layer draws above both panels.
         previous.Show();
         previous.MoveToFront();
-        PlayRoomTransition(GameManager.Instance.roomID, GameManager.Instance, UIManager.Instance, previous);
+        var room = ConfigManager.Instance.roomDic.GetValueOrDefault(GameManager.Instance.roomID);
+        PlayRoomTransition($"正在退出{room?.Name ?? "当前房间"}", previous: previous);
     }
 
     public override void _Input(InputEvent input)
@@ -176,7 +196,8 @@ public partial class RoomChooseUI : Control
         if (transitioning) GetViewport().SetInputAsHandled();
     }
 
-    private void PlayRoomTransition(int roomID, GameManager game, UIManager ui, ExploreStrategyUI previous = null)
+    private void PlayRoomTransition(string text, Action onCovered = null, Action onRevealed = null,
+        ExploreStrategyUI previous = null)
     {
         transitioning = true;
         bool leaving = previous != null;
@@ -207,7 +228,7 @@ public partial class RoomChooseUI : Control
         var caption = new Label
         {
             Name = "Caption",
-            Text = leaving ? "离开当前区域中..." : "进入区域中...",
+            Text = text,
             Visible = false,
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
@@ -249,7 +270,6 @@ public partial class RoomChooseUI : Control
                 item.Modulate = color;
         }
 
-        ExploreStrategyUI strategy = null;
         if (entryFootsteps != null)
             footsteps.Play();
         var transition = CreateTween().SetIgnoreTimeScale(true);
@@ -259,7 +279,7 @@ public partial class RoomChooseUI : Control
             transition.TweenCallback(Callable.From(() =>
             {
                 FramePush(1f);
-                ui.DeleteUI(previous);
+                UIManager.Instance.DeleteUI(previous);
                 caption.Show();
             }));
             transition.TweenInterval(HoldSeconds);
@@ -274,17 +294,8 @@ public partial class RoomChooseUI : Control
             transition.TweenInterval(HoldSeconds);
             transition.TweenCallback(Callable.From(() =>
             {
-                int previousRoom = game.roomID;
-                int previousState = game.exploreState;
-                game.roomID = roomID;
-                game.exploreState = 1;
-                strategy = ui.CreateUI(StrategyPath) as ExploreStrategyUI;
-                if (strategy != null) return;
-
-                game.roomID = previousRoom;
-                game.exploreState = previousState;
-                caption.Hide();
                 RestoreFrame();
+                onCovered?.Invoke();
             }));
             transition.TweenProperty(cover, "modulate:a", 0f, RevealSeconds)
                 .SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
@@ -293,12 +304,8 @@ public partial class RoomChooseUI : Control
         {
             footsteps.Stop();
             layer.QueueFree();
-            if (strategy != null)
-            {
-                strategy.RevealCards();
-                ui.DeleteUI(this);
-            }
-            else transitioning = false;
+            transitioning = false;
+            onRevealed?.Invoke();
         }));
     }
 
@@ -313,8 +320,11 @@ public partial class RoomChooseUI : Control
 
         var gm = GameManager.Instance;
         if (gm == null || gm.exploreLayer == layer) return;
-        gm.exploreLayer = layer;
-        RefreshFloor(ConfigManager.Instance.buildingDic[gm.currentBuildingID]);
+        PlayRoomTransition("正在进入", onCovered: () =>
+        {
+            gm.exploreLayer = layer;
+            RefreshFloor(ConfigManager.Instance.buildingDic[gm.currentBuildingID]);
+        });
     }
 
     private void OnLeaveClicked()

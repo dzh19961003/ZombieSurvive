@@ -23,19 +23,18 @@ public partial class ExploreStrategyUI : Control
 
     private const string RoomChoosePath = "res://UI/Explore/RoomChooseUI.tscn";
     private const string ExploreChoosePath = "res://UI/Explore/ExploreChooseUI.tscn";
+    private const string NoiseWarningPath = "res://UI/Explore/NoiseSpawnWarning.tscn";
     private const string FinishedTip = "这里已经没有什么可探索的了。";
+    private const string WanderingDepartureTip = "游荡丧尸已离开";
     private const int RewardPool = 5001;
     private const double SearchPlaybackSeconds = 2.0;
-    private const double IconAppearDuration = 0.09;
-    private const double IconFlightDuration = 0.32;
-    private const double NoiseIconStagger = 0.03;
     private const double CardDissolveSeconds = 0.48;
+    private const double SearchGainSeconds = 0.32;
     private const double CardRevealSeconds = 0.72;
     private const double CardRevealStagger = 0.07;
 
     private Room currentRoom;
     private RoomDeck deck;
-    private readonly RandomNumberGenerator iconRandom = new();
     private readonly HashSet<CardKind> shownCardKinds = new();
     private bool searchInProgress;
     private Control searchPlayback;
@@ -92,12 +91,19 @@ public partial class ExploreStrategyUI : Control
         {
             var card = deck.Slots[i];
             var button = i == 0 ? quickBtn : carefulBtn;
+            if (card.NoiseWarningPending)
+            {
+                button.SetDissolve(1f);
+                continue;
+            }
             button.Display(card, deck.Noise(card), card.Search && !deck.CanSearch(Left),
                 card.Search && !PlayerManager.Instance.CanAffordExploreStamina(card.Cost), Left);
             if (!deck.ConsumeCardAppearance(i)) continue;
-            if (card.Kind == CardKind.Zombie) zombieAppearSound.Play();
+            if (card.Enemy) zombieAppearSound.Play();
             else if (card.Kind == CardKind.Bag) bagAppearSound.Play();
         }
+        if (deck.ConsumeWanderingDeparture())
+            UIManager.Instance?.ShowCommonTips2(WanderingDepartureTip, allowClickThrough: true);
     }
 
     public void RefreshAll()
@@ -137,10 +143,34 @@ public partial class ExploreStrategyUI : Control
 
     internal void RevealCards()
     {
+        bool leftWarning = deck.Slots[0].NoiseWarningPending;
+        bool rightWarning = deck.Slots[1].NoiseWarningPending;
+        if (!leftWarning && !rightWarning)
+        {
+            RevealHand();
+            return;
+        }
+        if (HasNode("NoiseSpawnWarning")) return;
+
+        SetSearchInProgress(true);
+        var warning = GD.Load<PackedScene>(NoiseWarningPath).Instantiate<NoiseSpawnWarning>();
+        AddChild(warning);
+        warning.Play(() =>
+        {
+            if (leftWarning) deck.Slots[0] = deck.Slots[0] with { NoiseWarningPending = false };
+            if (rightWarning) deck.Slots[1] = deck.Slots[1] with { NoiseWarningPending = false };
+            SetSearchInProgress(false);
+            RefreshCards();
+            RevealHand(leftWarning, rightWarning);
+        });
+    }
+
+    private void RevealHand(bool forceLeft = false, bool forceRight = false)
+    {
         var leftKind = deck.Slots[0].Kind;
         var rightKind = deck.Slots[1].Kind;
-        bool revealLeft = !shownCardKinds.Contains(leftKind);
-        bool revealRight = !shownCardKinds.Contains(rightKind);
+        bool revealLeft = forceLeft || !shownCardKinds.Contains(leftKind);
+        bool revealRight = forceRight || !shownCardKinds.Contains(rightKind);
         shownCardKinds.Add(leftKind);
         shownCardKinds.Add(rightKind);
         if (!revealLeft) quickBtn.SetDissolve(0f);
@@ -268,6 +298,7 @@ public partial class ExploreStrategyUI : Control
             return;
         }
         if (!deck.CanSearch(Left) || !PlayerManager.Instance.CostExploreStamina(card.Cost)) return;
+        var dissolve = DissolveCard(slot);
         gm.RecordExplorationCardFlip();
         gm.CostRoomExploreNum(currentRoom.ID);
         float targetNoise = gm.ChangeExplorationNoise(deck.Noise(card));
@@ -275,19 +306,19 @@ public partial class ExploreStrategyUI : Control
         bool miss = quick && deck.Miss(GD.RandRange(0, 99));
         deck.AdvanceWandering();
         gm.RefreshDeck(currentRoom, slot, targetNoise >= Consts.ExploreNoiseCapacity, search: true, afterFlip: true);
-        var searchAnimation = DissolveCard(slot).SetParallel();
-        AppendSearchIcons(searchAnimation, slot == 0, targetNoise);
-        roomHeader.AppendSearchGain(searchAnimation, Left, currentRoom.ExploreNum, targetNoise,
-            IconFlightDuration, CardDissolveSeconds - IconFlightDuration);
-        searchAnimation.Chain().TweenCallback(Callable.From(() => PlaySearch(quick, FinishSearch)));
         RefreshNumbers();
+        roomHeader.AppendSearchGain(dissolve, Left, currentRoom.ExploreNum, targetNoise, SearchGainSeconds);
+        PlaySearch(quick, FinishSearch);
 
         void FinishSearch()
         {
             if (miss)
             {
+                bool wanderingDeparted = deck.ConsumeWanderingDeparture();
                 ReturnFromSearch();
-                ui.ShowCommonTips2("翻找了一圈，没找到有用的东西。");
+                string message = "翻找了一圈，没找到有用的东西。";
+                if (wanderingDeparted) message = $"{WanderingDepartureTip}\n{message}";
+                ui.ShowCommonTips2(message, allowClickThrough: wanderingDeparted);
             }
             else ContinueSearch(quick ? 1 : 2, 0);
         }
@@ -296,6 +327,7 @@ public partial class ExploreStrategyUI : Control
     private void PlaySearch(bool quick, Action onComplete)
     {
         searchProgress.Value = 0;
+        searchPlayback.Modulate = new Color(1f, 1f, 1f, 0f);
         searchPlayback.Show();
         searchSprite.Play(quick ? "quick" : "careful");
         var sound = quick ? quickSearchSound : carefulSearchSound;
@@ -303,6 +335,7 @@ public partial class ExploreStrategyUI : Control
 
         var playback = CreateTween();
         playback.TweenProperty(searchProgress, "value", searchProgress.MaxValue, SearchPlaybackSeconds);
+        playback.Parallel().TweenProperty(searchPlayback, "modulate:a", 1f, CardDissolveSeconds);
         playback.TweenCallback(Callable.From(() =>
         {
             searchPlayback.Hide();
@@ -317,51 +350,6 @@ public partial class ExploreStrategyUI : Control
         searchInProgress = active;
         stage.MouseBehaviorRecursive = active ? MouseBehaviorRecursiveEnum.Disabled : MouseBehaviorRecursiveEnum.Inherited;
         stage.FocusBehaviorRecursive = active ? FocusBehaviorRecursiveEnum.Disabled : FocusBehaviorRecursiveEnum.Inherited;
-    }
-
-    private void AppendSearchIcons(Tween animation, bool leftSlot, float targetNoise)
-    {
-        Transform2D toStage = stage.GetGlobalTransformWithCanvas().AffineInverse();
-        var card = leftSlot ? quickBtn : carefulBtn;
-        Marker2D route = card.origin;
-        var (progressTexture, progressEnd) = roomHeader.GetProgressIconTarget();
-        Vector2 progressStart = toStage * route.GetGlobalTransformWithCanvas().Origin;
-        AddFlyingIcon(animation, progressTexture, 68, progressStart, toStage * progressEnd, 0);
-
-        var (noiseTexture, noiseEnd) = roomHeader.GetNoiseIconTarget(targetNoise);
-        for (int i = 0; i < card.NoiseMarkers.GetChildCount(); i++)
-        {
-            var marker = card.NoiseMarkers.GetChild<Control>(i);
-            if (!marker.Visible) continue;
-            Vector2 jitter = new(iconRandom.RandfRange(-8, 8), iconRandom.RandfRange(-12, 12));
-            Vector2 start = toStage * (marker.GetGlobalTransformWithCanvas() * (marker.Size / 2 + jitter));
-            float fraction = marker.CustomMinimumSize.X / ExploreStrategyButton.NoiseMarkerWidth;
-            AddFlyingIcon(animation, noiseTexture, 44, start, toStage * noiseEnd, i * NoiseIconStagger, fraction);
-        }
-
-    }
-
-    private void AddFlyingIcon(Tween animation, Texture2D texture, float width, Vector2 start, Vector2 end,
-        double delay, float fraction = 1)
-    {
-        Vector2 scale = Vector2.One * (width / texture.GetWidth());
-        var icon = new Sprite2D
-        {
-            Texture = texture,
-            RegionEnabled = fraction < 1,
-            RegionRect = new Rect2(0, 0, texture.GetWidth() * fraction, texture.GetHeight()),
-            Position = start,
-            Scale = scale,
-            Modulate = new Color(1, 1, 1, 0),
-        };
-        stage.AddChild(icon);
-
-        double arrival = delay + IconFlightDuration;
-        animation.TweenProperty(icon, "modulate:a", 1f, IconAppearDuration).SetDelay(delay);
-        animation.TweenProperty(icon, "position", end, IconFlightDuration).SetDelay(delay)
-            .SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.InOut);
-        animation.TweenProperty(icon, "scale", scale * 0.55f, IconFlightDuration).SetDelay(delay);
-        animation.TweenCallback(Callable.From(icon.QueueFree)).SetDelay(arrival);
     }
 
     private void ContinueSearch(int type, int forcedSubTask)

@@ -1,0 +1,159 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/UI/Explore/NoiseSpawnWarning.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Strategy/Cards/zombie.png" id="zombie"]
+[ext_resource type="FontVariation" path="res://Assets/Fonts/font_bold.tres" id="bold"]
+
+[sub_resource type="Shader" id="band_shader"]
+code = "shader_type canvas_item;
+
+void fragment() {
+    vec2 p = UV;
+    float cut = abs(p.x - 0.5) * 2.0 + abs(p.y - 0.5) * 0.18;
+    float end = step(0.34, abs(p.x - 0.5));
+    float stripe = step(0.46, fract(p.x * 22.0 - p.y * 1.25));
+    vec3 red = mix(vec3(0.64, 0.22, 0.18), vec3(0.44, 0.12, 0.12), p.y);
+    red *= 1.0 - end * stripe * 0.43;
+    float edge = max(step(0.98, cut), step(0.47, abs(p.y - 0.5)));
+    COLOR *= vec4(mix(red, vec3(0.95, 0.43, 0.29), edge), 1.0 - step(1.0, cut));
+}"
+
+[sub_resource type="ShaderMaterial" id="band_material"]
+shader = SubResource("band_shader")
+
+[sub_resource type="StyleBoxFlat" id="card_style"]
+bg_color = Color(0.092, 0.145, 0.19, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.76, 0.37, 0.30, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_left = 20
+corner_radius_bottom_right = 20
+corner_detail = 1
+shadow_color = Color(0.01, 0.02, 0.03, 0.86)
+shadow_size = 12
+shadow_offset = Vector2(0, 8)
+
+[node name="NoiseSpawnWarning" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+z_index = 100
+mouse_default_cursor_shape = 2
+script = ExtResource("script")
+
+[node name="Shade" type="ColorRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.015, 0.039, 0.061, 0.79)
+
+[node name="Content" type="Control" parent="."]
+mouse_filter = 2
+
+[node name="Band" type="ColorRect" parent="Content"]
+material = SubResource("band_material")
+offset_right = 960.0
+offset_bottom = 138.0
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="Content/Band"]
+offset_left = 40.0
+offset_right = 920.0
+offset_bottom = 138.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.64, 1)
+theme_override_colors/font_shadow_color = Color(0.25, 0.05, 0.05, 0.9)
+theme_override_constants/shadow_offset_y = 5
+theme_override_fonts/font = ExtResource("bold")
+theme_override_font_sizes/font_size = 88
+text = "丧尸出现！"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Description" type="Label" parent="Content"]
+offset_left = 30.0
+offset_top = 150.0
+offset_right = 930.0
+offset_bottom = 217.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.97, 0.95, 0.91, 1)
+theme_override_colors/font_shadow_color = Color(0.02, 0.03, 0.04, 1)
+theme_override_constants/shadow_offset_y = 3
+theme_override_font_sizes/font_size = 44
+text = "你制造的噪音引起了丧尸注意"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Card" type="Panel" parent="Content"]
+offset_left = 265.0
+offset_top = 242.0
+offset_right = 695.0
+offset_bottom = 696.0
+pivot_offset = Vector2(215, 227)
+mouse_filter = 2
+theme_override_styles/panel = SubResource("card_style")
+
+[node name="PortraitField" type="ColorRect" parent="Content/Card"]
+offset_left = 18.0
+offset_top = 18.0
+offset_right = 412.0
+offset_bottom = 309.0
+mouse_filter = 2
+color = Color(0.175, 0.115, 0.145, 1)
+
+[node name="Portrait" type="TextureRect" parent="Content/Card"]
+offset_left = 80.0
+offset_top = 28.0
+offset_right = 350.0
+offset_bottom = 302.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("zombie")
+
+[node name="Rule" type="ColorRect" parent="Content/Card"]
+offset_left = 18.0
+offset_top = 307.0
+offset_right = 412.0
+offset_bottom = 310.0
+mouse_filter = 2
+color = Color(0.76, 0.37, 0.30, 1)
+
+[node name="EnemyName" type="Label" parent="Content/Card"]
+offset_left = 24.0
+offset_top = 325.0
+offset_right = 406.0
+offset_bottom = 430.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.67, 1)
+theme_override_fonts/font = ExtResource("bold")
+theme_override_font_sizes/font_size = 63
+text = "丧尸"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Impact" type="ColorRect" parent="Content/Card"]
+modulate = Color(1, 1, 1, 0)
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 426.0
+offset_bottom = 450.0
+mouse_filter = 2
+color = Color(1, 0.57, 0.36, 0.34)
+
+[node name="Hint" type="Label" parent="Content"]
+offset_top = 724.0
+offset_right = 960.0
+offset_bottom = 780.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.73, 0.78, 0.80, 1)
+theme_override_font_sizes/font_size = 30
+text = "点击继续"
+horizontal_alignment = 1
+vertical_alignment = 1
