@@ -3,328 +3,403 @@ using MyProject;
 
 public partial class WsUpgradeUi : Control
 {
-	[Export] TextureButton upgrade;
-	[Export] private ShaderMaterial _disabledActionMaterial;
+    [Export] public BaseButton upgrade;
+    [Export] private ShaderMaterial _disabledActionMaterial;
+    [Export] private Texture2D[] _levelTextures = [];
 
-	//额外功能解锁等级：做饭3级、拆解5级
-	private const int CookUnlockLevel = 3;
-	private const int DecomposeUnlockLevel = 5;
-	private const int MaxLevel = 5;
+    private const int CookUnlockLevel = 3;
+    private const int DecomposeUnlockLevel = 5;
+    private const int MaxLevel = 5;
 
-	private static readonly Color LockedStatusColor = new(0.4862745f, 0.6196079f, 0.7215686f, 1f);
-	private static readonly Color UnlockedStatusColor = new(1f, 0.68f, 0.34f);
-	private static readonly Color ValueColor = new(1f, 0.97f, 0.89f);
-	private static readonly Color InsufficientColor = new(1f, 0.47f, 0.42f);
+    private static readonly Color ValueColor = new(0.988f, 0.969f, 0.902f, 1f);
+    private static readonly Color InsufficientColor = new(1f, 0.478f, 0.412f, 1f);
+    private static readonly Color UnlockedStatusColor = new(0.518f, 0.922f, 0.620f, 1f);
+    private static readonly Color NextUnlockStatusColor = new(1f, 0.690f, 0.341f, 1f);
+    private static readonly Color LockedStatusColor = new(0.486f, 0.620f, 0.722f, 1f);
 
-	// 当前工作台等级
-	private int currentLevel = 1;
-	private int _makeValueFontSize;
+    private StyleBoxFlat _wellNormalStyle;
+    private StyleBoxFlat _wellLackingStyle;
 
-	private FacilityUpgradePreview _preview;
-	private Label _lvCur;
-	private Label _lvNext;
-	private TextureRect _levelArrow;
-	private Label _makeLevelValue;
-	private Label _makeNextLevelValue;
-	private TextureRect _makeArrow;
-	private Label _maxTip;
-	private Label _requirementsTitle;
-	private Control _requirements;
-	private Label _upgradeLabel;
-	private Control[] _reqSlots;
-	private Label[] _reqNames;
-	private Label[] _reqCounts;
-	private TextureRect[] _reqIcons;
+    private int currentLevel = 1;
 
-	private Label _nextHeading;
-	private FacilityEffectDetails _effectDetails;
-	private Label _cook;
-	private Label _decompose;
+    private TextureRect _previewArt;
+    private Label _lvCaption;
+    private Label _lvCur;
+    private Label _levelArrow;
+    private Label _lvNext;
+    private Label _descLabel;
 
-	public override void _Ready()
-	{
-		_preview = GetNode<FacilityUpgradePreview>("WSTexture");
-		_lvCur = GetNode<Label>("LvCur");
-		_lvNext = GetNode<Label>("LvNext");
-		_levelArrow = GetNode<TextureRect>("LevelArrow");
-		_makeLevelValue = GetNode<Label>("Effects/MakeCur");
-		_makeValueFontSize = _makeLevelValue.GetThemeFontSize("font_size");
-		_makeNextLevelValue = GetNode<Label>("Effects/MakeNext");
-		_makeArrow = GetNode<TextureRect>("Effects/MakeArrow");
-		_maxTip = GetNode<Label>("maxTip");
-		_requirementsTitle = GetNode<Label>("SectionTitle2");
-		_requirements = GetNode<Control>("Requirements");
-		_reqSlots = new[]
-		{
-			_requirements.GetNode<Control>("Req1"),
-			_requirements.GetNode<Control>("Req2"),
-			_requirements.GetNode<Control>("Req3")
-		};
+    private Label _makeCur;
+    private Label _makeArrow;
+    private Label _makeNext;
+    private Control _makeDeltaBox;
+    private Label _makeDelta;
+    private Label _cookStatus;
+    private Label _decomposeStatus;
 
-		_reqIcons = new[]
-		{
-			_reqSlots[0].GetNode<TextureRect>("Icon"),
-			_reqSlots[1].GetNode<TextureRect>("Icon"),
-			_reqSlots[2].GetNode<TextureRect>("Icon")
-		};
-		_reqNames = new[]
-		{
-			_reqSlots[0].GetNode<Label>("Name"),
-			_reqSlots[1].GetNode<Label>("Name"),
-			_reqSlots[2].GetNode<Label>("Name")
-		};
-		_reqCounts = new[]
-		{
-			_reqSlots[0].GetNode<Label>("Count"),
-			_reqSlots[1].GetNode<Label>("Count"),
-			_reqSlots[2].GetNode<Label>("Count")
-		};
+    private Control _reqHeadingWrap;
+    private Label _reqTitle;
+    private Control _reqRow;
+    private Label _maxTip;
+    private Label _upgradeLabel;
 
-		_nextHeading = GetNode<Label>("Effects/NextHeading");
-		_effectDetails = GetNode<FacilityEffectDetails>("Effects/EffectDetails");
-		_cook = GetNode<Label>("Effects/CookCur");
-		_decompose = GetNode<Label>("Effects/DecomposeCur");
+    private Control[] _reqSlots;
+    private Panel[] _reqWells;
+    private TextureRect[] _reqIcons;
+    private Label[] _reqNames;
+    private Label[] _reqCounts;
 
-		if (upgrade != null)
-		{
-			upgrade.Pressed += OnUpgradePressed;
-			_upgradeLabel = upgrade.GetNode<Label>("Label");
-		}
+    public override void _Ready()
+    {
+        _wellNormalStyle = MakeWellStyle(new Color(0.012f, 0.071f, 0.118f, 0.82f), new Color("#2b678a"));
+        _wellLackingStyle = MakeWellStyle(new Color(0.180f, 0.063f, 0.078f, 0.48f), new Color(1f, 0.478f, 0.412f, 0.78f));
 
-		CallDeferred(nameof(DeferredInit));
-	}
+        _previewArt = GetNode<TextureRect>("EffectsCard/PreviewWell/PreviewArt");
+        _lvCaption = GetNode<Label>("EffectsCard/LvCaption");
+        _lvCur = GetNode<Label>("EffectsCard/LvTransition/LvCur");
+        _levelArrow = GetNode<Label>("EffectsCard/LvTransition/LevelArrow");
+        _lvNext = GetNode<Label>("EffectsCard/LvTransition/LvNext");
+        _descLabel = GetNode<Label>("EffectsCard/DescLabel");
 
-	public override void _ExitTree()
-	{
-		if (PlayerManager.Instance != null)
-		{
-			PlayerManager.Instance.GetItem -= OnPlayerDataChanged;
-		}
-	}
+        _makeCur = GetNode<Label>("EffectsCard/LevelRow/Values/MakeCur");
+        _makeArrow = GetNode<Label>("EffectsCard/LevelRow/Values/MakeArrow");
+        _makeNext = GetNode<Label>("EffectsCard/LevelRow/Values/MakeNext");
+        _makeDeltaBox = GetNode<Control>("EffectsCard/LevelRow/Values/MakeDeltaBox");
+        _makeDelta = GetNode<Label>("EffectsCard/LevelRow/Values/MakeDeltaBox/MakeDelta");
 
-	private void DeferredInit()
-	{
-		if (PlayerManager.Instance == null || ConfigManager.Instance == null)
-		{
-			GD.PrintErr("[WsUpgradeUi] PlayerManager 或 ConfigManager 未就绪");
-			return;
-		}
-		PlayerManager.Instance.GetItem += OnPlayerDataChanged;
-		RefreshDisplay();
-	}
+        _cookStatus = GetNode<Label>("EffectsCard/CookRow/Status");
+        _decomposeStatus = GetNode<Label>("EffectsCard/DecomposeRow/Status");
 
-	private void OnPlayerDataChanged()
-	{
-		// 玩家数据变化时刷新需求显示
-		CallDeferred(nameof(RefreshDisplay));
-	}
+        _reqHeadingWrap = GetNode<Control>("ReqHeading");
+        _reqTitle = GetNode<Label>("ReqHeading/ReqTitle");
+        _reqRow = GetNode<Control>("ReqRow");
+        _maxTip = GetNode<Label>("MaxTip");
 
-	private RoofWorkstation FindUpgradeConfig()
-	{
-		var dic = ConfigManager.Instance?.roofWorkstationDic;
-		if (dic == null) return null;
-		return dic.ContainsKey(currentLevel) ? dic[currentLevel] : null;
-	}
+        _reqSlots = new Control[]
+        {
+            GetNode<Control>("ReqRow/Req1"),
+            GetNode<Control>("ReqRow/Req2"),
+            GetNode<Control>("ReqRow/Req3")
+        };
+        _reqWells = new Panel[]
+        {
+            GetNode<Panel>("ReqRow/Req1/IconWell"),
+            GetNode<Panel>("ReqRow/Req2/IconWell"),
+            GetNode<Panel>("ReqRow/Req3/IconWell")
+        };
+        _reqIcons = new TextureRect[]
+        {
+            GetNode<TextureRect>("ReqRow/Req1/IconWell/Icon"),
+            GetNode<TextureRect>("ReqRow/Req2/IconWell/Icon"),
+            GetNode<TextureRect>("ReqRow/Req3/IconWell/Icon")
+        };
+        _reqNames = new Label[]
+        {
+            GetNode<Label>("ReqRow/Req1/Name"),
+            GetNode<Label>("ReqRow/Req2/Name"),
+            GetNode<Label>("ReqRow/Req3/Name")
+        };
+        _reqCounts = new Label[]
+        {
+            GetNode<Label>("ReqRow/Req1/Count"),
+            GetNode<Label>("ReqRow/Req2/Count"),
+            GetNode<Label>("ReqRow/Req3/Count")
+        };
 
-	private RoofWorkstation FindNextUpgradeConfig()
-	{
-		var dic = ConfigManager.Instance?.roofWorkstationDic;
-		if (dic == null) return null;
-		return dic.ContainsKey(currentLevel + 1) ? dic[currentLevel + 1] : null;
-	}
+        if (upgrade != null)
+        {
+            _upgradeLabel = upgrade.GetNodeOrNull<Label>("Label");
+            upgrade.Pressed += OnUpgradePressed;
+        }
 
-	private void RefreshDisplay()
-	{
-		if (PlayerManager.Instance == null || ConfigManager.Instance == null) return;
+        CallDeferred(nameof(DeferredInit));
+    }
 
-		//工作台实际等级
-		currentLevel = PlayerManager.Instance.WorkStationLevel;
-		_preview.ShowLevel(currentLevel);
-		//玩家制作等级
-		int playerMakeLevel = PlayerManager.Instance.PlayerMakeLevel;
-		int sumLevel = currentLevel + playerMakeLevel;
+    public override void _ExitTree()
+    {
+        if (PlayerManager.Instance != null)
+            PlayerManager.Instance.GetItem -= OnPlayerDataChanged;
+        VisibilityChanged -= OnVisibilityChanged;
+    }
 
-		bool isUnlockStep = currentLevel == 1 && !PlayerManager.Instance.WorkstationUnlocked;
-		_effectDetails.SetBreakdown(playerMakeLevel.ToString(), isUnlockStep ? "修复后查看" : currentLevel.ToString());
-		var cfg = isUnlockStep ? FindUpgradeConfig() : FindNextUpgradeConfig();
+    private void DeferredInit()
+    {
+        if (PlayerManager.Instance == null || ConfigManager.Instance == null)
+        {
+            GD.PrintErr("[WsUpgradeUi] PlayerManager 或 ConfigManager 未就绪");
+            return;
+        }
+        PlayerManager.Instance.GetItem += OnPlayerDataChanged;
+        VisibilityChanged += OnVisibilityChanged;
+        RefreshDisplay();
+    }
 
-		RefreshLevelInfo(sumLevel, isUnlockStep);
-		RefreshRequirements(cfg, isUnlockStep);
-	}
+    private void OnPlayerDataChanged() => CallDeferred(nameof(RefreshDisplay));
 
-	//工作台等级与总制作等级展示
-	private void RefreshLevelInfo(int sumLevel, bool isUnlockStep)
-	{
-		_lvCur.Text = currentLevel == 1 ? "待修复" : $"Lv.{currentLevel}";
-		bool hasNext = !isUnlockStep && currentLevel < MaxLevel;
-		_lvNext.Visible = hasNext;
-		_levelArrow.Visible = hasNext;
-		if (hasNext) _lvNext.Text = $"Lv.{currentLevel + 1}";
+    private void OnVisibilityChanged()
+    {
+        if (Visible) RefreshDisplay();
+    }
 
-		_makeLevelValue.Text = isUnlockStep ? "修复后查看" : $"{sumLevel}";
-		_makeLevelValue.AddThemeColorOverride("font_color", isUnlockStep ? LockedStatusColor : ValueColor);
-		_makeLevelValue.AddThemeFontSizeOverride("font_size", isUnlockStep ? 32 : _makeValueFontSize);
-		_nextHeading.Visible = hasNext;
-		_makeNextLevelValue.Visible = _makeArrow.Visible = hasNext;
-		_makeNextLevelValue.Text = $"{sumLevel + 1}";
+    private static RoofWorkstation FindConfig(int level)
+    {
+        var dic = ConfigManager.Instance?.roofWorkstationDic;
+        return dic != null && dic.TryGetValue(level, out var cfg) ? cfg : null;
+    }
 
-		RefreshFeature(_cook, CookUnlockLevel);
-		RefreshFeature(_decompose, DecomposeUnlockLevel);
-	}
+    private void RefreshDisplay()
+    {
+        if (PlayerManager.Instance == null || ConfigManager.Instance == null) return;
 
-	private void RefreshFeature(Label status, int unlockLevel)
-	{
-		bool unlocked = currentLevel >= unlockLevel;
-		status.Text = unlocked ? "已解锁" : $"Lv.{unlockLevel} 解锁";
-		status.AddThemeColorOverride("font_color", unlocked ? UnlockedStatusColor : LockedStatusColor);
-	}
+        currentLevel = PlayerManager.Instance.WorkStationLevel;
+        bool isUnlockStep = currentLevel == 1 && !PlayerManager.Instance.WorkstationUnlocked;
+        bool isMaxLevel = currentLevel >= MaxLevel && PlayerManager.Instance.WorkstationUnlocked;
 
-	private void RefreshRequirements(RoofWorkstation reqCfg, bool isUnlockStep)
-	{
-		bool isMax = currentLevel >= MaxLevel && PlayerManager.Instance.WorkstationUnlocked;
-		bool showRequirements = !isMax && reqCfg != null;
-		_requirements.Visible = showRequirements;
-		_requirementsTitle.Visible = showRequirements;
-		_requirementsTitle.Text = isUnlockStep ? "修复需求" : "升级需求";
-		_maxTip.Visible = !showRequirements;
-		if (upgrade != null)
-		{
-			upgrade.Disabled = !showRequirements;
-			upgrade.Material = showRequirements ? null : _disabledActionMaterial;
-			_upgradeLabel.Text = !showRequirements ? "已满级" : isUnlockStep ? "修复" : "升级";
-		}
-		if (!showRequirements) return;
+        int targetLevel = isUnlockStep ? 2 : Mathf.Clamp(currentLevel + 1, 1, MaxLevel);
+        int previewLevel = isMaxLevel ? MaxLevel : targetLevel;
+        if (_levelTextures != null && _levelTextures.Length > 0)
+            _previewArt.Texture = _levelTextures[Mathf.Clamp(previewLevel, 1, _levelTextures.Length) - 1];
 
-		// 动态填充三个需求槽位
-		for (int i = 0; i < _reqNames.Length; i++)
-		{
-			int itemID = (reqCfg.ItemID != null && i < reqCfg.ItemID.Count) ? reqCfg.ItemID[i] : 0;
-			int need = (reqCfg.ItemNum != null && i < reqCfg.ItemNum.Count) ? reqCfg.ItemNum[i] : 0;
+        var reqCfg = isUnlockStep ? FindConfig(1) : FindConfig(currentLevel + 1);
+        bool showNext = !isMaxLevel && reqCfg != null;
 
-			bool hasRequirement = itemID != 0 && need != 0;
-			_reqSlots[i].Visible = hasRequirement;
-			if (!hasRequirement) continue;
-			_reqNames[i].Text = GetItemName(itemID);
+        RefreshLevelAndDescription(isUnlockStep, isMaxLevel, showNext, targetLevel);
+        RefreshStats(isUnlockStep, showNext, targetLevel);
+        RefreshRequirements(reqCfg, isUnlockStep, isMaxLevel);
+    }
 
-			_reqIcons[i].Texture = UIManager.GetMaterialIcon(itemID);
+    private void RefreshLevelAndDescription(bool isUnlockStep, bool isMaxLevel, bool showNext, int targetLevel)
+    {
+        if (isUnlockStep)
+        {
+            _lvCaption.Text = "修复设施";
+            _lvCur.Text = "待修复";
+            _levelArrow.Visible = showNext;
+            _lvNext.Visible = showNext;
+            _lvNext.Text = $"Lv.{targetLevel}";
+            _descLabel.Text = "修缮天台破损工作台，解锁装备与工具制作。";
+        }
+        else if (isMaxLevel)
+        {
+            _lvCaption.Text = "当前等级";
+            _lvCur.Text = $"Lv.{currentLevel}";
+            _levelArrow.Visible = false;
+            _lvNext.Visible = false;
+            _descLabel.Text = "工作台已达最高等级，全部制作与拆解功能均已开放。";
+        }
+        else
+        {
+            _lvCaption.Text = "扩建等级";
+            _lvCur.Text = $"Lv.{currentLevel}";
+            _levelArrow.Visible = showNext;
+            _lvNext.Visible = showNext;
+            _lvNext.Text = $"Lv.{targetLevel}";
+            _descLabel.Text = "扩建工作台设备，提升制作等级并解锁更多功能。";
+        }
+    }
 
-			int have = GetItemHave(itemID);
-			bool insufficient = have < need;
-			_reqCounts[i].Text = $"{have} / {need}";
-			//资源不足红色，充足白色
-			_reqCounts[i].AddThemeColorOverride("font_color", insufficient ? InsufficientColor : ValueColor);
-		}
-	}
+    private void RefreshStats(bool isUnlockStep, bool showNext, int targetLevel)
+    {
+        int curVal = isUnlockStep ? 0 : currentLevel;
+        _makeCur.Text = curVal.ToString();
+        _makeArrow.Visible = showNext;
+        _makeNext.Visible = showNext;
+        _makeDeltaBox.Visible = showNext;
+        if (showNext)
+        {
+            _makeNext.Text = targetLevel.ToString();
+            _makeDelta.Text = $"+{Mathf.Max(0, targetLevel - curVal)}";
+        }
 
-	private string GetItemName(int itemID)
-	{
-		if (itemID < 10000)
-		{
-			var itemDic = ConfigManager.Instance?.itemDic;
-			return itemDic != null && itemDic.ContainsKey(itemID) ? itemDic[itemID].Name : "";
-		}
+        RefreshFeatureRow(_cookStatus, CookUnlockLevel, isUnlockStep, showNext, targetLevel);
+        RefreshFeatureRow(_decomposeStatus, DecomposeUnlockLevel, isUnlockStep, showNext, targetLevel);
+    }
 
-		if (itemID == 10015) return "建设体力";
+    private void RefreshFeatureRow(Label status, int unlockLevel, bool isUnlockStep, bool showNext, int targetLevel)
+    {
+        bool unlockedNow = !isUnlockStep && currentLevel >= unlockLevel;
+        bool unlocksNext = !unlockedNow && showNext && targetLevel >= unlockLevel;
+        if (unlockedNow)
+        {
+            status.Text = "已解锁";
+            status.AddThemeColorOverride("font_color", UnlockedStatusColor);
+        }
+        else if (unlocksNext)
+        {
+            status.Text = "未解锁 → 已解锁";
+            status.AddThemeColorOverride("font_color", NextUnlockStatusColor);
+        }
+        else
+        {
+            status.Text = $"Lv.{unlockLevel} 解锁";
+            status.AddThemeColorOverride("font_color", LockedStatusColor);
+        }
+    }
 
-		var effectDic = ConfigManager.Instance?.effectTypeDic;
-		return effectDic != null && effectDic.ContainsKey(itemID) ? effectDic[itemID].Type : "";
-	}
+    private void RefreshRequirements(RoofWorkstation reqCfg, bool isUnlockStep, bool isMaxLevel)
+    {
+        bool showRequirements = !isMaxLevel && reqCfg != null;
+        _reqHeadingWrap.Visible = showRequirements;
+        _reqRow.Visible = showRequirements;
+        _maxTip.Visible = !showRequirements;
 
-	private int GetItemHave(int itemID)
-	{
-		if (PlayerManager.Instance == null) return 0;
+        if (!showRequirements)
+        {
+            if (upgrade != null)
+            {
+                upgrade.Disabled = true;
+                upgrade.Material = _disabledActionMaterial;
+            }
+            if (_upgradeLabel != null) _upgradeLabel.Text = "已满级";
+            return;
+        }
 
-		if (itemID < 10000) return PlayerManager.Instance.GetItemCount(itemID);
+        _reqTitle.Text = isUnlockStep ? "修复需求" : "升级需求";
+        if (upgrade != null)
+        {
+            upgrade.Disabled = false;
+            upgrade.Material = null;
+        }
+        if (_upgradeLabel != null)
+            _upgradeLabel.Text = isUnlockStep ? "修复工作台 »" : "升级工作台 »";
 
-		switch (itemID)
-		{
-			case 10001: return (int)PlayerManager.Instance.Hp;
-			case 10002: return (int)PlayerManager.Instance.MaxHp;
-			case 10003: return PlayerManager.Instance.Strength;
-			case 10004: return PlayerManager.Instance.Agility;
-			case 10005: return PlayerManager.Instance.Intelligence;
-			case 10015: return PlayerManager.Instance.BaseStamina;
-			case 10016: return PlayerManager.Instance.ExploreStamina;
-			default: return 0;
-		}
-	}
+        for (int i = 0; i < _reqSlots.Length; i++)
+        {
+            int itemID = (reqCfg.ItemID != null && i < reqCfg.ItemID.Count) ? reqCfg.ItemID[i] : 0;
+            int need = (reqCfg.ItemNum != null && i < reqCfg.ItemNum.Count) ? reqCfg.ItemNum[i] : 0;
 
-	private void OnUpgradePressed() => ApplyUpgrade();
+            bool hasRequirement = itemID != 0 && need != 0;
+            _reqSlots[i].Visible = hasRequirement;
+            if (!hasRequirement) continue;
 
-	private void ApplyUpgrade(int? expectedLevel = null)
-	{
-		if (UIManager.Instance?.BlockNightUpgrade() == true) return;
-		if (PlayerManager.Instance == null || ConfigManager.Instance == null) return;
+            _reqNames[i].Text = GetItemName(itemID);
+            _reqIcons[i].Texture = UIManager.GetMaterialIcon(itemID);
 
-		currentLevel = PlayerManager.Instance.WorkStationLevel;
-		if (expectedLevel.HasValue && expectedLevel != currentLevel) return;
-		bool isUnlock = currentLevel == 1 && !PlayerManager.Instance.WorkstationUnlocked;
+            int have = GetItemHave(itemID);
+            bool lacking = have < need;
+            _reqCounts[i].Text = $"{have} / {need}";
+            _reqCounts[i].AddThemeColorOverride("font_color", lacking ? InsufficientColor : ValueColor);
+            _reqWells[i].AddThemeStyleboxOverride("panel", lacking ? _wellLackingStyle : _wellNormalStyle);
+        }
+    }
 
-		var cfg = isUnlock ? FindUpgradeConfig() : FindNextUpgradeConfig();
-		if (cfg == null)
-		{
-			UIManager.Instance.ShowCommonTips2("工作台已达最高等级，无法升级");
-			return;
-		}
+    private static string GetItemName(int itemID)
+    {
+        if (itemID == 10015) return "建设体力";
 
-		//校验所有材料是否充足
-		if (cfg.ItemID != null && cfg.ItemNum != null)
-		{
-			for (int i = 0; i < cfg.ItemID.Count; i++)
-			{
-				int itemID = cfg.ItemID[i];
-				int need = i < cfg.ItemNum.Count ? cfg.ItemNum[i] : 0;
-				if (GetItemHave(itemID) < need)
-				{
-					UIManager.Instance.ShowCommonTips2(isUnlock ? "修复材料不足" : "材料不足");
-					return;
-				}
-			}
-		}
+        if (itemID < 10000)
+        {
+            var itemDic = ConfigManager.Instance?.itemDic;
+            return itemDic != null && itemDic.ContainsKey(itemID) ? itemDic[itemID].Name : "";
+        }
 
-		if (!expectedLevel.HasValue)
-		{
-			int level = currentLevel;
-			UIManager.Instance.ShowFurnitureUpgrade(FurnitureActivityPopup.UpgradeTarget.Workstation, () =>
-			{
-				if (IsInstanceValid(this) && IsInsideTree()) ApplyUpgrade(level);
-			});
-			return;
-		}
+        var effectDic = ConfigManager.Instance?.effectTypeDic;
+        return effectDic != null && effectDic.ContainsKey(itemID) ? effectDic[itemID].Type : "";
+    }
 
-		// 扣材料（物品 + 属性类）
-		if (cfg.ItemID != null && cfg.ItemNum != null)
-		{
-			for (int i = 0; i < cfg.ItemID.Count; i++)
-			{
-				int itemID = cfg.ItemID[i];
-				int need = i < cfg.ItemNum.Count ? cfg.ItemNum[i] : 0;
-				if (itemID == 0 || need == 0) continue;
+    private static int GetItemHave(int itemID)
+    {
+        if (PlayerManager.Instance == null) return 0;
+        if (itemID < 10000) return PlayerManager.Instance.GetItemCount(itemID);
 
-				if (itemID < 10000)
-				{
-					PlayerManager.Instance.RemoveItem(itemID, need);
-				}
-				else
-				{
-					// 属性类（10000+）：通过 AddItem 扣减
-					PlayerManager.Instance.AddItem(itemID, -need);
-				}
-			}
-		}
+        return itemID switch
+        {
+            10001 => (int)PlayerManager.Instance.Hp,
+            10002 => (int)PlayerManager.Instance.MaxHp,
+            10003 => PlayerManager.Instance.Strength,
+            10004 => PlayerManager.Instance.Agility,
+            10005 => PlayerManager.Instance.Intelligence,
+            10015 => PlayerManager.Instance.BaseStamina,
+            10016 => PlayerManager.Instance.ExploreStamina,
+            _ => 0
+        };
+    }
 
-		if (isUnlock)
-		{
-			PlayerManager.Instance.SetWorkstationUnlocked(true);
-			GD.Print("[WsUpgradeUi] 工作台已修复");
-		}
-		else
-		{
-			currentLevel++;
-			GD.Print($"[WsUpgradeUi] 升级成功，当前等级：{currentLevel}");
-			PlayerManager.Instance.SetWorkStationLevel(currentLevel);
-		}
+    private void OnUpgradePressed() => ApplyUpgrade();
 
-		RefreshDisplay();
-	}
+    private void ApplyUpgrade(int? expectedLevel = null)
+    {
+        if (UIManager.Instance?.BlockNightUpgrade() == true) return;
+        if (PlayerManager.Instance == null || ConfigManager.Instance == null) return;
+
+        currentLevel = PlayerManager.Instance.WorkStationLevel;
+        if (expectedLevel.HasValue && expectedLevel != currentLevel) return;
+        bool isUnlock = currentLevel == 1 && !PlayerManager.Instance.WorkstationUnlocked;
+
+        var cfg = isUnlock ? FindConfig(1) : FindConfig(currentLevel + 1);
+        if (cfg == null)
+        {
+            UIManager.Instance.ShowCommonTips2("工作台已达最高等级，无法升级");
+            return;
+        }
+
+        if (cfg.ItemID != null && cfg.ItemNum != null)
+        {
+            for (int i = 0; i < cfg.ItemID.Count; i++)
+            {
+                int itemID = cfg.ItemID[i];
+                int need = i < cfg.ItemNum.Count ? cfg.ItemNum[i] : 0;
+                if (need > 0 && GetItemHave(itemID) < need)
+                {
+                    UIManager.Instance.ShowCommonTips2(isUnlock ? "修复材料不足" : "材料不足");
+                    return;
+                }
+            }
+        }
+
+        if (!expectedLevel.HasValue)
+        {
+            int level = currentLevel;
+            UIManager.Instance.ShowFurnitureUpgrade(FurnitureActivityPopup.UpgradeTarget.Workstation, () =>
+            {
+                if (IsInstanceValid(this) && IsInsideTree()) ApplyUpgrade(level);
+            });
+            return;
+        }
+
+        if (cfg.ItemID != null && cfg.ItemNum != null)
+        {
+            for (int i = 0; i < cfg.ItemID.Count; i++)
+            {
+                int itemID = cfg.ItemID[i];
+                int need = i < cfg.ItemNum.Count ? cfg.ItemNum[i] : 0;
+                if (itemID == 0 || need == 0) continue;
+
+                if (itemID < 10000)
+                    PlayerManager.Instance.RemoveItem(itemID, need);
+                else
+                    PlayerManager.Instance.AddItem(itemID, -need);
+            }
+        }
+
+        if (isUnlock)
+        {
+            PlayerManager.Instance.SetWorkstationUnlocked(true);
+            GD.Print("[WsUpgradeUi] 工作台已修复");
+        }
+        else
+        {
+            currentLevel++;
+            GD.Print($"[WsUpgradeUi] 升级成功，当前等级：{currentLevel}");
+            PlayerManager.Instance.SetWorkStationLevel(currentLevel);
+        }
+
+        RefreshDisplay();
+        if (GetParent()?.GetParent() is WorkstationUI host)
+            host.RefreshHeader();
+    }
+
+    private static StyleBoxFlat MakeWellStyle(Color bg, Color border) => new()
+    {
+        BgColor = bg,
+        BorderColor = border,
+        BorderWidthLeft = 2,
+        BorderWidthTop = 2,
+        BorderWidthRight = 2,
+        BorderWidthBottom = 2,
+        CornerRadiusTopLeft = 12,
+        CornerRadiusTopRight = 12,
+        CornerRadiusBottomLeft = 12,
+        CornerRadiusBottomRight = 12
+    };
 }

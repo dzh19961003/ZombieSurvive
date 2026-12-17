@@ -1,120 +1,126 @@
 [gd_scene format=3 uid="uid://q5r8k0qci4am"]
 
-[ext_resource type="Script" uid="uid://bh3iwxo2ksin8" path="res://Scripts/UI/Train/TExerciseUI.cs" id="script"]
-[ext_resource type="Theme" path="res://Assets/Images/UI/building/furniture_theme.tres" id="theme"]
-[ext_resource type="ShaderMaterial" path="res://Assets/Images/UI/building/furniture_action_disabled.tres" id="disabled_button"]
-[ext_resource type="PackedScene" path="res://UI/Train/TExerciseRow.tscn" id="row"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/building/train/exercise_treadmill.png" id="treadmill"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/building/train/exercise_bookshelf.png" id="bookshelf"]
+[ext_resource type="Script" uid="uid://bh3iwxo2ksin8" path="res://Scripts/UI/Train/TExerciseUI.cs" id="1_script"]
+[ext_resource type="Theme" path="res://Assets/Images/UI/building/furniture_theme.tres" id="2_theme"]
+[ext_resource type="ShaderMaterial" path="res://Assets/Images/UI/building/furniture_action_disabled.tres" id="3_disabled"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/divider.png" id="4_divider"]
+[ext_resource type="PackedScene" path="res://UI/Train/TExerciseRow.tscn" id="5_row"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/building/train/exercise_treadmill.png" id="6_treadmill"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/building/train/exercise_bookshelf.png" id="7_bookshelf"]
 
 [node name="TExerciseUi" type="Control"]
 layout_mode = 3
 anchors_preset = 0
-offset_right = 868.0
-offset_bottom = 1320.0
+offset_right = 932.0
+offset_bottom = 1620.0
 mouse_filter = 2
 texture_filter = 1
-theme = ExtResource("theme")
-script = ExtResource("script")
-_disabledActionMaterial = ExtResource("disabled_button")
+theme = ExtResource("2_theme")
+script = ExtResource("1_script")
+_disabledActionMaterial = ExtResource("3_disabled")
 
-[node name="Summary" type="Panel" parent="."]
+[node name="HeadingWrap" type="Control" parent="."]
 layout_mode = 0
-offset_left = 24.0
-offset_top = 198.0
-offset_right = 844.0
-offset_bottom = 288.0
+offset_top = 556.0
+offset_right = 932.0
+offset_bottom = 606.0
 mouse_filter = 2
 
-[node name="LevelValue" type="Label" parent="Summary"]
+[node name="Left" type="TextureRect" parent="HeadingWrap"]
 layout_mode = 0
-offset_left = 36.0
-offset_top = 9.0
-offset_right = 180.0
-offset_bottom = 81.0
+offset_left = 152.0
+offset_top = 19.0
+offset_right = 362.0
+offset_bottom = 33.0
 mouse_filter = 2
-theme_override_font_sizes/font_size = 46
-theme_override_colors/font_color = Color(1, 0.68, 0.34, 1)
-text = "Lv.2"
+texture = ExtResource("4_divider")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Heading" type="Label" parent="HeadingWrap"]
+layout_mode = 0
+offset_left = 370.0
+offset_top = 0.0
+offset_right = 562.0
+offset_bottom = 50.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.988235, 0.968627, 0.901961, 1)
+theme_override_colors/font_shadow_color = Color(0.00784314, 0.0392157, 0.0627451, 0.85)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 3
+theme_override_font_sizes/font_size = 36
+text = "锻炼项目"
+horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Divider" type="ColorRect" parent="Summary"]
+[node name="Right" type="TextureRect" parent="HeadingWrap"]
 layout_mode = 0
-offset_left = 194.0
-offset_top = 22.0
-offset_right = 197.0
-offset_bottom = 68.0
+offset_left = 570.0
+offset_top = 19.0
+offset_right = 780.0
+offset_bottom = 33.0
 mouse_filter = 2
-color = Color(0.14, 0.38, 0.55, 1)
+texture = ExtResource("4_divider")
+expand_mode = 1
+stretch_mode = 0
+flip_h = true
 
-[node name="ExpTitle" type="Label" parent="Summary"]
+[node name="Row1" parent="." instance=ExtResource("5_row")]
 layout_mode = 0
-offset_left = 226.0
-offset_top = 11.0
-offset_right = 452.0
-offset_bottom = 79.0
-mouse_filter = 2
-theme_override_font_sizes/font_size = 32
-theme_override_colors/font_color = Color(0.68, 0.83, 0.96, 1)
-text = "经验获取效率"
-vertical_alignment = 1
+offset_left = 28.0
+offset_top = 616.0
+offset_right = 904.0
+offset_bottom = 908.0
 
-[node name="ExpValue" type="Label" parent="Summary"]
+[node name="Row2" parent="." instance=ExtResource("5_row")]
 layout_mode = 0
-offset_left = 453.0
-offset_top = 7.0
-offset_right = 779.0
-offset_bottom = 83.0
-mouse_filter = 2
-theme_override_font_sizes/font_size = 46
-theme_override_colors/font_color = Color(1, 0.68, 0.34, 1)
-text = "+35%"
-vertical_alignment = 1
-
-[node name="Row1" parent="." instance=ExtResource("row")]
-layout_mode = 0
-offset_left = 24.0
-offset_top = 308.0
-offset_right = 844.0
-offset_bottom = 614.0
-
-[node name="Row2" parent="." instance=ExtResource("row")]
-layout_mode = 0
-offset_left = 24.0
-offset_top = 634.0
-offset_right = 844.0
-offset_bottom = 940.0
+offset_left = 28.0
+offset_top = 930.0
+offset_right = 904.0
+offset_bottom = 1222.0
 
 [node name="Icon" parent="Row2" index="1"]
-texture = ExtResource("treadmill")
+texture = ExtResource("6_treadmill")
 
 [node name="Name" parent="Row2" index="2"]
 text = "跑步机"
 
-[node name="ExpText" parent="Row2" index="3"]
-text = "速度经验 [color=#ffb35c]+68[/color]"
+[node name="ExpLabel" parent="Row2/ExpRow" index="0"]
+text = "速度经验"
 
-[node name="ActionBtn" parent="Row2" index="8"]
-text = "跑步"
+[node name="Label" parent="Row2/ActionBtn" index="0"]
+text = "跑步 »"
 
-[node name="Row3" parent="." instance=ExtResource("row")]
+[node name="Row3" parent="." instance=ExtResource("5_row")]
 layout_mode = 0
-offset_left = 24.0
-offset_top = 960.0
-offset_right = 844.0
-offset_bottom = 1266.0
+offset_left = 28.0
+offset_top = 1244.0
+offset_right = 904.0
+offset_bottom = 1536.0
 
 [node name="Icon" parent="Row3" index="1"]
-texture = ExtResource("bookshelf")
+texture = ExtResource("7_bookshelf")
 
 [node name="Name" parent="Row3" index="2"]
 text = "书柜"
 
-[node name="ExpText" parent="Row3" index="3"]
-text = "智力经验 [color=#ffb35c]+68[/color]"
+[node name="ExpLabel" parent="Row3/ExpRow" index="0"]
+text = "智力经验"
 
-[node name="ActionBtn" parent="Row3" index="8"]
-text = "阅读"
+[node name="Label" parent="Row3/ActionBtn" index="0"]
+text = "阅读 »"
+
+[node name="BottomNote" type="Label" parent="."]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 1554.0
+offset_right = 904.0
+offset_bottom = 1596.0
+theme_override_colors/font_color = Color(0.486275, 0.639216, 0.745098, 1)
+theme_override_font_sizes/font_size = 26
+text = "当前经验效率 +25% · 每日零点重置次数"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [editable path="Row2"]
 [editable path="Row3"]

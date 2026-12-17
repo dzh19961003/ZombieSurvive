@@ -1,24 +1,133 @@
 [gd_scene format=3 uid="uid://clq1bqaevkglj"]
 
-[ext_resource type="Script" path="res://Scripts/UI/Tent/TentUpgradeUI.cs" id="script"]
-[ext_resource type="Theme" path="res://Assets/Images/UI/building/furniture_theme.tres" id="theme"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/building/plant/panel.png" id="panel"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/building/plant/preview_stage.png" id="stage"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/building/closeBtn.png" id="close"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Main/facility_entry_icons.png" id="facility_icons"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/building/plant/arrow.png" id="arrow"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/stamina.png" id="base"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Strategy/strategy_stamina.png" id="explore"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_vital_health.tres" id="health"]
-[ext_resource type="ShaderMaterial" path="res://Assets/Images/UI/building/furniture_action_disabled.tres" id="disabled"]
-[ext_resource type="PackedScene" path="res://UI/FacilityRequirementCards.tscn" id="requirement_cards"]
+[ext_resource type="Script" path="res://Scripts/UI/Tent/TentUpgradeUI.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/building/tent/header_backdrop.png" id="2_backdrop"]
+[ext_resource type="Texture2D" uid="uid://0ioky7hovi26" path="res://Assets/Images/UI/building/closeBtn.png" id="3_close"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Main/facility_entry_icons.png" id="4_facility_icons"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/building/warehouse/tabSelectedl.png" id="5_tabsel"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/divider.png" id="6_divider"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/panel.png" id="7_panel"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/inset.png" id="8_inset"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/primary.png" id="9_primary"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/bar.png" id="10_bar"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/stamina.png" id="11_base_stamina"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Strategy/strategy_stamina.png" id="12_explore_stamina"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_vital_health.tres" id="13_health"]
+[ext_resource type="Theme" path="res://Assets/Images/UI/building/furniture_theme.tres" id="14_theme"]
+[ext_resource type="ShaderMaterial" path="res://Assets/Images/UI/building/furniture_action_disabled.tres" id="15_disabled"]
+
+[sub_resource type="StyleBoxFlat" id="PopupFrameStyle"]
+bg_color = Color(0.0156863, 0.101961, 0.168627, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.298039, 0.639216, 0.811765, 1)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+shadow_color = Color(0, 0, 0, 0.72)
+shadow_size = 28
+shadow_offset = Vector2(0, 14)
 
 [sub_resource type="AtlasTexture" id="FacilityIcon"]
-atlas = ExtResource("facility_icons")
+atlas = ExtResource("4_facility_icons")
 region = Rect2(52, 0, 52, 48)
 filter_clip = true
 
-[sub_resource type="StyleBoxEmpty" id="close_style"]
+[sub_resource type="StyleBoxFlat" id="CloseNormal"]
+bg_color = Color(0.0196078, 0.0941176, 0.152941, 0.78)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.341176, 0.643137, 0.807843, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="CloseHover"]
+bg_color = Color(0.0509804, 0.164706, 0.25098, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.494118, 0.788235, 0.941176, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxEmpty" id="EmptyFocus"]
+
+[sub_resource type="StyleBoxTexture" id="BarTrack"]
+texture = ExtResource("10_bar")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+modulate_color = Color(0.008, 0.07, 0.125, 1)
+
+[sub_resource type="StyleBoxTexture" id="BarFillAmber"]
+texture = ExtResource("10_bar")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+modulate_color = Color(1, 0.682, 0.337, 1)
+
+[sub_resource type="StyleBoxFlat" id="DeltaBadgeStyle"]
+content_margin_left = 12.0
+content_margin_top = 3.0
+content_margin_right = 12.0
+content_margin_bottom = 3.0
+bg_color = Color(0.243137, 0.65098, 0.384314, 0.22)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.454902, 0.886275, 0.572549, 0.55)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="ReqIconWellInit"]
+bg_color = Color(0.0117647, 0.0705882, 0.117647, 0.82)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.168627, 0.403922, 0.541176, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxTexture" id="PrimaryBtnNormal"]
+texture = ExtResource("9_primary")
+texture_margin_left = 30.0
+texture_margin_top = 30.0
+texture_margin_right = 30.0
+texture_margin_bottom = 30.0
+
+[sub_resource type="StyleBoxTexture" id="PrimaryBtnHover"]
+texture = ExtResource("9_primary")
+texture_margin_left = 30.0
+texture_margin_top = 30.0
+texture_margin_right = 30.0
+texture_margin_bottom = 30.0
+modulate_color = Color(1.07, 1.07, 1.09, 1)
+
+[sub_resource type="StyleBoxTexture" id="PrimaryBtnPressed"]
+texture = ExtResource("9_primary")
+texture_margin_left = 30.0
+texture_margin_top = 30.0
+texture_margin_right = 30.0
+texture_margin_bottom = 30.0
+modulate_color = Color(0.84, 0.85, 0.88, 1)
 
 [node name="TentUI" type="Control"]
 layout_mode = 3
@@ -28,9 +137,9 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 texture_filter = 1
-theme = ExtResource("theme")
-script = ExtResource("script")
-_disabledActionMaterial = ExtResource("disabled")
+theme = ExtResource("14_theme")
+script = ExtResource("1_script")
+_disabledActionMaterial = ExtResource("15_disabled")
 
 [node name="Mask" type="ColorRect" parent="."]
 layout_mode = 1
@@ -39,458 +148,886 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.012, 0.035, 0.068, 0.65)
+color = Color(0.0117647, 0.0392157, 0.0784314, 0.68)
 
 [node name="Frame" type="Control" parent="."]
-offset_left = -434.0
-offset_top = -660.0
-offset_right = 434.0
-offset_bottom = 660.0
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
+offset_left = -466.0
+offset_top = -810.0
+offset_right = 466.0
+offset_bottom = 810.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="BG" type="NinePatchRect" parent="Frame"]
-offset_left = 0.0
-offset_top = 0.0
-offset_right = 868.0
-offset_bottom = 1320.0
+[node name="BG" type="Panel" parent="Frame"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("panel")
-patch_margin_left = 34
-patch_margin_top = 34
-patch_margin_right = 34
-patch_margin_bottom = 34
+theme_override_styles/panel = SubResource("PopupFrameStyle")
 
-[node name="HeaderDivider" type="ColorRect" parent="Frame"]
-offset_left = 8.0
-offset_top = 91.0
-offset_right = 860.0
-offset_bottom = 95.0
+[node name="HeaderBackdrop" type="TextureRect" parent="Frame"]
+texture_filter = 2
+layout_mode = 0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 928.0
+offset_bottom = 452.0
 mouse_filter = 2
-color = Color(0.14, 0.38, 0.55, 1)
-
-[node name="CloseDivider" type="ColorRect" parent="Frame"]
-offset_left = 768.0
-offset_top = 17.0
-offset_right = 771.0
-offset_bottom = 79.0
-mouse_filter = 2
-color = Color(0.08, 0.32, 0.47, 1)
+texture = ExtResource("2_backdrop")
+expand_mode = 1
+stretch_mode = 0
 
 [node name="TitleIcon" type="TextureRect" parent="Frame"]
 texture_filter = 1
-offset_left = 32.0
-offset_top = 17.0
-offset_right = 98.0
-offset_bottom = 83.0
+layout_mode = 0
+offset_left = 28.0
+offset_top = 27.0
+offset_right = 86.0
+offset_bottom = 81.0
 mouse_filter = 2
+texture = SubResource("FacilityIcon")
 expand_mode = 1
 stretch_mode = 5
-texture = SubResource("FacilityIcon")
 
 [node name="TentName" type="Label" parent="Frame"]
-offset_left = 118.0
-offset_top = 10.0
-offset_right = 514.0
-offset_bottom = 86.0
+layout_mode = 0
+offset_left = 102.0
+offset_top = 14.0
+offset_right = 460.0
+offset_bottom = 94.0
 mouse_filter = 2
-theme_override_font_sizes/font_size = 48
+theme_override_colors/font_color = Color(0.988235, 0.968627, 0.901961, 1)
+theme_override_colors/font_shadow_color = Color(0.0117647, 0.054902, 0.0941176, 0.85)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 4
+theme_override_font_sizes/font_size = 54
 text = "帐篷"
-horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="LevelBadge" type="NinePatchRect" parent="Frame"]
+layout_mode = 0
+offset_left = 694.0
+offset_top = 20.0
+offset_right = 822.0
+offset_bottom = 88.0
+mouse_filter = 2
+texture = ExtResource("5_tabsel")
+patch_margin_left = 18
+patch_margin_top = 18
+patch_margin_right = 18
+patch_margin_bottom = 18
+
+[node name="Label" type="Label" parent="Frame/LevelBadge"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.988235, 0.968627, 0.901961, 1)
+theme_override_colors/font_shadow_color = Color(0.00784314, 0.0392157, 0.0627451, 0.85)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 3
+theme_override_font_sizes/font_size = 34
+text = "Lv.1"
+horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="CloseBtn" type="Button" parent="Frame"]
 unique_name_in_owner = true
-offset_left = 781.0
-offset_top = 16.0
-offset_right = 848.0
-offset_bottom = 84.0
-theme_override_styles/normal = SubResource("close_style")
-theme_override_styles/hover = SubResource("close_style")
-theme_override_styles/pressed = SubResource("close_style")
-icon = ExtResource("close")
-flat = true
-expand_icon = true
+layout_mode = 0
+offset_left = 838.0
+offset_top = 20.0
+offset_right = 906.0
+offset_bottom = 88.0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("CloseNormal")
+theme_override_styles/hover = SubResource("CloseHover")
+theme_override_styles/pressed = SubResource("CloseNormal")
+theme_override_styles/focus = SubResource("EmptyFocus")
 
-[node name="PreviewStage" type="NinePatchRect" parent="Frame"]
-offset_left = 28.0
-offset_top = 116.0
-offset_right = 418.0
-offset_bottom = 484.0
+[node name="Icon" type="TextureRect" parent="Frame/CloseBtn"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -18.0
+offset_top = -18.0
+offset_right = 18.0
+offset_bottom = 18.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("stage")
-patch_margin_left = 28
-patch_margin_top = 28
-patch_margin_right = 28
-patch_margin_bottom = 28
+texture = ExtResource("3_close")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="TentTexture" type="TextureRect" parent="Frame"]
+[node name="SummaryBar" type="NinePatchRect" parent="Frame"]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 344.0
+offset_right = 904.0
+offset_bottom = 448.0
+mouse_filter = 2
+texture = ExtResource("8_inset")
+patch_margin_left = 22
+patch_margin_top = 22
+patch_margin_right = 22
+patch_margin_bottom = 22
+
+[node name="Diamond" type="ColorRect" parent="Frame/SummaryBar"]
+layout_mode = 0
+offset_left = 30.0
+offset_top = 28.0
+offset_right = 42.0
+offset_bottom = 40.0
+rotation = 0.785398
+pivot_offset = Vector2(6, 6)
+mouse_filter = 2
+color = Color(1, 0.690196, 0.341176, 1)
+
+[node name="Caption" type="Label" parent="Frame/SummaryBar"]
+layout_mode = 0
+offset_left = 56.0
+offset_top = 10.0
+offset_right = 420.0
+offset_bottom = 60.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.682353, 0.803922, 0.870588, 1)
+theme_override_font_sizes/font_size = 32
+text = "设施等级"
+vertical_alignment = 1
+
+[node name="Value" type="Label" parent="Frame/SummaryBar"]
+layout_mode = 0
+offset_left = 480.0
+offset_top = 8.0
+offset_right = 846.0
+offset_bottom = 60.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.690196, 0.341176, 1)
+theme_override_font_sizes/font_size = 36
+text = "Lv.1 / 3"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Progress" type="ProgressBar" parent="Frame/SummaryBar"]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 66.0
+offset_right = 848.0
+offset_bottom = 86.0
+mouse_filter = 2
+theme_override_styles/background = SubResource("BarTrack")
+theme_override_styles/fill = SubResource("BarFillAmber")
+max_value = 3.0
+step = 0.0
+value = 1.0
+show_percentage = false
+
+[node name="EffHeading" type="Control" parent="Frame"]
+layout_mode = 0
+offset_top = 470.0
+offset_right = 932.0
+offset_bottom = 520.0
+mouse_filter = 2
+
+[node name="Left" type="TextureRect" parent="Frame/EffHeading"]
+layout_mode = 0
+offset_left = 108.0
+offset_top = 19.0
+offset_right = 318.0
+offset_bottom = 33.0
+mouse_filter = 2
+texture = ExtResource("6_divider")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Title" type="Label" parent="Frame/EffHeading"]
+layout_mode = 0
+offset_left = 322.0
+offset_top = 0.0
+offset_right = 610.0
+offset_bottom = 50.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.988235, 0.968627, 0.901961, 1)
+theme_override_colors/font_shadow_color = Color(0.00784314, 0.0392157, 0.0627451, 0.85)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 3
+theme_override_font_sizes/font_size = 36
+text = "休息与升级效果"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Right" type="TextureRect" parent="Frame/EffHeading"]
+layout_mode = 0
+offset_left = 614.0
+offset_top = 19.0
+offset_right = 824.0
+offset_bottom = 33.0
+mouse_filter = 2
+texture = ExtResource("6_divider")
+expand_mode = 1
+stretch_mode = 0
+flip_h = true
+
+[node name="EffectsCard" type="NinePatchRect" parent="Frame"]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 532.0
+offset_right = 904.0
+offset_bottom = 1076.0
+mouse_filter = 2
+texture = ExtResource("7_panel")
+patch_margin_left = 32
+patch_margin_top = 32
+patch_margin_right = 32
+patch_margin_bottom = 32
+
+[node name="PreviewWell" type="NinePatchRect" parent="Frame/EffectsCard"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 272.0
+offset_bottom = 212.0
+mouse_filter = 2
+texture = ExtResource("8_inset")
+patch_margin_left = 22
+patch_margin_top = 22
+patch_margin_right = 22
+patch_margin_bottom = 22
+
+[node name="TentTexture" type="TextureRect" parent="Frame/EffectsCard/PreviewWell"]
 unique_name_in_owner = true
-offset_left = 48.0
-offset_top = 167.0
-offset_right = 398.0
-offset_bottom = 447.0
+texture_filter = 2
+layout_mode = 0
+offset_left = 16.0
+offset_top = 12.0
+offset_right = 232.0
+offset_bottom = 176.0
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Info" type="Control" parent="Frame"]
+[node name="LvCaption" type="Label" parent="Frame/EffectsCard"]
 layout_mode = 0
-offset_left = 460.0
-offset_top = 210.0
-offset_right = 810.0
-offset_bottom = 394.0
-mouse_filter = 2
-
-[node name="LvTitle" type="Label" parent="Frame/Info"]
-layout_mode = 0
-offset_left = 0.0
-offset_top = 0.0
-offset_right = 336.0
-offset_bottom = 60.0
-mouse_filter = 2
-theme_override_font_sizes/font_size = 38
-theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
-text = "帐篷等级"
-vertical_alignment = 1
-
-[node name="InfoDivider" type="ColorRect" parent="Frame/Info"]
-layout_mode = 0
-offset_left = 1.0
-offset_top = 65.0
-offset_right = 338.0
-offset_bottom = 68.0
-mouse_filter = 2
-color = Color(0.14, 0.38, 0.55, 1)
-
-[node name="LevelRow" type="Control" parent="Frame/Info"]
-layout_mode = 0
-offset_left = 0.0
-offset_top = 86.0
-offset_right = 350.0
-offset_bottom = 172.0
-mouse_filter = 2
-
-[node name="LvCur" type="Label" parent="Frame/Info/LevelRow"]
-unique_name_in_owner = true
-layout_mode = 0
-offset_left = 0.0
-offset_top = 0.0
-offset_right = 138.0
+offset_left = 298.0
+offset_top = 28.0
+offset_right = 500.0
 offset_bottom = 86.0
 mouse_filter = 2
-theme_override_font_sizes/font_size = 62
-theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
+theme_override_colors/font_color = Color(0.619608, 0.784314, 0.878431, 1)
+theme_override_font_sizes/font_size = 32
+text = "扩建等级"
+vertical_alignment = 1
+
+[node name="LvTransition" type="HBoxContainer" parent="Frame/EffectsCard"]
+layout_mode = 0
+offset_left = 480.0
+offset_top = 24.0
+offset_right = 848.0
+offset_bottom = 88.0
+mouse_filter = 2
+theme_override_constants/separation = 14
+alignment = 2
+
+[node name="LvCur" type="Label" parent="Frame/EffectsCard/LvTransition"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.988235, 0.968627, 0.901961, 1)
+theme_override_font_sizes/font_size = 44
 text = "Lv.1"
 vertical_alignment = 1
 
-[node name="LevelArrow" type="TextureRect" parent="Frame/Info/LevelRow"]
+[node name="LevelArrow" type="Label" parent="Frame/EffectsCard/LvTransition"]
 unique_name_in_owner = true
-layout_mode = 0
-offset_left = 146.0
-offset_top = 21.0
-offset_right = 192.0
-offset_bottom = 62.0
-mouse_filter = 2
-texture = ExtResource("arrow")
-expand_mode = 1
-stretch_mode = 5
+layout_mode = 2
+theme_override_colors/font_color = Color(0.368627, 0.72549, 0.901961, 1)
+theme_override_font_sizes/font_size = 34
+text = "→"
+vertical_alignment = 1
 
-[node name="LvNext" type="Label" parent="Frame/Info/LevelRow"]
+[node name="LvNext" type="Label" parent="Frame/EffectsCard/LvTransition"]
 unique_name_in_owner = true
-layout_mode = 0
-offset_left = 215.0
-offset_top = 0.0
-offset_right = 350.0
-offset_bottom = 86.0
-mouse_filter = 2
-theme_override_font_sizes/font_size = 62
-theme_override_colors/font_color = Color(1, 0.68, 0.34, 1)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.690196, 0.341176, 1)
+theme_override_font_sizes/font_size = 44
 text = "Lv.2"
 vertical_alignment = 1
 
-[node name="Stats" type="Panel" parent="Frame"]
+[node name="TopRule" type="ColorRect" parent="Frame/EffectsCard"]
+layout_mode = 0
+offset_left = 298.0
+offset_top = 98.0
+offset_right = 848.0
+offset_bottom = 100.0
+mouse_filter = 2
+color = Color(0.298039, 0.603922, 0.768627, 0.38)
+
+[node name="DescLabel" type="Label" parent="Frame/EffectsCard"]
+layout_mode = 0
+offset_left = 298.0
+offset_top = 112.0
+offset_right = 848.0
+offset_bottom = 208.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.760784, 0.87451, 0.941176, 1)
+theme_override_constants/line_spacing = 8
+theme_override_font_sizes/font_size = 27
+text = "加固防风帆布帐篷，提升每日体力上限与睡眠回复。"
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="MidRule" type="ColorRect" parent="Frame/EffectsCard"]
+layout_mode = 0
 offset_left = 24.0
-offset_top = 504.0
-offset_right = 844.0
-offset_bottom = 856.0
+offset_top = 228.0
+offset_right = 852.0
+offset_bottom = 230.0
 mouse_filter = 2
+color = Color(0.298039, 0.603922, 0.768627, 0.42)
 
-[node name="StatsTitle" type="Label" parent="Frame/Stats"]
-offset_left = 30.0
-offset_top = 6.0
-offset_right = 388.0
-offset_bottom = 70.0
+[node name="StatRow1" type="NinePatchRect" parent="Frame/EffectsCard"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 244.0
+offset_right = 852.0
+offset_bottom = 328.0
 mouse_filter = 2
-theme_override_font_sizes/font_size = 35
-text = "每日休息效果"
-horizontal_alignment = 0
-vertical_alignment = 1
+texture = ExtResource("8_inset")
+patch_margin_left = 22
+patch_margin_top = 22
+patch_margin_right = 22
+patch_margin_bottom = 22
 
-[node name="CurrentHeading" type="Label" parent="Frame/Stats"]
-offset_left = 394.0
-offset_top = 6.0
-offset_right = 544.0
-offset_bottom = 70.0
-mouse_filter = 2
-theme_override_font_sizes/font_size = 28
-text = "当前"
-horizontal_alignment = 1
-vertical_alignment = 1
-theme_override_colors/font_color = Color(0.71, 0.82, 0.91, 1)
-
-[node name="NextHeading" type="Label" parent="Frame/Stats"]
-unique_name_in_owner = true
-offset_left = 624.0
-offset_top = 6.0
-offset_right = 774.0
-offset_bottom = 70.0
-mouse_filter = 2
-theme_override_font_sizes/font_size = 28
-text = "升级后"
-horizontal_alignment = 1
-vertical_alignment = 1
-theme_override_colors/font_color = Color(1, 0.68, 0.34, 1)
-
-[node name="HeadingRule" type="ColorRect" parent="Frame/Stats"]
-offset_left = 30.0
-offset_top = 73.0
-offset_right = 790.0
-offset_bottom = 76.0
-mouse_filter = 2
-color = Color(0.14, 0.38, 0.55, 1)
-
-[node name="Icon1" type="TextureRect" parent="Frame/Stats"]
+[node name="Icon" type="TextureRect" parent="Frame/EffectsCard/StatRow1"]
+layout_mode = 0
 offset_left = 26.0
-offset_top = 97.0
-offset_right = 76.0
-offset_bottom = 147.0
+offset_top = 21.0
+offset_right = 68.0
+offset_bottom = 63.0
 mouse_filter = 2
+texture = ExtResource("11_base_stamina")
 expand_mode = 1
 stretch_mode = 5
-texture = ExtResource("base")
 
-[node name="Name1" type="Label" parent="Frame/Stats"]
-offset_left = 93.0
-offset_top = 76.0
-offset_right = 385.0
-offset_bottom = 168.0
+[node name="Title" type="Label" parent="Frame/EffectsCard/StatRow1"]
+layout_mode = 0
+offset_left = 82.0
+offset_top = 0.0
+offset_right = 410.0
+offset_bottom = 84.0
 mouse_filter = 2
+theme_override_colors/font_color = Color(0.988235, 0.968627, 0.901961, 1)
 theme_override_font_sizes/font_size = 32
 text = "每日建设体力"
-horizontal_alignment = 0
 vertical_alignment = 1
 
-[node name="Current1" type="Label" parent="Frame/Stats"]
-unique_name_in_owner = true
-offset_left = 394.0
-offset_top = 76.0
-offset_right = 544.0
-offset_bottom = 168.0
+[node name="Values" type="HBoxContainer" parent="Frame/EffectsCard/StatRow1"]
+layout_mode = 0
+offset_left = 410.0
+offset_top = 0.0
+offset_right = 800.0
+offset_bottom = 84.0
 mouse_filter = 2
-theme_override_font_sizes/font_size = 42
+theme_override_constants/separation = 16
+alignment = 2
+
+[node name="Current1" type="Label" parent="Frame/EffectsCard/StatRow1/Values"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.862745, 0.933333, 0.976471, 1)
+theme_override_font_sizes/font_size = 38
 text = "10"
-horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Arrow1" type="TextureRect" parent="Frame/Stats"]
+[node name="Arrow1" type="Label" parent="Frame/EffectsCard/StatRow1/Values"]
 unique_name_in_owner = true
-offset_left = 565.0
-offset_top = 105.0
-offset_right = 604.0
-offset_bottom = 139.0
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-texture = ExtResource("arrow")
+layout_mode = 2
+theme_override_colors/font_color = Color(0.368627, 0.72549, 0.901961, 1)
+theme_override_font_sizes/font_size = 30
+text = "→"
+vertical_alignment = 1
 
-[node name="Next1" type="Label" parent="Frame/Stats"]
+[node name="Next1" type="Label" parent="Frame/EffectsCard/StatRow1/Values"]
 unique_name_in_owner = true
-offset_left = 624.0
-offset_top = 76.0
-offset_right = 774.0
-offset_bottom = 168.0
-mouse_filter = 2
-theme_override_font_sizes/font_size = 42
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.690196, 0.341176, 1)
+theme_override_font_sizes/font_size = 40
 text = "20"
+vertical_alignment = 1
+
+[node name="DeltaBox1" type="PanelContainer" parent="Frame/EffectsCard/StatRow1/Values"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("DeltaBadgeStyle")
+
+[node name="Delta1" type="Label" parent="Frame/EffectsCard/StatRow1/Values/DeltaBox1"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.517647, 0.921569, 0.619608, 1)
+theme_override_font_sizes/font_size = 24
+text = "+10"
 horizontal_alignment = 1
 vertical_alignment = 1
-theme_override_colors/font_color = Color(1, 0.68, 0.34, 1)
 
-[node name="RowRule2" type="ColorRect" parent="Frame/Stats"]
-offset_left = 30.0
-offset_top = 167.0
-offset_right = 790.0
-offset_bottom = 169.0
+[node name="StatRow2" type="NinePatchRect" parent="Frame/EffectsCard"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 340.0
+offset_right = 852.0
+offset_bottom = 424.0
 mouse_filter = 2
-color = Color(0.10, 0.27, 0.38, 1)
+texture = ExtResource("8_inset")
+patch_margin_left = 22
+patch_margin_top = 22
+patch_margin_right = 22
+patch_margin_bottom = 22
 
-[node name="Icon2" type="TextureRect" parent="Frame/Stats"]
+[node name="Icon" type="TextureRect" parent="Frame/EffectsCard/StatRow2"]
+layout_mode = 0
 offset_left = 26.0
-offset_top = 189.0
-offset_right = 76.0
-offset_bottom = 239.0
+offset_top = 21.0
+offset_right = 68.0
+offset_bottom = 63.0
 mouse_filter = 2
+texture = ExtResource("12_explore_stamina")
 expand_mode = 1
 stretch_mode = 5
-texture = ExtResource("explore")
 
-[node name="Name2" type="Label" parent="Frame/Stats"]
-offset_left = 93.0
-offset_top = 168.0
-offset_right = 385.0
-offset_bottom = 260.0
+[node name="Title" type="Label" parent="Frame/EffectsCard/StatRow2"]
+layout_mode = 0
+offset_left = 82.0
+offset_top = 0.0
+offset_right = 410.0
+offset_bottom = 84.0
 mouse_filter = 2
+theme_override_colors/font_color = Color(0.988235, 0.968627, 0.901961, 1)
 theme_override_font_sizes/font_size = 32
 text = "每日探索体力"
-horizontal_alignment = 0
 vertical_alignment = 1
 
-[node name="Current2" type="Label" parent="Frame/Stats"]
-unique_name_in_owner = true
-offset_left = 394.0
-offset_top = 168.0
-offset_right = 544.0
-offset_bottom = 260.0
-mouse_filter = 2
-theme_override_font_sizes/font_size = 42
-text = "30"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Arrow2" type="TextureRect" parent="Frame/Stats"]
-unique_name_in_owner = true
-offset_left = 565.0
-offset_top = 197.0
-offset_right = 604.0
-offset_bottom = 231.0
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-texture = ExtResource("arrow")
-
-[node name="Next2" type="Label" parent="Frame/Stats"]
-unique_name_in_owner = true
-offset_left = 624.0
-offset_top = 168.0
-offset_right = 774.0
-offset_bottom = 260.0
-mouse_filter = 2
-theme_override_font_sizes/font_size = 42
-text = "50"
-horizontal_alignment = 1
-vertical_alignment = 1
-theme_override_colors/font_color = Color(1, 0.68, 0.34, 1)
-
-[node name="RowRule3" type="ColorRect" parent="Frame/Stats"]
-offset_left = 30.0
-offset_top = 259.0
-offset_right = 790.0
-offset_bottom = 261.0
-mouse_filter = 2
-color = Color(0.10, 0.27, 0.38, 1)
-
-[node name="Icon3" type="TextureRect" parent="Frame/Stats"]
-offset_left = 26.0
-offset_top = 281.0
-offset_right = 76.0
-offset_bottom = 331.0
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-texture = ExtResource("health")
-
-[node name="Name3" type="Label" parent="Frame/Stats"]
-offset_left = 93.0
-offset_top = 260.0
-offset_right = 385.0
-offset_bottom = 352.0
-mouse_filter = 2
-theme_override_font_sizes/font_size = 32
-text = "睡觉回复生命值"
-horizontal_alignment = 0
-vertical_alignment = 1
-
-[node name="Current3" type="Label" parent="Frame/Stats"]
-unique_name_in_owner = true
-offset_left = 394.0
-offset_top = 260.0
-offset_right = 544.0
-offset_bottom = 352.0
-mouse_filter = 2
-theme_override_font_sizes/font_size = 42
-text = "40%"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Arrow3" type="TextureRect" parent="Frame/Stats"]
-unique_name_in_owner = true
-offset_left = 565.0
-offset_top = 289.0
-offset_right = 604.0
-offset_bottom = 323.0
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-texture = ExtResource("arrow")
-
-[node name="Next3" type="Label" parent="Frame/Stats"]
-unique_name_in_owner = true
-offset_left = 624.0
-offset_top = 260.0
-offset_right = 774.0
-offset_bottom = 352.0
-mouse_filter = 2
-theme_override_font_sizes/font_size = 42
-text = "60%"
-horizontal_alignment = 1
-vertical_alignment = 1
-theme_override_colors/font_color = Color(1, 0.68, 0.34, 1)
-
-[node name="Requirements" type="Control" parent="Frame"]
-unique_name_in_owner = true
-offset_left = 24.0
-offset_top = 856.0
-offset_right = 844.0
-offset_bottom = 1142.0
-mouse_filter = 2
-
-[node name="Title" type="Label" parent="Frame/Requirements"]
-unique_name_in_owner = true
-offset_left = 4.0
+[node name="Values" type="HBoxContainer" parent="Frame/EffectsCard/StatRow2"]
+layout_mode = 0
+offset_left = 410.0
 offset_top = 0.0
-offset_right = 174.0
-offset_bottom = 78.0
+offset_right = 800.0
+offset_bottom = 84.0
 mouse_filter = 2
-theme_override_font_sizes/font_size = 36
-text = "升级所需"
-horizontal_alignment = 0
+theme_override_constants/separation = 16
+alignment = 2
+
+[node name="Current2" type="Label" parent="Frame/EffectsCard/StatRow2/Values"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.862745, 0.933333, 0.976471, 1)
+theme_override_font_sizes/font_size = 38
+text = "30"
 vertical_alignment = 1
 
-[node name="RequirementsRule" type="ColorRect" parent="Frame/Requirements"]
-offset_left = 183.0
-offset_top = 39.0
-offset_right = 820.0
-offset_bottom = 42.0
-mouse_filter = 2
-color = Color(0.14, 0.38, 0.55, 1)
+[node name="Arrow2" type="Label" parent="Frame/EffectsCard/StatRow2/Values"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.368627, 0.72549, 0.901961, 1)
+theme_override_font_sizes/font_size = 30
+text = "→"
+vertical_alignment = 1
 
-[node name="Cards" parent="Frame/Requirements" instance=ExtResource("requirement_cards")]
-offset_top = 78.0
-offset_bottom = 286.0
+[node name="Next2" type="Label" parent="Frame/EffectsCard/StatRow2/Values"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.690196, 0.341176, 1)
+theme_override_font_sizes/font_size = 40
+text = "50"
+vertical_alignment = 1
+
+[node name="DeltaBox2" type="PanelContainer" parent="Frame/EffectsCard/StatRow2/Values"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("DeltaBadgeStyle")
+
+[node name="Delta2" type="Label" parent="Frame/EffectsCard/StatRow2/Values/DeltaBox2"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.517647, 0.921569, 0.619608, 1)
+theme_override_font_sizes/font_size = 24
+text = "+20"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="StatRow3" type="NinePatchRect" parent="Frame/EffectsCard"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 436.0
+offset_right = 852.0
+offset_bottom = 520.0
+mouse_filter = 2
+texture = ExtResource("8_inset")
+patch_margin_left = 22
+patch_margin_top = 22
+patch_margin_right = 22
+patch_margin_bottom = 22
+
+[node name="Icon" type="TextureRect" parent="Frame/EffectsCard/StatRow3"]
+layout_mode = 0
+offset_left = 26.0
+offset_top = 21.0
+offset_right = 68.0
+offset_bottom = 63.0
+mouse_filter = 2
+texture = ExtResource("13_health")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="Frame/EffectsCard/StatRow3"]
+layout_mode = 0
+offset_left = 82.0
+offset_top = 0.0
+offset_right = 410.0
+offset_bottom = 84.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.988235, 0.968627, 0.901961, 1)
+theme_override_font_sizes/font_size = 32
+text = "睡觉回复生命"
+vertical_alignment = 1
+
+[node name="Values" type="HBoxContainer" parent="Frame/EffectsCard/StatRow3"]
+layout_mode = 0
+offset_left = 380.0
+offset_top = 0.0
+offset_right = 800.0
+offset_bottom = 84.0
+mouse_filter = 2
+theme_override_constants/separation = 16
+alignment = 2
+
+[node name="Current3" type="Label" parent="Frame/EffectsCard/StatRow3/Values"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.862745, 0.933333, 0.976471, 1)
+theme_override_font_sizes/font_size = 38
+text = "40%"
+vertical_alignment = 1
+
+[node name="Arrow3" type="Label" parent="Frame/EffectsCard/StatRow3/Values"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.368627, 0.72549, 0.901961, 1)
+theme_override_font_sizes/font_size = 30
+text = "→"
+vertical_alignment = 1
+
+[node name="Next3" type="Label" parent="Frame/EffectsCard/StatRow3/Values"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.690196, 0.341176, 1)
+theme_override_font_sizes/font_size = 40
+text = "60%"
+vertical_alignment = 1
+
+[node name="DeltaBox3" type="PanelContainer" parent="Frame/EffectsCard/StatRow3/Values"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("DeltaBadgeStyle")
+
+[node name="Delta3" type="Label" parent="Frame/EffectsCard/StatRow3/Values/DeltaBox3"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.517647, 0.921569, 0.619608, 1)
+theme_override_font_sizes/font_size = 24
+text = "+20%"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ReqHeading" type="Control" parent="Frame"]
+layout_mode = 0
+offset_top = 1094.0
+offset_right = 932.0
+offset_bottom = 1144.0
+mouse_filter = 2
+
+[node name="Left" type="TextureRect" parent="Frame/ReqHeading"]
+layout_mode = 0
+offset_left = 152.0
+offset_top = 19.0
+offset_right = 362.0
+offset_bottom = 33.0
+mouse_filter = 2
+texture = ExtResource("6_divider")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="ReqTitle" type="Label" parent="Frame/ReqHeading"]
+layout_mode = 0
+offset_left = 370.0
+offset_top = 0.0
+offset_right = 562.0
+offset_bottom = 50.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.988235, 0.968627, 0.901961, 1)
+theme_override_colors/font_shadow_color = Color(0.00784314, 0.0392157, 0.0627451, 0.85)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 3
+theme_override_font_sizes/font_size = 36
+text = "升级需求"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Right" type="TextureRect" parent="Frame/ReqHeading"]
+layout_mode = 0
+offset_left = 570.0
+offset_top = 19.0
+offset_right = 780.0
+offset_bottom = 33.0
+mouse_filter = 2
+texture = ExtResource("6_divider")
+expand_mode = 1
+stretch_mode = 0
+flip_h = true
+
+[node name="ReqRow" type="Control" parent="Frame"]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 1158.0
+offset_right = 904.0
+offset_bottom = 1394.0
+mouse_filter = 2
+
+[node name="Req1" type="NinePatchRect" parent="Frame/ReqRow"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 277.0
+offset_bottom = 236.0
+mouse_filter = 2
+texture = ExtResource("7_panel")
+patch_margin_left = 32
+patch_margin_top = 32
+patch_margin_right = 32
+patch_margin_bottom = 32
+
+[node name="IconWell" type="Panel" parent="Frame/ReqRow/Req1"]
+layout_mode = 0
+offset_left = 87.5
+offset_top = 24.0
+offset_right = 189.5
+offset_bottom = 120.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("ReqIconWellInit")
+
+[node name="Icon" type="TextureRect" parent="Frame/ReqRow/Req1/IconWell"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 13.0
+offset_right = 86.0
+offset_bottom = 83.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Frame/ReqRow/Req1"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 130.0
+offset_right = 277.0
+offset_bottom = 172.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.803922, 0.890196, 0.94902, 1)
+theme_override_font_sizes/font_size = 30
+text = "木板"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Count" type="Label" parent="Frame/ReqRow/Req1"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 174.0
+offset_right = 277.0
+offset_bottom = 220.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.988235, 0.968627, 0.901961, 1)
+theme_override_font_sizes/font_size = 34
+text = "0 / 0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Req2" type="NinePatchRect" parent="Frame/ReqRow"]
+layout_mode = 0
+offset_left = 299.5
+offset_top = 0.0
+offset_right = 576.5
+offset_bottom = 236.0
+mouse_filter = 2
+texture = ExtResource("7_panel")
+patch_margin_left = 32
+patch_margin_top = 32
+patch_margin_right = 32
+patch_margin_bottom = 32
+
+[node name="IconWell" type="Panel" parent="Frame/ReqRow/Req2"]
+layout_mode = 0
+offset_left = 87.5
+offset_top = 24.0
+offset_right = 189.5
+offset_bottom = 120.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("ReqIconWellInit")
+
+[node name="Icon" type="TextureRect" parent="Frame/ReqRow/Req2/IconWell"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 13.0
+offset_right = 86.0
+offset_bottom = 83.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Frame/ReqRow/Req2"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 130.0
+offset_right = 277.0
+offset_bottom = 172.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.803922, 0.890196, 0.94902, 1)
+theme_override_font_sizes/font_size = 30
+text = "零件"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Count" type="Label" parent="Frame/ReqRow/Req2"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 174.0
+offset_right = 277.0
+offset_bottom = 220.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.988235, 0.968627, 0.901961, 1)
+theme_override_font_sizes/font_size = 34
+text = "0 / 0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Req3" type="NinePatchRect" parent="Frame/ReqRow"]
+layout_mode = 0
+offset_left = 599.0
+offset_top = 0.0
+offset_right = 876.0
+offset_bottom = 236.0
+mouse_filter = 2
+texture = ExtResource("7_panel")
+patch_margin_left = 32
+patch_margin_top = 32
+patch_margin_right = 32
+patch_margin_bottom = 32
+
+[node name="IconWell" type="Panel" parent="Frame/ReqRow/Req3"]
+layout_mode = 0
+offset_left = 87.5
+offset_top = 24.0
+offset_right = 189.5
+offset_bottom = 120.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("ReqIconWellInit")
+
+[node name="Icon" type="TextureRect" parent="Frame/ReqRow/Req3/IconWell"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 13.0
+offset_right = 86.0
+offset_bottom = 83.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Frame/ReqRow/Req3"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 130.0
+offset_right = 277.0
+offset_bottom = 172.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.803922, 0.890196, 0.94902, 1)
+theme_override_font_sizes/font_size = 30
+text = "建设体力"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Count" type="Label" parent="Frame/ReqRow/Req3"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 174.0
+offset_right = 277.0
+offset_bottom = 220.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.988235, 0.968627, 0.901961, 1)
+theme_override_font_sizes/font_size = 34
+text = "0 / 0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MaxTip" type="Label" parent="Frame"]
+visible = false
+layout_mode = 0
+offset_left = 28.0
+offset_top = 1120.0
+offset_right = 904.0
+offset_bottom = 1400.0
+theme_override_colors/font_color = Color(0.560784, 0.701961, 0.819608, 1)
+theme_override_font_sizes/font_size = 34
+text = "已达到最高等级，无需继续升级"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="UpgradeBtn" type="Button" parent="Frame"]
 unique_name_in_owner = true
-offset_left = 144.0
-offset_top = 1172.0
-offset_right = 724.0
-offset_bottom = 1272.0
-theme_override_font_sizes/font_size = 44
-text = "升级帐篷"
+layout_mode = 0
+offset_left = 126.0
+offset_top = 1442.0
+offset_right = 806.0
+offset_bottom = 1554.0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("PrimaryBtnNormal")
+theme_override_styles/hover = SubResource("PrimaryBtnHover")
+theme_override_styles/pressed = SubResource("PrimaryBtnPressed")
+theme_override_styles/disabled = SubResource("PrimaryBtnNormal")
+theme_override_styles/focus = SubResource("EmptyFocus")
+
+[node name="Label" type="Label" parent="Frame/UpgradeBtn"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.988235, 0.968627, 0.901961, 1)
+theme_override_colors/font_shadow_color = Color(0.219608, 0.0862745, 0.0156863, 0.85)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 3
+theme_override_font_sizes/font_size = 42
+text = "升级帐篷 »"
+horizontal_alignment = 1
+vertical_alignment = 1

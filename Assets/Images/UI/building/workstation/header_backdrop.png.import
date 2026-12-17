@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cyew5oet1j7n0"
-path="res://.godot/imported/preview_stage.png-43eedd49a60718ec804563b7c8b8ab1a.ctex"
+uid="uid://bs4smyilwgpc5"
+path="res://.godot/imported/header_backdrop.png-b4cfb485fec05ae68b062eace488cc73.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Images/UI/building/plant/preview_stage.png"
-dest_files=["res://.godot/imported/preview_stage.png-43eedd49a60718ec804563b7c8b8ab1a.ctex"]
+source_file="res://Assets/Images/UI/building/workstation/header_backdrop.png"
+dest_files=["res://.godot/imported/header_backdrop.png-b4cfb485fec05ae68b062eace488cc73.ctex"]
 
 [params]
 

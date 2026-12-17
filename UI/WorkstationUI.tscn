@@ -1,21 +1,91 @@
 [gd_scene format=3 uid="uid://qdlmdi5kvult"]
 
 [ext_resource type="Script" path="res://Scripts/UI/WorkStation/WorkstationUI.cs" id="1_script"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/building/plant/panel.png" id="2_panel"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/building/workstation/header_backdrop.png" id="2_backdrop"]
 [ext_resource type="PackedScene" path="res://UI/WorkStation/WSUpgradeUI.tscn" id="3_upgradeui"]
 [ext_resource type="PackedScene" path="res://UI/WorkStation/WSMakeUI.tscn" id="4_makeui"]
 [ext_resource type="Texture2D" uid="uid://0ioky7hovi26" path="res://Assets/Images/UI/building/closeBtn.png" id="5_close"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Main/facility_entry_icons.png" id="facility_icons"]
-[ext_resource type="Texture2D" uid="uid://n1duxrt38s0a" path="res://Assets/Images/UI/building/tab_selected.png" id="7_tabsel"]
-[ext_resource type="Texture2D" uid="uid://dm8dejofcv83d" path="res://Assets/Images/UI/building/tab_unselected.png" id="8_tabunsel"]
-[ext_resource type="Theme" path="res://Assets/Images/UI/building/furniture_theme.tres" id="theme"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Main/facility_entry_icons.png" id="6_facility_icons"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/building/warehouse/tabSelectedl.png" id="7_tabsel"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/inset.png" id="8_inset"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/bar.png" id="9_bar"]
+[ext_resource type="Theme" path="res://Assets/Images/UI/building/furniture_theme.tres" id="10_theme"]
+
+[sub_resource type="StyleBoxFlat" id="PopupFrameStyle"]
+bg_color = Color(0.0156863, 0.101961, 0.168627, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.298039, 0.639216, 0.811765, 1)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+shadow_color = Color(0, 0, 0, 0.72)
+shadow_size = 28
+shadow_offset = Vector2(0, 14)
 
 [sub_resource type="AtlasTexture" id="FacilityIcon"]
-atlas = ExtResource("facility_icons")
+atlas = ExtResource("6_facility_icons")
 region = Rect2(104, 0, 52, 48)
 filter_clip = true
 
-[sub_resource type="StyleBoxEmpty" id="close_style"]
+[sub_resource type="StyleBoxFlat" id="CloseNormal"]
+bg_color = Color(0.0196078, 0.0941176, 0.152941, 0.78)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.341176, 0.643137, 0.807843, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="CloseHover"]
+bg_color = Color(0.0509804, 0.164706, 0.25098, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.494118, 0.788235, 0.941176, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxEmpty" id="EmptyFocus"]
+
+[sub_resource type="StyleBoxTexture" id="BarTrack"]
+texture = ExtResource("9_bar")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+modulate_color = Color(0.008, 0.07, 0.125, 1)
+
+[sub_resource type="StyleBoxTexture" id="BarFillDefault"]
+texture = ExtResource("9_bar")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+modulate_color = Color(0.38, 0.83, 0.91, 1)
+
+[sub_resource type="StyleBoxTexture" id="TabActiveInit"]
+texture = ExtResource("7_tabsel")
+texture_margin_left = 18.0
+texture_margin_top = 18.0
+texture_margin_right = 18.0
+texture_margin_bottom = 18.0
+
+[sub_resource type="StyleBoxTexture" id="TabInactiveInit"]
+texture = ExtResource("8_inset")
+texture_margin_left = 22.0
+texture_margin_top = 22.0
+texture_margin_right = 22.0
+texture_margin_bottom = 22.0
 
 [node name="WorkstationUI" type="Control" node_paths=PackedStringArray("closeBtn", "upgrade", "make", "upgradePanel", "makePanel")]
 layout_mode = 3
@@ -25,7 +95,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 texture_filter = 1
-theme = ExtResource("theme")
+theme = ExtResource("10_theme")
 script = ExtResource("1_script")
 closeBtn = NodePath("Frame/closeBtn")
 upgrade = NodePath("Frame/Upgrade")
@@ -40,7 +110,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.012, 0.035, 0.068, 0.65)
+color = Color(0.0117647, 0.0392157, 0.0784314, 0.68)
 
 [node name="Frame" type="Control" parent="."]
 layout_mode = 1
@@ -49,71 +119,43 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -434.0
-offset_top = -660.0
-offset_right = 434.0
-offset_bottom = 660.0
+offset_left = -466.0
+offset_top = -810.0
+offset_right = 466.0
+offset_bottom = 810.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="BG" type="NinePatchRect" parent="Frame"]
+[node name="BG" type="Panel" parent="Frame"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("PopupFrameStyle")
+
+[node name="HeaderBackdrop" type="TextureRect" parent="Frame"]
+texture_filter = 2
 layout_mode = 0
-offset_left = 0.0
-offset_top = 0.0
-offset_right = 868.0
-offset_bottom = 1320.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 928.0
+offset_bottom = 452.0
 mouse_filter = 2
-texture = ExtResource("2_panel")
-patch_margin_left = 34
-patch_margin_top = 34
-patch_margin_right = 34
-patch_margin_bottom = 34
-
-[node name="HeaderDivider" type="ColorRect" parent="Frame"]
-offset_left = 8.0
-offset_top = 91.0
-offset_right = 860.0
-offset_bottom = 95.0
-mouse_filter = 2
-color = Color(0.09, 0.38, 0.55, 1)
-
-[node name="CloseDivider" type="ColorRect" parent="Frame"]
-offset_left = 768.0
-offset_top = 17.0
-offset_right = 771.0
-offset_bottom = 79.0
-mouse_filter = 2
-color = Color(0.08, 0.32, 0.47, 1)
-
-[node name="WSUpgradeUI" parent="Frame" instance=ExtResource("3_upgradeui")]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_right = 0.0
-offset_bottom = 0.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="WSMakeUI" parent="Frame" instance=ExtResource("4_makeui")]
-visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_right = 0.0
-offset_bottom = 0.0
-grow_horizontal = 2
-grow_vertical = 2
+texture = ExtResource("2_backdrop")
+expand_mode = 1
+stretch_mode = 0
 
 [node name="TitleIcon" type="TextureRect" parent="Frame"]
 texture_filter = 1
 layout_mode = 0
-offset_left = 32.0
-offset_top = 17.0
-offset_right = 98.0
-offset_bottom = 83.0
+offset_left = 28.0
+offset_top = 27.0
+offset_right = 86.0
+offset_bottom = 81.0
 mouse_filter = 2
 texture = SubResource("FacilityIcon")
 expand_mode = 1
@@ -121,62 +163,154 @@ stretch_mode = 5
 
 [node name="WorkstationName" type="Label" parent="Frame"]
 layout_mode = 0
-offset_left = 118.0
-offset_top = 10.0
-offset_right = 514.0
-offset_bottom = 86.0
+offset_left = 102.0
+offset_top = 14.0
+offset_right = 460.0
+offset_bottom = 94.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.9411765, 0.972549, 1, 1)
-theme_override_font_sizes/font_size = 48
+theme_override_colors/font_color = Color(0.988235, 0.968627, 0.901961, 1)
+theme_override_colors/font_shadow_color = Color(0.0117647, 0.054902, 0.0941176, 0.85)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 4
+theme_override_font_sizes/font_size = 54
 text = "工作台"
 vertical_alignment = 1
 
-[node name="closeBtn" type="Button" parent="Frame"]
+[node name="LevelBadge" type="NinePatchRect" parent="Frame"]
 layout_mode = 0
-offset_left = 781.0
-offset_top = 16.0
-offset_right = 848.0
-offset_bottom = 84.0
-theme_override_styles/normal = SubResource("close_style")
-theme_override_styles/hover = SubResource("close_style")
-theme_override_styles/pressed = SubResource("close_style")
-icon = ExtResource("5_close")
-flat = true
-expand_icon = true
+offset_left = 694.0
+offset_top = 20.0
+offset_right = 822.0
+offset_bottom = 88.0
+mouse_filter = 2
+texture = ExtResource("7_tabsel")
+patch_margin_left = 18
+patch_margin_top = 18
+patch_margin_right = 18
+patch_margin_bottom = 18
 
-[node name="Upgrade" type="TextureButton" parent="Frame"]
-layout_mode = 0
-offset_left = 16.0
-offset_top = 98.0
-offset_right = 432.0
-offset_bottom = 178.0
-texture_normal = ExtResource("7_tabsel")
-ignore_texture_size = true
-stretch_mode = 0
-
-[node name="Label" type="Label" parent="Frame/Upgrade"]
+[node name="Label" type="Label" parent="Frame/LevelBadge"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_bottom = -4.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 40
-text = "升级"
+theme_override_colors/font_color = Color(0.988235, 0.968627, 0.901961, 1)
+theme_override_colors/font_shadow_color = Color(0.00784314, 0.0392157, 0.0627451, 0.85)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 3
+theme_override_font_sizes/font_size = 34
+text = "Lv.2"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Make" type="TextureButton" parent="Frame"]
+[node name="closeBtn" type="Button" parent="Frame"]
 layout_mode = 0
-offset_left = 436.0
-offset_top = 98.0
-offset_right = 852.0
-offset_bottom = 178.0
-texture_normal = ExtResource("8_tabunsel")
-ignore_texture_size = true
-stretch_mode = 0
+offset_left = 838.0
+offset_top = 20.0
+offset_right = 906.0
+offset_bottom = 88.0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("CloseNormal")
+theme_override_styles/hover = SubResource("CloseHover")
+theme_override_styles/pressed = SubResource("CloseNormal")
+theme_override_styles/focus = SubResource("EmptyFocus")
+
+[node name="Icon" type="TextureRect" parent="Frame/closeBtn"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -18.0
+offset_top = -18.0
+offset_right = 18.0
+offset_bottom = 18.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("5_close")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SummaryBar" type="NinePatchRect" parent="Frame"]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 344.0
+offset_right = 904.0
+offset_bottom = 448.0
+mouse_filter = 2
+texture = ExtResource("8_inset")
+patch_margin_left = 22
+patch_margin_top = 22
+patch_margin_right = 22
+patch_margin_bottom = 22
+
+[node name="Diamond" type="ColorRect" parent="Frame/SummaryBar"]
+layout_mode = 0
+offset_left = 30.0
+offset_top = 28.0
+offset_right = 42.0
+offset_bottom = 40.0
+rotation = 0.785398
+pivot_offset = Vector2(6, 6)
+mouse_filter = 2
+color = Color(0.494118, 0.890196, 0.94902, 1)
+
+[node name="Caption" type="Label" parent="Frame/SummaryBar"]
+layout_mode = 0
+offset_left = 56.0
+offset_top = 10.0
+offset_right = 330.0
+offset_bottom = 60.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.682353, 0.803922, 0.870588, 1)
+theme_override_font_sizes/font_size = 32
+text = "总制作等级"
+vertical_alignment = 1
+
+[node name="Value" type="Label" parent="Frame/SummaryBar"]
+layout_mode = 0
+offset_left = 330.0
+offset_top = 8.0
+offset_right = 846.0
+offset_bottom = 60.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.494118, 0.890196, 0.94902, 1)
+theme_override_font_sizes/font_size = 34
+text = "3（角色 1 + 工作台 2）"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Progress" type="ProgressBar" parent="Frame/SummaryBar"]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 66.0
+offset_right = 848.0
+offset_bottom = 86.0
+mouse_filter = 2
+theme_override_styles/background = SubResource("BarTrack")
+theme_override_styles/fill = SubResource("BarFillDefault")
+max_value = 5.0
+step = 0.0
+value = 3.0
+show_percentage = false
+
+[node name="Make" type="Button" parent="Frame"]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 468.0
+offset_right = 457.0
+offset_bottom = 544.0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("TabActiveInit")
+theme_override_styles/hover = SubResource("TabActiveInit")
+theme_override_styles/pressed = SubResource("TabActiveInit")
+theme_override_styles/focus = SubResource("EmptyFocus")
 
 [node name="Label" type="Label" parent="Frame/Make"]
 layout_mode = 1
@@ -186,8 +320,54 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.58, 0.76, 0.92, 1)
-theme_override_font_sizes/font_size = 40
+theme_override_colors/font_color = Color(0.988235, 0.968627, 0.901961, 1)
+theme_override_colors/font_shadow_color = Color(0.00784314, 0.0392157, 0.0627451, 0.85)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 3
+theme_override_font_sizes/font_size = 36
 text = "制作"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Upgrade" type="Button" parent="Frame"]
+layout_mode = 0
+offset_left = 475.0
+offset_top = 468.0
+offset_right = 904.0
+offset_bottom = 544.0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("TabInactiveInit")
+theme_override_styles/hover = SubResource("TabInactiveInit")
+theme_override_styles/pressed = SubResource("TabInactiveInit")
+theme_override_styles/focus = SubResource("EmptyFocus")
+
+[node name="Label" type="Label" parent="Frame/Upgrade"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.47451, 0.67451, 0.788235, 1)
+theme_override_font_sizes/font_size = 36
+text = "升级"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="WSUpgradeUI" parent="Frame" instance=ExtResource("3_upgradeui")]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="WSMakeUI" parent="Frame" instance=ExtResource("4_makeui")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2

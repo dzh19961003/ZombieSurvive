@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://tya3jeoc2f5w"
-path="res://.godot/imported/plant_3.png-bc746688655c8ace9f91b2178a47697d.ctex"
+uid="uid://y5snv50yol4n"
+path="res://.godot/imported/header_backdrop.png-dc4ef015e53aa07acdf985fb477db05b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Images/UI/building/plant_3.png"
-dest_files=["res://.godot/imported/plant_3.png-bc746688655c8ace9f91b2178a47697d.ctex"]
+source_file="res://Assets/Images/UI/building/tent/header_backdrop.png"
+dest_files=["res://.godot/imported/header_backdrop.png-dc4ef015e53aa07acdf985fb477db05b.ctex"]
 
 [params]
 

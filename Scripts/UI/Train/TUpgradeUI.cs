@@ -4,363 +4,409 @@ using MyProject;
 
 public partial class TUpgradeUI : Control
 {
-	[Export] TextureButton upgrade;
-	[Export] private ShaderMaterial _disabledActionMaterial;
+    [Export] public BaseButton upgrade;
+    [Export] private ShaderMaterial _disabledActionMaterial;
+    [Export] private Texture2D[] _levelTextures = [];
 
+    private const int MaxLevel = 5;
 
-	private static readonly Color LockedFunColor = new(0.56f, 0.66f, 0.78f);
-	private static readonly Color ValueColor = new(1f, 0.97f, 0.89f);
-	private static readonly Color InsufficientColor = new(1f, 0.47f, 0.42f);
+    private static readonly Color ValueColor = new(0.988f, 0.969f, 0.902f, 1f);
+    private static readonly Color InsufficientColor = new(1f, 0.478f, 0.412f, 1f);
 
-	private int currentLevel = 1;
+    private StyleBoxFlat _wellNormalStyle;
+    private StyleBoxFlat _wellLackingStyle;
 
-	private FacilityUpgradePreview _preview;
-	private Label _lvCur;
-	private Label _lvNext;
-	private TextureRect _levelArrow;
-	private Label _expCur;
-	private int _expValueFontSize;
-	private Label _expNext;
-	private Label _timesCur;
-	private Label _timesNext;
-	private TextureRect _timesArrow;
-	private Label _nextHeading;
-	private FacilityEffectDetails _effectDetails;
-	private TextureRect _expArrow;
-	private Label _reqTitle;
-	private Control _reqRow;
-	private Label _maxTip;
-	private Label _upgradeLabel;
-	private Control[] _reqSlots;
-	private TextureRect[] _reqIcons;
-	private Label[] _reqNames;
-	private Label[] _reqCounts;
+    private int currentLevel = 1;
 
-	public override void _Ready()
-	{
-		_preview           = GetNode<FacilityUpgradePreview>("TrainTexture");
-		_lvCur             = GetNode<Label>("LvCur");
-		_lvNext            = GetNode<Label>("LvNext");
-		_levelArrow        = GetNode<TextureRect>("LevelArrow");
-		_expCur            = GetNode<Label>("Effects/ExpCur");
-		_expValueFontSize  = _expCur.GetThemeFontSize("font_size");
-		_expNext           = GetNode<Label>("Effects/ExpNext");
-		_expArrow          = GetNode<TextureRect>("Effects/ExpArrow");
+    private TextureRect _previewArt;
+    private Label _lvCaption;
+    private Label _lvCur;
+    private Label _levelArrow;
+    private Label _lvNext;
+    private Label _descLabel;
 
-		_timesCur = GetNode<Label>("Effects/TimesCur");
-		_timesNext = GetNode<Label>("Effects/TimesNext");
-		_timesArrow = GetNode<TextureRect>("Effects/TimesArrow");
-		_nextHeading = GetNode<Label>("Effects/NextHeading");
-		_effectDetails = GetNode<FacilityEffectDetails>("Effects/EffectDetails");
+    private Label _expCur;
+    private Label _expArrow;
+    private Label _expNext;
+    private Control _expDeltaBox;
+    private Label _expDelta;
 
-		_reqTitle = GetNode<Label>("ReqTitle");
-		_reqRow   = GetNode<Control>("ReqRow");
-		_reqSlots = new Control[]
-		{
-			GetNode<Control>("ReqRow/Req1"),
-			GetNode<Control>("ReqRow/Req2"),
-			GetNode<Control>("ReqRow/Req3")
-		};
-		_reqIcons = new TextureRect[]
-		{
-			GetNode<TextureRect>("ReqRow/Req1/Icon"),
-			GetNode<TextureRect>("ReqRow/Req2/Icon"),
-			GetNode<TextureRect>("ReqRow/Req3/Icon")
-		};
-		_reqNames = new Label[]
-		{
-			GetNode<Label>("ReqRow/Req1/Name"),
-			GetNode<Label>("ReqRow/Req2/Name"),
-			GetNode<Label>("ReqRow/Req3/Name")
-		};
-		_reqCounts = new Label[]
-		{
-			GetNode<Label>("ReqRow/Req1/Count"),
-			GetNode<Label>("ReqRow/Req2/Count"),
-			GetNode<Label>("ReqRow/Req3/Count")
-		};
+    private Label _timesCur;
+    private Label _timesArrow;
+    private Label _timesNext;
+    private Control _timesDeltaBox;
+    private Label _timesDelta;
 
-		_maxTip = GetNode<Label>("MaxTip");
+    private Control _reqHeadingWrap;
+    private Label _reqTitle;
+    private Control _reqRow;
+    private Label _maxTip;
+    private Label _upgradeLabel;
 
-		if (upgrade != null)
-		{
-			_upgradeLabel = upgrade.GetNodeOrNull<Label>("Label");
-			upgrade.Pressed += OnUpgradePressed;
-		}
+    private Control[] _reqSlots;
+    private Panel[] _reqWells;
+    private TextureRect[] _reqIcons;
+    private Label[] _reqNames;
+    private Label[] _reqCounts;
 
-		CallDeferred(nameof(DeferredInit));
-	}
+    public override void _Ready()
+    {
+        _wellNormalStyle = MakeWellStyle(new Color(0.012f, 0.071f, 0.118f, 0.82f), new Color("#2b678a"));
+        _wellLackingStyle = MakeWellStyle(new Color(0.180f, 0.063f, 0.078f, 0.48f), new Color(1f, 0.478f, 0.412f, 0.78f));
 
-	public override void _ExitTree()
-	{
-		if (PlayerManager.Instance != null)
-		{
-			PlayerManager.Instance.GetItem -= OnPlayerDataChanged;
-		}
-	}
+        _previewArt = GetNode<TextureRect>("EffectsCard/PreviewWell/PreviewArt");
+        _lvCaption = GetNode<Label>("EffectsCard/LvCaption");
+        _lvCur = GetNode<Label>("EffectsCard/LvTransition/LvCur");
+        _levelArrow = GetNode<Label>("EffectsCard/LvTransition/LevelArrow");
+        _lvNext = GetNode<Label>("EffectsCard/LvTransition/LvNext");
+        _descLabel = GetNode<Label>("EffectsCard/DescLabel");
 
-	private void DeferredInit()
-	{
-		if (PlayerManager.Instance == null || ConfigManager.Instance == null)
-		{
-			GD.PrintErr("[TUpgradeUI] PlayerManager 或 ConfigManager 未就绪");
-			return;
-		}
-		PlayerManager.Instance.GetItem += OnPlayerDataChanged;
-		RefreshDisplay();
-	}
+        _expCur = GetNode<Label>("EffectsCard/ExpRow/Values/ExpCur");
+        _expArrow = GetNode<Label>("EffectsCard/ExpRow/Values/ExpArrow");
+        _expNext = GetNode<Label>("EffectsCard/ExpRow/Values/ExpNext");
+        _expDeltaBox = GetNode<Control>("EffectsCard/ExpRow/Values/ExpDeltaBox");
+        _expDelta = GetNode<Label>("EffectsCard/ExpRow/Values/ExpDeltaBox/ExpDelta");
 
-	private void OnPlayerDataChanged()
-	{
-		CallDeferred(nameof(RefreshDisplay));
-	}
+        _timesCur = GetNode<Label>("EffectsCard/TimesRow/Values/TimesCur");
+        _timesArrow = GetNode<Label>("EffectsCard/TimesRow/Values/TimesArrow");
+        _timesNext = GetNode<Label>("EffectsCard/TimesRow/Values/TimesNext");
+        _timesDeltaBox = GetNode<Control>("EffectsCard/TimesRow/Values/TimesDeltaBox");
+        _timesDelta = GetNode<Label>("EffectsCard/TimesRow/Values/TimesDeltaBox/TimesDelta");
 
-	// 当前等级配置
-	private RoofTrain FindUpgradeConfig()
-	{
-		var dic = ConfigManager.Instance?.roofTrainDic;
-		if (dic == null) return null;
-		return dic.ContainsKey(currentLevel) ? dic[currentLevel] : null;
-	}
+        _reqHeadingWrap = GetNode<Control>("ReqHeading");
+        _reqTitle = GetNode<Label>("ReqHeading/ReqTitle");
+        _reqRow = GetNode<Control>("ReqRow");
+        _maxTip = GetNode<Label>("MaxTip");
 
-	// 下一等级配置
-	private RoofTrain FindNextUpgradeConfig()
-	{
-		var dic = ConfigManager.Instance?.roofTrainDic;
-		if (dic == null) return null;
-		return dic.ContainsKey(currentLevel + 1) ? dic[currentLevel + 1] : null;
-	}
+        _reqSlots = new Control[]
+        {
+            GetNode<Control>("ReqRow/Req1"),
+            GetNode<Control>("ReqRow/Req2"),
+            GetNode<Control>("ReqRow/Req3")
+        };
+        _reqWells = new Panel[]
+        {
+            GetNode<Panel>("ReqRow/Req1/IconWell"),
+            GetNode<Panel>("ReqRow/Req2/IconWell"),
+            GetNode<Panel>("ReqRow/Req3/IconWell")
+        };
+        _reqIcons = new TextureRect[]
+        {
+            GetNode<TextureRect>("ReqRow/Req1/IconWell/Icon"),
+            GetNode<TextureRect>("ReqRow/Req2/IconWell/Icon"),
+            GetNode<TextureRect>("ReqRow/Req3/IconWell/Icon")
+        };
+        _reqNames = new Label[]
+        {
+            GetNode<Label>("ReqRow/Req1/Name"),
+            GetNode<Label>("ReqRow/Req2/Name"),
+            GetNode<Label>("ReqRow/Req3/Name")
+        };
+        _reqCounts = new Label[]
+        {
+            GetNode<Label>("ReqRow/Req1/Count"),
+            GetNode<Label>("ReqRow/Req2/Count"),
+            GetNode<Label>("ReqRow/Req3/Count")
+        };
 
-	private void RefreshDisplay()
-	{
-		if (PlayerManager.Instance == null || ConfigManager.Instance == null) return;
+        if (upgrade != null)
+        {
+            _upgradeLabel = upgrade.GetNodeOrNull<Label>("Label");
+            upgrade.Pressed += OnUpgradePressed;
+        }
 
-		currentLevel = PlayerManager.Instance.TrainLevel;
-		bool isUnlockStep = currentLevel == 1 && !PlayerManager.Instance.TrainUnlocked;
+        CallDeferred(nameof(DeferredInit));
+    }
 
-		var curCfg = FindUpgradeConfig();
-		var nextCfg = FindNextUpgradeConfig();
-		bool isMaxLevel = !isUnlockStep && nextCfg == null;
+    public override void _ExitTree()
+    {
+        if (PlayerManager.Instance != null)
+            PlayerManager.Instance.GetItem -= OnPlayerDataChanged;
+        VisibilityChanged -= OnVisibilityChanged;
+    }
 
-		_preview.ShowLevel(currentLevel);
-		RefreshLevel(curCfg, nextCfg, isUnlockStep, isMaxLevel);
-		RefreshRequirements(isUnlockStep ? curCfg : nextCfg, isUnlockStep, isMaxLevel);
-	}
+    private void DeferredInit()
+    {
+        if (PlayerManager.Instance == null || ConfigManager.Instance == null)
+        {
+            GD.PrintErr("[TUpgradeUI] PlayerManager 或 ConfigManager 未就绪");
+            return;
+        }
+        PlayerManager.Instance.GetItem += OnPlayerDataChanged;
+        VisibilityChanged += OnVisibilityChanged;
+        RefreshDisplay();
+    }
 
-	// 等级：Lv.当前 → Lv.下一级
-	private void RefreshLevel(RoofTrain curCfg, RoofTrain nextCfg, bool isUnlockStep, bool isMaxLevel)
-	{
-		_lvCur.Text = currentLevel == 1 ? "待修复" : $"Lv.{currentLevel}";
+    private void OnPlayerDataChanged() => CallDeferred(nameof(RefreshDisplay));
 
-		bool hasNext = !isUnlockStep && !isMaxLevel;
-		_lvNext.Visible = hasNext;
-		_levelArrow.Visible = hasNext;
-		if (hasNext) _lvNext.Text = $"Lv.{currentLevel + 1}";
+    private void OnVisibilityChanged()
+    {
+        if (Visible) RefreshDisplay();
+    }
 
-		bool showNext = hasNext && nextCfg != null;
-		_nextHeading.Visible = showNext;
-		_expNext.Visible = _expArrow.Visible = showNext;
-		_timesNext.Visible = _timesArrow.Visible = showNext;
+    private static RoofTrain FindConfig(int level)
+    {
+        var dic = ConfigManager.Instance?.roofTrainDic;
+        return dic != null && dic.TryGetValue(level, out var cfg) ? cfg : null;
+    }
 
-		int playerPercent = GetPlayerExpBonusPercent();
-		int curEquipPercent = curCfg?.ExpAdd ?? 0;
-		_effectDetails.SetBreakdown($"{playerPercent:+0;-0;0}%", isUnlockStep ? "修复后查看" : $"{curEquipPercent:+0;-0;0}%");
-		_expCur.AddThemeColorOverride("font_color", isUnlockStep ? LockedFunColor : ValueColor);
-		_expCur.AddThemeFontSizeOverride("font_size", isUnlockStep ? 32 : _expValueFontSize);
-		_expCur.Text = isUnlockStep ? "修复后查看" : $"+{playerPercent + curEquipPercent}%";
-		_timesCur.AddThemeColorOverride("font_color", isUnlockStep ? LockedFunColor : ValueColor);
-		_timesCur.AddThemeFontSizeOverride("font_size", isUnlockStep ? 32 : _expValueFontSize);
-		_timesCur.Text = isUnlockStep ? "修复后查看" : $"{curCfg?.MaxTrainTimes ?? 0} 次";
-		if (!showNext) return;
+    private void RefreshDisplay()
+    {
+        if (PlayerManager.Instance == null || ConfigManager.Instance == null) return;
 
-		_expNext.Text = $"+{playerPercent + nextCfg.ExpAdd}%";
-		_timesNext.Text = $"{nextCfg.MaxTrainTimes} 次";
-	}
+        currentLevel = PlayerManager.Instance.TrainLevel;
+        bool isUnlockStep = currentLevel == 1 && !PlayerManager.Instance.TrainUnlocked;
+        bool isMaxLevel = currentLevel >= MaxLevel && PlayerManager.Instance.TrainUnlocked;
 
-	// 玩家经验获取效率加成：智力加成 + 状态/天赋等效率加成
-	private int GetPlayerExpBonusPercent()
-	{
-		if (PlayerManager.Instance == null) return 0;
-		double bonus = PlayerManager.Instance.Intelligence * Consts.expPerIntellect
-		             + (PlayerManager.Instance.Exp_acq_rate - 1.0) * 100.0;
-		return (int)Math.Round(bonus);
-	}
+        int targetLevel = isUnlockStep ? 2 : Mathf.Clamp(currentLevel + 1, 1, MaxLevel);
+        int previewLevel = isMaxLevel ? MaxLevel : targetLevel;
+        if (_levelTextures != null && _levelTextures.Length > 0)
+            _previewArt.Texture = _levelTextures[Mathf.Clamp(previewLevel, 1, _levelTextures.Length) - 1];
 
-	// 升级需求：图标 + 名称 + 拥有/需求
-	private void RefreshRequirements(RoofTrain cfg, bool isUnlockStep, bool isMaxLevel)
-	{
-		if (isMaxLevel)
-		{
-			_maxTip.Visible = true;
-			_reqTitle.Visible = false;
-			_reqRow.Visible = false;
-			if (upgrade != null)
-			{
-				upgrade.Disabled = true;
-				upgrade.Material = _disabledActionMaterial;
-			}
-			if (_upgradeLabel != null) _upgradeLabel.Text = "已满级";
-			return;
-		}
+        var curCfg = FindConfig(currentLevel);
+        var nextCfg = FindConfig(targetLevel);
+        var reqCfg = isUnlockStep ? FindConfig(1) : FindConfig(currentLevel + 1);
+        bool showNext = !isMaxLevel && nextCfg != null && reqCfg != null;
 
-		_maxTip.Visible = false;
-		_reqTitle.Visible = true;
-		_reqRow.Visible = true;
-		if (upgrade != null)
-		{
-			upgrade.Disabled = false;
-			upgrade.Material = null;
-		}
-		_reqTitle.Text = isUnlockStep ? "修复需求" : "升级需求";
-		if (_upgradeLabel != null) _upgradeLabel.Text = isUnlockStep ? "修复" : "升级";
+        RefreshLevelAndDescription(isUnlockStep, isMaxLevel, showNext, targetLevel);
+        RefreshStats(curCfg, nextCfg, isUnlockStep, showNext);
+        RefreshRequirements(reqCfg, isUnlockStep, isMaxLevel);
+    }
 
-		if (cfg == null) return;
+    private void RefreshLevelAndDescription(bool isUnlockStep, bool isMaxLevel, bool showNext, int targetLevel)
+    {
+        if (isUnlockStep)
+        {
+            _lvCaption.Text = "修复设施";
+            _lvCur.Text = "待修复";
+            _levelArrow.Visible = showNext;
+            _lvNext.Visible = showNext;
+            _lvNext.Text = $"Lv.{targetLevel}";
+            _descLabel.Text = "修缮天台锻炼与阅读角，解锁角色属性训练。";
+        }
+        else if (isMaxLevel)
+        {
+            _lvCaption.Text = "当前等级";
+            _lvCur.Text = $"Lv.{currentLevel}";
+            _levelArrow.Visible = false;
+            _lvNext.Visible = false;
+            _descLabel.Text = "自律区已达最高等级，提供最高训练效率与次数。";
+        }
+        else
+        {
+            _lvCaption.Text = "扩建等级";
+            _lvCur.Text = $"Lv.{currentLevel}";
+            _levelArrow.Visible = showNext;
+            _lvNext.Visible = showNext;
+            _lvNext.Text = $"Lv.{targetLevel}";
+            _descLabel.Text = "升级健身与阅读器材，提升经验效率与每日次数。";
+        }
+    }
 
-		int slotCount = Mathf.Min(_reqSlots.Length, Mathf.Min(_reqIcons.Length, Mathf.Min(_reqNames.Length, _reqCounts.Length)));
-		for (int i = 0; i < slotCount; i++)
-		{
-			int itemID = (cfg.ItemID != null && i < cfg.ItemID.Count) ? cfg.ItemID[i] : 0;
-			int need = (cfg.ItemNum != null && i < cfg.ItemNum.Count) ? cfg.ItemNum[i] : 0;
+    // 经验获取效率 / 单项每日次数（去量词化，纯数字展示）
+    private void RefreshStats(RoofTrain curCfg, RoofTrain nextCfg, bool isUnlockStep, bool showNext)
+    {
+        int playerPercent = GetPlayerExpBonusPercent();
+        int curExp = isUnlockStep ? 0 : (playerPercent + (curCfg?.ExpAdd ?? 0));
+        int curTimes = isUnlockStep ? 0 : (curCfg?.MaxTrainTimes ?? 0);
 
-			if (itemID == 0 || need == 0)
-			{
-				_reqSlots[i].Visible = false;
-				continue;
-			}
+        _expCur.Text = curExp > 0 ? $"+{curExp}%" : $"{curExp}%";
+        _timesCur.Text = curTimes.ToString();
 
-			_reqSlots[i].Visible = true;
-			_reqNames[i].Text = GetItemName(itemID);
+        _expArrow.Visible = showNext;
+        _expNext.Visible = showNext;
+        _expDeltaBox.Visible = showNext;
 
-			_reqIcons[i].Texture = UIManager.GetMaterialIcon(itemID);
+        _timesArrow.Visible = showNext;
+        _timesNext.Visible = showNext;
+        _timesDeltaBox.Visible = showNext;
 
-			int have = GetItemHave(itemID);
-			bool insufficient = have < need;
-			_reqCounts[i].Text = $"{have} / {need}";
-			_reqCounts[i].AddThemeColorOverride("font_color", insufficient ? InsufficientColor : ValueColor);
-		}
+        if (showNext)
+        {
+            int nextExp = playerPercent + (nextCfg?.ExpAdd ?? 0);
+            int nextTimes = nextCfg?.MaxTrainTimes ?? curTimes;
 
-		// 多余槽位隐藏
-		for (int i = slotCount; i < _reqSlots.Length; i++)
-		{
-			_reqSlots[i].Visible = false;
-		}
-	}
+            _expNext.Text = nextExp > 0 ? $"+{nextExp}%" : $"{nextExp}%";
+            _timesNext.Text = nextTimes.ToString();
 
-	private string GetItemName(int itemID)
-	{
-		if (itemID == 10015) return "建设体力";
-		if (itemID < 10000)
-		{
-			var itemDic = ConfigManager.Instance?.itemDic;
-			return itemDic != null && itemDic.ContainsKey(itemID) ? itemDic[itemID].Name : "";
-		}
+            _expDelta.Text = $"+{Mathf.Max(0, nextExp - curExp)}%";
+            _timesDelta.Text = $"+{Mathf.Max(0, nextTimes - curTimes)}";
+        }
+    }
 
-		var effectDic = ConfigManager.Instance?.effectTypeDic;
-		return effectDic != null && effectDic.ContainsKey(itemID) ? effectDic[itemID].Type : "";
-	}
+    private static int GetPlayerExpBonusPercent()
+    {
+        if (PlayerManager.Instance == null) return 0;
+        double bonus = PlayerManager.Instance.Intelligence * Consts.expPerIntellect
+                     + (PlayerManager.Instance.Exp_acq_rate - 1.0) * 100.0;
+        return (int)Math.Round(bonus);
+    }
 
-	private int GetItemHave(int itemID)
-	{
-		if (PlayerManager.Instance == null) return 0;
+    private void RefreshRequirements(RoofTrain cfg, bool isUnlockStep, bool isMaxLevel)
+    {
+        bool showRequirements = !isMaxLevel && cfg != null;
+        _reqHeadingWrap.Visible = showRequirements;
+        _reqRow.Visible = showRequirements;
+        _maxTip.Visible = !showRequirements;
 
-		if (itemID < 10000) return PlayerManager.Instance.GetItemCount(itemID);
+        if (!showRequirements)
+        {
+            if (upgrade != null)
+            {
+                upgrade.Disabled = true;
+                upgrade.Material = _disabledActionMaterial;
+            }
+            if (_upgradeLabel != null) _upgradeLabel.Text = "已满级";
+            return;
+        }
 
-		switch (itemID)
-		{
-			case 10001: return (int)PlayerManager.Instance.Hp;
-			case 10002: return (int)PlayerManager.Instance.MaxHp;
-			case 10003: return PlayerManager.Instance.Strength;
-			case 10004: return PlayerManager.Instance.Agility;
-			case 10005: return PlayerManager.Instance.Intelligence;
-			case 10015: return PlayerManager.Instance.BaseStamina;
-			case 10016: return PlayerManager.Instance.ExploreStamina;
-			default: return 0;
-		}
-	}
+        _reqTitle.Text = isUnlockStep ? "修复需求" : "升级需求";
+        if (upgrade != null)
+        {
+            upgrade.Disabled = false;
+            upgrade.Material = null;
+        }
+        if (_upgradeLabel != null)
+            _upgradeLabel.Text = isUnlockStep ? "修复自律区 »" : "升级自律区 »";
 
-	private void OnUpgradePressed() => ApplyUpgrade();
+        for (int i = 0; i < _reqSlots.Length; i++)
+        {
+            int itemID = (cfg.ItemID != null && i < cfg.ItemID.Count) ? cfg.ItemID[i] : 0;
+            int need = (cfg.ItemNum != null && i < cfg.ItemNum.Count) ? cfg.ItemNum[i] : 0;
 
-	private void ApplyUpgrade(int? expectedLevel = null)
-	{
-		if (UIManager.Instance?.BlockNightUpgrade() == true) return;
-		if (PlayerManager.Instance == null || ConfigManager.Instance == null) return;
+            bool hasRequirement = itemID != 0 && need != 0;
+            _reqSlots[i].Visible = hasRequirement;
+            if (!hasRequirement) continue;
 
-		currentLevel = PlayerManager.Instance.TrainLevel;
-		if (expectedLevel.HasValue && expectedLevel != currentLevel) return;
-		bool isUnlock = currentLevel == 1 && !PlayerManager.Instance.TrainUnlocked;
+            _reqNames[i].Text = GetItemName(itemID);
+            _reqIcons[i].Texture = UIManager.GetMaterialIcon(itemID);
 
-		var cfg = isUnlock ? FindUpgradeConfig() : FindNextUpgradeConfig();
-		if (cfg == null)
-		{
-			UIManager.Instance.ShowCommonTips2("已达最高等级");
-			return;
-		}
+            int have = GetItemHave(itemID);
+            bool lacking = have < need;
+            _reqCounts[i].Text = $"{have} / {need}";
+            _reqCounts[i].AddThemeColorOverride("font_color", lacking ? InsufficientColor : ValueColor);
+            _reqWells[i].AddThemeStyleboxOverride("panel", lacking ? _wellLackingStyle : _wellNormalStyle);
+        }
+    }
 
-		// 校验所有材料是否充足
-		if (cfg.ItemID != null && cfg.ItemNum != null)
-		{
-			for (int i = 0; i < cfg.ItemID.Count; i++)
-			{
-				int itemID = cfg.ItemID[i];
-				int need = i < cfg.ItemNum.Count ? cfg.ItemNum[i] : 0;
-				if (!IsEnough(itemID, need))
-				{
-					UIManager.Instance.ShowCommonTips2(isUnlock ? "修复材料不足" : "升级材料不足");
-					return;
-				}
-			}
-		}
+    private static string GetItemName(int itemID)
+    {
+        if (itemID == 10015) return "建设体力";
+        if (itemID < 10000)
+        {
+            var itemDic = ConfigManager.Instance?.itemDic;
+            return itemDic != null && itemDic.ContainsKey(itemID) ? itemDic[itemID].Name : "";
+        }
 
-		if (!expectedLevel.HasValue)
-		{
-			int level = currentLevel;
-			UIManager.Instance.ShowFurnitureUpgrade(FurnitureActivityPopup.UpgradeTarget.Train, () =>
-			{
-				if (IsInstanceValid(this) && IsInsideTree()) ApplyUpgrade(level);
-			});
-			return;
-		}
+        var effectDic = ConfigManager.Instance?.effectTypeDic;
+        return effectDic != null && effectDic.ContainsKey(itemID) ? effectDic[itemID].Type : "";
+    }
 
-		// 扣材料（物品 + 属性类）
-		if (cfg.ItemID != null && cfg.ItemNum != null)
-		{
-			for (int i = 0; i < cfg.ItemID.Count; i++)
-			{
-				int itemID = cfg.ItemID[i];
-				int need = i < cfg.ItemNum.Count ? cfg.ItemNum[i] : 0;
-				if (itemID == 0 || need == 0) continue;
+    private static int GetItemHave(int itemID)
+    {
+        if (PlayerManager.Instance == null) return 0;
+        if (itemID < 10000) return PlayerManager.Instance.GetItemCount(itemID);
 
-				if (itemID < 10000)
-				{
-					PlayerManager.Instance.RemoveItem(itemID, need);
-				}
-				else
-				{
-					// 属性类（10000+）：通过 AddItem 扣减
-					PlayerManager.Instance.AddItem(itemID, -need);
-				}
-			}
-		}
+        return itemID switch
+        {
+            10001 => (int)PlayerManager.Instance.Hp,
+            10002 => (int)PlayerManager.Instance.MaxHp,
+            10003 => PlayerManager.Instance.Strength,
+            10004 => PlayerManager.Instance.Agility,
+            10005 => PlayerManager.Instance.Intelligence,
+            10015 => PlayerManager.Instance.BaseStamina,
+            10016 => PlayerManager.Instance.ExploreStamina,
+            _ => 0
+        };
+    }
 
-		if (isUnlock)
-		{
-			PlayerManager.Instance.SetTrainUnlocked(true);
-			GD.Print("[TUpgradeUI] 自律区已修复");
-		}
-		else
-		{
-			currentLevel++;
-			PlayerManager.Instance.SetTrainLevel(currentLevel);
-			GD.Print($"[TUpgradeUI] 升级成功，当前等级：{currentLevel}");
-		}
+    private void OnUpgradePressed() => ApplyUpgrade();
 
-		RefreshDisplay();
-	}
+    private void ApplyUpgrade(int? expectedLevel = null)
+    {
+        if (UIManager.Instance?.BlockNightUpgrade() == true) return;
+        if (PlayerManager.Instance == null || ConfigManager.Instance == null) return;
 
-	// 判断材料是否充足（支持物品ID和属性ID）
-	private bool IsEnough(int itemID, int need)
-	{
-		if (need == 0) return true;
-		return GetItemHave(itemID) >= need;
-	}
+        currentLevel = PlayerManager.Instance.TrainLevel;
+        if (expectedLevel.HasValue && expectedLevel != currentLevel) return;
+        bool isUnlock = currentLevel == 1 && !PlayerManager.Instance.TrainUnlocked;
+
+        var cfg = isUnlock ? FindConfig(1) : FindConfig(currentLevel + 1);
+        if (cfg == null)
+        {
+            UIManager.Instance.ShowCommonTips2("已达最高等级");
+            return;
+        }
+
+        if (cfg.ItemID != null && cfg.ItemNum != null)
+        {
+            for (int i = 0; i < cfg.ItemID.Count; i++)
+            {
+                int itemID = cfg.ItemID[i];
+                int need = i < cfg.ItemNum.Count ? cfg.ItemNum[i] : 0;
+                if (!IsEnough(itemID, need))
+                {
+                    UIManager.Instance.ShowCommonTips2(isUnlock ? "修复材料不足" : "升级材料不足");
+                    return;
+                }
+            }
+        }
+
+        if (!expectedLevel.HasValue)
+        {
+            int level = currentLevel;
+            UIManager.Instance.ShowFurnitureUpgrade(FurnitureActivityPopup.UpgradeTarget.Train, () =>
+            {
+                if (IsInstanceValid(this) && IsInsideTree()) ApplyUpgrade(level);
+            });
+            return;
+        }
+
+        if (cfg.ItemID != null && cfg.ItemNum != null)
+        {
+            for (int i = 0; i < cfg.ItemID.Count; i++)
+            {
+                int itemID = cfg.ItemID[i];
+                int need = i < cfg.ItemNum.Count ? cfg.ItemNum[i] : 0;
+                if (itemID == 0 || need == 0) continue;
+
+                if (itemID < 10000)
+                    PlayerManager.Instance.RemoveItem(itemID, need);
+                else
+                    PlayerManager.Instance.AddItem(itemID, -need);
+            }
+        }
+
+        if (isUnlock)
+        {
+            PlayerManager.Instance.SetTrainUnlocked(true);
+            GD.Print("[TUpgradeUI] 自律区已修复");
+        }
+        else
+        {
+            currentLevel++;
+            PlayerManager.Instance.SetTrainLevel(currentLevel);
+            GD.Print($"[TUpgradeUI] 升级成功，当前等级：{currentLevel}");
+        }
+
+        RefreshDisplay();
+        if (GetParent()?.GetParent() is TrainUI host)
+            host.RefreshHeader();
+    }
+
+    private static bool IsEnough(int itemID, int need) => need == 0 || GetItemHave(itemID) >= need;
+
+    private static StyleBoxFlat MakeWellStyle(Color bg, Color border) => new()
+    {
+        BgColor = bg,
+        BorderColor = border,
+        BorderWidthLeft = 2,
+        BorderWidthTop = 2,
+        BorderWidthRight = 2,
+        BorderWidthBottom = 2,
+        CornerRadiusTopLeft = 12,
+        CornerRadiusTopRight = 12,
+        CornerRadiusBottomLeft = 12,
+        CornerRadiusBottomRight = 12
+    };
 }
