@@ -33,6 +33,7 @@ public partial class WorkstationUI : Control
 
     private void OnUpgradePressed()
     {
+        if (UIManager.Instance?.BlockNightUpgrade() == true) return;
         SwitchToUpgrade();
     }
 

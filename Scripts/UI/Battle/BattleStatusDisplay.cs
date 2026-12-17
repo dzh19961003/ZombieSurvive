@@ -10,6 +10,8 @@ public partial class BattleStatusDisplay : Control
     private const string DetailsScene = "res://UI/Battle/Components/BattleBuffDetails.tscn";
     private const string StackBadgeScene = "res://UI/Battle/Components/BattleStackBadge.tscn";
     private const string BleedBadgeScene = "res://UI/Battle/Components/BattleBleedBadge.tscn";
+    private const string TinnitusGlyph = "res://Assets/Images/UI/Explore/Strategy/Refined/icon_noise.png";
+    private const int TinnitusStatusId = 106;
     private const int TalentIndex = 4;
     private const float DetailsGap = 8;
     private const float ScreenMargin = 16;
@@ -28,7 +30,9 @@ public partial class BattleStatusDisplay : Control
     private readonly Dictionary<BattleStatus, BaseButton> playerStatusButtons = new();
     private HBoxContainer playerRow;
     private HBoxContainer enemyRow;
-    private Control enemyDivider;
+    private Label noEnemyStatus;
+    private Label noEnemyAction;
+    private Label noPlayerStatus;
     private Control enemyPreview;
     private BaseButton enemyAttack;
     private BaseButton enemyExtraAction;
@@ -59,11 +63,15 @@ public partial class BattleStatusDisplay : Control
         RegisterBadge(bleed);
         foreach (var (part, badge) in brokenLimbBadges)
         {
-            if (part != BattlePart.Arm)
-                badge.GetNode<TextureRect>("Glyph").Texture = GD.Load<Texture2D>($"{BattleArt}battle_main_part_{part.ToString().ToLowerInvariant()}_missing_icon.tres");
+            var glyph = badge.GetNode<TextureRect>("Glyph");
+            glyph.Texture = GD.Load<Texture2D>($"{BattleArt}Main/part_{part.ToString().ToLowerInvariant()}.png");
+            glyph.SelfModulate = new Color("#d2d8df");
             RegisterBadge(badge);
         }
-        enemyDivider = GetNode<Control>("EnemyDivider");
+        stagger.GetNode<TextureRect>("Glyph").Texture = GD.Load<Texture2D>(BattleArt + "Main/status_stagger.png");
+        noEnemyStatus = GetNode<Label>("NoEnemyStatus");
+        noEnemyAction = GetNode<Label>("NoEnemyAction");
+        noPlayerStatus = GetNode<Label>("NoPlayerStatus");
         enemyPreview = GetNode<Control>("EnemyActionPreview");
         enemyAttack = enemyPreview.GetNode<BaseButton>("BasicAttack");
         enemyExtraAction = enemyPreview.GetNode<BaseButton>("ExtraAction");
@@ -79,7 +87,12 @@ public partial class BattleStatusDisplay : Control
         {
             var button = placeholder.Instantiate<BaseButton>();
             button.Name = effect.ToString();
-            button.CustomMinimumSize = new Vector2(56, 56);
+            button.GetNode<TextureRect>("Glyph").Texture = GD.Load<Texture2D>(BattleArt + "Main/" + (effect switch
+            {
+                BattleEncounter.EnemyEffect.HeadWeightReduction => "part_head.png",
+                BattleEncounter.EnemyEffect.DamagePerLivingArm => "part_arm.png",
+                _ => "impact.png"
+            }));
             RegisterBadge(button);
             enemyRow.AddChild(button);
             enemyButtons.Add(effect, button);
@@ -120,9 +133,11 @@ public partial class BattleStatusDisplay : Control
                 : null);
         }
 
+        noEnemyStatus.Visible = !enemyRow.GetChildren().OfType<BaseButton>().Any(badge => badge.Visible);
         var talents = encounter.BattleTalents;
         SetBuff(playerButtons[TalentIndex], talents.Count == 0 ? null : new Buff("战斗天赋",
             talents.Select(talent => $"{talent.Name}：{EffectText(talent.Effect, talent.BattleEffectNum)}").ToArray()));
+        noPlayerStatus.Visible = !playerRow.GetChildren().OfType<BaseButton>().Any(badge => badge.Visible);
     }
 
     internal void RegisterBadge(BaseButton button) => button.Pressed += () => OpenDetails(button);
@@ -201,7 +216,7 @@ public partial class BattleStatusDisplay : Control
         SetAction(enemyAttack, encounter.NextEnemyAttack, encounter);
         SetAction(enemyExtraAction, encounter.NextExtraAction, encounter);
         enemyPreview.Visible = enemyAttack.Visible || enemyExtraAction.Visible;
-        enemyDivider.Visible = enemyRow.GetChildren().Any(child => child is Control { Visible: true }) || enemyPreview.Visible;
+        noEnemyAction.Visible = !enemyPreview.Visible;
     }
 
     private void SetAction(BaseButton button, BattleEncounter.EnemyActionPreview? scheduled, BattleEncounter encounter)
@@ -213,7 +228,8 @@ public partial class BattleStatusDisplay : Control
         }
 
         var definition = preview.Definition;
-        var texture = fallbackActionGlyph;
+        var texture = button == enemyExtraAction
+            ? GD.Load<Texture2D>(BattleArt + "Main/action_charge.png") : fallbackActionGlyph;
         if (!string.IsNullOrWhiteSpace(definition.Icon))
         {
             string icon = definition.Icon.Trim();
@@ -240,7 +256,8 @@ public partial class BattleStatusDisplay : Control
             string scene = status == encounter.BleedStatus ? BleedBadgeScene : StackBadgeScene;
             var badge = GD.Load<PackedScene>(scene).Instantiate<BaseButton>();
             badge.Name = $"Status{status.ID}";
-            badge.CustomMinimumSize = new Vector2(56, 56);
+            if (status.ID == TinnitusStatusId)
+                badge.GetNode<TextureRect>("Glyph").Texture = GD.Load<Texture2D>(TinnitusGlyph);
             RegisterBadge(badge);
             playerRow.AddChild(badge);
             playerStatusButtons.Add(status, badge);
@@ -252,30 +269,10 @@ public partial class BattleStatusDisplay : Control
 
     private BaseButton AddButton(Container row, string name, string glyphPath, Texture2D frame)
     {
-        var button = new TextureButton
-        {
-            Name = name,
-            CustomMinimumSize = new Vector2(56, 56),
-            TextureNormal = frame,
-            IgnoreTextureSize = true,
-            StretchMode = TextureButton.StretchModeEnum.Scale,
-            MouseDefaultCursorShape = CursorShape.PointingHand,
-            FocusMode = FocusModeEnum.None,
-            Visible = false,
-        };
-        var glyph = new TextureRect
-        {
-            Texture = GD.Load<Texture2D>(glyphPath),
-            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-            StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-            MouseFilter = MouseFilterEnum.Ignore,
-            TextureFilter = TextureFilterEnum.Nearest,
-        };
-        const float margin = 12;
-        glyph.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        glyph.OffsetLeft = glyph.OffsetTop = margin;
-        glyph.OffsetRight = glyph.OffsetBottom = -margin;
-        button.AddChild(glyph);
+        var button = GD.Load<PackedScene>(StackBadgeScene).Instantiate<TextureButton>();
+        button.Name = name;
+        button.TextureNormal = frame;
+        button.GetNode<TextureRect>("Glyph").Texture = GD.Load<Texture2D>(glyphPath);
         RegisterBadge(button);
         row.AddChild(button);
         return button;
@@ -337,7 +334,7 @@ public partial class BattleStatusDisplay : Control
         var stage = GetParent<Control>();
         Transform2D buttonTransform = stage.GetGlobalTransformWithCanvas().AffineInverse() * selected.GetGlobalTransformWithCanvas();
         Vector2 buttonBottom = buttonTransform * new Vector2(selected.Size.X / 2, selected.Size.Y);
-        float top = buttonBottom.Y + DetailsGap;
+        float below = buttonBottom.Y + DetailsGap;
         float scrollbarWidth = scroll.GetVScrollBar().GetCombinedMinimumSize().X;
         float contentWidth = scroll.Size.X - scrollbarWidth;
         int count = paragraphs.GetChildCount();
@@ -354,9 +351,13 @@ public partial class BattleStatusDisplay : Control
         }
         contentHeight = Math.Max(minimumHeight, contentHeight);
         float wantedHeight = scroll.OffsetTop + contentHeight - scroll.OffsetBottom;
-        float availableHeight = stage.Size.Y - top - ScreenMargin;
+        float above = (buttonTransform * new Vector2(selected.Size.X / 2, 0)).Y - DetailsGap;
+        float belowHeight = stage.Size.Y - below - ScreenMargin;
+        bool openAbove = wantedHeight > belowHeight && above - ScreenMargin > belowHeight;
+        float availableHeight = openAbove ? above - ScreenMargin : belowHeight;
         details.Size = new Vector2(details.Size.X, Math.Min(wantedHeight, availableHeight));
         float centeredX = buttonBottom.X - details.Size.X / 2;
+        float top = openAbove ? above - details.Size.Y : below;
         details.Position = new Vector2(UIManager.ClampDetailX(centeredX, details.Size.X, stage.Size.X, ScreenMargin), top);
     }
 

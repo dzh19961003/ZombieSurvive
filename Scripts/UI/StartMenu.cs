@@ -194,13 +194,14 @@ public partial class StartMenu : Control
     /// 转场淡出后保留透明黑幕，直到日记第一行开始书写。
     /// 没有对应日记时仍会弹出（只是正文为空），避免"漏天"。
     /// </summary>
-    public static async void OpenDiary()
+    public static async void OpenDiary(double tentHealing = 0)
     {
         int day = GameManager.Instance.DayCount;
         var layer = await ShowDayTransition(day);
 
         // 主界面已可见，停顿和翻页期间仍由黑幕拦截点击。
         await Task.Delay(500);
+        UIManager.Instance.ShowStatusChange(ExplorationNoticeKind.Health, tentHealing);
         if (UIManager.Instance.ShowUI(Paths.DiaryUI) is not DiaryUI diary)
         {
             layer.QueueFree();

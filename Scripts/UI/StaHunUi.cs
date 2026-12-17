@@ -98,6 +98,11 @@ public partial class StaHunUi : Control
     {
         var ui = UIManager.Instance;
         if (_game == null || ui == null || ui.IsSceneClickBlocked()) return;
+        if (_game.CurrentTimePeriod == GameManager.MaxTimePeriod)
+        {
+            ui.ShowNightSummary();
+            return;
+        }
         if (ui.ShowUI(Paths.DiaryUI) is DiaryUI diary)
             diary.ShowCompleted(_game.DayCount, _game.GetDiaryTextForCurrentDay());
     }

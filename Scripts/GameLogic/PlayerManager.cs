@@ -498,6 +498,7 @@ public partial class PlayerManager : Node, ISaveable
             return;
         }
         talentID.Add(ID);
+        GameManager.Instance?.Today.Talents.Add(ID);
         
         GetItem?.Invoke();
         //通知UI重建天赋标签列表
@@ -649,8 +650,9 @@ public partial class PlayerManager : Node, ISaveable
         GetItem?.Invoke();
     }
 
-    public void SleepRefillAll()
+    public double SleepRefillAll()
     {
+        double beforeHealing = Hp;
         playerstaminacost = Math.Max(playerstaminacost, PlayerStaminaBaseFull);
 
         var tent = FindTentConfig();
@@ -672,7 +674,9 @@ public partial class PlayerManager : Node, ISaveable
             baseStamina = Math.Max(baseStamina, MaxBaseStamina);
             exploreStamina = Math.Max(exploreStamina, MaxexploreStamina);
         }
+        double recoveredHp = Math.Max(0, Hp - beforeHealing);
         GetItem?.Invoke();
+        return recoveredHp;
     }
     
     public enum TrainStatType
@@ -681,6 +685,13 @@ public partial class PlayerManager : Node, ISaveable
         Agility = 1,
         Intelligence = 2
     }
+    private void LevelUpFromExperience(TrainStatType type)
+    {
+        if (GameManager.Instance is { } game)
+            game.Today.AttributeGains[(int)type]++;
+        AddItem(10003 + (int)type, 1);
+    }
+
     public void GainTrainExp(TrainStatType type, int amount)
     {
         if (amount <= 0) return;
@@ -691,7 +702,7 @@ public partial class PlayerManager : Node, ISaveable
                 while (strength_exp >= ExpMax)
                 {
                     strength_exp -= ExpMax;
-                    AddItem(10003, 1);
+                    LevelUpFromExperience(TrainStatType.Strength);
                     
                 }
                 break;
@@ -700,7 +711,7 @@ public partial class PlayerManager : Node, ISaveable
                 while (agility_exp >= ExpMax)
                 {
                     agility_exp -= ExpMax;
-                    AddItem(10004, 1);
+                    LevelUpFromExperience(TrainStatType.Agility);
                     
                 }
                 break;
@@ -709,7 +720,7 @@ public partial class PlayerManager : Node, ISaveable
                 while (intelligence_exp >= ExpMax)
                 {
                     intelligence_exp -= ExpMax;
-                    AddItem(10005, 1);
+                    LevelUpFromExperience(TrainStatType.Intelligence);
                     
                 }
                 break;
@@ -814,7 +825,7 @@ public partial class PlayerManager : Node, ISaveable
                 while (strength_exp >= ExpMax)
                 {
                     strength_exp -= ExpMax;
-                    AddItem(10003, 1);
+                    LevelUpFromExperience(TrainStatType.Strength);
                     GD.Print($"[PlayerManager] 强健经验满，强健+1 → {Strength}");
                 }
                 break;
@@ -824,7 +835,7 @@ public partial class PlayerManager : Node, ISaveable
                 while (agility_exp >= ExpMax)
                 {
                     agility_exp -= ExpMax;
-                    AddItem(10004, 1);
+                    LevelUpFromExperience(TrainStatType.Agility);
                    
                 }
                 break;
@@ -834,7 +845,7 @@ public partial class PlayerManager : Node, ISaveable
                 while (intelligence_exp >= ExpMax)
                 {
                     intelligence_exp -= ExpMax;
-                    AddItem(10005, 1);
+                    LevelUpFromExperience(TrainStatType.Intelligence);
                     
                 }
                 break;

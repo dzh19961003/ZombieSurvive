@@ -272,6 +272,7 @@ public partial class PlantUpgradeUI : Control
 
     private void ApplyUpgrade(int? expectedLevel = null)
     {
+        if (UIManager.Instance?.BlockNightUpgrade() == true) return;
         if (PlantManager.Instance == null || ConfigManager.Instance == null) return;
 
         currentLevel = PlantManager.Instance.PlantLevel;

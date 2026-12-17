@@ -7,9 +7,15 @@
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/ExploreNew/locationBg.png" id="5_title"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/RoomChoose/room_choose_exit_button.png" id="6_back"]
 [ext_resource type="PackedScene" uid="uid://2rhn2jmv0o1k" path="res://UI/time.tscn" id="7_clock"]
+[ext_resource type="Shader" path="res://Assets/Images/UI/Explore/explore_map_unfold.gdshader" id="8_unfold"]
+[ext_resource type="AudioStream" path="res://Assets/sound/notebook_open.mp3" id="9_open"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_blur"]
 shader = ExtResource("2_blur")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_unfold"]
+resource_local_to_scene = true
+shader = ExtResource("8_unfold")
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_paper_shadow"]
 bg_color = Color(0, 0, 0, 0)
@@ -31,6 +37,11 @@ grow_vertical = 2
 script = ExtResource("1_map")
 buildings = [NodePath("Stage/building5"), NodePath("Stage/building4"), NodePath("Stage/building3"), NodePath("Stage/building2"), NodePath("Stage/building1")]
 backBtn = NodePath("Stage/backBtn")
+
+[node name="OpenSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("9_open")
+volume_db = -6.09804
+bus = &"Effects"
 
 [node name="BaseScreenCopy" type="BackBufferCopy" parent="."]
 copy_mode = 2
@@ -70,6 +81,7 @@ mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_paper_shadow")
 
 [node name="mapBG" type="TextureRect" parent="Stage" unique_id=1778814364]
+material = SubResource("ShaderMaterial_unfold")
 layout_mode = 0
 offset_left = 61.0
 offset_top = 202.0

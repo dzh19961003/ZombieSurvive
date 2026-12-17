@@ -34,6 +34,7 @@ public partial class TrainUI : Control
 
     private void OnUpgradePressed()
     {
+        if (UIManager.Instance?.BlockNightUpgrade() == true) return;
         SwitchToUpgrade();
     }
 

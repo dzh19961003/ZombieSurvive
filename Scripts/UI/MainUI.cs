@@ -35,17 +35,10 @@ namespace MyProject
                 }
                 tips.OnConfirm = () =>
                     {
-                        do
-                        {
-                            GameManager.Instance.AdvanceTime();
-                        }
-                        while (GameManager.Instance.CurrentTimePeriod != 0);
-
-                        // 睡醒结算帐篷的每日体力和回血
-                        PlayerManager.Instance.SleepRefillAll();
+                        double tentHealing = UIManager.Instance.CompleteSleep();
 
                         // 跨天到早晨后，弹出当天日记（逐字打印）
-                        StartMenu.OpenDiary();
+                        StartMenu.OpenDiary(tentHealing);
 
                         // 睡觉即存档：把当前天数+剧本写进存档
                         // 这样"继续游戏"就能恢复到这一天的早上

@@ -89,7 +89,7 @@ theme_override_colors/font_shadow_color = Color(0.01, 0.04, 0.06, 0.8)
 theme_override_constants/shadow_offset_y = 4
 theme_override_constants/shadow_offset_x = 2
 theme_override_font_sizes/font_size = 49
-text = "快速探索"
+text = "快速搜索"
 horizontal_alignment = 1
 vertical_alignment = 1
 

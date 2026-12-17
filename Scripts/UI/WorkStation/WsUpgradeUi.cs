@@ -253,6 +253,7 @@ public partial class WsUpgradeUi : Control
 
 	private void ApplyUpgrade(int? expectedLevel = null)
 	{
+		if (UIManager.Instance?.BlockNightUpgrade() == true) return;
 		if (PlayerManager.Instance == null || ConfigManager.Instance == null) return;
 
 		currentLevel = PlayerManager.Instance.WorkStationLevel;

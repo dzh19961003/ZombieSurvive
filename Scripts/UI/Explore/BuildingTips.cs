@@ -25,6 +25,7 @@ public partial class BuildingTips : Control
     [Export(PropertyHint.Range, "0,100,1")] public int previewProgress = 10;
 
     private int buildingID;
+    private bool enteringBuilding;
 
     public override void _Ready()
     {
@@ -101,22 +102,17 @@ public partial class BuildingTips : Control
     {
         var game = GameManager.Instance;
         var ui = UIManager.Instance;
-        if (game == null || ui == null || buildingID <= 0) return;
+        if (enteringBuilding || game == null || ui == null || buildingID <= 0) return;
 
         if (game.CurrentTimePeriod == 1)
         {
             EnterExplore();
-            game.AdvanceTime();
         }
         else if (game.CurrentTimePeriod == 2)
         {
             var tips = (CommonTips)ui.ShowUI(Paths.ExploreAgain);
             tips.SpawnTips("第二次探索", "临近黄昏，丧尸的能力会显著提升。");
-            tips.OnConfirm = () =>
-            {
-                EnterExplore();
-                game.AdvanceTime();
-            };
+            tips.OnConfirm = EnterExplore;
         }
         else
         {
@@ -128,17 +124,36 @@ public partial class BuildingTips : Control
     {
         var game = GameManager.Instance;
         var ui = UIManager.Instance;
-        if (game == null || ui == null || buildingID <= 0) return;
+        int destination = buildingID;
+        if (enteringBuilding || game == null || ui == null ||
+            ConfigManager.Instance?.buildingDic.TryGetValue(destination, out var building) != true)
+            return;
 
+        enteringBuilding = true;
         ui.HideUI(ScenePath);
-        game.currentBuildingID = buildingID;
-        game.roomID = 0; // 新一轮探索从建筑入口开始，选房后再记录实际房间。
-        game.exploreState = 1;
-        game.exploreLayer = 1;
-        if (ui.CreateUI("res://UI/Explore/RoomChooseUI.tscn") != null)
-        {
-            game.BeginBuildingExploration();
-            ui.SetInsideExplorationBuilding(true);
-        }
+        ExploreTransition.PlayEntry(ui, "BuildingEntryTransition", $"正在进入{building.Name}",
+            onCovered: () =>
+            {
+                var previous = (game.currentBuildingID, game.roomID, game.exploreState, game.exploreLayer);
+                game.currentBuildingID = destination;
+                game.roomID = 0; // 新一轮探索从建筑入口开始，选房后再记录实际房间。
+                game.exploreState = 1;
+                game.exploreLayer = 1;
+                if (ui.CreateUI("res://UI/Explore/RoomChooseUI.tscn") == null)
+                {
+                    (game.currentBuildingID, game.roomID, game.exploreState, game.exploreLayer) = previous;
+                    return;
+                }
+
+                game.BeginBuildingExploration();
+                ui.SetInsideExplorationBuilding(true);
+                game.AdvanceTime();
+            },
+            onRevealed: () => enteringBuilding = false);
+    }
+
+    public override void _Input(InputEvent input)
+    {
+        if (enteringBuilding) GetViewport().SetInputAsHandled();
     }
 }

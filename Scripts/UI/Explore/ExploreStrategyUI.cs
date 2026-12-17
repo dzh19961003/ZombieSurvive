@@ -69,6 +69,7 @@ public partial class ExploreStrategyUI : Control
                 desLabel.Text = FinishedTip;
                 done.Visible = true;
             }
+            else desLabel.Text = "选择你的行动";
             if (previewNoStamina) roomHeader.SetStamina(0);
             return;
         }
@@ -113,7 +114,7 @@ public partial class ExploreStrategyUI : Control
         done.Visible = finished;
         leaveBtn.Text = deck.Blocked ? "敌人阻拦" : "离开区域";
         desLabel.Text = finished ? FinishedTip : deck.Waiting.Any(c => c.BlocksRetreat)
-            ? "附近还有敌人，清除全部敌人后才能撤离。" : currentRoom.Des;
+            ? "附近还有敌人，清除全部敌人后才能撤离。" : "选择你的行动";
         roomHeader.ResetDescription();
         RefreshNoise();
         RefreshRoomProgress();
@@ -242,7 +243,7 @@ public partial class ExploreStrategyUI : Control
                 if (card.Wandering && deck.Slots[slot].Id <= 0)
                     gm.RefreshDeck(currentRoom, -1);
                 Defeat();
-            }, warningDelay: CardDissolveSeconds))
+            }, warningDelay: CardDissolveSeconds, elite: card.Kind == CardKind.Elite))
             {
                 gm.RecordExplorationCardFlip();
                 DissolveCard(slot);

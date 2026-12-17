@@ -16,7 +16,6 @@ public partial class RoomChooseUI : Control
     [Export] public HBoxContainer roomRow;
     [Export] public Button leaveBtn;
     [Export] public ExploreBackdrop bgImage;
-    [Export] private AudioStream entryFootsteps;
 
     [Export] public bool previewAllFinished;
     [Export] public bool previewLastLayer;
@@ -25,11 +24,8 @@ public partial class RoomChooseUI : Control
 
     private const string CardPath = "res://UI/Explore/roomCard.tscn";
     private const string StrategyPath = "res://UI/Explore/ExploreStrategyUI.tscn";
-    private const double PushInSeconds = 0.72;
-    private const double HoldSeconds = 0.70;
-    private const double RevealSeconds = 0.58;
     private const double ExitFadeSeconds = 0.32;
-    private const double PullbackSeconds = PushInSeconds + RevealSeconds - ExitFadeSeconds;
+    private const double PullbackSeconds = ExploreTransition.CoverSeconds + ExploreTransition.RevealSeconds - ExitFadeSeconds;
     private const float LowerUiFadeSeconds = 0.3f;
     private const string RoomFinishedTip = "这里已经没有什么好探索的了。";
     private const string LockedLayerTip = "你还没有到达过这里。";
@@ -214,39 +210,7 @@ public partial class RoomChooseUI : Control
         var startPivot = bgImage.PivotOffset;
         bgImage.PivotOffset = bgImage.Size * 0.5f;
         Vector2 pushDirection = stage.Size * 0.5f - (startPosition + bgImage.PivotOffset);
-        var layer = new CanvasLayer { Name = leaving ? "RoomExitTransition" : "RoomEntryTransition", Layer = 120 };
-        AddChild(layer);
-        var cover = new ColorRect
-        {
-            Name = "Cover",
-            Color = Colors.Black,
-            Modulate = new Color(1f, 1f, 1f, 0f),
-            MouseFilter = MouseFilterEnum.Stop
-        };
-        layer.AddChild(cover);
-        cover.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        var caption = new Label
-        {
-            Name = "Caption",
-            Text = text,
-            Visible = false,
-            HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Center,
-            MouseFilter = MouseFilterEnum.Ignore
-        };
-        cover.AddChild(caption);
-        caption.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        caption.AddThemeFontSizeOverride("font_size", 48);
-        var footsteps = new AudioStreamPlayer
-        {
-            Name = "Footsteps",
-            Stream = entryFootsteps,
-            Bus = "Effects",
-            VolumeDb = -4f
-        };
-        layer.AddChild(footsteps);
-
-        void FramePush(float progress)
+        void MoveBackdrop(float progress)
         {
             float camera = Mathf.SmoothStep(0f, 1f, progress);
             float uiOpacity = 1f - Mathf.SmoothStep(0f, 0.78f, progress);
@@ -257,8 +221,6 @@ public partial class RoomChooseUI : Control
             bgImage.Position = startPosition + pushDirection * camera;
             foreach (var (item, color) in foreground)
                 item.Modulate = new Color(color, color.A * (item == roomHeader || item == layerDots ? uiOpacity : lowerOpacity));
-            float opacity = leaving ? Mathf.SmoothStep(0.60f, 1f, progress) : Mathf.SmoothStep(0.12f, 1f, progress);
-            cover.Modulate = new Color(1f, 1f, 1f, opacity);
         }
 
         void RestoreFrame()
@@ -270,42 +232,44 @@ public partial class RoomChooseUI : Control
                 item.Modulate = color;
         }
 
-        if (entryFootsteps != null)
-            footsteps.Play();
-        var transition = CreateTween().SetIgnoreTimeScale(true);
-        if (leaving)
+        void Finish()
         {
-            transition.TweenProperty(cover, "modulate:a", 1f, ExitFadeSeconds);
-            transition.TweenCallback(Callable.From(() =>
-            {
-                FramePush(1f);
-                UIManager.Instance.DeleteUI(previous);
-                caption.Show();
-            }));
-            transition.TweenInterval(HoldSeconds);
-            transition.TweenCallback(Callable.From(caption.Hide));
-            transition.TweenMethod(Callable.From<float>(FramePush), 1f, 0f, PullbackSeconds);
-            transition.TweenCallback(Callable.From(RestoreFrame));
+            transitioning = false;
+            onRevealed?.Invoke();
         }
-        else
+
+        if (!leaving)
         {
-            transition.TweenMethod(Callable.From<float>(FramePush), 0f, 1f, PushInSeconds);
-            transition.TweenCallback(Callable.From(caption.Show));
-            transition.TweenInterval(HoldSeconds);
-            transition.TweenCallback(Callable.From(() =>
+            ExploreTransition.PlayEntry(this, "RoomEntryTransition", text, () =>
             {
                 RestoreFrame();
                 onCovered?.Invoke();
-            }));
-            transition.TweenProperty(cover, "modulate:a", 0f, RevealSeconds)
-                .SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
+            }, Finish, MoveBackdrop);
+            return;
         }
+
+        var (layer, cover, caption) = ExploreTransition.Create(this, "RoomExitTransition", text);
+        var transition = layer.CreateTween().SetIgnoreTimeScale(true);
+        transition.TweenProperty(cover, "modulate:a", 1f, ExitFadeSeconds);
         transition.TweenCallback(Callable.From(() =>
         {
-            footsteps.Stop();
+            MoveBackdrop(1f);
+            UIManager.Instance.DeleteUI(previous);
+            caption.Show();
+        }));
+        transition.TweenInterval(ExploreTransition.HoldSeconds);
+        transition.TweenCallback(Callable.From(caption.Hide));
+        transition.TweenMethod(Callable.From<float>(progress =>
+        {
+            MoveBackdrop(progress);
+            float opacity = Mathf.SmoothStep(0.60f, 1f, progress);
+            cover.Modulate = new Color(1f, 1f, 1f, opacity);
+        }), 1f, 0f, PullbackSeconds);
+        transition.TweenCallback(Callable.From(RestoreFrame));
+        transition.TweenCallback(Callable.From(() =>
+        {
             layer.QueueFree();
-            transitioning = false;
-            onRevealed?.Invoke();
+            Finish();
         }));
     }
 
@@ -344,9 +308,11 @@ public partial class RoomChooseUI : Control
 
     private void ExitBuilding()
     {
+        var ui = UIManager.Instance;
         PlayerManager.Instance?.FillExplorationArmor();
-        UIManager.Instance.SetInsideExplorationBuilding(false);
-        UIManager.Instance.DeleteUI(this);
+        ui.SetInsideExplorationBuilding(false);
+        ui.DeleteUI(this);
+        ui.ReplayExploreMapEntrance();
     }
 
     private void ShowPreview()

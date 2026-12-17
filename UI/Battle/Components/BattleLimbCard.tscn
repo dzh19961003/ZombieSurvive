@@ -1,24 +1,34 @@
 [gd_scene format=3]
 
 [ext_resource type="Theme" path="res://Assets/Images/UI/Battle/battle_main_png_theme.tres" id="theme"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_main_part_head_icon.tres" id="symbol"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/Main/part_head.png" id="symbol"]
 [ext_resource type="Script" path="res://Scripts/UI/Battle/BattleDamageBar.cs" id="damage_bar"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/Main/limb_track.png" id="track"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/Main/empty_track.png" id="empty"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/Main/missing_tag.png" id="missing"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/Main/bleed.png" id="bleed"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_status_bleed.png" id="drop"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/Main/limb_active.png" id="lit"]
 
-[sub_resource type="AtlasTexture" id="accent"]
-atlas = ExtResource("lit")
-region = Rect2(22, 143, 200, 9)
-filter_clip = true
+[ext_resource type="PackedScene" path="res://UI/Battle/Components/BattleBleedBadge.tscn" id="bleed_badge"]
+
+[sub_resource type="StyleBoxFlat" id="target_keyline"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.627, 0.357, 0.157, 0.85)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_left = 12
+corner_radius_bottom_right = 12
+corner_detail = 2
+anti_aliasing = false
 
 [node name="BattleLimbCard" type="Button"]
 layout_mode = 0
-offset_right = 238.0
-offset_bottom = 154.0
+offset_left = 0
+offset_top = 0
+offset_right = 266
+offset_bottom = 155
 focus_mode = 0
 mouse_default_cursor_shape = 2
 theme = ExtResource("theme")
@@ -26,10 +36,10 @@ theme_type_variation = &"BattlePartUnavailable"
 
 [node name="Symbol" type="TextureRect" parent="."]
 layout_mode = 0
-offset_left = 31.0
-offset_top = 15.0
-offset_right = 81.0
-offset_bottom = 65.0
+offset_left = 10
+offset_top = 0
+offset_right = 104
+offset_bottom = 87
 mouse_filter = 2
 texture = ExtResource("symbol")
 expand_mode = 1
@@ -37,10 +47,10 @@ stretch_mode = 5
 
 [node name="PartName" type="Label" parent="."]
 layout_mode = 0
-offset_left = 85.0
-offset_top = 8.0
-offset_right = 187.0
-offset_bottom = 72.0
+offset_left = 92
+offset_top = 11
+offset_right = 238
+offset_bottom = 79
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.9882, 0.9686, 0.902, 1)
 theme_override_colors/font_shadow_color = Color(0.01, 0.04, 0.06, 0.8)
@@ -53,10 +63,10 @@ vertical_alignment = 1
 
 [node name="Health" type="NinePatchRect" parent="."]
 layout_mode = 0
-offset_left = 17.0
-offset_top = 77.0
-offset_right = 221.0
-offset_bottom = 97.0
+offset_left = 22
+offset_top = 84
+offset_right = 244
+offset_bottom = 102
 mouse_filter = 2
 texture = ExtResource("track")
 patch_margin_left = 9
@@ -78,10 +88,10 @@ patch_margin_bottom = 9
 
 [node name="Bar" type="ProgressBar" parent="Health"]
 layout_mode = 0
-offset_left = 3.0
-offset_top = 3.0
-offset_right = 201.0
-offset_bottom = 17.0
+offset_left = 2
+offset_top = 2
+offset_right = 220
+offset_bottom = 16
 mouse_filter = 2
 theme_type_variation = &"LimbHealth"
 show_percentage = false
@@ -90,10 +100,10 @@ script = ExtResource("damage_bar")
 
 [node name="Value" type="Label" parent="Health"]
 layout_mode = 0
-offset_left = -4.0
-offset_top = 19.0
-offset_right = 208.0
-offset_bottom = 71.0
+offset_left = -22
+offset_top = 19
+offset_right = 244
+offset_bottom = 65
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.9882, 0.9686, 0.902, 1)
 theme_override_font_sizes/font_size = 34
@@ -103,10 +113,10 @@ vertical_alignment = 1
 
 [node name="MissingBadge" type="TextureButton" parent="."]
 layout_mode = 0
-offset_left = 141.0
-offset_top = -24.0
-offset_right = 233.0
-offset_bottom = 22.0
+offset_left = 157
+offset_top = -22
+offset_right = 255
+offset_bottom = 19
 visible = false
 focus_mode = 0
 mouse_default_cursor_shape = 2
@@ -116,8 +126,8 @@ texture_normal = ExtResource("missing")
 [node name="Text" type="Label" parent="MissingBadge"]
 layout_mode = 0
 offset_top = -2.0
-offset_right = 92.0
-offset_bottom = 44.0
+offset_right = 98.0
+offset_bottom = 41.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.149, 0.2, 0.243, 1)
 theme_override_font_sizes/font_size = 28
@@ -125,54 +135,33 @@ text = "残缺"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="InterruptAccent" type="TextureRect" parent="."]
-layout_mode = 0
-offset_left = 19.0
-offset_top = 140.0
-offset_right = 219.0
-offset_bottom = 149.0
-mouse_filter = 2
+[node name="TargetHighlight" type="Panel" parent="."]
 visible = false
-texture = SubResource("accent")
-expand_mode = 1
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = -8.0
+offset_bottom = -8.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("target_keyline")
+
+[node name="TargetDiamond" type="Polygon2D" parent="TargetHighlight"]
+position = Vector2(247, 69)
+color = Color(1, 0.773, 0.506, 1)
+polygon = PackedVector2Array(0, -7, 7, 0, 0, 7, -7, 0)
 
 [node name="LimbStatuses" type="Control" parent="."]
 layout_mode = 0
-offset_left = 150.0
-offset_top = 151.0
-offset_right = 234.0
-offset_bottom = 203.0
+offset_left = 210
+offset_top = -26
+offset_right = 263
+offset_bottom = 27
 mouse_filter = 2
 
-[node name="Bleed" type="TextureButton" parent="LimbStatuses"]
-layout_mode = 0
-offset_right = 84.0
-offset_bottom = 52.0
-visible = false
-focus_mode = 0
-mouse_default_cursor_shape = 2
-ignore_texture_size = true
-texture_normal = ExtResource("bleed")
-
-[node name="Glyph" type="TextureRect" parent="LimbStatuses/Bleed"]
-layout_mode = 0
-offset_left = 7.0
-offset_top = 8.0
-offset_right = 41.0
-offset_bottom = 42.0
-mouse_filter = 2
-texture = ExtResource("drop")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Text" type="Label" parent="LimbStatuses/Bleed"]
-layout_mode = 0
-offset_left = 36.0
-offset_right = 80.0
-offset_bottom = 52.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.894, 0.843, 1)
-theme_override_font_sizes/font_size = 30
-text = "2"
-horizontal_alignment = 1
-vertical_alignment = 1
+[node name="Bleed" parent="LimbStatuses" instance=ExtResource("bleed_badge")]
+offset_left = 0
+offset_top = 0
+offset_right = 53
+offset_bottom = 53

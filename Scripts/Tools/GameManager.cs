@@ -60,11 +60,27 @@ public partial class GameManager : Node2D,ISaveable
     private DeckMap decks = new();
     internal int SafeHouseChance { get; private set; }
 
-    internal void BeginBuildingExploration() => SafeHouseChance = 0;
+    private string runId = Guid.NewGuid().ToString("N");
+    internal string SummaryKey => $"{runId}-{dayCount}";
+    internal DailyResults Today { get; private set; } = new();
+
+    internal void BeginBuildingExploration()
+    {
+        SafeHouseChance = 0;
+        Today.Buildings.TryGetValue(currentBuildingID, out int visits);
+        Today.Buildings[currentBuildingID] = visits + 1;
+    }
 
     internal void RecordExplorationCardFlip()
     {
+        Today.Flips++;
         SafeHouseChance = Mathf.Min(100, SafeHouseChance + Consts.SafeHouseChancePerFlip);
+    }
+
+    internal void RecordExplorationVictory(bool elite)
+    {
+        if (elite) Today.Elites++;
+        else Today.Zombies++;
     }
 
     internal RoomDeck FindDeck(int id) => decks.TryGetValue(id, out var deck) ? deck : null;
@@ -73,7 +89,15 @@ public partial class GameManager : Node2D,ISaveable
     {
         if (!decks.TryGetValue(room.ID, out var deck))
         {
+            bool firstRoom = decks.Count == 0;
             decks[room.ID] = deck = new RoomDeck();
+            if (firstRoom)
+            {
+                // 首次进房固定给出两种搜索选择，翻牌后再按普通规则发牌。
+                deck.Slots[0] = new(CardKind.Quick);
+                deck.Slots[1] = new(CardKind.Careful);
+                return deck;
+            }
             deck.Slots[1] = RoomDeck.Ordinary(GD.RandRange(0, 99));
         }
         RefreshDeck(room, -1);
@@ -170,6 +194,7 @@ public partial class GameManager : Node2D,ISaveable
         return new Dictionary
         {
             { "dayCount", dayCount },
+            { "runId", runId },
             { "currentScriptID", currentScriptID },
             { "roomExploreNum", roomSave },
             { "roomDecks", JsonSerializer.Serialize(decks) },
@@ -181,6 +206,8 @@ public partial class GameManager : Node2D,ISaveable
     {
         dayCount = data.ContainsKey("dayCount") ? (int)data["dayCount"] : 1;
         currentScriptID = data.ContainsKey("currentScriptID") ? (int)data["currentScriptID"] : 0;
+        runId = data.TryGetValue("runId", out var savedRun) ? savedRun.AsString() : $"legacy-{currentScriptID}";
+        Today = new();
 
         decks = data.TryGetValue("roomDecks", out Variant hands)
             ? JsonSerializer.Deserialize<DeckMap>(hands.AsString()) ?? new()
@@ -348,6 +375,7 @@ public partial class GameManager : Node2D,ISaveable
             // 跨天
             currentTimePeriod = 0;
             dayCount++;
+            Today = new();
         }
         else
         {
@@ -538,12 +566,17 @@ public partial class GameManager : Node2D,ISaveable
         var ui = UIManager.Instance;
         if (ui?.ActiveOverflowSupplies is OverflowSuppliesUI sorting)
             sorting.ReceiveLoot(itemID, amount);
-        else if (!AddBagItem(itemID, amount))
+        else if (AddBagItem(itemID, amount))
+            Today.RecordItem(itemID, amount);
+        else
             ui?.OpenOverflowSupplies()?.ReceiveLoot(itemID, amount);
     }
 
     internal void CommitSortedExplorationBag(System.Collections.Generic.IReadOnlyDictionary<int, int> sortedBag)
     {
+        // 整理结束后只统计实际装入的新物品，避免丢弃或反复移动产生经验。
+        foreach (var (id, count) in sortedBag)
+            Today.RecordItem(id, count - GetBagItemCount(id));
         BagItemDic.Clear();
         foreach (var (id, count) in sortedBag)
             BagItemDic[id] = count;
@@ -628,6 +661,8 @@ public partial class GameManager : Node2D,ISaveable
     /// </summary>
     public void NewGameStart()
     {
+        runId = Guid.NewGuid().ToString("N");
+        Today = new();
         var player = PlayerManager.Instance;
         player?.ResetHungerForNewGame();
         player?.ClearEquipment();

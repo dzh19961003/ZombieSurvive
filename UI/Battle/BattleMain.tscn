@@ -1,15 +1,10 @@
 [gd_scene format=3 uid="uid://bqetaqbp5ra6b"]
 
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_main_part_arm_icon.tres" id="arm"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_vital_armor.tres" id="armor"]
-[ext_resource type="PackedScene" path="res://UI/Battle/Components/AttackButtons/RandomAvailable.tscn" id="attack"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_main_backpack_icon.tres" id="bag"]
 [ext_resource type="Script" uid="uid://c8r70f0vag5bs" path="res://Scripts/UI/Battle/BattleScreen.cs" id="battle_script"]
 [ext_resource type="Script" path="res://Scripts/UI/Battle/BattleDamageBar.cs" id="damage_bar"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_main_part_body_icon.tres" id="body"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_main_part_head_icon.tres" id="head"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_vital_health.tres" id="health"]
-[ext_resource type="PackedScene" path="res://UI/Battle/Components/AttackButtons/PrecisionAvailable.tscn" id="precision"]
 [ext_resource type="Texture2D" uid="uid://d2o0gj7jcfb8n" path="res://Assets/Images/UI/Battle/battle_main_shadow.png" id="shadow"]
 [ext_resource type="PackedScene" path="res://UI/Battle/Components/BattleStatusDisplay.tscn" id="status_display"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_main_ruined_street.png" id="street"]
@@ -21,15 +16,16 @@
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/Main/street_shade.png" id="shade"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/Main/timeline.png" id="timeline"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/Main/vital_track.png" id="track"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/building/plant/card.png" id="readout_tile"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/rule.png" id="line"]
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_readout_tile"]
-texture = ExtResource("readout_tile")
-texture_margin_left = 19.0
-texture_margin_top = 19.0
-texture_margin_right = 19.0
-texture_margin_bottom = 19.0
+[ext_resource type="PackedScene" path="res://UI/Battle/Components/BattleAttackCard.tscn" id="attack_card"]
+
+[sub_resource type="Gradient" id="lower_fade"]
+offsets = PackedFloat32Array(0, 0.27, 1)
+colors = PackedColorArray(0.004, 0.110, 0.188, 0, 0.012, 0.118, 0.196, 1, 0.004, 0.102, 0.173, 1)
+
+[sub_resource type="GradientTexture2D" id="lower_backdrop"]
+gradient = SubResource("lower_fade")
+fill_to = Vector2(0, 1)
 
 [node name="BattleMain" type="Control" unique_id=421082799]
 texture_filter = 1
@@ -68,17 +64,18 @@ expand_mode = 1
 
 [node name="EnemyPresentation" type="Control" parent="." unique_id=2049728936]
 anchors_preset = 0
-offset_top = 268.0
-offset_right = 1080.0
-offset_bottom = 1100.0
+offset_left = 0
+offset_top = 287
+offset_right = 1080
+offset_bottom = 1151
 mouse_filter = 2
 
 [node name="GroundShadow" type="TextureRect" parent="EnemyPresentation" unique_id=1988394810]
 layout_mode = 0
-offset_left = 330.0
-offset_top = 765.0
-offset_right = 760.0
-offset_bottom = 825.0
+offset_left = 319
+offset_top = 813
+offset_right = 725
+offset_bottom = 875
 mouse_filter = 2
 texture = ExtResource("shadow")
 expand_mode = 1
@@ -86,99 +83,22 @@ stretch_mode = 5
 
 [node name="EnemySprite" type="TextureRect" parent="EnemyPresentation" unique_id=1147114677]
 layout_mode = 0
-offset_left = 258.0
-offset_right = 824.0
-offset_bottom = 822.0
+offset_left = 246
+offset_top = 0
+offset_right = 806
+offset_bottom = 850
 mouse_filter = 2
+texture_filter = 2
 texture = ExtResource("zombie")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="DetailBackdrop" type="Panel" parent="." unique_id=1539597339]
-layout_mode = 0
-offset_left = 28.0
-offset_top = 1474.0
-offset_right = 1052.0
-offset_bottom = 1653.0
-mouse_filter = 2
-theme_type_variation = &"BattlePanel"
-
-[node name="Divider" type="TextureRect" parent="DetailBackdrop"]
-layout_mode = 0
-offset_left = 511.0
-offset_top = 23.0
-offset_right = 513.0
-offset_bottom = 156.0
-mouse_filter = 2
-texture = ExtResource("line")
-expand_mode = 1
-
-[node name="ChanceHeadTile" type="Panel" parent="DetailBackdrop" unique_id=564913515]
-layout_mode = 0
-anchor_bottom = 1.0
-offset_left = 68.0
-offset_top = 54.0
-offset_right = 196.0
-offset_bottom = -10.0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxTexture_readout_tile")
-
-[node name="ChanceBodyTile" type="Panel" parent="DetailBackdrop" unique_id=1922671475]
-layout_mode = 0
-anchor_bottom = 1.0
-offset_left = 208.0
-offset_top = 54.0
-offset_right = 336.0
-offset_bottom = -10.0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxTexture_readout_tile")
-
-[node name="ChanceArmTile" type="Panel" parent="DetailBackdrop" unique_id=1347875410]
-layout_mode = 0
-anchor_bottom = 1.0
-offset_left = 348.0
-offset_top = 54.0
-offset_right = 476.0
-offset_bottom = -10.0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxTexture_readout_tile")
-
-[node name="UsesHeadTile" type="Panel" parent="DetailBackdrop" unique_id=109732426]
-layout_mode = 0
-anchor_bottom = 1.0
-offset_left = 568.0
-offset_top = 54.0
-offset_right = 696.0
-offset_bottom = -10.0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxTexture_readout_tile")
-
-[node name="UsesBodyTile" type="Panel" parent="DetailBackdrop" unique_id=1559642636]
-layout_mode = 0
-anchor_bottom = 1.0
-offset_left = 708.0
-offset_top = 54.0
-offset_right = 836.0
-offset_bottom = -10.0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxTexture_readout_tile")
-
-[node name="UsesArmTile" type="Panel" parent="DetailBackdrop" unique_id=2038094661]
-layout_mode = 0
-anchor_bottom = 1.0
-offset_left = 848.0
-offset_top = 54.0
-offset_right = 976.0
-offset_bottom = -10.0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxTexture_readout_tile")
-
 [node name="EnemyHeader" type="Panel" parent="." unique_id=1967176635]
 layout_mode = 0
-offset_left = 270.0
-offset_top = 66.0
-offset_right = 810.0
-offset_bottom = 154.0
+offset_left = 228
+offset_top = 16
+offset_right = 852
+offset_bottom = 104
 theme_type_variation = &"BattlePanel"
 
 [node name="EnemyName" type="Label" parent="EnemyHeader" unique_id=1370610384]
@@ -207,10 +127,10 @@ color = Color(0.22, 0.46, 0.58, 1)
 
 [node name="Speed1" type="Button" parent="." unique_id=1714756114]
 layout_mode = 0
-offset_left = 870.0
-offset_top = 80.0
-offset_right = 954.0
-offset_bottom = 142.0
+offset_left = 870
+offset_top = 29
+offset_right = 954
+offset_bottom = 91
 focus_mode = 0
 mouse_default_cursor_shape = 2
 theme_type_variation = &"BattleSpeed"
@@ -218,10 +138,10 @@ text = "x2"
 
 [node name="Speed2" type="Button" parent="." unique_id=823888768]
 layout_mode = 0
-offset_left = 964.0
-offset_top = 80.0
-offset_right = 1048.0
-offset_bottom = 142.0
+offset_left = 964
+offset_top = 29
+offset_right = 1048
+offset_bottom = 91
 focus_mode = 0
 mouse_default_cursor_shape = 2
 theme_type_variation = &"BattleSpeed"
@@ -229,20 +149,20 @@ text = "x4"
 
 [node name="Timeline" type="TextureRect" parent="." unique_id=1545858764]
 layout_mode = 0
-offset_left = 227.0
-offset_top = 227.0
-offset_right = 910.0
-offset_bottom = 261.0
+offset_left = 227
+offset_top = 238
+offset_right = 910
+offset_bottom = 272
 texture = ExtResource("timeline")
 mouse_filter = 2
 expand_mode = 1
 
 [node name="Hourglass" type="TextureRect" parent="." unique_id=1021844135]
 layout_mode = 0
-offset_left = 148.0
-offset_top = 200.0
-offset_right = 236.0
-offset_bottom = 288.0
+offset_left = 148
+offset_top = 211
+offset_right = 236
+offset_bottom = 299
 mouse_filter = 2
 texture = ExtResource("time")
 expand_mode = 1
@@ -272,215 +192,65 @@ texture_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
+[node name="LowerBackdrop" type="TextureRect" parent="."]
+offset_left = 0
+offset_top = 992
+offset_right = 1080
+offset_bottom = 1920
+mouse_filter = 2
+expand_mode = 1
+texture = SubResource("lower_backdrop")
+
 [node name="EnemyParts" type="Control" parent="." unique_id=1549260194]
 anchors_preset = 0
-offset_right = 1080.0
-offset_bottom = 1110.0
+offset_left = 0
+offset_top = 0
+offset_right = 1080
+offset_bottom = 1150
 mouse_filter = 2
 
 [node name="StatusDisplay" parent="." unique_id=235889779 instance=ExtResource("status_display")]
 anchors_preset = 0
 
-[node name="RandomAttack" parent="." unique_id=1980078730 instance=ExtResource("attack")]
-offset_left = 144.0
-offset_top = 1128.0
-offset_right = 464.0
-offset_bottom = 1462.0
+[node name="RandomAttack" parent="." instance=ExtResource("attack_card")]
+offset_left = 31
+offset_top = 1278
+offset_right = 531
+offset_bottom = 1710
 
-[node name="PrecisionAttack" parent="." unique_id=628672651 instance=ExtResource("precision")]
-offset_left = 618.0
-offset_top = 1128.0
-offset_right = 938.0
-offset_bottom = 1462.0
+[node name="PrecisionAttack" parent="." instance=ExtResource("attack_card")]
+offset_left = 549
+offset_top = 1278
+offset_right = 1049
+offset_bottom = 1710
+precision = true
 
 [node name="DetailsToggle" type="Button" parent="." unique_id=2140213165]
 layout_mode = 0
-offset_left = 28.0
-offset_top = 1415.0
-offset_right = 136.0
-offset_bottom = 1462.0
+offset_left = 823
+offset_top = 1182
+offset_right = 1028
+offset_bottom = 1244
 focus_mode = 0
 mouse_default_cursor_shape = 2
 theme_type_variation = &"BattleSpeed"
 theme_override_font_sizes/font_size = 25
-text = "▼ 详情"
-
-[node name="ChanceTitle" type="Label" parent="." unique_id=1083039285]
-layout_mode = 0
-offset_left = 90.0
-offset_top = 1480.0
-offset_right = 510.0
-offset_bottom = 1525.0
-theme_override_colors/font_color = Color(0.98, 0.98, 0.96, 1)
-theme_override_font_sizes/font_size = 30
-text = "命中概率"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="UsesTitle" type="Label" parent="." unique_id=1477748016]
-layout_mode = 0
-offset_left = 605.0
-offset_top = 1480.0
-offset_right = 995.0
-offset_bottom = 1525.0
-theme_override_colors/font_color = Color(0.98, 0.98, 0.96, 1)
-theme_override_font_sizes/font_size = 30
-text = "剩余次数"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="ChanceSymbol1" type="TextureRect" parent="." unique_id=627972169]
-layout_mode = 0
-offset_left = 132.0
-offset_top = 1535.0
-offset_right = 188.0
-offset_bottom = 1591.0
-mouse_filter = 2
-texture = ExtResource("head")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="ChanceValue1" type="Label" parent="." unique_id=975270757]
-layout_mode = 0
-offset_left = 98.0
-offset_top = 1593.0
-offset_right = 222.0
-offset_bottom = 1639.0
-theme_override_colors/font_color = Color(1, 0.7451, 0.4, 1)
-theme_override_font_sizes/font_size = 33
-text = "20%"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="ChanceSymbol2" type="TextureRect" parent="." unique_id=1354625808]
-layout_mode = 0
-offset_left = 272.0
-offset_top = 1535.0
-offset_right = 328.0
-offset_bottom = 1591.0
-mouse_filter = 2
-texture = ExtResource("body")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="ChanceValue2" type="Label" parent="." unique_id=1826050012]
-layout_mode = 0
-offset_left = 238.0
-offset_top = 1593.0
-offset_right = 362.0
-offset_bottom = 1639.0
-theme_override_colors/font_color = Color(1, 0.7451, 0.4, 1)
-theme_override_font_sizes/font_size = 33
-text = "50%"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="ChanceSymbol3" type="TextureRect" parent="." unique_id=705639043]
-layout_mode = 0
-offset_left = 412.0
-offset_top = 1535.0
-offset_right = 468.0
-offset_bottom = 1591.0
-mouse_filter = 2
-texture = ExtResource("arm")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="ChanceValue3" type="Label" parent="." unique_id=996987249]
-layout_mode = 0
-offset_left = 378.0
-offset_top = 1593.0
-offset_right = 502.0
-offset_bottom = 1639.0
-theme_override_colors/font_color = Color(1, 0.7451, 0.4, 1)
-theme_override_font_sizes/font_size = 33
-text = "30%"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="UsesSymbol1" type="TextureRect" parent="." unique_id=1895218568]
-layout_mode = 0
-offset_left = 632.0
-offset_top = 1535.0
-offset_right = 688.0
-offset_bottom = 1591.0
-mouse_filter = 2
-texture = ExtResource("head")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="UsesValue1" type="Label" parent="." unique_id=867581315]
-layout_mode = 0
-offset_left = 598.0
-offset_top = 1593.0
-offset_right = 722.0
-offset_bottom = 1639.0
-theme_override_colors/font_color = Color(1, 0.17, 0.23, 1)
-theme_override_font_sizes/font_size = 33
-text = "0/2"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="UsesSymbol2" type="TextureRect" parent="." unique_id=779479569]
-layout_mode = 0
-offset_left = 772.0
-offset_top = 1535.0
-offset_right = 828.0
-offset_bottom = 1591.0
-mouse_filter = 2
-texture = ExtResource("body")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="UsesValue2" type="Label" parent="." unique_id=655746664]
-layout_mode = 0
-offset_left = 738.0
-offset_top = 1593.0
-offset_right = 862.0
-offset_bottom = 1639.0
-theme_override_colors/font_color = Color(1, 0.17, 0.23, 1)
-theme_override_font_sizes/font_size = 33
-text = "0/2"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="UsesSymbol3" type="TextureRect" parent="." unique_id=1998383251]
-layout_mode = 0
-offset_left = 912.0
-offset_top = 1535.0
-offset_right = 968.0
-offset_bottom = 1591.0
-mouse_filter = 2
-texture = ExtResource("arm")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="UsesValue3" type="Label" parent="." unique_id=29988778]
-layout_mode = 0
-offset_left = 878.0
-offset_top = 1593.0
-offset_right = 1002.0
-offset_bottom = 1639.0
-theme_override_colors/font_color = Color(1, 0.17, 0.23, 1)
-theme_override_font_sizes/font_size = 33
-text = "0/2"
-horizontal_alignment = 1
-vertical_alignment = 1
+text = "攻击详情 ▼"
 
 [node name="PlayerHUD" type="Panel" parent="." unique_id=1085240283]
 layout_mode = 0
-offset_left = 26.0
-offset_top = 1672.0
-offset_right = 1054.0
-offset_bottom = 1878.0
+offset_left = 30
+offset_top = 1730
+offset_right = 1050
+offset_bottom = 1894
 theme_type_variation = &"BattlePanel"
 
 [node name="HealthIcon" type="TextureRect" parent="PlayerHUD" unique_id=1927613478]
 layout_mode = 0
-offset_left = 42.0
-offset_top = 31.0
-offset_right = 114.0
-offset_bottom = 103.0
+offset_left = 34
+offset_top = 19
+offset_right = 96
+offset_bottom = 81
 mouse_filter = 2
 texture = ExtResource("health")
 expand_mode = 1
@@ -488,10 +258,10 @@ stretch_mode = 5
 
 [node name="ArmorIcon" type="TextureRect" parent="PlayerHUD" unique_id=246718383]
 layout_mode = 0
-offset_left = 42.0
-offset_top = 105.0
-offset_right = 114.0
-offset_bottom = 177.0
+offset_left = 34
+offset_top = 82
+offset_right = 96
+offset_bottom = 144
 mouse_filter = 2
 texture = ExtResource("armor")
 expand_mode = 1
@@ -499,10 +269,10 @@ stretch_mode = 5
 
 [node name="HealthFrame" type="NinePatchRect" parent="PlayerHUD" unique_id=1099042508]
 layout_mode = 0
-offset_left = 138.0
-offset_top = 42.0
-offset_right = 795.0
-offset_bottom = 92.0
+offset_left = 116
+offset_top = 25
+offset_right = 800
+offset_bottom = 75
 texture = ExtResource("track")
 patch_margin_left = 16
 patch_margin_top = 16
@@ -511,10 +281,10 @@ patch_margin_bottom = 16
 
 [node name="HealthBar" type="ProgressBar" parent="PlayerHUD/HealthFrame" unique_id=1777344936]
 layout_mode = 0
-offset_left = 7.0
-offset_top = 7.0
-offset_right = 650.0
-offset_bottom = 43.0
+offset_left = 7
+offset_top = 7
+offset_right = 677
+offset_bottom = 43
 mouse_filter = 2
 theme_type_variation = &"BattleHealth"
 step = 0.0
@@ -525,7 +295,7 @@ script = ExtResource("damage_bar")
 [node name="Value" type="Label" parent="PlayerHUD/HealthFrame" unique_id=901448092]
 layout_mode = 0
 offset_top = 1.0
-offset_right = 657.0
+offset_right = 684.0
 offset_bottom = 45.0
 theme_override_colors/font_color = Color(0.98, 0.98, 0.96, 1)
 theme_override_font_sizes/font_size = 31
@@ -538,10 +308,10 @@ vertical_alignment = 1
 
 [node name="ArmorFrame" type="NinePatchRect" parent="PlayerHUD" unique_id=300011980]
 layout_mode = 0
-offset_left = 138.0
-offset_top = 116.0
-offset_right = 795.0
-offset_bottom = 166.0
+offset_left = 116
+offset_top = 88
+offset_right = 800
+offset_bottom = 138
 texture = ExtResource("track")
 patch_margin_left = 16
 patch_margin_top = 16
@@ -550,10 +320,10 @@ patch_margin_bottom = 16
 
 [node name="ArmorBar" type="ProgressBar" parent="PlayerHUD/ArmorFrame" unique_id=441772786]
 layout_mode = 0
-offset_left = 7.0
-offset_top = 7.0
-offset_right = 650.0
-offset_bottom = 43.0
+offset_left = 7
+offset_top = 7
+offset_right = 677
+offset_bottom = 43
 mouse_filter = 2
 theme_type_variation = &"BattleArmor"
 step = 0.0
@@ -564,7 +334,7 @@ script = ExtResource("damage_bar")
 [node name="Value" type="Label" parent="PlayerHUD/ArmorFrame" unique_id=1135058644]
 layout_mode = 0
 offset_top = 1.0
-offset_right = 657.0
+offset_right = 684.0
 offset_bottom = 45.0
 theme_override_colors/font_color = Color(0.98, 0.98, 0.96, 1)
 theme_override_font_sizes/font_size = 31
@@ -577,10 +347,10 @@ vertical_alignment = 1
 
 [node name="Backpack" type="Button" parent="PlayerHUD" unique_id=318606274]
 layout_mode = 0
-offset_left = 818.0
-offset_top = 27.0
-offset_right = 998.0
-offset_bottom = 179.0
+offset_left = 830
+offset_top = 22
+offset_right = 989
+offset_bottom = 142
 focus_mode = 0
 mouse_default_cursor_shape = 2
 theme_type_variation = &"BattleSpeed"

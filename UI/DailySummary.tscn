@@ -1,0 +1,95 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/UI/DailySummary.cs" id="summary"]
+[ext_resource type="Script" path="res://Scripts/UI/DiaryNotebook.cs" id="book"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Diary/notebook-open.png" id="open"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Diary/notebook-cover.png" id="cover"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Diary/experience_book.png" id="xp"]
+[ext_resource type="AudioStream" path="res://Assets/sound/notebook_open.mp3" id="sound"]
+
+[sub_resource type="StyleBoxFlat" id="bar"]
+bg_color = Color(0.06, 0.16, 0.21, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.35, 0.52, 0.55, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+shadow_size = 6
+
+[node name="DailySummary" type="Control"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("summary")
+
+[node name="Dim" type="ColorRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.01, 0.025, 0.05, 0.63)
+
+[node name="Stage" type="Control" parent="."]
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -540.0
+offset_right = 540.0
+offset_top = -960.0
+offset_bottom = 960.0
+
+[node name="Book" type="Node2D" parent="Stage"]
+position = Vector2(2, 58)
+texture_filter = 2
+script = ExtResource("book")
+openBook = ExtResource("open")
+frontCover = ExtResource("cover")
+
+[node name="Page" type="ScrollContainer" parent="Stage"]
+offset_left = 170.0
+offset_top = 260.0
+offset_right = 927.0
+offset_bottom = 1550.0
+horizontal_scroll_mode = 0
+
+[node name="Content" type="Control" parent="Stage/Page"]
+custom_minimum_size = Vector2(740, 1290)
+mouse_filter = 2
+
+[node name="Wallet" type="Panel" parent="Stage"]
+offset_left = 804.0
+offset_top = 33.0
+offset_right = 1044.0
+offset_bottom = 100.0
+theme_override_styles/panel = SubResource("bar")
+
+[node name="Icon" type="TextureRect" parent="Stage/Wallet"]
+offset_left = -25.0
+offset_top = -12.0
+offset_right = 67.0
+offset_bottom = 80.0
+pivot_offset = Vector2(46, 46)
+rotation = -0.15708
+texture = ExtResource("xp")
+texture_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Hint" type="Label" parent="Stage"]
+visible = false
+offset_left = 175.0
+offset_top = 1570.0
+offset_right = 907.0
+offset_bottom = 1630.0
+theme_override_colors/font_color = Color(0.44, 0.31, 0.23, 1)
+theme_override_font_sizes/font_size = 27
+text = "点击关闭笔记本"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="OpenSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("sound")
+volume_db = -6.1
+bus = &"Effects"

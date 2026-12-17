@@ -1,0 +1,311 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/UI/Battle/BattleAttackCard.cs" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/panel.png" id="panel"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/inset.png" id="inset"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/search_grid.png" id="grid"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/primary.png" id="primary"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/next.png" id="next"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/Main/impact.png" id="impact"]
+
+[sub_resource type="StyleBoxTexture" id="action"]
+texture = ExtResource("primary")
+texture_margin_left = 26.0
+texture_margin_top = 26.0
+texture_margin_right = 26.0
+texture_margin_bottom = 26.0
+
+[sub_resource type="StyleBoxTexture" id="pressed"]
+texture = ExtResource("primary")
+texture_margin_left = 26.0
+texture_margin_top = 26.0
+texture_margin_right = 26.0
+texture_margin_bottom = 26.0
+modulate_color = Color(0.81, 0.83, 0.85, 1)
+
+[sub_resource type="StyleBoxEmpty" id="empty"]
+
+[node name="BattleAttackCard" type="Control"]
+offset_left = 0
+offset_top = 0
+offset_right = 500
+offset_bottom = 432
+mouse_filter = 2
+script = ExtResource("script")
+
+[node name="Plate" type="NinePatchRect" parent="."]
+offset_left = 0
+offset_top = 0
+offset_right = 500
+offset_bottom = 432
+mouse_filter = 2
+texture = ExtResource("panel")
+patch_margin_left = 32
+patch_margin_top = 32
+patch_margin_right = 32
+patch_margin_bottom = 32
+
+[node name="IllustrationWell" type="NinePatchRect" parent="."]
+offset_left = 8
+offset_top = 8
+offset_right = 492
+offset_bottom = 142
+mouse_filter = 2
+texture = ExtResource("inset")
+patch_margin_left = 22
+patch_margin_top = 22
+patch_margin_right = 22
+patch_margin_bottom = 22
+clip_children = 1
+
+[node name="Grid" type="TextureRect" parent="IllustrationWell"]
+offset_left = 0
+offset_top = 0
+offset_right = 484
+offset_bottom = 134
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 0
+texture = ExtResource("grid")
+
+[node name="Symbol" type="TextureRect" parent="."]
+offset_left = 32
+offset_top = 8
+offset_right = 187
+offset_bottom = 138
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="."]
+offset_left = 172
+offset_top = 15
+offset_right = 462
+offset_bottom = 80
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.988, 0.969, 0.902, 1)
+theme_override_colors/font_shadow_color = Color(0.01, 0.04, 0.06, 0.8)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 4
+theme_override_font_sizes/font_size = 46
+text = "随机攻击"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="DamageTitle" type="Label" parent="."]
+offset_left = 205
+offset_top = 77
+offset_right = 290
+offset_bottom = 131
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.682, 0.804, 0.871, 1)
+theme_override_font_sizes/font_size = 32
+text = "伤害"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="DamageIcon" type="TextureRect" parent="."]
+offset_left = 285
+offset_top = 84
+offset_right = 321
+offset_bottom = 120
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("impact")
+
+[node name="DamageValue" type="Label" parent="."]
+offset_left = 328
+offset_top = 77
+offset_right = 433
+offset_bottom = 131
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.725, 0.349, 1)
+theme_override_font_sizes/font_size = 35
+text = "—"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="StatTitle" type="Label" parent="."]
+offset_left = 160
+offset_top = 149
+offset_right = 340
+offset_bottom = 200
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.682, 0.804, 0.871, 1)
+theme_override_font_sizes/font_size = 31
+text = "命中概率"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RuleLeft" type="ColorRect" parent="."]
+offset_left = 36
+offset_top = 174
+offset_right = 158
+offset_bottom = 176
+mouse_filter = 2
+
+[node name="RuleRight" type="ColorRect" parent="."]
+offset_left = 342
+offset_top = 174
+offset_right = 464
+offset_bottom = 176
+mouse_filter = 2
+
+[node name="Part0" type="Panel" parent="."]
+offset_left = 25
+offset_top = 204
+offset_right = 167
+offset_bottom = 302
+mouse_filter = 2
+
+[node name="Symbol" type="TextureRect" parent="Part0"]
+offset_left = 2
+offset_top = 13
+offset_right = 72
+offset_bottom = 85
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Value" type="Label" parent="Part0"]
+offset_left = 61
+offset_top = 0
+offset_right = 138
+offset_bottom = 98
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.725, 0.349, 1)
+theme_override_font_sizes/font_size = 31
+text = "—"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Detail" type="Label" parent="Part0"]
+offset_left = 5
+offset_top = 59
+offset_right = 137
+offset_bottom = 93
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.682, 0.804, 0.871, 1)
+theme_override_font_sizes/font_size = 23
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Part1" type="Panel" parent="."]
+offset_left = 179
+offset_top = 204
+offset_right = 321
+offset_bottom = 302
+mouse_filter = 2
+
+[node name="Symbol" type="TextureRect" parent="Part1"]
+offset_left = 2
+offset_top = 13
+offset_right = 72
+offset_bottom = 85
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Value" type="Label" parent="Part1"]
+offset_left = 61
+offset_top = 0
+offset_right = 138
+offset_bottom = 98
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.725, 0.349, 1)
+theme_override_font_sizes/font_size = 31
+text = "—"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Detail" type="Label" parent="Part1"]
+offset_left = 5
+offset_top = 59
+offset_right = 137
+offset_bottom = 93
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.682, 0.804, 0.871, 1)
+theme_override_font_sizes/font_size = 23
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Part2" type="Panel" parent="."]
+offset_left = 333
+offset_top = 204
+offset_right = 475
+offset_bottom = 302
+mouse_filter = 2
+
+[node name="Symbol" type="TextureRect" parent="Part2"]
+offset_left = 2
+offset_top = 13
+offset_right = 72
+offset_bottom = 85
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Value" type="Label" parent="Part2"]
+offset_left = 61
+offset_top = 0
+offset_right = 138
+offset_bottom = 98
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.725, 0.349, 1)
+theme_override_font_sizes/font_size = 31
+text = "—"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Detail" type="Label" parent="Part2"]
+offset_left = 5
+offset_top = 59
+offset_right = 137
+offset_bottom = 93
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.682, 0.804, 0.871, 1)
+theme_override_font_sizes/font_size = 23
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Action" type="Button" parent="."]
+offset_left = 25
+offset_top = 320
+offset_right = 475
+offset_bottom = 408
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("action")
+theme_override_styles/hover = SubResource("action")
+theme_override_styles/pressed = SubResource("pressed")
+theme_override_styles/disabled = SubResource("action")
+theme_override_styles/focus = SubResource("empty")
+
+[node name="Caption" type="Label" parent="Action"]
+offset_left = 55
+offset_top = 0
+offset_right = 359
+offset_bottom = 85
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.988, 0.969, 0.902, 1)
+theme_override_colors/font_shadow_color = Color(0.01, 0.04, 0.06, 0.8)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 4
+theme_override_font_sizes/font_size = 44
+text = "立即攻击"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Arrow" type="TextureRect" parent="Action"]
+offset_left = 305
+offset_top = 27
+offset_right = 343
+offset_bottom = 59
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+texture = ExtResource("next")

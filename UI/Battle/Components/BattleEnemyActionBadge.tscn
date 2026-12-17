@@ -5,14 +5,15 @@
 [ext_resource type="LabelSettings" path="res://UI/Battle/Components/BattleBadgeCount.tres" id="count"]
 
 [node name="BattleEnemyActionBadge" type="TextureButton"]
-custom_minimum_size = Vector2(56, 56)
+custom_minimum_size = Vector2(68, 68)
+size_flags_vertical = 4
 visible = false
 texture_filter = 1
 mouse_default_cursor_shape = 2
 focus_mode = 0
 texture_normal = ExtResource("frame")
 ignore_texture_size = true
-stretch_mode = 0
+stretch_mode = 5
 
 [node name="Glyph" type="TextureRect" parent="."]
 layout_mode = 1

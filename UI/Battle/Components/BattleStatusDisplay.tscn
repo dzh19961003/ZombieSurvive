@@ -3,70 +3,156 @@
 [ext_resource type="PackedScene" path="res://UI/Battle/Components/BattleStackBadge.tscn" id="stack_badge"]
 [ext_resource type="Script" path="res://Scripts/UI/Battle/BattleStatusDisplay.cs" id="display"]
 [ext_resource type="PackedScene" path="res://UI/Battle/Components/BattleBleedBadge.tscn" id="bleed"]
-[ext_resource type="PackedScene" path="res://UI/Battle/Components/BattleBrokenArmBadge.tscn" id="broken_arm"]
 [ext_resource type="PackedScene" path="res://UI/Battle/Components/BattleEnemyActionBadge.tscn" id="action_badge"]
+
+[sub_resource type="StyleBoxFlat" id="status_plate"]
+bg_color = Color(0.020, 0.133, 0.196, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.157, 0.408, 0.541, 1)
+corner_radius_top_left = 17
+corner_radius_top_right = 17
+corner_radius_bottom_right = 17
+corner_radius_bottom_left = 17
+corner_detail = 2
+anti_aliasing = false
 
 [node name="BattleStatusDisplay" type="Control"]
 layout_mode = 0
 offset_right = 1080.0
-offset_bottom = 1120.0
+offset_bottom = 1258.0
 mouse_filter = 2
 script = ExtResource("display")
 
-[node name="EnemyStatuses" type="HBoxContainer" parent="."]
-layout_mode = 0
-offset_left = 16.0
-offset_top = 154.0
-offset_right = 526.0
-offset_bottom = 210.0
+[node name="EnemyBar" type="Panel" parent="."]
+offset_left = 30
+offset_top = 119
+offset_right = 1050
+offset_bottom = 205
 mouse_filter = 2
-theme_override_constants/separation = 8
-alignment = 2
+theme_override_styles/panel = SubResource("status_plate")
+
+[node name="PlayerBar" type="Panel" parent="."]
+offset_left = 30
+offset_top = 1168
+offset_right = 1050
+offset_bottom = 1258
+mouse_filter = 2
+theme_override_styles/panel = SubResource("status_plate")
+
+[node name="EnemyTitle" type="Label" parent="."]
+offset_left = 53
+offset_top = 119
+offset_right = 198
+offset_bottom = 205
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.682, 0.804, 0.871, 1)
+theme_override_font_sizes/font_size = 32
+text = "敌方状态"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="ActionTitle" type="Label" parent="."]
+offset_left = 731
+offset_top = 119
+offset_right = 869
+offset_bottom = 205
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.682, 0.804, 0.871, 1)
+theme_override_font_sizes/font_size = 32
+text = "行动预告"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="PlayerTitle" type="Label" parent="."]
+offset_left = 53
+offset_top = 1168
+offset_right = 198
+offset_bottom = 1258
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.682, 0.804, 0.871, 1)
+theme_override_font_sizes/font_size = 32
+text = "我方状态"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="NoEnemyStatus" type="Label" parent="."]
+offset_left = 203
+offset_top = 119
+offset_right = 271
+offset_bottom = 205
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.49, 0.64, 0.74, 1)
+theme_override_font_sizes/font_size = 30
+text = "无"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="NoEnemyAction" type="Label" parent="."]
+offset_left = 874
+offset_top = 119
+offset_right = 942
+offset_bottom = 205
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.49, 0.64, 0.74, 1)
+theme_override_font_sizes/font_size = 30
+text = "无"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="NoPlayerStatus" type="Label" parent="."]
+offset_left = 203
+offset_top = 1168
+offset_right = 271
+offset_bottom = 1258
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.49, 0.64, 0.74, 1)
+theme_override_font_sizes/font_size = 30
+text = "无"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="EnemyStatuses" type="HBoxContainer" parent="."]
+offset_left = 199
+offset_top = 132
+offset_right = 708
+offset_bottom = 192
+mouse_filter = 2
+theme_override_constants/separation = 4
 
 [node name="Stagger" parent="EnemyStatuses" instance=ExtResource("stack_badge")]
-custom_minimum_size = Vector2(56, 56)
 layout_mode = 2
-size_flags_vertical = 4
 
 [node name="Bleed" parent="EnemyStatuses" instance=ExtResource("bleed")]
-custom_minimum_size = Vector2(56, 56)
 layout_mode = 2
-size_flags_vertical = 4
 
-[node name="BrokenArms" parent="EnemyStatuses" instance=ExtResource("broken_arm")]
-custom_minimum_size = Vector2(56, 56)
+[node name="BrokenArms" parent="EnemyStatuses" instance=ExtResource("stack_badge")]
 layout_mode = 2
-size_flags_vertical = 4
 
 [node name="BrokenBodies" parent="EnemyStatuses" instance=ExtResource("stack_badge")]
-custom_minimum_size = Vector2(56, 56)
 layout_mode = 2
-size_flags_vertical = 4
 
 [node name="BrokenHeads" parent="EnemyStatuses" instance=ExtResource("stack_badge")]
-custom_minimum_size = Vector2(56, 56)
 layout_mode = 2
-size_flags_vertical = 4
 
 [node name="EnemyDivider" type="ColorRect" parent="."]
-layout_mode = 0
-offset_left = 538.0
-offset_top = 154.0
-offset_right = 542.0
-offset_bottom = 210.0
-visible = false
+offset_left = 714
+offset_top = 132
+offset_right = 716
+offset_bottom = 192
 mouse_filter = 2
-color = Color(0.31, 0.5, 0.62, 0.85)
+color = Color(0.31, 0.50, 0.62, 0.85)
 
 [node name="EnemyActionPreview" type="HBoxContainer" parent="."]
-layout_mode = 0
-offset_left = 554.0
-offset_top = 154.0
-offset_right = 850.0
-offset_bottom = 210.0
-visible = false
+offset_left = 873
+offset_top = 128
+offset_right = 1032
+offset_bottom = 196
 mouse_filter = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 14
+visible = false
 
 [node name="BasicAttack" parent="EnemyActionPreview" instance=ExtResource("action_badge")]
 layout_mode = 2
@@ -75,11 +161,9 @@ layout_mode = 2
 layout_mode = 2
 
 [node name="PlayerStatuses" type="HBoxContainer" parent="."]
-layout_mode = 0
-offset_top = 1055.0
-offset_right = 1080.0
-offset_bottom = 1111.0
+offset_left = 199
+offset_top = 1180
+offset_right = 807
+offset_bottom = 1246
 mouse_filter = 2
-theme_override_constants/separation = 20
-alignment = 1
-
+theme_override_constants/separation = 9

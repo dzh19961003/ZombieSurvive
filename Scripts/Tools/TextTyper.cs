@@ -354,7 +354,7 @@ public static class TextTyper
     /// <param name="label">要显示文本的 Label 控件</param>
     /// <param name="fullText">要打印的完整文本</param>
     /// <param name="charsPerSecond">每秒打印的字数</param>
-    private static async Task TypeTextAsync(Label label, string fullText, int charsPerSecond)
+    internal static async Task TypeTextAsync(Label label, string fullText, int charsPerSecond = DEFAULT_CHARS_PER_SECOND)
     {
         // ===== 空文本保护 =====
         if (string.IsNullOrEmpty(fullText))

@@ -118,10 +118,13 @@ public partial class Door : Area2D
             rooftop.SetDeparting(false);
         }
 
+        ExploreMap map = null;
         void EnterMap()
         {
             RestoreBase();
-            if (ui.ShowUI(Paths.ExploreMap) == null) return;
+            map = ui.ShowUI(Paths.ExploreMap) as ExploreMap;
+            if (map == null) return;
+            map.PrepareEntrance();
             ui.HideUI(Paths.MainUI);
             GameManager.Instance.BeginExplorationBattleSession();
             GameManager.Instance.AdvanceTime();
@@ -151,6 +154,7 @@ public partial class Door : Area2D
             sequence.TweenInterval(0.15);
             sequence.TweenProperty(_curtain, "modulate:a", 0f, 0.32);
             sequence.TweenCallback(Callable.From(FinishDeparture));
+            sequence.TweenCallback(Callable.From(ui.ShowNightSummary));
             return;
         }
 
@@ -163,6 +167,7 @@ public partial class Door : Area2D
         sequence.TweenCallback(Callable.From(EnterMap));
         sequence.TweenInterval(0.62);
         sequence.TweenProperty(title, "modulate:a", 0f, 0.12);
+        sequence.TweenCallback(Callable.From(() => map?.PlayEntrance()));
         sequence.TweenProperty(_curtain, "modulate:a", 0f, 0.34);
         sequence.TweenCallback(Callable.From(FinishDeparture));
     }

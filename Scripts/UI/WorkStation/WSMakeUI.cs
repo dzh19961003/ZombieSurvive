@@ -521,6 +521,7 @@ public partial class WSMakeUI : Control
 			int before = pm.GetItemCount(itemId);
 			pm.AddItem(itemId, count, showPickup: cook);
 			int gained = pm.GetItemCount(itemId) - before;
+			if (!decompose) GameManager.Instance?.Today.RecordItem(itemId, gained);
 			if (!cook && gained > 0)
 				pickups.Add((itemId, gained));
 		}

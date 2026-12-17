@@ -33,6 +33,7 @@ public partial class UIManager : Node
     private double shownHealth;
     private double shownArmor;
     private int shownExploreStamina;
+    private bool suppressSleepStatusNotices;
     private const int DebugTalentCount = 2;
 
     public override void _Ready()
@@ -91,7 +92,7 @@ public partial class UIManager : Node
     internal void ShowStatusChange(ExplorationNoticeKind kind, double delta)
     {
         delta = Math.Round(delta, 1);
-        if (delta == 0 || !IsInsideTree() || StartMenuPanel?.Visible == true) return;
+        if (suppressSleepStatusNotices || delta == 0 || !IsInsideTree() || StartMenuPanel?.Visible == true) return;
         if (_statusFeed == null)
         {
             _statusFeed = GD.Load<PackedScene>(Paths.ItemPickupFeed).Instantiate<ItemPickupFeed>();
@@ -102,10 +103,46 @@ public partial class UIManager : Node
         _statusFeed.Enqueue(kind, delta);
     }
 
+    internal double CompleteSleep()
+    {
+        var game = GameManager.Instance;
+        // 跨天时结束上一时段仍在播放或排队的右侧提示。
+        if (IsInstanceValid(_statusFeed))
+        {
+            _statusFeed.QueueFree();
+            _statusFeed = null;
+        }
+        suppressSleepStatusNotices = true;
+        try
+        {
+            do
+            {
+                game.AdvanceTime();
+            }
+            while (game.CurrentTimePeriod != 0);
+
+            return PlayerManager.Instance.SleepRefillAll();
+        }
+        finally
+        {
+            suppressSleepStatusNotices = false;
+        }
+    }
+
     internal void SetInsideExplorationBuilding(bool inside)
     {
         insideExplorationBuilding = inside;
         RefreshExplorationMusic();
+    }
+
+    internal void ReplayExploreMapEntrance()
+    {
+        if (_panels.TryGetValue(Paths.ExploreMap, out var panel) &&
+            panel is ExploreMap map && map.IsVisibleInTree())
+        {
+            map.PrepareEntrance();
+            map.PlayEntrance();
+        }
     }
 
     private void RefreshExplorationMusic()
@@ -203,7 +240,7 @@ public partial class UIManager : Node
     }
 
     public bool OpenBattleFromPool(int poolId, Control source, Texture2D backdrop,
-        Action resume, Action onDefeat = null, double warningDelay = 0)
+        Action resume, Action onDefeat = null, double warningDelay = 0, bool elite = false)
     {
         var candidates = GetBattleCandidates(poolId).ToArray();
         long total = candidates.Sum(candidate => (long)candidate.Weight);
@@ -215,7 +252,8 @@ public partial class UIManager : Node
                 ticket -= candidate.Weight;
                 if (ticket < 0)
                     return OpenBattle(candidate.Enemy, GameManager.Instance.ExplorationBattle ?? new BattleSession(PlayerManager.Instance),
-                        resume, onDefeat: onDefeat, source: source, backdrop: backdrop, warningDelay: warningDelay);
+                        resume, onDefeat: onDefeat, source: source, backdrop: backdrop, warningDelay: warningDelay,
+                        elite: elite);
             }
         }
 
@@ -242,7 +280,8 @@ public partial class UIManager : Node
     }
 
     private bool OpenBattle(Enemy enemy, BattleSession session, System.Action resume, BattleDebugLoadout debugLoadout = null,
-        System.Action onDefeat = null, Control source = null, Texture2D backdrop = null, double warningDelay = 0)
+        System.Action onDefeat = null, Control source = null, Texture2D backdrop = null, double warningDelay = 0,
+        bool elite = false)
     {
         if (GodotObject.IsInstanceValid(activeBattle) && !activeBattle.IsQueuedForDeletion())
             return false;
@@ -256,6 +295,8 @@ public partial class UIManager : Node
         {
             var screen = scene.Instantiate<BattleScreen>();
             screen.Initialize(enemy, session, resume, debugLoadout, onDefeat);
+            if (source != null)
+                screen.OnVictory = () => GameManager.Instance.RecordExplorationVictory(elite);
             activeBattle = screen;
             screen.TreeExited += () =>
             {
@@ -657,6 +698,22 @@ public partial class UIManager : Node
     }
 
     //创建一个顶部横幅提示，自动淡入淡出
+    internal bool BlockNightUpgrade()
+    {
+        if (GameManager.Instance?.CurrentTimePeriod != GameManager.MaxTimePeriod) return false;
+        ShowCommonTips2("今天太晚了，明早再干活吧。");
+        return true;
+    }
+
+    internal void ShowNightSummary()
+    {
+        if (ShowUI("res://UI/DailySummary.tscn") is DailySummary summary)
+        {
+            HideUI(Paths.MainUI);
+            summary.ScrollToTop();
+        }
+    }
+
     public CommonTips2 ShowCommonTips2(string tips) => ShowCommonTips2(tips, false);
 
     internal CommonTips2 ShowCommonTips2(string tips, bool allowClickThrough)
