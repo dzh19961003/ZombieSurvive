@@ -31,7 +31,7 @@ public partial class WorkstationUI : Control
 
     public override void _Ready()
     {
-        _levelBadgeLabel = GetNode<Label>("Frame/LevelBadge/Label");
+        _levelBadgeLabel = GetNode<Label>("Frame/LevelBadge/Row/Label");
         _summaryDiamond = GetNode<ColorRect>("Frame/SummaryBar/Diamond");
         _summaryCaption = GetNode<Label>("Frame/SummaryBar/Caption");
         _summaryValue = GetNode<Label>("Frame/SummaryBar/Value");
@@ -166,8 +166,10 @@ public partial class WorkstationUI : Control
             int totalLevel = roleLevel + stationLevel;
             int maxTotal = Mathf.Max(MaxWorkstationLevel, roleLevel + MaxWorkstationLevel);
             _summaryDiamond.Color = CyanValueColor;
-            _summaryCaption.Text = "总制作等级";
-            _summaryValue.Text = $"{totalLevel}（角色 {roleLevel} + 工作台 {stationLevel}）";
+            _summaryCaption.Text = roleLevel > 0 ? "总制作等级" : "制作等级";
+            _summaryValue.Text = roleLevel > 0
+                ? $"Lv.{totalLevel}（含角色 +{roleLevel}）"
+                : $"Lv.{stationLevel} / {MaxWorkstationLevel}";
             _summaryValue.AddThemeColorOverride("font_color", CyanValueColor);
             _summaryProgress.MaxValue = maxTotal;
             _summaryProgress.Value = Mathf.Clamp(totalLevel, 0, maxTotal);

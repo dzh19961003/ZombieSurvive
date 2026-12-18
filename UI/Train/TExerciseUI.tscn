@@ -72,6 +72,12 @@ offset_top = 616.0
 offset_right = 904.0
 offset_bottom = 908.0
 
+[node name="Icon" parent="Row1" index="1"]
+offset_left = 54.0
+offset_top = 54.0
+offset_right = 218.0
+offset_bottom = 238.0
+
 [node name="Row2" parent="." instance=ExtResource("5_row")]
 layout_mode = 0
 offset_left = 28.0
@@ -122,5 +128,6 @@ text = "当前经验效率 +25% · 每日零点重置次数"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[editable path="Row1"]
 [editable path="Row2"]
 [editable path="Row3"]

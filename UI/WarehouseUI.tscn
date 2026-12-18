@@ -1,25 +1,81 @@
 [gd_scene format=3 uid="uid://6nmspgaue8yk"]
 
-[ext_resource type="Texture2D" uid="uid://daqmratf5luly" path="res://Assets/Images/UI/building/warehouse/all_2.png" id="all2"]
-[ext_resource type="Texture2D" uid="uid://cnwymxlj1c1mn" path="res://Assets/Images/UI/Details/close.svg" id="close"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Main/facility_entry_icons.png" id="facility_icons"]
-[ext_resource type="PackedScene" path="res://UI/WarehouseDetails.tscn" id="details"]
-[ext_resource type="Texture2D" uid="uid://b06vc5v6cfuy1" path="res://Assets/Images/UI/building/warehouse/equip_1.png" id="equip1"]
-[ext_resource type="Texture2D" uid="uid://jeog8j8gph3t" path="res://Assets/Images/UI/building/warehouse/food_1.png" id="food1"]
-[ext_resource type="Texture2D" uid="uid://b6iokpivhkmhb" path="res://Assets/Images/UI/building/warehouse/medicine_1.png" id="medicine1"]
-[ext_resource type="Texture2D" uid="uid://cjbeau7mde2il" path="res://Assets/Images/UI/building/warehouse/warhouseBg.png" id="panel"]
-[ext_resource type="Script" uid="uid://clfjt522lih5y" path="res://Scripts/UI/WarehouseUI.cs" id="script"]
-[ext_resource type="Texture2D" uid="uid://dettnwblyxpnq" path="res://Assets/Images/UI/building/warehouse/tabSelectedl.png" id="selected"]
-[ext_resource type="Texture2D" uid="uid://ctx1m46xdonlg" path="res://Assets/Images/UI/building/warehouse/tabNormal.png" id="tab"]
-[ext_resource type="Theme" uid="uid://ti650xftyxm1" path="res://Assets/Images/UI/building/warehouse/inventory_theme.tres" id="theme"]
-[ext_resource type="Texture2D" uid="uid://cfwsyer0x2m1f" path="res://Assets/Images/UI/building/warehouse/tools_1.png" id="tools1"]
+[ext_resource type="Script" uid="uid://clfjt522lih5y" path="res://Scripts/UI/WarehouseUI.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/building/warehouse/header_backdrop.png" id="2_backdrop"]
+[ext_resource type="Texture2D" uid="uid://0ioky7hovi26" path="res://Assets/Images/UI/building/closeBtn.png" id="3_close"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Main/facility_entry_icons.png" id="4_facility_icons"]
+[ext_resource type="Texture2D" uid="uid://dettnwblyxpnq" path="res://Assets/Images/UI/building/warehouse/tabSelectedl.png" id="5_tabsel"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/inset.png" id="6_inset"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/panel.png" id="8_panel"]
+[ext_resource type="Theme" uid="uid://ti650xftyxm1" path="res://Assets/Images/UI/building/warehouse/inventory_theme.tres" id="9_theme"]
+[ext_resource type="PackedScene" path="res://UI/WarehouseDetails.tscn" id="10_details"]
+[ext_resource type="Texture2D" uid="uid://daqmratf5luly" path="res://Assets/Images/UI/building/warehouse/all_2.png" id="11_all2"]
+[ext_resource type="Texture2D" uid="uid://jeog8j8gph3t" path="res://Assets/Images/UI/building/warehouse/food_1.png" id="12_food1"]
+[ext_resource type="Texture2D" uid="uid://b6iokpivhkmhb" path="res://Assets/Images/UI/building/warehouse/medicine_1.png" id="13_med1"]
+[ext_resource type="Texture2D" uid="uid://b06vc5v6cfuy1" path="res://Assets/Images/UI/building/warehouse/equip_1.png" id="14_equip1"]
+[ext_resource type="Texture2D" uid="uid://cfwsyer0x2m1f" path="res://Assets/Images/UI/building/warehouse/tools_1.png" id="15_tools1"]
+
+[sub_resource type="StyleBoxFlat" id="PopupFrameStyle"]
+bg_color = Color(0.0156863, 0.101961, 0.168627, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.298039, 0.639216, 0.811765, 1)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+shadow_color = Color(0, 0, 0, 0.72)
+shadow_size = 28
+shadow_offset = Vector2(0, 14)
 
 [sub_resource type="AtlasTexture" id="FacilityIcon"]
-atlas = ExtResource("facility_icons")
+atlas = ExtResource("4_facility_icons")
 region = Rect2(0, 0, 52, 48)
 filter_clip = true
 
-[node name="Warehouse" type="Control" unique_id=1527154232 node_paths=PackedStringArray("ItemList", "closeBtn", "tabButton")]
+[sub_resource type="StyleBoxFlat" id="CloseNormal"]
+bg_color = Color(0.0196078, 0.0941176, 0.152941, 0.78)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.341176, 0.643137, 0.807843, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="CloseHover"]
+bg_color = Color(0.0509804, 0.164706, 0.25098, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.494118, 0.788235, 0.941176, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxEmpty" id="EmptyFocus"]
+
+[sub_resource type="StyleBoxTexture" id="TabActiveInit"]
+texture = ExtResource("5_tabsel")
+texture_margin_left = 18.0
+texture_margin_top = 18.0
+texture_margin_right = 18.0
+texture_margin_bottom = 18.0
+
+[sub_resource type="StyleBoxTexture" id="TabInactiveInit"]
+texture = ExtResource("6_inset")
+texture_margin_left = 22.0
+texture_margin_top = 22.0
+texture_margin_right = 22.0
+texture_margin_bottom = 22.0
+
+[node name="Warehouse" type="Control" node_paths=PackedStringArray("ItemList", "closeBtn", "tabButton")]
 texture_filter = 1
 layout_mode = 3
 anchors_preset = 15
@@ -27,254 +83,341 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme = ExtResource("theme")
-script = ExtResource("script")
-ItemList = NodePath("ScrollContainer/itemList")
-closeBtn = NodePath("closeBtn")
-tabButton = [NodePath("tab/AllBtn"), NodePath("tab/FoodBtn"), NodePath("tab/MedicBtn"), NodePath("tab/EquipBtn"), NodePath("tab/MaterialBtn")]
+theme = ExtResource("9_theme")
+script = ExtResource("1_script")
+ItemList = NodePath("Frame/ListShell/ScrollContainer/itemList")
+closeBtn = NodePath("Frame/closeBtn")
+tabButton = [NodePath("Frame/tab/AllBtn"), NodePath("Frame/tab/FoodBtn"), NodePath("Frame/tab/MedicBtn"), NodePath("Frame/tab/EquipBtn"), NodePath("Frame/tab/MaterialBtn")]
 
-[node name="Control" type="ColorRect" parent="." unique_id=1386338727]
-layout_mode = 0
-offset_right = 1080.0
-offset_bottom = 1920.0
-color = Color(0, 0, 0, 0.78)
+[node name="Mask" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0117647, 0.0392157, 0.0784314, 0.68)
 
-[node name="bg" type="TextureRect" parent="." unique_id=603486198]
-layout_mode = 0
-offset_left = 68.0
-offset_top = 250.0
-offset_right = 1012.0
-offset_bottom = 1600.0
+[node name="Frame" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -466.0
+offset_top = -810.0
+offset_right = 466.0
+offset_bottom = 810.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("panel")
-expand_mode = 1
 
-[node name="Crates" type="TextureRect" parent="." unique_id=283300025]
+[node name="BG" type="Panel" parent="Frame"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("PopupFrameStyle")
+
+[node name="HeaderBackdrop" type="TextureRect" parent="Frame"]
+texture_filter = 2
+layout_mode = 0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 928.0
+offset_bottom = 452.0
+mouse_filter = 2
+texture = ExtResource("2_backdrop")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="TitleIcon" type="TextureRect" parent="Frame"]
 texture_filter = 1
 layout_mode = 0
-offset_left = 128.0
-offset_top = 282.0
-offset_right = 269.0
-offset_bottom = 376.0
+offset_left = 28.0
+offset_top = 27.0
+offset_right = 86.0
+offset_bottom = 81.0
 mouse_filter = 2
 texture = SubResource("FacilityIcon")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Label" type="Label" parent="." unique_id=604810182]
+[node name="Label" type="Label" parent="Frame"]
 layout_mode = 0
-offset_left = 300.0
-offset_top = 282.0
-offset_right = 850.0
-offset_bottom = 368.0
-theme_override_colors/font_color = Color(0.96, 0.94, 0.86, 1)
-theme_override_font_sizes/font_size = 56
+offset_left = 102.0
+offset_top = 14.0
+offset_right = 790.0
+offset_bottom = 94.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.988235, 0.968627, 0.901961, 1)
+theme_override_colors/font_shadow_color = Color(0.0117647, 0.054902, 0.0941176, 0.85)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 4
+theme_override_font_sizes/font_size = 54
 text = "物品仓库"
 vertical_alignment = 1
 
-[node name="closeBtn" type="Button" parent="." unique_id=1199868421]
+[node name="closeBtn" type="Button" parent="Frame"]
 layout_mode = 0
-offset_left = 913.0
-offset_top = 291.0
-offset_right = 977.0
-offset_bottom = 355.0
+offset_left = 838.0
+offset_top = 20.0
+offset_right = 906.0
+offset_bottom = 88.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
-icon = ExtResource("close")
-flat = true
-expand_icon = true
+theme_override_styles/normal = SubResource("CloseNormal")
+theme_override_styles/hover = SubResource("CloseHover")
+theme_override_styles/pressed = SubResource("CloseNormal")
+theme_override_styles/focus = SubResource("EmptyFocus")
 
-[node name="tab" type="HBoxContainer" parent="." unique_id=268142688]
-layout_mode = 0
-offset_left = 92.0
-offset_top = 420.0
-offset_right = 992.0
-offset_bottom = 510.0
-theme_override_constants/separation = 0
-
-[node name="AllBtn" type="TextureButton" parent="tab" unique_id=1514626209]
-custom_minimum_size = Vector2(180, 90)
-layout_mode = 2
-mouse_default_cursor_shape = 2
-texture_normal = ExtResource("selected")
-ignore_texture_size = true
-stretch_mode = 0
-
-[node name="type" type="TextureRect" parent="tab/AllBtn" unique_id=509111577]
-layout_mode = 0
-offset_left = 18.0
-offset_top = 18.0
-offset_right = 70.0
-offset_bottom = 70.0
+[node name="Icon" type="TextureRect" parent="Frame/closeBtn"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -18.0
+offset_top = -18.0
+offset_right = 18.0
+offset_bottom = 18.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("all2")
+texture = ExtResource("3_close")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Label" type="Label" parent="tab/AllBtn" unique_id=587541487]
+[node name="tab" type="HBoxContainer" parent="Frame"]
 layout_mode = 0
-offset_left = 78.0
-offset_top = 17.0
-offset_right = 172.0
-offset_bottom = 73.0
-theme_override_colors/font_color = Color(0.96, 0.94, 0.86, 1)
-theme_override_font_sizes/font_size = 34
+offset_left = 28.0
+offset_top = 352.0
+offset_right = 904.0
+offset_bottom = 428.0
+theme_override_constants/separation = 9
+
+[node name="AllBtn" type="Button" parent="Frame/tab"]
+custom_minimum_size = Vector2(168, 76)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("TabActiveInit")
+theme_override_styles/hover = SubResource("TabActiveInit")
+theme_override_styles/pressed = SubResource("TabActiveInit")
+theme_override_styles/disabled = SubResource("TabActiveInit")
+theme_override_styles/focus = SubResource("EmptyFocus")
+
+[node name="type" type="TextureRect" parent="Frame/tab/AllBtn"]
+layout_mode = 0
+offset_left = 18.0
+offset_top = 15.0
+offset_right = 60.0
+offset_bottom = 57.0
+mouse_filter = 2
+texture = ExtResource("11_all2")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="Frame/tab/AllBtn"]
+layout_mode = 0
+offset_left = 64.0
+offset_top = 10.0
+offset_right = 156.0
+offset_bottom = 64.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.988235, 0.968627, 0.901961, 1)
+theme_override_font_sizes/font_size = 32
 text = "全部"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="FoodBtn" type="TextureButton" parent="tab" unique_id=1774017734]
-custom_minimum_size = Vector2(180, 90)
+[node name="FoodBtn" type="Button" parent="Frame/tab"]
+custom_minimum_size = Vector2(168, 76)
 layout_mode = 2
+focus_mode = 0
 mouse_default_cursor_shape = 2
-texture_normal = ExtResource("tab")
-ignore_texture_size = true
-stretch_mode = 0
+theme_override_styles/normal = SubResource("TabInactiveInit")
+theme_override_styles/hover = SubResource("TabInactiveInit")
+theme_override_styles/pressed = SubResource("TabInactiveInit")
+theme_override_styles/disabled = SubResource("TabInactiveInit")
+theme_override_styles/focus = SubResource("EmptyFocus")
 
-[node name="type" type="TextureRect" parent="tab/FoodBtn" unique_id=1631652946]
+[node name="type" type="TextureRect" parent="Frame/tab/FoodBtn"]
 layout_mode = 0
 offset_left = 18.0
-offset_top = 18.0
-offset_right = 70.0
-offset_bottom = 70.0
+offset_top = 15.0
+offset_right = 60.0
+offset_bottom = 57.0
 mouse_filter = 2
-texture = ExtResource("food1")
+texture = ExtResource("12_food1")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Label" type="Label" parent="tab/FoodBtn" unique_id=951799848]
+[node name="Label" type="Label" parent="Frame/tab/FoodBtn"]
 layout_mode = 0
-offset_left = 78.0
-offset_top = 17.0
-offset_right = 172.0
-offset_bottom = 73.0
-theme_override_colors/font_color = Color(0.96, 0.94, 0.86, 1)
-theme_override_font_sizes/font_size = 34
+offset_left = 64.0
+offset_top = 10.0
+offset_right = 156.0
+offset_bottom = 64.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.47451, 0.67451, 0.788235, 1)
+theme_override_font_sizes/font_size = 32
 text = "食物"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="MedicBtn" type="TextureButton" parent="tab" unique_id=281339932]
-custom_minimum_size = Vector2(180, 90)
+[node name="MedicBtn" type="Button" parent="Frame/tab"]
+custom_minimum_size = Vector2(168, 76)
 layout_mode = 2
+focus_mode = 0
 mouse_default_cursor_shape = 2
-texture_normal = ExtResource("tab")
-ignore_texture_size = true
-stretch_mode = 0
+theme_override_styles/normal = SubResource("TabInactiveInit")
+theme_override_styles/hover = SubResource("TabInactiveInit")
+theme_override_styles/pressed = SubResource("TabInactiveInit")
+theme_override_styles/disabled = SubResource("TabInactiveInit")
+theme_override_styles/focus = SubResource("EmptyFocus")
 
-[node name="type" type="TextureRect" parent="tab/MedicBtn" unique_id=209005002]
+[node name="type" type="TextureRect" parent="Frame/tab/MedicBtn"]
 layout_mode = 0
 offset_left = 18.0
-offset_top = 18.0
-offset_right = 70.0
-offset_bottom = 70.0
+offset_top = 15.0
+offset_right = 60.0
+offset_bottom = 57.0
 mouse_filter = 2
-texture = ExtResource("medicine1")
+texture = ExtResource("13_med1")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Label" type="Label" parent="tab/MedicBtn" unique_id=1887706034]
+[node name="Label" type="Label" parent="Frame/tab/MedicBtn"]
 layout_mode = 0
-offset_left = 78.0
-offset_top = 17.0
-offset_right = 172.0
-offset_bottom = 73.0
-theme_override_colors/font_color = Color(0.96, 0.94, 0.86, 1)
-theme_override_font_sizes/font_size = 34
+offset_left = 64.0
+offset_top = 10.0
+offset_right = 156.0
+offset_bottom = 64.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.47451, 0.67451, 0.788235, 1)
+theme_override_font_sizes/font_size = 32
 text = "药品"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="EquipBtn" type="TextureButton" parent="tab" unique_id=377455357]
-custom_minimum_size = Vector2(180, 90)
+[node name="EquipBtn" type="Button" parent="Frame/tab"]
+custom_minimum_size = Vector2(168, 76)
 layout_mode = 2
+focus_mode = 0
 mouse_default_cursor_shape = 2
-texture_normal = ExtResource("tab")
-ignore_texture_size = true
-stretch_mode = 0
+theme_override_styles/normal = SubResource("TabInactiveInit")
+theme_override_styles/hover = SubResource("TabInactiveInit")
+theme_override_styles/pressed = SubResource("TabInactiveInit")
+theme_override_styles/disabled = SubResource("TabInactiveInit")
+theme_override_styles/focus = SubResource("EmptyFocus")
 
-[node name="type" type="TextureRect" parent="tab/EquipBtn" unique_id=267534355]
+[node name="type" type="TextureRect" parent="Frame/tab/EquipBtn"]
 layout_mode = 0
 offset_left = 18.0
-offset_top = 18.0
-offset_right = 70.0
-offset_bottom = 70.0
+offset_top = 15.0
+offset_right = 60.0
+offset_bottom = 57.0
 mouse_filter = 2
-texture = ExtResource("equip1")
+texture = ExtResource("14_equip1")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Label" type="Label" parent="tab/EquipBtn" unique_id=1128673728]
+[node name="Label" type="Label" parent="Frame/tab/EquipBtn"]
 layout_mode = 0
-offset_left = 78.0
-offset_top = 17.0
-offset_right = 172.0
-offset_bottom = 73.0
-theme_override_colors/font_color = Color(0.96, 0.94, 0.86, 1)
-theme_override_font_sizes/font_size = 34
+offset_left = 64.0
+offset_top = 10.0
+offset_right = 156.0
+offset_bottom = 64.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.47451, 0.67451, 0.788235, 1)
+theme_override_font_sizes/font_size = 32
 text = "装备"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="MaterialBtn" type="TextureButton" parent="tab" unique_id=87839033]
-custom_minimum_size = Vector2(180, 90)
+[node name="MaterialBtn" type="Button" parent="Frame/tab"]
+custom_minimum_size = Vector2(168, 76)
 layout_mode = 2
+focus_mode = 0
 mouse_default_cursor_shape = 2
-texture_normal = ExtResource("tab")
-ignore_texture_size = true
-stretch_mode = 0
+theme_override_styles/normal = SubResource("TabInactiveInit")
+theme_override_styles/hover = SubResource("TabInactiveInit")
+theme_override_styles/pressed = SubResource("TabInactiveInit")
+theme_override_styles/disabled = SubResource("TabInactiveInit")
+theme_override_styles/focus = SubResource("EmptyFocus")
 
-[node name="type" type="TextureRect" parent="tab/MaterialBtn" unique_id=1432826272]
+[node name="type" type="TextureRect" parent="Frame/tab/MaterialBtn"]
 layout_mode = 0
 offset_left = 18.0
-offset_top = 18.0
-offset_right = 70.0
-offset_bottom = 70.0
+offset_top = 15.0
+offset_right = 60.0
+offset_bottom = 57.0
 mouse_filter = 2
-texture = ExtResource("tools1")
+texture = ExtResource("15_tools1")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Label" type="Label" parent="tab/MaterialBtn" unique_id=1214285725]
+[node name="Label" type="Label" parent="Frame/tab/MaterialBtn"]
 layout_mode = 0
-offset_left = 78.0
-offset_top = 17.0
-offset_right = 172.0
-offset_bottom = 73.0
-theme_override_colors/font_color = Color(0.96, 0.94, 0.86, 1)
-theme_override_font_sizes/font_size = 34
+offset_left = 64.0
+offset_top = 10.0
+offset_right = 156.0
+offset_bottom = 64.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.47451, 0.67451, 0.788235, 1)
+theme_override_font_sizes/font_size = 32
 text = "材料"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="ScrollContainer" type="ScrollContainer" parent="." unique_id=1334516227]
+[node name="ListShell" type="NinePatchRect" parent="Frame"]
 layout_mode = 0
-offset_left = 100.0
-offset_top = 530.0
-offset_right = 1002.0
-offset_bottom = 1568.0
+offset_left = 14.0
+offset_top = 444.0
+offset_right = 918.0
+offset_bottom = 1598.0
+mouse_filter = 2
+texture = ExtResource("8_panel")
+patch_margin_left = 32
+patch_margin_top = 32
+patch_margin_right = 32
+patch_margin_bottom = 32
+
+[node name="ScrollContainer" type="ScrollContainer" parent="Frame/ListShell"]
+layout_mode = 0
+offset_left = 14.0
+offset_top = 18.0
+offset_right = 894.0
+offset_bottom = 1136.0
 follow_focus = true
 horizontal_scroll_mode = 0
 
-[node name="itemList" type="GridContainer" parent="ScrollContainer" unique_id=1523079114]
+[node name="itemList" type="GridContainer" parent="Frame/ListShell/ScrollContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/h_separation = 12
-theme_override_constants/v_separation = 12
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 10
 columns = 5
 
-[node name="EmptyEquipment" type="Label" parent="." unique_id=805291]
+[node name="EmptyEquipment" type="Label" parent="Frame"]
 visible = false
 layout_mode = 0
-offset_left = 100.0
-offset_top = 597.0
-offset_right = 980.0
-offset_bottom = 687.0
+offset_left = 46.0
+offset_top = 920.0
+offset_right = 886.0
+offset_bottom = 1020.0
+mouse_filter = 2
 theme_override_colors/font_color = Color(0.61, 0.74, 0.83, 1)
 theme_override_font_sizes/font_size = 36
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="WarehouseDetails" parent="." unique_id=1891310752 instance=ExtResource("details")]
+[node name="WarehouseDetails" parent="." instance=ExtResource("10_details")]
 visible = false
 layout_mode = 1

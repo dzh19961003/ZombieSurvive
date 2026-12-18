@@ -4,7 +4,6 @@
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/building/tent/header_backdrop.png" id="2_backdrop"]
 [ext_resource type="Texture2D" uid="uid://0ioky7hovi26" path="res://Assets/Images/UI/building/closeBtn.png" id="3_close"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Main/facility_entry_icons.png" id="4_facility_icons"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/building/warehouse/tabSelectedl.png" id="5_tabsel"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/divider.png" id="6_divider"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/panel.png" id="7_panel"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/inset.png" id="8_inset"]
@@ -59,6 +58,29 @@ corner_radius_top_left = 14
 corner_radius_top_right = 14
 corner_radius_bottom_right = 14
 corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="LevelPillStyle"]
+content_margin_left = 18.0
+content_margin_top = 0.0
+content_margin_right = 20.0
+content_margin_bottom = 0.0
+bg_color = Color(0.0117647, 0.0588235, 0.101961, 0.72)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.980392, 0.760784, 0.419608, 0.52)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+
+[sub_resource type="StyleBoxFlat" id="LvAccentStyle"]
+bg_color = Color(1, 0.690196, 0.341176, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
 
 [sub_resource type="StyleBoxEmpty" id="EmptyFocus"]
 
@@ -214,33 +236,47 @@ theme_override_font_sizes/font_size = 54
 text = "帐篷"
 vertical_alignment = 1
 
-[node name="LevelBadge" type="NinePatchRect" parent="Frame"]
+[node name="LevelBadge" type="PanelContainer" parent="Frame"]
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 0
-offset_left = 694.0
-offset_top = 20.0
-offset_right = 822.0
-offset_bottom = 88.0
+offset_left = 820.0
+offset_top = 30.0
+offset_right = 820.0
+offset_bottom = 78.0
+grow_horizontal = 0
 mouse_filter = 2
-texture = ExtResource("5_tabsel")
-patch_margin_left = 18
-patch_margin_top = 18
-patch_margin_right = 18
-patch_margin_bottom = 18
+theme_override_styles/panel = SubResource("LevelPillStyle")
 
-[node name="Label" type="Label" parent="Frame/LevelBadge"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_bottom = -4.0
-grow_horizontal = 2
-grow_vertical = 2
+[node name="Row" type="HBoxContainer" parent="Frame/LevelBadge"]
+layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.988235, 0.968627, 0.901961, 1)
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="DiamondWrap" type="Control" parent="Frame/LevelBadge/Row"]
+custom_minimum_size = Vector2(14, 46)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Diamond" type="ColorRect" parent="Frame/LevelBadge/Row/DiamondWrap"]
+layout_mode = 0
+offset_left = 3.0
+offset_top = 19.0
+offset_right = 12.0
+offset_bottom = 28.0
+rotation = 0.785398
+pivot_offset = Vector2(4.5, 4.5)
+mouse_filter = 2
+color = Color(1, 0.745098, 0.376471, 1)
+
+[node name="Label" type="Label" parent="Frame/LevelBadge/Row"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.886275, 0.658824, 1)
 theme_override_colors/font_shadow_color = Color(0.00784314, 0.0392157, 0.0627451, 0.85)
-theme_override_constants/shadow_offset_x = 2
-theme_override_constants/shadow_offset_y = 3
-theme_override_font_sizes/font_size = 34
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 29
 text = "Lv.1"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -341,9 +377,9 @@ show_percentage = false
 
 [node name="EffHeading" type="Control" parent="Frame"]
 layout_mode = 0
-offset_top = 470.0
+offset_top = 478.0
 offset_right = 932.0
-offset_bottom = 520.0
+offset_bottom = 528.0
 mouse_filter = 2
 
 [node name="Left" type="TextureRect" parent="Frame/EffHeading"]
@@ -388,9 +424,9 @@ flip_h = true
 [node name="EffectsCard" type="NinePatchRect" parent="Frame"]
 layout_mode = 0
 offset_left = 28.0
-offset_top = 532.0
+offset_top = 542.0
 offset_right = 904.0
-offset_bottom = 1076.0
+offset_bottom = 1054.0
 mouse_filter = 2
 texture = ExtResource("7_panel")
 patch_margin_left = 32
@@ -398,49 +434,33 @@ patch_margin_top = 32
 patch_margin_right = 32
 patch_margin_bottom = 32
 
-[node name="PreviewWell" type="NinePatchRect" parent="Frame/EffectsCard"]
+[node name="LvAccent" type="Panel" parent="Frame/EffectsCard"]
 layout_mode = 0
-offset_left = 24.0
-offset_top = 24.0
-offset_right = 272.0
-offset_bottom = 212.0
+offset_left = 28.0
+offset_top = 38.0
+offset_right = 34.0
+offset_bottom = 70.0
 mouse_filter = 2
-texture = ExtResource("8_inset")
-patch_margin_left = 22
-patch_margin_top = 22
-patch_margin_right = 22
-patch_margin_bottom = 22
-
-[node name="TentTexture" type="TextureRect" parent="Frame/EffectsCard/PreviewWell"]
-unique_name_in_owner = true
-texture_filter = 2
-layout_mode = 0
-offset_left = 16.0
-offset_top = 12.0
-offset_right = 232.0
-offset_bottom = 176.0
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
+theme_override_styles/panel = SubResource("LvAccentStyle")
 
 [node name="LvCaption" type="Label" parent="Frame/EffectsCard"]
 layout_mode = 0
-offset_left = 298.0
-offset_top = 28.0
-offset_right = 500.0
-offset_bottom = 86.0
+offset_left = 50.0
+offset_top = 24.0
+offset_right = 380.0
+offset_bottom = 84.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.619608, 0.784314, 0.878431, 1)
-theme_override_font_sizes/font_size = 32
+theme_override_colors/font_color = Color(0.682353, 0.823529, 0.909804, 1)
+theme_override_font_sizes/font_size = 34
 text = "扩建等级"
 vertical_alignment = 1
 
 [node name="LvTransition" type="HBoxContainer" parent="Frame/EffectsCard"]
 layout_mode = 0
-offset_left = 480.0
-offset_top = 24.0
+offset_left = 400.0
+offset_top = 20.0
 offset_right = 848.0
-offset_bottom = 88.0
+offset_bottom = 84.0
 mouse_filter = 2
 theme_override_constants/separation = 14
 alignment = 2
@@ -465,48 +485,39 @@ vertical_alignment = 1
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.690196, 0.341176, 1)
-theme_override_font_sizes/font_size = 44
+theme_override_font_sizes/font_size = 46
 text = "Lv.2"
 vertical_alignment = 1
 
-[node name="TopRule" type="ColorRect" parent="Frame/EffectsCard"]
-layout_mode = 0
-offset_left = 298.0
-offset_top = 98.0
-offset_right = 848.0
-offset_bottom = 100.0
-mouse_filter = 2
-color = Color(0.298039, 0.603922, 0.768627, 0.38)
-
 [node name="DescLabel" type="Label" parent="Frame/EffectsCard"]
 layout_mode = 0
-offset_left = 298.0
-offset_top = 112.0
+offset_left = 28.0
+offset_top = 88.0
 offset_right = 848.0
-offset_bottom = 208.0
+offset_bottom = 138.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.760784, 0.87451, 0.941176, 1)
 theme_override_constants/line_spacing = 8
-theme_override_font_sizes/font_size = 27
+theme_override_font_sizes/font_size = 28
 text = "加固防风帆布帐篷，提升每日体力上限与睡眠回复。"
 vertical_alignment = 1
 autowrap_mode = 3
 
 [node name="MidRule" type="ColorRect" parent="Frame/EffectsCard"]
 layout_mode = 0
-offset_left = 24.0
-offset_top = 228.0
-offset_right = 852.0
-offset_bottom = 230.0
+offset_left = 28.0
+offset_top = 154.0
+offset_right = 848.0
+offset_bottom = 156.0
 mouse_filter = 2
-color = Color(0.298039, 0.603922, 0.768627, 0.42)
+color = Color(0.298039, 0.603922, 0.768627, 0.38)
 
 [node name="StatRow1" type="NinePatchRect" parent="Frame/EffectsCard"]
 layout_mode = 0
 offset_left = 24.0
-offset_top = 244.0
+offset_top = 176.0
 offset_right = 852.0
-offset_bottom = 328.0
+offset_bottom = 268.0
 mouse_filter = 2
 texture = ExtResource("8_inset")
 patch_margin_left = 22
@@ -517,9 +528,9 @@ patch_margin_bottom = 22
 [node name="Icon" type="TextureRect" parent="Frame/EffectsCard/StatRow1"]
 layout_mode = 0
 offset_left = 26.0
-offset_top = 21.0
+offset_top = 25.0
 offset_right = 68.0
-offset_bottom = 63.0
+offset_bottom = 67.0
 mouse_filter = 2
 texture = ExtResource("11_base_stamina")
 expand_mode = 1
@@ -530,10 +541,10 @@ layout_mode = 0
 offset_left = 82.0
 offset_top = 0.0
 offset_right = 410.0
-offset_bottom = 84.0
+offset_bottom = 92.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.988235, 0.968627, 0.901961, 1)
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 33
 text = "每日建设体力"
 vertical_alignment = 1
 
@@ -542,7 +553,7 @@ layout_mode = 0
 offset_left = 410.0
 offset_top = 0.0
 offset_right = 800.0
-offset_bottom = 84.0
+offset_bottom = 92.0
 mouse_filter = 2
 theme_override_constants/separation = 16
 alignment = 2
@@ -590,9 +601,9 @@ vertical_alignment = 1
 [node name="StatRow2" type="NinePatchRect" parent="Frame/EffectsCard"]
 layout_mode = 0
 offset_left = 24.0
-offset_top = 340.0
+offset_top = 284.0
 offset_right = 852.0
-offset_bottom = 424.0
+offset_bottom = 376.0
 mouse_filter = 2
 texture = ExtResource("8_inset")
 patch_margin_left = 22
@@ -603,9 +614,9 @@ patch_margin_bottom = 22
 [node name="Icon" type="TextureRect" parent="Frame/EffectsCard/StatRow2"]
 layout_mode = 0
 offset_left = 26.0
-offset_top = 21.0
+offset_top = 25.0
 offset_right = 68.0
-offset_bottom = 63.0
+offset_bottom = 67.0
 mouse_filter = 2
 texture = ExtResource("12_explore_stamina")
 expand_mode = 1
@@ -616,10 +627,10 @@ layout_mode = 0
 offset_left = 82.0
 offset_top = 0.0
 offset_right = 410.0
-offset_bottom = 84.0
+offset_bottom = 92.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.988235, 0.968627, 0.901961, 1)
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 33
 text = "每日探索体力"
 vertical_alignment = 1
 
@@ -628,7 +639,7 @@ layout_mode = 0
 offset_left = 410.0
 offset_top = 0.0
 offset_right = 800.0
-offset_bottom = 84.0
+offset_bottom = 92.0
 mouse_filter = 2
 theme_override_constants/separation = 16
 alignment = 2
@@ -676,9 +687,9 @@ vertical_alignment = 1
 [node name="StatRow3" type="NinePatchRect" parent="Frame/EffectsCard"]
 layout_mode = 0
 offset_left = 24.0
-offset_top = 436.0
+offset_top = 392.0
 offset_right = 852.0
-offset_bottom = 520.0
+offset_bottom = 484.0
 mouse_filter = 2
 texture = ExtResource("8_inset")
 patch_margin_left = 22
@@ -689,9 +700,9 @@ patch_margin_bottom = 22
 [node name="Icon" type="TextureRect" parent="Frame/EffectsCard/StatRow3"]
 layout_mode = 0
 offset_left = 26.0
-offset_top = 21.0
+offset_top = 25.0
 offset_right = 68.0
-offset_bottom = 63.0
+offset_bottom = 67.0
 mouse_filter = 2
 texture = ExtResource("13_health")
 expand_mode = 1
@@ -702,10 +713,10 @@ layout_mode = 0
 offset_left = 82.0
 offset_top = 0.0
 offset_right = 410.0
-offset_bottom = 84.0
+offset_bottom = 92.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.988235, 0.968627, 0.901961, 1)
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 33
 text = "睡觉回复生命"
 vertical_alignment = 1
 
@@ -714,7 +725,7 @@ layout_mode = 0
 offset_left = 380.0
 offset_top = 0.0
 offset_right = 800.0
-offset_bottom = 84.0
+offset_bottom = 92.0
 mouse_filter = 2
 theme_override_constants/separation = 16
 alignment = 2
@@ -761,9 +772,9 @@ vertical_alignment = 1
 
 [node name="ReqHeading" type="Control" parent="Frame"]
 layout_mode = 0
-offset_top = 1094.0
+offset_top = 1084.0
 offset_right = 932.0
-offset_bottom = 1144.0
+offset_bottom = 1134.0
 mouse_filter = 2
 
 [node name="Left" type="TextureRect" parent="Frame/ReqHeading"]
@@ -808,9 +819,9 @@ flip_h = true
 [node name="ReqRow" type="Control" parent="Frame"]
 layout_mode = 0
 offset_left = 28.0
-offset_top = 1158.0
+offset_top = 1152.0
 offset_right = 904.0
-offset_bottom = 1394.0
+offset_bottom = 1388.0
 mouse_filter = 2
 
 [node name="Req1" type="NinePatchRect" parent="Frame/ReqRow"]

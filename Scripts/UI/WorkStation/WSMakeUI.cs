@@ -14,7 +14,6 @@ public partial class WSMakeUI : Control
     private const int StaminaPropID = 10015;
     private const int CookUnlockLevel = 3;
     private const int DecomposeUnlockLevel = 5;
-    private const int DecomposeRowCount = 5;
 
     private static readonly Color ActiveTabTextColor = new(0.988f, 0.969f, 0.902f, 1f);
     private static readonly Color InactiveTabTextColor = new(0.475f, 0.675f, 0.788f, 1f);
@@ -232,19 +231,6 @@ public partial class WSMakeUI : Control
             _rowCfgs.Add(cfg);
         }
 
-        if (currentTab == TabType.Decompose)
-        {
-            while (_rows.Count < DecomposeRowCount)
-            {
-                var row = (Button)_rowTemplate.Duplicate();
-                _recipeList.AddChild(row);
-                FillEmptyRow(row);
-                row.Show();
-                _rows.Add(row);
-                _rowCfgs.Add(null);
-            }
-        }
-
         RefreshSelectionMark();
     }
 
@@ -344,33 +330,15 @@ public partial class WSMakeUI : Control
         count.AddThemeColorOverride("font_color", numColor);
     }
 
-    private static void FillEmptyRow(Button row)
-    {
-        row.Disabled = true;
-        row.MouseDefaultCursorShape = CursorShape.Arrow;
-        row.GetNode<Panel>("SelectMark").Visible = false;
-        row.GetNode<Panel>("IconBox").Visible = false;
-        row.GetNode<Label>("Name").Visible = false;
-        row.GetNode<ColorRect>("Sep").Visible = false;
-        row.GetNode<Label>("Arrow").Visible = false;
-        row.GetNode<Control>("CostDivider").Visible = false;
-        row.GetNode<Label>("LockTip").Visible = false;
-        row.GetNode<Panel>("Owned").Visible = false;
-        row.GetNode<Control>("Slot1").Visible = false;
-        row.GetNode<Control>("Slot2").Visible = false;
-        row.GetNode<Control>("Slot3").Visible = false;
-    }
-
     private bool IsRowAvailable(RoofWorkstationItem cfg)
     {
         if (cfg == null || PlayerManager.Instance == null) return false;
+        if (currentTab == TabType.Decompose)
+            return PlayerManager.Instance.GetItemCount(cfg.ItemID) > 0;
+
         if (cfg.Level > PlayerManager.Instance.WorkStationLevel + PlayerManager.Instance.PlayerMakeLevel) return false;
 
-        if (currentTab == TabType.Decompose)
-        {
-            if (PlayerManager.Instance.GetItemCount(cfg.ItemID) <= 0) return false;
-        }
-        else if (cfg.MaterialID != null)
+        if (cfg.MaterialID != null)
         {
             for (int i = 0; i < cfg.MaterialID.Count; i++)
             {
@@ -401,7 +369,11 @@ public partial class WSMakeUI : Control
         _detailInfo.Visible = true;
         _detailIcon.Texture = GetFittedItemIcon(_selectedCfg.ItemID);
         _detailName.Text = GetItemName(_selectedCfg.ItemID);
-        _detailSummary.Text = BuildDetailSummary(_selectedCfg);
+        if (_detailSummary != null)
+        {
+            _detailSummary.Text = "";
+            _detailSummary.Visible = false;
+        }
 
         _actionLabel.Text = currentTab switch
         {
@@ -414,58 +386,6 @@ public partial class WSMakeUI : Control
         bool enabled = IsRowAvailable(_selectedCfg);
         _actionBtn.Disabled = !enabled;
         _actionBtn.Material = enabled ? null : _disabledActionMaterial;
-    }
-
-    private string BuildDetailSummary(RoofWorkstationItem cfg)
-    {
-        int totalMakeLevel = (PlayerManager.Instance?.WorkStationLevel ?? 1) + (PlayerManager.Instance?.PlayerMakeLevel ?? 0);
-        if (currentTab != TabType.Decompose && cfg.Level > totalMakeLevel)
-            return $"[color=#7c9eb8]需总制作等级 Lv.{cfg.Level} 解锁[/color]";
-
-        var sb = new StringBuilder();
-        if (currentTab == TabType.Decompose)
-        {
-            sb.Append("产出：");
-            var getIDs = cfg.GetID ?? new List<int>();
-            var getNums = cfg.GetNum ?? new List<int>();
-            for (int i = 0; i < getIDs.Count; i++)
-            {
-                int num = i < getNums.Count ? getNums[i] : 0;
-                if (num <= 0) continue;
-                if (i > 0) sb.Append(" · ");
-                sb.Append($"{GetItemName(getIDs[i])}×{num}");
-            }
-            if (cfg.Stamina > 0)
-            {
-                bool stamOk = (PlayerManager.Instance?.BaseStamina ?? 0) >= cfg.Stamina;
-                string col = stamOk ? "#9ec8e0" : "#ff7a69";
-                sb.Append($" · [color={col}]体力×{cfg.Stamina}[/color]");
-            }
-            return sb.ToString();
-        }
-
-        sb.Append("消耗：");
-        var mats = cfg.MaterialID ?? new List<int>();
-        var matNums = cfg.MaterialNum ?? new List<int>();
-        for (int i = 0; i < mats.Count; i++)
-        {
-            int need = i < matNums.Count ? matNums[i] : 0;
-            if (need <= 0) continue;
-            bool ok = (PlayerManager.Instance?.GetItemCount(mats[i]) ?? 0) >= need;
-            if (i > 0) sb.Append(" · ");
-            sb.Append(ok
-                ? $"{GetItemName(mats[i])}×{need}"
-                : $"[color=#ff7a69]{GetItemName(mats[i])}×{need}[/color]");
-        }
-        if (cfg.Stamina > 0)
-        {
-            bool stamOk = (PlayerManager.Instance?.BaseStamina ?? 0) >= cfg.Stamina;
-            if (mats.Count > 0) sb.Append(" · ");
-            sb.Append(stamOk
-                ? $"体力×{cfg.Stamina}"
-                : $"[color=#ff7a69]体力×{cfg.Stamina}[/color]");
-        }
-        return sb.ToString();
     }
 
     private void RefreshSelectionMark()
@@ -519,13 +439,14 @@ public partial class WSMakeUI : Control
         var pm = PlayerManager.Instance;
         var cfg = _selectedCfg;
 
-        if (cfg.Level > pm.WorkStationLevel + pm.PlayerMakeLevel)
+        bool decompose = currentTab == TabType.Decompose;
+        if (!decompose && cfg.Level > pm.WorkStationLevel + pm.PlayerMakeLevel)
         {
             UIManager.Instance?.ShowCommonTips2("制作等级不足");
             return;
         }
 
-        if (currentTab == TabType.Decompose)
+        if (decompose)
         {
             if (pm.GetItemCount(cfg.ItemID) <= 0)
             {
@@ -546,13 +467,12 @@ public partial class WSMakeUI : Control
             }
         }
 
-        if (pm.BaseStamina < cfg.Stamina)
+        if (!decompose && pm.BaseStamina < cfg.Stamina)
         {
             UIManager.Instance?.ShowCommonTips2("体力不足");
             return;
         }
 
-        bool decompose = currentTab == TabType.Decompose;
         bool cookMode = currentTab == TabType.Cook;
         var pickups = new List<(int ItemId, int Count)>();
 
@@ -566,7 +486,7 @@ public partial class WSMakeUI : Control
                 pickups.Add((itemId, gained));
         }
 
-        if (cfg.Stamina > 0)
+        if (!decompose && cfg.Stamina > 0)
             PlayerManager.Instance.AddItem(StaminaPropID, -cfg.Stamina);
 
         if (decompose)

@@ -20,7 +20,6 @@ public partial class TentUpgradeUI : Control
     private Label _summaryValue;
     private ProgressBar _summaryProgress;
 
-    private TextureRect _tentTexture;
     private Label _lvCaption;
     private Label _level;
     private Label _nextLevel;
@@ -43,11 +42,10 @@ public partial class TentUpgradeUI : Control
         _wellNormalStyle = MakeWellStyle(new Color(0.012f, 0.071f, 0.118f, 0.82f), new Color("#2b678a"));
         _wellLackingStyle = MakeWellStyle(new Color(0.180f, 0.063f, 0.078f, 0.48f), new Color(1f, 0.478f, 0.412f, 0.78f));
 
-        _levelBadgeLabel = GetNode<Label>("Frame/LevelBadge/Label");
+        _levelBadgeLabel = GetNode<Label>("Frame/LevelBadge/Row/Label");
         _summaryValue = GetNode<Label>("Frame/SummaryBar/Value");
         _summaryProgress = GetNode<ProgressBar>("Frame/SummaryBar/Progress");
 
-        _tentTexture = GetNode<TextureRect>("%TentTexture");
         _lvCaption = GetNode<Label>("Frame/EffectsCard/LvCaption");
         _level = GetNode<Label>("%LvCur");
         _nextLevel = GetNode<Label>("%LvNext");
@@ -137,10 +135,6 @@ public partial class TentUpgradeUI : Control
         _descLabel.Text = hasNext
             ? "加固防风帆布帐篷，提升每日体力上限与睡眠回复。"
             : "帐篷已达最高等级，提供最佳体力上限与睡眠回复。";
-
-        string iconName = hasNext ? target.Icon : current?.Icon;
-        _tentTexture.Texture = string.IsNullOrEmpty(iconName) ? null
-            : WarehouseItem.GetFittedIcon(GD.Load<Texture2D>($"res://Assets/Images/Base/{iconName}.png"));
 
         RefreshStats(current, target);
         RefreshRequirements(target);

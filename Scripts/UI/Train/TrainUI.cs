@@ -31,7 +31,7 @@ public partial class TrainUI : Control
 
     public override void _Ready()
     {
-        _levelBadgeLabel = GetNode<Label>("Frame/LevelBadge/Label");
+        _levelBadgeLabel = GetNode<Label>("Frame/LevelBadge/Row/Label");
         _summaryDiamond = GetNode<ColorRect>("Frame/SummaryBar/Diamond");
         _summaryCaption = GetNode<Label>("Frame/SummaryBar/Caption");
         _summaryValue = GetNode<Label>("Frame/SummaryBar/Value");

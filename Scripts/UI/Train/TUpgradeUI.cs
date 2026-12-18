@@ -6,7 +6,6 @@ public partial class TUpgradeUI : Control
 {
     [Export] public BaseButton upgrade;
     [Export] private ShaderMaterial _disabledActionMaterial;
-    [Export] private Texture2D[] _levelTextures = [];
 
     private const int MaxLevel = 5;
 
@@ -18,7 +17,6 @@ public partial class TUpgradeUI : Control
 
     private int currentLevel = 1;
 
-    private TextureRect _previewArt;
     private Label _lvCaption;
     private Label _lvCur;
     private Label _levelArrow;
@@ -54,7 +52,6 @@ public partial class TUpgradeUI : Control
         _wellNormalStyle = MakeWellStyle(new Color(0.012f, 0.071f, 0.118f, 0.82f), new Color("#2b678a"));
         _wellLackingStyle = MakeWellStyle(new Color(0.180f, 0.063f, 0.078f, 0.48f), new Color(1f, 0.478f, 0.412f, 0.78f));
 
-        _previewArt = GetNode<TextureRect>("EffectsCard/PreviewWell/PreviewArt");
         _lvCaption = GetNode<Label>("EffectsCard/LvCaption");
         _lvCur = GetNode<Label>("EffectsCard/LvTransition/LvCur");
         _levelArrow = GetNode<Label>("EffectsCard/LvTransition/LevelArrow");
@@ -159,9 +156,6 @@ public partial class TUpgradeUI : Control
         bool isMaxLevel = currentLevel >= MaxLevel && PlayerManager.Instance.TrainUnlocked;
 
         int targetLevel = isUnlockStep ? 2 : Mathf.Clamp(currentLevel + 1, 1, MaxLevel);
-        int previewLevel = isMaxLevel ? MaxLevel : targetLevel;
-        if (_levelTextures != null && _levelTextures.Length > 0)
-            _previewArt.Texture = _levelTextures[Mathf.Clamp(previewLevel, 1, _levelTextures.Length) - 1];
 
         var curCfg = FindConfig(currentLevel);
         var nextCfg = FindConfig(targetLevel);

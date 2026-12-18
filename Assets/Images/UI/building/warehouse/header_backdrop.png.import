@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cm33asiviupaw"
-path="res://.godot/imported/arrow.png-8325e24ac3d61867dcb123fb5c34f1fd.ctex"
+uid="uid://dm4puv1vcrksk"
+path="res://.godot/imported/header_backdrop.png-030b35a3dbe737326da133fce9013a38.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Images/UI/building/plant/arrow.png"
-dest_files=["res://.godot/imported/arrow.png-8325e24ac3d61867dcb123fb5c34f1fd.ctex"]
+source_file="res://Assets/Images/UI/building/warehouse/header_backdrop.png"
+dest_files=["res://.godot/imported/header_backdrop.png-030b35a3dbe737326da133fce9013a38.ctex"]
 
 [params]
 

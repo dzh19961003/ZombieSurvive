@@ -1,10 +1,6 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Scripts/UI/Plant/PlantUpgradeUI.cs" id="1_script"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/building/plant/preview_level_1.png" id="2_preview_1"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/building/plant/preview_level_2.png" id="3_preview_2"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/building/plant/preview_level_3.png" id="4_preview_3"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/building/plant/preview_level_4.png" id="5_preview_4"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/divider.png" id="6_divider"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/panel.png" id="7_panel"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/inset.png" id="8_inset"]
@@ -65,6 +61,13 @@ modulate_color = Color(0.84, 0.85, 0.88, 1)
 
 [sub_resource type="StyleBoxEmpty" id="EmptyFocus"]
 
+[sub_resource type="StyleBoxFlat" id="LvAccentStyle"]
+bg_color = Color(1, 0.690196, 0.341176, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
 [node name="PlantUpgradeUi" type="Control" node_paths=PackedStringArray("upgrade")]
 layout_mode = 3
 anchors_preset = 0
@@ -76,13 +79,12 @@ theme = ExtResource("10_theme")
 script = ExtResource("1_script")
 upgrade = NodePath("UpgradeBtn")
 _disabledActionMaterial = ExtResource("11_disabled")
-_levelTextures = Array[Texture2D]([ExtResource("2_preview_1"), ExtResource("3_preview_2"), ExtResource("4_preview_3"), ExtResource("5_preview_4")])
 
 [node name="EffHeading" type="Control" parent="."]
 layout_mode = 0
-offset_top = 556.0
+offset_top = 562.0
 offset_right = 932.0
-offset_bottom = 606.0
+offset_bottom = 612.0
 mouse_filter = 2
 
 [node name="Left" type="TextureRect" parent="EffHeading"]
@@ -127,9 +129,9 @@ flip_h = true
 [node name="EffectsCard" type="NinePatchRect" parent="."]
 layout_mode = 0
 offset_left = 28.0
-offset_top = 616.0
+offset_top = 624.0
 offset_right = 904.0
-offset_bottom = 1072.0
+offset_bottom = 1036.0
 mouse_filter = 2
 texture = ExtResource("7_panel")
 patch_margin_left = 32
@@ -137,49 +139,33 @@ patch_margin_top = 32
 patch_margin_right = 32
 patch_margin_bottom = 32
 
-[node name="PreviewWell" type="NinePatchRect" parent="EffectsCard"]
+[node name="LvAccent" type="Panel" parent="EffectsCard"]
 layout_mode = 0
-offset_left = 24.0
-offset_top = 24.0
-offset_right = 272.0
-offset_bottom = 212.0
+offset_left = 28.0
+offset_top = 38.0
+offset_right = 34.0
+offset_bottom = 70.0
 mouse_filter = 2
-texture = ExtResource("8_inset")
-patch_margin_left = 22
-patch_margin_top = 22
-patch_margin_right = 22
-patch_margin_bottom = 22
-
-[node name="PreviewArt" type="TextureRect" parent="EffectsCard/PreviewWell"]
-texture_filter = 2
-layout_mode = 0
-offset_left = 16.0
-offset_top = 12.0
-offset_right = 232.0
-offset_bottom = 176.0
-mouse_filter = 2
-texture = ExtResource("5_preview_4")
-expand_mode = 1
-stretch_mode = 5
+theme_override_styles/panel = SubResource("LvAccentStyle")
 
 [node name="LvCaption" type="Label" parent="EffectsCard"]
 layout_mode = 0
-offset_left = 298.0
-offset_top = 28.0
-offset_right = 500.0
-offset_bottom = 86.0
+offset_left = 50.0
+offset_top = 24.0
+offset_right = 380.0
+offset_bottom = 84.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.619608, 0.784314, 0.878431, 1)
-theme_override_font_sizes/font_size = 32
+theme_override_colors/font_color = Color(0.682353, 0.823529, 0.909804, 1)
+theme_override_font_sizes/font_size = 34
 text = "扩建等级"
 vertical_alignment = 1
 
 [node name="LvTransition" type="HBoxContainer" parent="EffectsCard"]
 layout_mode = 0
-offset_left = 480.0
-offset_top = 24.0
+offset_left = 400.0
+offset_top = 20.0
 offset_right = 848.0
-offset_bottom = 88.0
+offset_bottom = 84.0
 mouse_filter = 2
 theme_override_constants/separation = 14
 alignment = 2
@@ -201,48 +187,39 @@ vertical_alignment = 1
 [node name="LvNext" type="Label" parent="EffectsCard/LvTransition"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.690196, 0.341176, 1)
-theme_override_font_sizes/font_size = 44
+theme_override_font_sizes/font_size = 46
 text = "Lv.4"
 vertical_alignment = 1
 
-[node name="TopRule" type="ColorRect" parent="EffectsCard"]
-layout_mode = 0
-offset_left = 298.0
-offset_top = 98.0
-offset_right = 848.0
-offset_bottom = 100.0
-mouse_filter = 2
-color = Color(0.298039, 0.603922, 0.768627, 0.38)
-
 [node name="DescLabel" type="Label" parent="EffectsCard"]
 layout_mode = 0
-offset_left = 298.0
-offset_top = 112.0
+offset_left = 28.0
+offset_top = 88.0
 offset_right = 848.0
-offset_bottom = 208.0
+offset_bottom = 138.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.760784, 0.87451, 0.941176, 1)
 theme_override_constants/line_spacing = 8
-theme_override_font_sizes/font_size = 27
+theme_override_font_sizes/font_size = 28
 text = "扩建木质种植床，提升种植上限与生长速度。"
 vertical_alignment = 1
 autowrap_mode = 3
 
 [node name="MidRule" type="ColorRect" parent="EffectsCard"]
 layout_mode = 0
-offset_left = 24.0
-offset_top = 228.0
-offset_right = 852.0
-offset_bottom = 230.0
+offset_left = 28.0
+offset_top = 154.0
+offset_right = 848.0
+offset_bottom = 156.0
 mouse_filter = 2
-color = Color(0.298039, 0.603922, 0.768627, 0.42)
+color = Color(0.298039, 0.603922, 0.768627, 0.38)
 
 [node name="CountRow" type="NinePatchRect" parent="EffectsCard"]
 layout_mode = 0
 offset_left = 24.0
-offset_top = 246.0
+offset_top = 176.0
 offset_right = 852.0
-offset_bottom = 332.0
+offset_bottom = 270.0
 mouse_filter = 2
 texture = ExtResource("8_inset")
 patch_margin_left = 22
@@ -255,7 +232,7 @@ layout_mode = 0
 offset_left = 28.0
 offset_top = 0.0
 offset_right = 380.0
-offset_bottom = 86.0
+offset_bottom = 94.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.988235, 0.968627, 0.901961, 1)
 theme_override_font_sizes/font_size = 33
@@ -267,7 +244,7 @@ layout_mode = 0
 offset_left = 400.0
 offset_top = 0.0
 offset_right = 800.0
-offset_bottom = 86.0
+offset_bottom = 94.0
 mouse_filter = 2
 theme_override_constants/separation = 16
 alignment = 2
@@ -310,9 +287,9 @@ vertical_alignment = 1
 [node name="SpeedRow" type="NinePatchRect" parent="EffectsCard"]
 layout_mode = 0
 offset_left = 24.0
-offset_top = 344.0
+offset_top = 286.0
 offset_right = 852.0
-offset_bottom = 430.0
+offset_bottom = 380.0
 mouse_filter = 2
 texture = ExtResource("8_inset")
 patch_margin_left = 22
@@ -325,7 +302,7 @@ layout_mode = 0
 offset_left = 28.0
 offset_top = 0.0
 offset_right = 380.0
-offset_bottom = 86.0
+offset_bottom = 94.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.988235, 0.968627, 0.901961, 1)
 theme_override_font_sizes/font_size = 33
@@ -337,7 +314,7 @@ layout_mode = 0
 offset_left = 400.0
 offset_top = 0.0
 offset_right = 800.0
-offset_bottom = 86.0
+offset_bottom = 94.0
 mouse_filter = 2
 theme_override_constants/separation = 16
 alignment = 2
@@ -379,9 +356,9 @@ vertical_alignment = 1
 
 [node name="ReqHeading" type="Control" parent="."]
 layout_mode = 0
-offset_top = 1094.0
+offset_top = 1074.0
 offset_right = 932.0
-offset_bottom = 1144.0
+offset_bottom = 1124.0
 mouse_filter = 2
 
 [node name="Left" type="TextureRect" parent="ReqHeading"]
@@ -426,9 +403,9 @@ flip_h = true
 [node name="ReqRow" type="Control" parent="."]
 layout_mode = 0
 offset_left = 28.0
-offset_top = 1158.0
+offset_top = 1142.0
 offset_right = 904.0
-offset_bottom = 1394.0
+offset_bottom = 1378.0
 mouse_filter = 2
 
 [node name="Req1" type="NinePatchRect" parent="ReqRow"]
@@ -609,9 +586,9 @@ vertical_alignment = 1
 visible = false
 layout_mode = 0
 offset_left = 28.0
-offset_top = 1120.0
+offset_top = 1090.0
 offset_right = 904.0
-offset_bottom = 1400.0
+offset_bottom = 1396.0
 theme_override_colors/font_color = Color(0.560784, 0.701961, 0.819608, 1)
 theme_override_font_sizes/font_size = 34
 text = "已达到最高等级，无需继续升级"
