@@ -8,7 +8,7 @@ public partial class PropertyBar : Button
     [Export] public Label _strengthLabel;
     [Export] public Label _agilityLabel;
     [Export] public Label _intelligenceLabel;
-    [Export] public TextureProgressBar _healthBar;
+    [Export] public ProgressBar _healthBar;
     [Export] public Label _healthText;
 
     // 头像露出主面板的部分也能点击，两个矩形之外的空白留给基地。

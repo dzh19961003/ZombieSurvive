@@ -88,9 +88,7 @@ public partial class Plant : Area2D
 		if (_sprite != null)
 		{
 			int level = Mathf.Clamp(PlantManager.Instance.PlantLevel, 1, MaxTextureLevel);
-			bool isNight = GameManager.Instance?.CurrentTimePeriod == 3;
-			string prefix = isNight ? "night_" : "";
-			var tex = GD.Load<Texture2D>($"res://Assets/Images/Base/{prefix}plant_{level}.png");
+			var tex = GD.Load<Texture2D>($"{Base.FurnitureTexturePrefix}plant_{level}.png");
 			if (tex != null)
 			{
 				_sprite.Texture = tex;

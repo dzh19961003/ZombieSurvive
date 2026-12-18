@@ -5,6 +5,11 @@ public static class Consts
 {
     public const double UnarmedDamageMultiplier = 0.6;
 
+    // 每天早晨起床判定当天白天是否为雨天的百分比概率（0~100，调试期先填 100）。
+    public const int RainyDayChance = 100;
+    // 已判定为雨天时，出现雷雨的百分比概率（0~100）。
+    public const int ThunderstormChance = 30;
+
     // 普通探索牌二选一，调整仔细探索的百分比后，快速探索自动补足。
     public const int CarefulExploreChance = 40;
     public const int QuickExploreChance = 100 - CarefulExploreChance;

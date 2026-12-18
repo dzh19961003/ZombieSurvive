@@ -14,6 +14,7 @@ public partial class UIManager : Node
     // 记录已经加载过的面板，避免重复创建
     // key = 面板场景的路径，value = 面板节点本身
     private Dictionary<string, Control> _panels = new();
+    internal MainUI MainHud => _panels.GetValueOrDefault(Paths.MainUI) as MainUI;
     private readonly Dictionary<string, AudioStreamPlayer> _facilitySounds = new();
 
     private BattleScreen activeBattle;

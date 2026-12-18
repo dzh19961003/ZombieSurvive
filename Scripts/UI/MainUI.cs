@@ -15,12 +15,23 @@ namespace MyProject
         private readonly List<(TextureButton Button, Marker2D Anchor)> _entries = new();
         private readonly List<Action> _refreshFacilityLocks = new();
         private Control _entryLayer;
-        private Control[] _fixedHud;
+        private List<Control> _fixedHud;
+        private ColorRect _lightningFlash;
+        private Tween _lightningTween;
 
         // Called when the node enters the scene tree for the first time.
         public override void _Ready()
         {
+            _lightningFlash = GetNode<ColorRect>("LightningFlash");
+            Hidden += StopLightningFlash;
             CreateFacilityEntries();
+            if (OS.IsDebugBuild())
+            {
+                var menu = new GmMenu { Name = "GmMenu" };
+                AddChild(menu);
+                _fixedHud.Add(menu.Toggle);
+                _fixedHud.Add(menu.Dropdown);
+            }
             propertyBtn.Pressed += EnterPro;
             sleepBtn.Pressed += () =>
             {
@@ -45,6 +56,26 @@ namespace MyProject
                         SaveManager.Instance.Save();
                     };
             };
+        }
+
+        internal void PlayLightningFlash()
+        {
+            if (!IsVisibleInTree() || UIManager.Instance.IsSceneClickBlocked()) return;
+
+            StopLightningFlash();
+            _lightningFlash.Color = new Color(1, 1, 1, 0.85f);
+            _lightningTween = CreateTween();
+            _lightningTween.TweenProperty(_lightningFlash, "color:a", 0f, 0.08);
+            _lightningTween.TweenInterval(0.07);
+            _lightningTween.TweenProperty(_lightningFlash, "color:a", 0.65f, 0.0);
+            _lightningTween.TweenProperty(_lightningFlash, "color:a", 0f, 0.16);
+        }
+
+        internal void StopLightningFlash()
+        {
+            _lightningTween?.Kill();
+            _lightningTween = null;
+            _lightningFlash.Color = new Color(1, 1, 1, 0);
         }
 
         private void CreateFacilityEntries()

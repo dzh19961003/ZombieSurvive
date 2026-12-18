@@ -33,6 +33,9 @@
 [ext_resource type="PackedScene" path="res://Assets/Animations/Characters/Hero/Treadmill/hero_treadmill.tscn" id="hero_treadmill"]
 [ext_resource type="PackedScene" path="res://Assets/Animations/Characters/Hero/Watering/hero_watering.tscn" id="hero_watering"]
 [ext_resource type="PackedScene" path="res://Assets/Animations/Characters/Hero/Workbench/hero_workbench.tscn" id="hero_workbench"]
+[ext_resource type="Shader" path="res://Assets/Images/Base/bg_foliage_wind.gdshader" id="shader_bg_wind"]
+[ext_resource type="Shader" path="res://Assets/Images/Base/tent_wind.gdshader" id="shader_tent_wind"]
+[ext_resource type="Script" path="res://Scripts/Furnitures/RooftopAmbience.cs" id="script_rooftop_ambience"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hu5nu"]
 size = Vector2(390, 363.25)
@@ -50,6 +53,18 @@ size = Vector2(438, 272)
 resource_local_to_scene = true
 shader = ExtResource("15_clothes_wind")
 shader_parameter/wind_phase = 0.0
+shader_parameter/wind_strength = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bg_foliage_wind"]
+resource_local_to_scene = true
+shader = ExtResource("shader_bg_wind")
+shader_parameter/time_sec = 0.0
+shader_parameter/wind_strength = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_tent_wind"]
+resource_local_to_scene = true
+shader = ExtResource("shader_tent_wind")
+shader_parameter/time_sec = 0.0
 shader_parameter/wind_strength = 1.0
 
 [sub_resource type="Animation" id="Animation_clothes_reset"]
@@ -105,8 +120,9 @@ volume_db = -6.0
 bus = &"Music"
 
 [node name="Bg" type="Sprite2D" parent="." unique_id=508625364]
+material = SubResource("ShaderMaterial_bg_foliage_wind")
 position = Vector2(0, -2.842171e-14)
-scale = Vector2(1.2058165, 1.4302224)
+scale = Vector2(1.2080537, 1.4302224)
 texture = ExtResource("1_t37pv")
 centered = false
 
@@ -183,6 +199,7 @@ position = Vector2(27, -97)
 script = ExtResource("9_c8v0p")
 
 [node name="Tent" type="Sprite2D" parent="Tent" unique_id=1079472281]
+material = SubResource("ShaderMaterial_tent_wind")
 position = Vector2(569.409, 827.5)
 scale = Vector2(1.0668203, 1.0668203)
 texture = ExtResource("8_ma5s7")
@@ -291,3 +308,6 @@ limit_top = 0
 limit_right = 1080
 limit_bottom = 3119
 script = ExtResource("8_cam")
+
+[node name="RooftopAmbience" type="Node2D" parent="." unique_id=1894052711]
+script = ExtResource("script_rooftop_ambience")

@@ -1,227 +1,620 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://UI/CommonTips.tscn" id="base"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/RoomChoose/enter.png" id="door"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Common/dialog_cancel.png" id="blue"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Common/dialog_panel.png" id="panel"]
+[ext_resource type="Script" uid="uid://m8g4ncuhax6q" path="res://Scripts/UI/CommonTips.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/building/door/header_backdrop.png" id="2_backdrop"]
+[ext_resource type="Texture2D" uid="uid://0ioky7hovi26" path="res://Assets/Images/UI/building/closeBtn.png" id="3_close"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/RoomChoose/enter.png" id="4_door"]
+[ext_resource type="Texture2D" uid="uid://wd0nf3t3eepf" path="res://Assets/Images/UI/Common/dialog_bag_icon.png" id="5_bag"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/divider.png" id="6_divider"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/panel.png" id="7_panel"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/inset.png" id="8_inset"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/primary.png" id="9_primary"]
+[ext_resource type="Theme" path="res://Assets/Images/UI/building/furniture_theme.tres" id="10_theme"]
 
-[sub_resource type="StyleBoxFlat" id="summary"]
-bg_color = Color(0.063, 0.216, 0.298, 1)
+[sub_resource type="StyleBoxFlat" id="PopupFrameStyle"]
+bg_color = Color(0.0156863, 0.101961, 0.168627, 1)
 border_width_left = 3
 border_width_top = 3
 border_width_right = 3
 border_width_bottom = 3
-border_color = Color(0.204, 0.424, 0.522, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-corner_detail = 1
-anti_aliasing = false
+border_color = Color(0.298039, 0.639216, 0.811765, 1)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+shadow_color = Color(0, 0, 0, 0.72)
+shadow_size = 28
+shadow_offset = Vector2(0, 14)
 
-[sub_resource type="StyleBoxTexture" id="bag"]
-content_margin_left = 112.0
-content_margin_right = 18.0
-texture = ExtResource("blue")
-texture_margin_left = 26.0
-texture_margin_top = 26.0
-texture_margin_right = 26.0
-texture_margin_bottom = 26.0
+[sub_resource type="StyleBoxFlat" id="StatusPillStyle"]
+content_margin_left = 18.0
+content_margin_top = 0.0
+content_margin_right = 20.0
+content_margin_bottom = 0.0
+bg_color = Color(0.0117647, 0.0588235, 0.101961, 0.72)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.980392, 0.760784, 0.419608, 0.52)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
 
-[sub_resource type="StyleBoxTexture" id="bag_hover"]
-content_margin_left = 112.0
-content_margin_right = 18.0
-texture = ExtResource("blue")
-texture_margin_left = 26.0
-texture_margin_top = 26.0
-texture_margin_right = 26.0
-texture_margin_bottom = 26.0
-modulate_color = Color(1.1, 1.1, 1.1, 1)
+[sub_resource type="StyleBoxFlat" id="CloseNormal"]
+bg_color = Color(0.0196078, 0.0941176, 0.152941, 0.78)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.341176, 0.643137, 0.807843, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
 
-[sub_resource type="StyleBoxTexture" id="bag_pressed"]
-content_margin_left = 112.0
-content_margin_right = 18.0
-texture = ExtResource("blue")
-texture_margin_left = 26.0
-texture_margin_top = 26.0
-texture_margin_right = 26.0
-texture_margin_bottom = 26.0
-modulate_color = Color(0.86, 0.9, 0.94, 1)
+[sub_resource type="StyleBoxFlat" id="CloseHover"]
+bg_color = Color(0.0509804, 0.164706, 0.25098, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.494118, 0.788235, 0.941176, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
 
-[node name="ExploreDeparture" instance=ExtResource("base")]
+[sub_resource type="StyleBoxEmpty" id="EmptyFocus"]
+
+[sub_resource type="StyleBoxTexture" id="BagCardNormal"]
+texture = ExtResource("7_panel")
+texture_margin_left = 32.0
+texture_margin_top = 32.0
+texture_margin_right = 32.0
+texture_margin_bottom = 32.0
+
+[sub_resource type="StyleBoxTexture" id="BagCardHover"]
+texture = ExtResource("7_panel")
+texture_margin_left = 32.0
+texture_margin_top = 32.0
+texture_margin_right = 32.0
+texture_margin_bottom = 32.0
+modulate_color = Color(1.12, 1.15, 1.18, 1)
+
+[sub_resource type="StyleBoxTexture" id="BagCardPressed"]
+texture = ExtResource("7_panel")
+texture_margin_left = 32.0
+texture_margin_top = 32.0
+texture_margin_right = 32.0
+texture_margin_bottom = 32.0
+modulate_color = Color(0.88, 0.92, 0.96, 1)
+
+[sub_resource type="StyleBoxFlat" id="BagIconWellStyle"]
+bg_color = Color(0.0117647, 0.0705882, 0.117647, 0.86)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.2, 0.478431, 0.639216, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="BagCtaPillStyle"]
+bg_color = Color(0.054902, 0.243137, 0.364706, 0.72)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.380392, 0.74902, 0.921569, 0.78)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxTexture" id="CancelBtnNormal"]
+texture = ExtResource("8_inset")
+texture_margin_left = 22.0
+texture_margin_top = 22.0
+texture_margin_right = 22.0
+texture_margin_bottom = 22.0
+modulate_color = Color(1.08, 1.12, 1.15, 1)
+
+[sub_resource type="StyleBoxTexture" id="CancelBtnHover"]
+texture = ExtResource("8_inset")
+texture_margin_left = 22.0
+texture_margin_top = 22.0
+texture_margin_right = 22.0
+texture_margin_bottom = 22.0
+modulate_color = Color(1.22, 1.28, 1.32, 1)
+
+[sub_resource type="StyleBoxTexture" id="CancelBtnPressed"]
+texture = ExtResource("8_inset")
+texture_margin_left = 22.0
+texture_margin_top = 22.0
+texture_margin_right = 22.0
+texture_margin_bottom = 22.0
+modulate_color = Color(0.88, 0.92, 0.95, 1)
+
+[sub_resource type="StyleBoxTexture" id="PrimaryBtnNormal"]
+texture = ExtResource("9_primary")
+texture_margin_left = 30.0
+texture_margin_top = 30.0
+texture_margin_right = 30.0
+texture_margin_bottom = 30.0
+
+[sub_resource type="StyleBoxTexture" id="PrimaryBtnHover"]
+texture = ExtResource("9_primary")
+texture_margin_left = 30.0
+texture_margin_top = 30.0
+texture_margin_right = 30.0
+texture_margin_bottom = 30.0
+modulate_color = Color(1.07, 1.07, 1.09, 1)
+
+[sub_resource type="StyleBoxTexture" id="PrimaryBtnPressed"]
+texture = ExtResource("9_primary")
+texture_margin_left = 30.0
+texture_margin_top = 30.0
+texture_margin_right = 30.0
+texture_margin_bottom = 30.0
+modulate_color = Color(0.84, 0.85, 0.88, 1)
+
+[node name="ExploreDeparture" type="Control" node_paths=PackedStringArray("closeBtn", "confirmBtn", "cancelBtn", "titleLabel", "tipsLabel", "bagBtn")]
+texture_filter = 1
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("10_theme")
+script = ExtResource("1_script")
+closeBtn = NodePath("Frame/closeBtn")
+confirmBtn = NodePath("Frame/confirmButton")
+cancelBtn = NodePath("Frame/cancelButton")
+titleLabel = NodePath("Frame/title")
+tipsLabel = NodePath("Frame/TimeCard/tips")
 fixedActionLayout = true
+bagBtn = NodePath("Frame/bagButton")
 
-[node name="Dialog" parent="." index="1"]
-offset_top = -429.0
-offset_bottom = 429.0
-
-[node name="bg2" parent="Dialog" index="0"]
-texture = null
-
-[node name="Header" type="NinePatchRect" parent="Dialog/bg2"]
+[node name="Mask" type="ColorRect" parent="."]
 layout_mode = 1
-anchor_right = 1.0
-offset_bottom = 178.0
-mouse_filter = 2
-texture = ExtResource("panel")
-region_rect = Rect2(0, 0, 984, 144)
-patch_margin_left = 48
-patch_margin_top = 56
-patch_margin_right = 48
-patch_margin_bottom = 10
-
-[node name="Body" type="NinePatchRect" parent="Dialog/bg2"]
-layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = 178.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0117647, 0.0392157, 0.0784314, 0.68)
+
+[node name="Frame" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -466.0
+offset_top = -534.0
+offset_right = 466.0
+offset_bottom = 534.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("panel")
-region_rect = Rect2(0, 144, 984, 464)
-patch_margin_left = 48
-patch_margin_right = 48
-patch_margin_bottom = 48
 
-[node name="title" parent="Dialog" index="1"]
-offset_left = 202.0
-offset_top = 75.0
-offset_bottom = 155.0
-theme_override_colors/font_shadow_color = Color(0.01, 0.05, 0.08, 0.8)
-theme_override_constants/shadow_offset_x = 2
-theme_override_constants/shadow_offset_y = 4
-theme_override_font_sizes/font_size = 58
-text = "外出探索"
-horizontal_alignment = 0
-
-[node name="closeBtn" parent="Dialog" index="2"]
-offset_top = 52.0
-offset_bottom = 132.0
-
-[node name="BodyScroll" parent="Dialog" index="3"]
-offset_left = 62.0
-offset_top = 362.0
-offset_right = 922.0
-offset_bottom = 494.0
-
-[node name="BodyContent" parent="Dialog/BodyScroll" index="0"]
-size_flags_vertical = 3
-alignment = 1
-
-[node name="tips" parent="Dialog/BodyScroll/BodyContent" index="0"]
-theme_override_constants/line_spacing = 6
-theme_override_font_sizes/font_size = 43
-text = "现在出发，时间将从早晨推进到上午。"
-horizontal_alignment = 1
-
-[node name="ActionRow" parent="Dialog" index="4"]
-anchor_top = 1.0
+[node name="BG" type="Panel" parent="Frame"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 62.0
-offset_top = -183.0
-offset_right = -62.0
-offset_bottom = -65.0
-theme_override_constants/separation = 27
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("PopupFrameStyle")
 
-[node name="cancelButton" parent="Dialog/ActionRow" index="0"]
-custom_minimum_size = Vector2(338, 118)
-size_flags_horizontal = 1
-theme_override_colors/font_shadow_color = Color(0, 0.04, 0.07, 0.8)
-theme_override_constants/shadow_offset_x = 2
-theme_override_constants/shadow_offset_y = 4
-theme_override_font_sizes/font_size = 54
+[node name="HeaderBackdrop" type="TextureRect" parent="Frame"]
+texture_filter = 2
+layout_mode = 0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 928.0
+offset_bottom = 452.0
+mouse_filter = 2
+texture = ExtResource("2_backdrop")
+expand_mode = 1
+stretch_mode = 0
 
-[node name="confirmButton" parent="Dialog/ActionRow" index="1"]
-theme_override_colors/font_shadow_color = Color(0.28, 0.1, 0.02, 0.92)
-theme_override_constants/shadow_offset_x = 2
-theme_override_constants/shadow_offset_y = 4
-theme_override_font_sizes/font_size = 54
-text = "确认出发"
-
-[node name="bagButton" parent="Dialog" index="5"]
-visible = true
-offset_left = -430.0
-offset_top = -351.0
-offset_right = 430.0
-offset_bottom = -237.0
-theme_override_colors/font_shadow_color = Color(0, 0.04, 0.07, 0.8)
-theme_override_constants/shadow_offset_x = 2
-theme_override_constants/shadow_offset_y = 4
-theme_override_font_sizes/font_size = 46
-theme_override_styles/normal = SubResource("bag")
-theme_override_styles/hover = SubResource("bag_hover")
-theme_override_styles/pressed = SubResource("bag_pressed")
-
-[node name="Icon" parent="Dialog/bagButton" index="0"]
-offset_left = 248.0
-offset_top = 12.0
-offset_right = 333.0
-offset_bottom = 97.0
-
-[node name="HeaderIcon" type="TextureRect" parent="Dialog"]
+[node name="TitleIcon" type="TextureRect" parent="Frame"]
 texture_filter = 1
 layout_mode = 0
-offset_left = 67.0
-offset_top = 38.0
-offset_right = 171.0
-offset_bottom = 142.0
+offset_left = 28.0
+offset_top = 25.0
+offset_right = 86.0
+offset_bottom = 83.0
 mouse_filter = 2
-texture = ExtResource("door")
+texture = ExtResource("4_door")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Caption" type="Label" parent="Dialog"]
+[node name="title" type="Label" parent="Frame"]
 layout_mode = 0
-offset_left = 206.0
-offset_top = 34.0
-offset_right = 820.0
-offset_bottom = 84.0
+offset_left = 102.0
+offset_top = 14.0
+offset_right = 520.0
+offset_bottom = 94.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.439, 0.835, 1, 1)
-theme_override_font_sizes/font_size = 32
-text = "行前准备"
+theme_override_colors/font_color = Color(0.988235, 0.968627, 0.901961, 1)
+theme_override_colors/font_shadow_color = Color(0.0117647, 0.054902, 0.0941176, 0.85)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 4
+theme_override_font_sizes/font_size = 54
+text = "外出探索"
 vertical_alignment = 1
 
-[node name="Summary" type="Panel" parent="Dialog"]
+[node name="StatusPill" type="PanelContainer" parent="Frame"]
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 0
-offset_left = 62.0
-offset_top = 222.0
-offset_right = 922.0
-offset_bottom = 344.0
+offset_left = 820.0
+offset_top = 30.0
+offset_right = 820.0
+offset_bottom = 78.0
+grow_horizontal = 0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("summary")
+theme_override_styles/panel = SubResource("StatusPillStyle")
 
-[node name="Before" type="Label" parent="Dialog/Summary"]
-unique_name_in_owner = true
-layout_mode = 0
-offset_left = 10.0
-offset_right = 396.0
-offset_bottom = 122.0
+[node name="Row" type="HBoxContainer" parent="Frame/StatusPill"]
+layout_mode = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.96, 0.99, 1, 1)
-theme_override_font_sizes/font_size = 46
-text = "早晨"
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="DiamondWrap" type="Control" parent="Frame/StatusPill/Row"]
+custom_minimum_size = Vector2(14, 46)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Diamond" type="ColorRect" parent="Frame/StatusPill/Row/DiamondWrap"]
+layout_mode = 0
+offset_left = 3.0
+offset_top = 19.0
+offset_right = 12.0
+offset_bottom = 28.0
+rotation = 0.785398
+pivot_offset = Vector2(4.5, 4.5)
+mouse_filter = 2
+color = Color(1, 0.745098, 0.376471, 1)
+
+[node name="Label" type="Label" parent="Frame/StatusPill/Row"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.886275, 0.658824, 1)
+theme_override_colors/font_shadow_color = Color(0.00784314, 0.0392157, 0.0627451, 0.85)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 28
+text = "行前准备"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Chevron" type="Polygon2D" parent="Dialog/Summary"]
-position = Vector2(398, 40)
-color = Color(0.38, 0.6, 0.72, 1)
-polygon = PackedVector2Array(0, 0, 13, 0, 13, 6, 19, 6, 19, 12, 25, 12, 25, 18, 31, 18, 31, 24, 25, 24, 25, 30, 19, 30, 19, 36, 13, 36, 13, 42, 0, 42, 0, 36, 6, 36, 6, 30, 12, 30, 12, 24, 18, 24, 18, 18, 12, 18, 12, 12, 6, 12, 6, 6, 0, 6)
-
-[node name="Accent" type="Polygon2D" parent="Dialog/Summary"]
-position = Vector2(428, 40)
-color = Color(0.439, 0.835, 1, 1)
-polygon = PackedVector2Array(0, 0, 13, 0, 13, 6, 19, 6, 19, 12, 25, 12, 25, 18, 31, 18, 31, 24, 25, 24, 25, 30, 19, 30, 19, 36, 13, 36, 13, 42, 0, 42, 0, 36, 6, 36, 6, 30, 12, 30, 12, 24, 18, 24, 18, 18, 12, 18, 12, 12, 6, 12, 6, 6, 0, 6)
-
-[node name="After" type="Label" parent="Dialog/Summary"]
-unique_name_in_owner = true
+[node name="closeBtn" type="Button" parent="Frame"]
 layout_mode = 0
-offset_left = 460.0
-offset_right = 846.0
-offset_bottom = 122.0
+offset_left = 838.0
+offset_top = 20.0
+offset_right = 906.0
+offset_bottom = 88.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("CloseNormal")
+theme_override_styles/hover = SubResource("CloseHover")
+theme_override_styles/pressed = SubResource("CloseNormal")
+theme_override_styles/focus = SubResource("EmptyFocus")
+
+[node name="Icon" type="TextureRect" parent="Frame/closeBtn"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -18.0
+offset_top = -18.0
+offset_right = 18.0
+offset_bottom = 18.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.745, 0.345, 1)
+texture = ExtResource("3_close")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SectionHeading" type="Control" parent="Frame"]
+layout_mode = 0
+offset_top = 446.0
+offset_right = 932.0
+offset_bottom = 496.0
+mouse_filter = 2
+
+[node name="Left" type="TextureRect" parent="Frame/SectionHeading"]
+layout_mode = 0
+offset_left = 152.0
+offset_top = 19.0
+offset_right = 362.0
+offset_bottom = 33.0
+mouse_filter = 2
+texture = ExtResource("6_divider")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Title" type="Label" parent="Frame/SectionHeading"]
+layout_mode = 0
+offset_left = 370.0
+offset_top = 0.0
+offset_right = 562.0
+offset_bottom = 50.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.988235, 0.968627, 0.901961, 1)
+theme_override_colors/font_shadow_color = Color(0.00784314, 0.0392157, 0.0627451, 0.85)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 3
+theme_override_font_sizes/font_size = 36
+text = "出发时段"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Right" type="TextureRect" parent="Frame/SectionHeading"]
+layout_mode = 0
+offset_left = 570.0
+offset_top = 19.0
+offset_right = 780.0
+offset_bottom = 33.0
+mouse_filter = 2
+texture = ExtResource("6_divider")
+expand_mode = 1
+stretch_mode = 0
+flip_h = true
+
+[node name="TimeCard" type="NinePatchRect" parent="Frame"]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 506.0
+offset_right = 904.0
+offset_bottom = 710.0
+mouse_filter = 2
+texture = ExtResource("7_panel")
+patch_margin_left = 32
+patch_margin_top = 32
+patch_margin_right = 32
+patch_margin_bottom = 32
+
+[node name="TimeWell" type="NinePatchRect" parent="Frame/TimeCard"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 22.0
+offset_right = 852.0
+offset_bottom = 126.0
+mouse_filter = 2
+texture = ExtResource("8_inset")
+patch_margin_left = 22
+patch_margin_top = 22
+patch_margin_right = 22
+patch_margin_bottom = 22
+
+[node name="LeftBox" type="HBoxContainer" parent="Frame/TimeCard/TimeWell"]
+layout_mode = 0
+offset_left = 36.0
+offset_top = 0.0
+offset_right = 364.0
+offset_bottom = 104.0
+mouse_filter = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="Tag" type="Label" parent="Frame/TimeCard/TimeWell/LeftBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.564706, 0.745098, 0.854902, 1)
+theme_override_font_sizes/font_size = 28
+text = "当前"
+vertical_alignment = 1
+
+[node name="Before" type="Label" parent="Frame/TimeCard/TimeWell/LeftBox"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.988235, 0.968627, 0.901961, 1)
+theme_override_font_sizes/font_size = 46
+text = "早晨"
+vertical_alignment = 1
+
+[node name="Arrow" type="Label" parent="Frame/TimeCard/TimeWell"]
+layout_mode = 0
+offset_left = 364.0
+offset_top = 0.0
+offset_right = 464.0
+offset_bottom = 104.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.368627, 0.72549, 0.901961, 1)
+theme_override_font_sizes/font_size = 38
+text = "→"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RightBox" type="HBoxContainer" parent="Frame/TimeCard/TimeWell"]
+layout_mode = 0
+offset_left = 464.0
+offset_top = 0.0
+offset_right = 792.0
+offset_bottom = 104.0
+mouse_filter = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="Tag" type="Label" parent="Frame/TimeCard/TimeWell/RightBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.839216, 0.701961, 0.490196, 1)
+theme_override_font_sizes/font_size = 28
+text = "推进至"
+vertical_alignment = 1
+
+[node name="After" type="Label" parent="Frame/TimeCard/TimeWell/RightBox"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.690196, 0.341176, 1)
 theme_override_font_sizes/font_size = 46
 text = "上午"
+vertical_alignment = 1
+
+[node name="tips" type="Label" parent="Frame/TimeCard"]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 134.0
+offset_right = 848.0
+offset_bottom = 190.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.760784, 0.87451, 0.941176, 1)
+theme_override_font_sizes/font_size = 30
+text = "现在出发，时间将从早晨推进到上午。"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="bagButton" type="Button" parent="Frame"]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 730.0
+offset_right = 904.0
+offset_bottom = 862.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("BagCardNormal")
+theme_override_styles/hover = SubResource("BagCardHover")
+theme_override_styles/pressed = SubResource("BagCardPressed")
+theme_override_styles/focus = SubResource("EmptyFocus")
+
+[node name="IconWell" type="Panel" parent="Frame/bagButton"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 20.0
+offset_right = 116.0
+offset_bottom = 112.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("BagIconWellStyle")
+
+[node name="Icon" type="TextureRect" parent="Frame/bagButton/IconWell"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 82.0
+offset_bottom = 82.0
+mouse_filter = 2
+texture = ExtResource("5_bag")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BagTitle" type="Label" parent="Frame/bagButton"]
+layout_mode = 0
+offset_left = 140.0
+offset_top = 22.0
+offset_right = 600.0
+offset_bottom = 70.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.988235, 0.968627, 0.901961, 1)
+theme_override_font_sizes/font_size = 36
+text = "收拾背包"
+vertical_alignment = 1
+
+[node name="BagSubtitle" type="Label" parent="Frame/bagButton"]
+layout_mode = 0
+offset_left = 140.0
+offset_top = 72.0
+offset_right = 660.0
+offset_bottom = 112.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.517647, 0.709804, 0.823529, 1)
+theme_override_font_sizes/font_size = 25
+text = "出发前从仓库调配随身携带的武器与补给"
+vertical_alignment = 1
+
+[node name="CtaPill" type="Panel" parent="Frame/bagButton"]
+layout_mode = 0
+offset_left = 680.0
+offset_top = 38.0
+offset_right = 848.0
+offset_bottom = 94.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("BagCtaPillStyle")
+
+[node name="Label" type="Label" parent="Frame/bagButton/CtaPill"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.580392, 0.901961, 0.980392, 1)
+theme_override_font_sizes/font_size = 27
+text = "整理物资 »"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="cancelButton" type="Button" parent="Frame"]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 902.0
+offset_right = 324.0
+offset_bottom = 1014.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("CancelBtnNormal")
+theme_override_styles/hover = SubResource("CancelBtnHover")
+theme_override_styles/pressed = SubResource("CancelBtnPressed")
+theme_override_styles/focus = SubResource("EmptyFocus")
+
+[node name="Label" type="Label" parent="Frame/cancelButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.682353, 0.831373, 0.92549, 1)
+theme_override_font_sizes/font_size = 38
+text = "取消"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="confirmButton" type="Button" parent="Frame"]
+layout_mode = 0
+offset_left = 348.0
+offset_top = 902.0
+offset_right = 904.0
+offset_bottom = 1014.0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("PrimaryBtnNormal")
+theme_override_styles/hover = SubResource("PrimaryBtnHover")
+theme_override_styles/pressed = SubResource("PrimaryBtnPressed")
+theme_override_styles/focus = SubResource("EmptyFocus")
+
+[node name="Label" type="Label" parent="Frame/confirmButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.988235, 0.968627, 0.901961, 1)
+theme_override_colors/font_shadow_color = Color(0.219608, 0.0862745, 0.0156863, 0.85)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 3
+theme_override_font_sizes/font_size = 42
+text = "确认出发 »"
 horizontal_alignment = 1
 vertical_alignment = 1

@@ -196,6 +196,8 @@ public partial class GameManager : Node2D,ISaveable
             { "dayCount", dayCount },
             { "runId", runId },
             { "currentScriptID", currentScriptID },
+            { "isRainyDay", IsRainyDay },
+            { "isThunderstorm", IsThunderstorm },
             { "roomExploreNum", roomSave },
             { "roomDecks", JsonSerializer.Serialize(decks) },
             { "completedKeySubTasks", keyTaskSave }
@@ -207,6 +209,14 @@ public partial class GameManager : Node2D,ISaveable
         dayCount = data.ContainsKey("dayCount") ? (int)data["dayCount"] : 1;
         currentScriptID = data.ContainsKey("currentScriptID") ? (int)data["currentScriptID"] : 0;
         runId = data.TryGetValue("runId", out var savedRun) ? savedRun.AsString() : $"legacy-{currentScriptID}";
+        _previewNightWeather = false;
+        if (data.TryGetValue("isRainyDay", out var savedRain))
+        {
+            DailyWeather = !savedRain.AsBool() ? Weather.Sunny
+                : data.TryGetValue("isThunderstorm", out var storm) && storm.AsBool() ? Weather.Thunderstorm : Weather.Rain;
+        }
+        else
+            RollDailyWeather();
         Today = new();
 
         decks = data.TryGetValue("roomDecks", out Variant hands)
@@ -268,6 +278,7 @@ public partial class GameManager : Node2D,ISaveable
         Instance = this;
 
         this.AddToGroup("Save");
+        RollDailyWeather();
         RefreshHeroActivityForTime();
     }
 
@@ -359,6 +370,38 @@ public partial class GameManager : Node2D,ISaveable
     private static readonly string[] TimePeriodNames = { "早晨", "上午", "下午", "夜晚" };
     private int currentTimePeriod = 0;
     private int dayCount = 1;
+    public enum Weather { Sunny, Rain, Thunderstorm }
+    public Weather DailyWeather { get; private set; }
+    public bool IsRainyDay => DailyWeather != Weather.Sunny;
+    public bool IsThunderstorm => DailyWeather == Weather.Thunderstorm;
+    public string DailyWeatherName => GetWeatherName(DailyWeather);
+    public static string GetWeatherName(Weather weather) => weather switch
+    {
+        Weather.Rain => "雨",
+        Weather.Thunderstorm => "雷雨",
+        _ => "晴"
+    };
+
+    // 正常入夜会放晴，GM 可单独预览夜间的雨和雷雨，日记仍记录当天天气。
+    private bool _previewNightWeather;
+    public Weather CurrentWeather => currentTimePeriod == MaxTimePeriod && !_previewNightWeather
+        ? Weather.Sunny : DailyWeather;
+    public bool IsRaining => CurrentWeather != Weather.Sunny;
+    public event Action WeatherChanged;
+
+    internal void SetDebugWeather(Weather weather)
+    {
+        DailyWeather = weather;
+        _previewNightWeather = currentTimePeriod == MaxTimePeriod;
+        WeatherChanged?.Invoke();
+    }
+
+    internal void SetDebugTimePeriod(int period)
+    {
+        if (period == currentTimePeriod) return;
+        _previewNightWeather = period == MaxTimePeriod;
+        SetTimePeriod(period);
+    }
     //当前时段
     public int CurrentTimePeriod {get { return currentTimePeriod; }}
     //当前天数
@@ -369,13 +412,15 @@ public partial class GameManager : Node2D,ISaveable
     //时间推进
     public void AdvanceTime()
     {
+        _previewNightWeather = false;
         bool nextDay = currentTimePeriod >= MaxTimePeriod;
         if (nextDay)
         {
-            // 跨天
+            // 跨天起床：重新随机当天天气
             currentTimePeriod = 0;
             dayCount++;
             Today = new();
+            RollDailyWeather();
         }
         else
         {
@@ -403,6 +448,16 @@ public partial class GameManager : Node2D,ISaveable
         if (period < 0 || period > MaxTimePeriod) return "";
         return TimePeriodNames[period];
     }
+
+    public void RollDailyWeather()
+    {
+        _previewNightWeather = false;
+        DailyWeather = !RollChance(Consts.RainyDayChance) ? Weather.Sunny
+            : RollChance(Consts.ThunderstormChance) ? Weather.Thunderstorm : Weather.Rain;
+    }
+
+    private static bool RollChance(int percent) =>
+        percent > 0 && (percent >= 100 || GD.RandRange(1, 100) <= percent);
     #endregion
 
     #region 探索进度读写
@@ -684,7 +739,8 @@ public partial class GameManager : Node2D,ISaveable
             GD.Print($"[GameManager] 新游戏 → 随机剧本ID = {currentScriptID}");
         }
 
-        // 重置时间到第1天早晨
+        // 重置时间到第1天早晨，并按概率随机首日天气
+        RollDailyWeather();
         SetTimePeriod(0, 1);
 
         // 清空探索进度与支线（新游戏从零开始，房间探索次数也要重置）

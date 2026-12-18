@@ -1,43 +1,180 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://UI/Explore/ExploreDeparture.tscn" id="base"]
+[ext_resource type="PackedScene" path="res://UI/CommonTips.tscn" id="base"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_main_danger.tres" id="danger"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Common/dialog_panel.png" id="panel"]
+
+[sub_resource type="StyleBoxFlat" id="summary"]
+bg_color = Color(0.063, 0.216, 0.298, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.204, 0.424, 0.522, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+corner_detail = 1
+anti_aliasing = false
 
 [node name="ExploreAgain" instance=ExtResource("base")]
+fixedActionLayout = true
 
 [node name="Dialog" parent="." index="1"]
 offset_top = -359.0
 offset_bottom = 359.0
 
+[node name="bg2" parent="Dialog" index="0"]
+texture = null
+
+[node name="Header" type="NinePatchRect" parent="Dialog/bg2"]
+layout_mode = 1
+anchor_right = 1.0
+offset_bottom = 178.0
+mouse_filter = 2
+texture = ExtResource("panel")
+region_rect = Rect2(0, 0, 984, 144)
+patch_margin_left = 48
+patch_margin_top = 56
+patch_margin_right = 48
+patch_margin_bottom = 10
+
+[node name="Body" type="NinePatchRect" parent="Dialog/bg2"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 178.0
+mouse_filter = 2
+texture = ExtResource("panel")
+region_rect = Rect2(0, 144, 984, 464)
+patch_margin_left = 48
+patch_margin_right = 48
+patch_margin_bottom = 48
+
 [node name="title" parent="Dialog" index="1"]
+offset_left = 202.0
+offset_top = 75.0
+offset_bottom = 155.0
+theme_override_colors/font_shadow_color = Color(0.01, 0.05, 0.08, 0.8)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 4
+theme_override_font_sizes/font_size = 58
 text = "第二次探索"
+horizontal_alignment = 0
+
+[node name="closeBtn" parent="Dialog" index="2"]
+offset_top = 52.0
+offset_bottom = 132.0
+
+[node name="BodyScroll" parent="Dialog" index="3"]
+offset_left = 62.0
+offset_top = 362.0
+offset_right = 922.0
+offset_bottom = 494.0
+
+[node name="BodyContent" parent="Dialog/BodyScroll" index="0"]
+size_flags_vertical = 3
+alignment = 1
 
 [node name="tips" parent="Dialog/BodyScroll/BodyContent" index="0"]
+theme_override_constants/line_spacing = 6
+theme_override_font_sizes/font_size = 43
 text = "临近黄昏，丧尸的能力会显著提升。"
+horizontal_alignment = 1
+
+[node name="ActionRow" parent="Dialog" index="4"]
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 62.0
+offset_top = -183.0
+offset_right = -62.0
+offset_bottom = -65.0
+theme_override_constants/separation = 27
+
+[node name="cancelButton" parent="Dialog/ActionRow" index="0"]
+custom_minimum_size = Vector2(338, 118)
+size_flags_horizontal = 1
+theme_override_colors/font_shadow_color = Color(0, 0.04, 0.07, 0.8)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 4
+theme_override_font_sizes/font_size = 54
 
 [node name="confirmButton" parent="Dialog/ActionRow" index="1"]
+theme_override_colors/font_shadow_color = Color(0.28, 0.1, 0.02, 0.92)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 4
+theme_override_font_sizes/font_size = 54
 text = "继续探索"
 
 [node name="bagButton" parent="Dialog" index="5"]
 visible = false
 
-[node name="HeaderIcon" parent="Dialog" index="6"]
+[node name="HeaderIcon" type="TextureRect" parent="Dialog"]
+texture_filter = 1
+layout_mode = 0
 offset_left = 77.0
 offset_top = 46.0
 offset_right = 168.0
 offset_bottom = 137.0
+mouse_filter = 2
 texture = ExtResource("danger")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="Caption" parent="Dialog" index="7"]
+[node name="Caption" type="Label" parent="Dialog"]
+layout_mode = 0
+offset_left = 206.0
+offset_top = 34.0
+offset_right = 820.0
+offset_bottom = 84.0
+mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.667, 0.38, 1)
+theme_override_font_sizes/font_size = 32
 text = "探索提示"
+vertical_alignment = 1
 
-[node name="Before" parent="Dialog/Summary" index="0"]
+[node name="Summary" type="Panel" parent="Dialog"]
+layout_mode = 0
+offset_left = 62.0
+offset_top = 222.0
+offset_right = 922.0
+offset_bottom = 344.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("summary")
+
+[node name="Before" type="Label" parent="Dialog/Summary"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 10.0
+offset_right = 396.0
+offset_bottom = 122.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.96, 0.99, 1, 1)
+theme_override_font_sizes/font_size = 46
 text = "第二次外出"
+horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="Accent" parent="Dialog/Summary" index="2"]
+[node name="Chevron" type="Polygon2D" parent="Dialog/Summary"]
+position = Vector2(398, 40)
+color = Color(0.38, 0.6, 0.72, 1)
+polygon = PackedVector2Array(0, 0, 13, 0, 13, 6, 19, 6, 19, 12, 25, 12, 25, 18, 31, 18, 31, 24, 25, 24, 25, 30, 19, 30, 19, 36, 13, 36, 13, 42, 0, 42, 0, 36, 6, 36, 6, 30, 12, 30, 12, 24, 18, 24, 18, 18, 12, 18, 12, 12, 6, 12, 6, 6, 0, 6)
+
+[node name="Accent" type="Polygon2D" parent="Dialog/Summary"]
+position = Vector2(428, 40)
 color = Color(1, 0.667, 0.38, 1)
+polygon = PackedVector2Array(0, 0, 13, 0, 13, 6, 19, 6, 19, 12, 25, 12, 25, 18, 31, 18, 31, 24, 25, 24, 25, 30, 19, 30, 19, 36, 13, 36, 13, 42, 0, 42, 0, 36, 6, 36, 6, 30, 12, 30, 12, 24, 18, 24, 18, 18, 12, 18, 12, 12, 6, 12, 6, 6, 0, 6)
 
-[node name="After" parent="Dialog/Summary" index="3"]
+[node name="After" type="Label" parent="Dialog/Summary"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 460.0
+offset_right = 846.0
+offset_bottom = 122.0
+mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.596, 0.36, 1)
+theme_override_font_sizes/font_size = 46
 text = "丧尸增强"
+horizontal_alignment = 1
+vertical_alignment = 1

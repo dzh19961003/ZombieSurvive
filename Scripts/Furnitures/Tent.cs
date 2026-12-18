@@ -3,7 +3,7 @@ using System;
 
 public partial class Tent : Area2D
 {
-private const int MaxTextureLevel = 5;
+    private const int MaxTextureLevel = 3;
 
 	private Sprite2D _sprite;
 	// Called when the node enters the scene tree for the first time.
@@ -51,9 +51,7 @@ private const int MaxTextureLevel = 5;
 		if (PlayerManager.Instance == null || _sprite == null) return;
 
 		int level = Mathf.Clamp(PlayerManager.Instance.TentLevel, 1, MaxTextureLevel);
-		bool isNight = GameManager.Instance?.CurrentTimePeriod == 3;
-		string prefix = isNight ? "night_" : "";
-		var tex = GD.Load<Texture2D>($"res://Assets/Images/Base/{prefix}tent_{level}.png");
+		var tex = GD.Load<Texture2D>($"{Base.FurnitureTexturePrefix}tent_{level}.png");
 		if (tex != null)
 		{
 			_sprite.Texture = tex;

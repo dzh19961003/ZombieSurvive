@@ -5,149 +5,299 @@
 [ext_resource type="Texture2D" path="res://Assets/Images/Items/rice_icon.png" id="rice"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/stamina.png" id="stamina"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Main/Status/status_day.png" id="notebook"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Main/Status/status_full.png" id="pip_full"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Main/Status/status_empty.png" id="pip_empty"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Main/Status/status_tag.png" id="state_tag"]
-[ext_resource type="Shader" path="res://Assets/Images/UI/Main/hud_border.gdshader" id="border"]
+[ext_resource type="Texture2D" uid="uid://bpll43b4t8ia2" path="res://Assets/Images/UI/Main/sun_flat.svg" id="sun"]
+[ext_resource type="Texture2D" uid="uid://c1qfj0ytvycpc" path="res://Assets/Images/UI/Main/rain_flat.svg" id="rain"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Main/thunderstorm_flat.svg" id="thunderstorm"]
 
-[sub_resource type="ShaderMaterial" id="small_frame"]
-shader = ExtResource("border")
-shader_parameter/border_width = 2.0
-shader_parameter/corner_cut = 5.0
+[sub_resource type="Gradient" id="rule_grad_left"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.929412, 0.745098, 0.462745, 0, 0.929412, 0.745098, 0.462745, 0.34, 0.929412, 0.745098, 0.462745, 0.62)
 
-[node name="Sta_Hun" type="Control" unique_id=960878017]
+[sub_resource type="GradientTexture2D" id="rule_tex_left"]
+gradient = SubResource("rule_grad_left")
+width = 256
+height = 2
+
+[sub_resource type="Gradient" id="rule_grad_right"]
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(0.929412, 0.745098, 0.462745, 0.62, 0.929412, 0.745098, 0.462745, 0.34, 0.929412, 0.745098, 0.462745, 0)
+
+[sub_resource type="GradientTexture2D" id="rule_tex_right"]
+gradient = SubResource("rule_grad_right")
+width = 256
+height = 2
+
+[sub_resource type="StyleBoxFlat" id="center_diamond_style"]
+bg_color = Color(0.0156863, 0.0705882, 0.117647, 0.72)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.94902, 0.768627, 0.482353, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="side_diamond_style"]
+bg_color = Color(0.0156863, 0.0705882, 0.117647, 0.68)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.94902, 0.768627, 0.482353, 0.66)
+
+[sub_resource type="StyleBoxFlat" id="state_pill_default"]
+bg_color = Color(0.588235, 0.407843, 0.219608, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.847059, 0.662745, 0.415686, 0.68)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
+
+[sub_resource type="StyleBoxFlat" id="pip_filled_init"]
+bg_color = Color(0.533333, 0.686275, 0.415686, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.686275, 0.819608, 0.560784, 0.72)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="pip_empty_init"]
+bg_color = Color(0.0117647, 0.0509804, 0.0862745, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.223529, 0.407843, 0.521569, 0.68)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="Sta_Hun" type="Control"]
 layout_mode = 3
+anchors_preset = 10
 anchor_right = 1.0
-offset_bottom = 172.0
+offset_bottom = 216.0
+grow_horizontal = 2
 mouse_filter = 2
 script = ExtResource("script")
-FilledSlotTexture = ExtResource("pip_full")
-EmptySlotTexture = ExtResource("pip_empty")
+_rainIcon = ExtResource("rain")
+_thunderstormIcon = ExtResource("thunderstorm")
 
-[node name="Hunger" parent="." unique_id=580508041 instance=ExtResource("card")]
+[node name="HorizonOrnament" type="Control" parent="."]
 layout_mode = 1
-anchor_left = 0.16666667
-anchor_right = 0.16666667
-offset_left = -152.0
-offset_top = 50.0
-offset_right = 152.0
-offset_bottom = 172.0
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -360.0
+offset_top = 177.0
+offset_right = 360.0
+offset_bottom = 201.0
+grow_horizontal = 2
+mouse_filter = 2
 
-[node name="Icon" parent="Hunger" index="1"]
-offset_left = 7.0
+[node name="LeftLine" type="TextureRect" parent="HorizonOrnament"]
+texture_filter = 2
+layout_mode = 0
+offset_left = 28.0
+offset_top = 11.0
+offset_right = 314.0
+offset_bottom = 13.0
+mouse_filter = 2
+texture = SubResource("rule_tex_left")
+expand_mode = 1
+
+[node name="RightLine" type="TextureRect" parent="HorizonOrnament"]
+texture_filter = 2
+layout_mode = 0
+offset_left = 406.0
+offset_top = 11.0
+offset_right = 692.0
+offset_bottom = 13.0
+mouse_filter = 2
+texture = SubResource("rule_tex_right")
+expand_mode = 1
+
+[node name="LeftDiamond" type="Panel" parent="HorizonOrnament"]
+layout_mode = 0
+offset_left = 330.0
+offset_top = 8.0
+offset_right = 338.0
+offset_bottom = 16.0
+rotation = 0.785398
+pivot_offset = Vector2(4, 4)
+mouse_filter = 2
+theme_override_styles/panel = SubResource("side_diamond_style")
+
+[node name="CenterDiamond" type="Panel" parent="HorizonOrnament"]
+layout_mode = 0
+offset_left = 353.0
+offset_top = 5.0
+offset_right = 367.0
+offset_bottom = 19.0
+rotation = 0.785398
+pivot_offset = Vector2(7, 7)
+mouse_filter = 2
+theme_override_styles/panel = SubResource("center_diamond_style")
+
+[node name="RightDiamond" type="Panel" parent="HorizonOrnament"]
+layout_mode = 0
+offset_left = 382.0
+offset_top = 8.0
+offset_right = 390.0
+offset_bottom = 16.0
+rotation = 0.785398
+pivot_offset = Vector2(4, 4)
+mouse_filter = 2
+theme_override_styles/panel = SubResource("side_diamond_style")
+
+[node name="Hunger" parent="." instance=ExtResource("card")]
+layout_mode = 1
+offset_left = 28.0
+offset_top = 44.0
+offset_right = 340.0
+offset_bottom = 166.0
+
+[node name="Icon" parent="Hunger" index="3"]
+offset_left = 8.0
 offset_top = 25.0
-offset_right = 80.0
+offset_right = 78.0
 offset_bottom = 98.0
 texture = ExtResource("rice")
 
-[node name="Title" parent="Hunger" index="2"]
-offset_right = 222.0
+[node name="Title" parent="Hunger" index="4"]
+offset_right = 218.0
 text = "饱食度"
 
-[node name="Value" parent="Hunger" index="3"]
-offset_left = 208.0
+[node name="Value" parent="Hunger" index="5"]
+offset_left = 214.0
+offset_right = 290.0
+theme_override_font_sizes/font_size = 33
 text = "2/3"
 horizontal_alignment = 2
 
-[node name="State" type="TextureRect" parent="Hunger"]
-texture_filter = 1
-material = SubResource("small_frame")
-offset_left = 225.0
+[node name="State" type="Panel" parent="Hunger"]
+layout_mode = 0
+offset_left = 222.0
 offset_top = 15.0
-offset_right = 288.0
-offset_bottom = 52.0
+offset_right = 296.0
+offset_bottom = 50.0
 mouse_filter = 2
-texture = ExtResource("state_tag")
-expand_mode = 1
+theme_override_styles/panel = SubResource("state_pill_default")
 
 [node name="Label" type="Label" parent="Hunger/State"]
+layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.92549, 0.81569, 0.63529, 1)
+theme_override_colors/font_color = Color(0.988235, 0.960784, 0.894118, 1)
 theme_override_font_sizes/font_size = 22
 text = "半饱"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Slots" type="HBoxContainer" parent="Hunger"]
-offset_left = 96.0
-offset_top = 74.0
-offset_right = 202.0
+layout_mode = 0
+offset_left = 104.0
+offset_top = 75.0
+offset_right = 210.0
 offset_bottom = 95.0
 mouse_filter = 2
-theme_override_constants/separation = 5
+theme_override_constants/separation = 6
 
-[node name="H1" type="TextureRect" parent="Hunger/Slots"]
-texture_filter = 1
-material = SubResource("small_frame")
-custom_minimum_size = Vector2(32, 21)
+[node name="H1" type="Panel" parent="Hunger/Slots"]
+custom_minimum_size = Vector2(31, 20)
 layout_mode = 2
 mouse_filter = 2
-texture = ExtResource("pip_full")
-expand_mode = 1
+theme_override_styles/panel = SubResource("pip_filled_init")
 
-[node name="H2" type="TextureRect" parent="Hunger/Slots"]
-texture_filter = 1
-material = SubResource("small_frame")
-custom_minimum_size = Vector2(32, 21)
+[node name="H2" type="Panel" parent="Hunger/Slots"]
+custom_minimum_size = Vector2(31, 20)
 layout_mode = 2
 mouse_filter = 2
-texture = ExtResource("pip_full")
-expand_mode = 1
+theme_override_styles/panel = SubResource("pip_filled_init")
 
-[node name="H3" type="TextureRect" parent="Hunger/Slots"]
-texture_filter = 1
-material = SubResource("small_frame")
-custom_minimum_size = Vector2(32, 21)
+[node name="H3" type="Panel" parent="Hunger/Slots"]
+custom_minimum_size = Vector2(31, 20)
 layout_mode = 2
 mouse_filter = 2
-texture = ExtResource("pip_empty")
-expand_mode = 1
+theme_override_styles/panel = SubResource("pip_empty_init")
 
-[node name="Stamina" parent="." unique_id=241333371 instance=ExtResource("card")]
+[node name="Stamina" parent="." instance=ExtResource("card")]
 layout_mode = 1
+anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -152.0
-offset_top = 50.0
-offset_right = 152.0
-offset_bottom = 172.0
+offset_left = -156.0
+offset_top = 44.0
+offset_right = 156.0
+offset_bottom = 166.0
+grow_horizontal = 2
 
-[node name="Icon" parent="Stamina" index="1"]
+[node name="Icon" parent="Stamina" index="3"]
 offset_left = 21.0
-offset_top = 30.0
+offset_top = 29.0
 offset_right = 65.0
 offset_bottom = 93.0
 texture = ExtResource("stamina")
 
-[node name="Title" parent="Stamina" index="2"]
+[node name="Title" parent="Stamina" index="4"]
 text = "基地体力"
 
-[node name="Value" parent="Stamina" index="3"]
-theme_override_colors/font_color = Color(0.89412, 0.72941, 0.48235, 1)
-theme_override_font_sizes/font_size = 46
+[node name="Value" parent="Stamina" index="5"]
+offset_left = 106.0
+theme_override_colors/font_color = Color(0.92549, 0.72549, 0.427451, 1)
+theme_override_font_sizes/font_size = 42
 text = "10"
 
 [node name="Clock" parent="." instance=ExtResource("card")]
 layout_mode = 1
-anchor_left = 0.8333333
-anchor_right = 0.8333333
-offset_left = -152.0
-offset_top = 50.0
-offset_right = 152.0
-offset_bottom = 172.0
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -340.0
+offset_top = 44.0
+offset_right = -28.0
+offset_bottom = 166.0
+grow_horizontal = 0
 
-[node name="Icon" parent="Clock" index="1"]
+[node name="Icon" parent="Clock" index="3"]
+offset_left = 11.0
+offset_top = 24.0
+offset_right = 75.0
+offset_bottom = 98.0
 texture = ExtResource("notebook")
 
-[node name="Title" parent="Clock" index="2"]
+[node name="Title" parent="Clock" index="4"]
 theme_override_font_sizes/font_size = 33
 text = "第1天"
 
-[node name="Value" parent="Clock" index="3"]
-theme_override_font_sizes/font_size = 31
+[node name="Value" parent="Clock" index="5"]
+offset_left = 141.0
+offset_right = 294.0
+theme_override_font_sizes/font_size = 29
 text = "早晨 · 晴"
+
+[node name="WeatherIcon" type="TextureRect" parent="Clock"]
+texture_filter = 2
+layout_mode = 0
+offset_left = 105.0
+offset_top = 71.0
+offset_right = 133.0
+offset_bottom = 99.0
+mouse_filter = 2
+texture = ExtResource("sun")
+expand_mode = 1
+stretch_mode = 5
 
 [editable path="Hunger"]
 [editable path="Stamina"]

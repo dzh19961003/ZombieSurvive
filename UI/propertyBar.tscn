@@ -1,38 +1,97 @@
 [gd_scene format=3 uid="uid://cr451u7s3ttth"]
 
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/brain.png" id="brain"]
-[ext_resource type="Texture2D" uid="uid://bt2nvtrl6e76o" path="res://Assets/Images/UI/Main/health_fill.svg" id="fill"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_vital_health.tres" id="heart"]
-[ext_resource type="PackedScene" path="res://UI/MainHudFrame.tscn" id="frame"]
 [ext_resource type="Script" uid="uid://dadiolsni3gkb" path="res://Scripts/UI/PropertyBar.cs" id="script"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/speed.png" id="speed"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/strong.png" id="strong"]
 [ext_resource type="Theme" uid="uid://ti650xftyxm1" path="res://Assets/Images/UI/building/warehouse/inventory_theme.tres" id="theme"]
 [ext_resource type="Texture2D" uid="uid://d0u0ol31hw2pr" path="res://Assets/Images/UI/Property/property_skin.png" id="skin"]
 
-[sub_resource type="StyleBoxFlat" id="health_track"]
-bg_color = Color(0.00784314, 0.0784314, 0.117647, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-corner_detail = 1
-anti_aliasing = false
+[sub_resource type="StyleBoxEmpty" id="btn_empty"]
 
-[sub_resource type="StyleBoxFlat" id="stats_strip"]
-bg_color = Color(0.0627451, 0.215686, 0.286275, 1)
+[sub_resource type="StyleBoxFlat" id="card_bg"]
+bg_color = Color(0.0235294, 0.113725, 0.180392, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.278431, 0.517647, 0.654902, 0.92)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+shadow_color = Color(0.00392157, 0.0196078, 0.0392157, 0.6)
+shadow_size = 14
+shadow_offset = Vector2(0, 6)
+
+[sub_resource type="StyleBoxFlat" id="portrait_frame"]
+bg_color = Color(0.0156863, 0.0862745, 0.141176, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.309804, 0.564706, 0.705882, 0.95)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_color = Color(0.00392157, 0.0196078, 0.0352941, 0.52)
+shadow_size = 10
+shadow_offset = Vector2(2, 4)
+
+[sub_resource type="StyleBoxFlat" id="portrait_clip_mask"]
+bg_color = Color(0.0352941, 0.105882, 0.160784, 1)
+corner_radius_top_left = 13
+corner_radius_top_right = 13
+corner_radius_bottom_right = 13
+corner_radius_bottom_left = 13
+
+[sub_resource type="AtlasTexture" id="portrait_atlas"]
+atlas = ExtResource("skin")
+region = Rect2(336, 12, 168, 168)
+filter_clip = true
+
+[sub_resource type="StyleBoxFlat" id="health_track"]
+bg_color = Color(0.0117647, 0.054902, 0.0901961, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.219608, 0.403922, 0.513726, 0.5)
 corner_radius_top_left = 12
 corner_radius_top_right = 12
 corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
-corner_detail = 1
-anti_aliasing = false
+
+[sub_resource type="StyleBoxEmpty" id="health_bar_bg_empty"]
+
+[sub_resource type="StyleBoxFlat" id="health_bar_fill"]
+bg_color = Color(0.835294, 0.298039, 0.282353, 1)
+border_width_top = 2
+border_color = Color(0.929412, 0.462745, 0.435294, 0.55)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
+
+[sub_resource type="StyleBoxFlat" id="stats_strip"]
+bg_color = Color(0.0117647, 0.0627451, 0.105882, 0.78)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.180392, 0.376471, 0.494118, 0.35)
+corner_radius_top_left = 13
+corner_radius_top_right = 13
+corner_radius_bottom_right = 13
+corner_radius_bottom_left = 13
 
 [sub_resource type="LabelSettings" id="stat_name"]
 font_size = 30
 font_color = Color(0.690196, 0.835294, 0.87451, 1)
 
-[node name="PropertyBar" type="Button" unique_id=1181979352 node_paths=PackedStringArray("_panel", "_portraitFrame", "_strengthLabel", "_agilityLabel", "_intelligenceLabel", "_healthBar", "_healthText")]
+[node name="PropertyBar" type="Button" node_paths=PackedStringArray("_panel", "_portraitFrame", "_strengthLabel", "_agilityLabel", "_intelligenceLabel", "_healthBar", "_healthText")]
 texture_filter = 1
 anchors_preset = 2
 anchor_top = 1.0
@@ -45,6 +104,11 @@ grow_vertical = 0
 mouse_default_cursor_shape = 2
 theme = ExtResource("theme")
 flat = true
+theme_override_styles/normal = SubResource("btn_empty")
+theme_override_styles/hover = SubResource("btn_empty")
+theme_override_styles/pressed = SubResource("btn_empty")
+theme_override_styles/focus = SubResource("btn_empty")
+theme_override_styles/disabled = SubResource("btn_empty")
 script = ExtResource("script")
 _panel = NodePath("BG")
 _portraitFrame = NodePath("Property")
@@ -54,48 +118,74 @@ _intelligenceLabel = NodePath("Stats/Row/Intelligence")
 _healthBar = NodePath("HealthTrack/HealthProgressBar")
 _healthText = NodePath("HealthTrack/HealthText")
 
-[node name="BG" parent="." unique_id=436954564 instance=ExtResource("frame")]
+[node name="BG" type="Panel" parent="."]
 layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 40.0
 offset_top = 22.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("card_bg")
 
-[node name="Property" parent="." unique_id=2033580935 instance=ExtResource("frame")]
+[node name="Property" type="Panel" parent="."]
 layout_mode = 0
 offset_right = 152.0
 offset_bottom = 152.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("portrait_frame")
 
-[node name="Portrait" type="Polygon2D" parent="Property"]
+[node name="PortraitClip" type="Panel" parent="Property"]
+clip_children = 2
+layout_mode = 0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 144.0
+offset_bottom = 144.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("portrait_clip_mask")
+
+[node name="Portrait" type="TextureRect" parent="Property/PortraitClip"]
 texture_filter = 2
-position = Vector2(10, 10)
-texture = ExtResource("skin")
-polygon = PackedVector2Array(12, 0, 120, 0, 132, 12, 132, 120, 120, 132, 12, 132, 0, 120, 0, 12)
-uv = PackedVector2Array(351, 12, 489, 12, 504, 27, 504, 165, 489, 180, 351, 180, 336, 165, 336, 27)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("portrait_atlas")
+expand_mode = 1
+stretch_mode = 6
 
-[node name="ButtonName" type="Label" parent="." unique_id=1114088609]
+[node name="ButtonName" type="Label" parent="."]
 layout_mode = 0
 offset_left = 172.0
-offset_top = 33.0
+offset_top = 34.0
 offset_right = 504.0
-offset_bottom = 97.0
+offset_bottom = 96.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.99, 0.97, 0.9, 1)
+theme_override_colors/font_color = Color(0.988235, 0.968627, 0.901961, 1)
+theme_override_colors/font_shadow_color = Color(0.00784314, 0.0352941, 0.0588235, 0.78)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 2
 theme_override_font_sizes/font_size = 40
 text = "我的属性"
 vertical_alignment = 1
 
 [node name="DetailsArrow" type="Polygon2D" parent="."]
-position = Vector2(527, 51)
-color = Color(0.294118, 0.596078, 0.74902, 1)
-polygon = PackedVector2Array(0, 0, 8, 0, 8, 4, 12, 4, 12, 8, 16, 8, 16, 12, 20, 12, 20, 16, 16, 16, 16, 20, 12, 20, 12, 24, 8, 24, 8, 28, 0, 28, 0, 24, 4, 24, 4, 20, 8, 20, 8, 16, 12, 16, 12, 12, 8, 12, 8, 8, 4, 8, 4, 4, 0, 4)
+position = Vector2(525, 52)
+color = Color(0.392157, 0.67451, 0.823529, 0.9)
+polygon = PackedVector2Array(0, 0, 6, 0, 18, 13, 6, 26, 0, 26, 12, 13)
 
-[node name="Health" type="TextureRect" parent="." unique_id=151480128]
+[node name="Health" type="TextureRect" parent="."]
 layout_mode = 0
-offset_left = 169.0
+offset_left = 170.0
 offset_top = 102.0
-offset_right = 217.0
-offset_bottom = 150.0
+offset_right = 216.0
+offset_bottom = 148.0
 mouse_filter = 2
 texture = ExtResource("heart")
 expand_mode = 1
@@ -104,37 +194,40 @@ stretch_mode = 5
 [node name="HealthTrack" type="Panel" parent="."]
 layout_mode = 0
 offset_left = 228.0
-offset_top = 100.0
-offset_right = 546.0
-offset_bottom = 152.0
+offset_top = 99.0
+offset_right = 548.0
+offset_bottom = 151.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("health_track")
 
-[node name="HealthProgressBar" type="TextureProgressBar" parent="HealthTrack" unique_id=1987529476]
+[node name="HealthProgressBar" type="ProgressBar" parent="HealthTrack"]
 layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 5.0
-offset_top = 5.0
-offset_right = -5.0
-offset_bottom = -5.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
+theme_override_styles/background = SubResource("health_bar_bg_empty")
+theme_override_styles/fill = SubResource("health_bar_fill")
 step = 0.1
 value = 100.0
-nine_patch_stretch = true
-stretch_margin_left = 8
-stretch_margin_top = 8
-stretch_margin_right = 8
-stretch_margin_bottom = 8
-texture_progress = ExtResource("fill")
+show_percentage = false
 
-[node name="HealthText" type="Label" parent="HealthTrack" unique_id=517328271]
+[node name="HealthText" type="Label" parent="HealthTrack"]
 layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.99, 0.97, 0.9, 1)
-theme_override_colors/font_shadow_color = Color(0.478431, 0.12549, 0.109804, 1)
+theme_override_colors/font_shadow_color = Color(0.45, 0.12, 0.1, 0.9)
 theme_override_constants/shadow_offset_x = 0
 theme_override_constants/shadow_offset_y = 2
 theme_override_font_sizes/font_size = 32
@@ -145,24 +238,27 @@ clip_text = true
 
 [node name="Stats" type="Panel" parent="."]
 layout_mode = 0
-offset_left = 52.0
-offset_top = 170.0
-offset_right = 560.0
-offset_bottom = 232.0
+offset_left = 54.0
+offset_top = 168.0
+offset_right = 556.0
+offset_bottom = 230.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("stats_strip")
 
-[node name="Row" type="HBoxContainer" parent="Stats" unique_id=665095103]
+[node name="Row" type="HBoxContainer" parent="Stats"]
 layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 6.0
-offset_right = -2.0
+offset_left = 8.0
+offset_right = -4.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 theme_override_constants/separation = 4
 
-[node name="StrengthIcon" type="TextureRect" parent="Stats/Row" unique_id=1881775244]
-custom_minimum_size = Vector2(44, 44)
+[node name="StrengthIcon" type="TextureRect" parent="Stats/Row"]
+custom_minimum_size = Vector2(42, 42)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
@@ -179,8 +275,8 @@ text = "强健"
 label_settings = SubResource("stat_name")
 vertical_alignment = 1
 
-[node name="Strength" type="Label" parent="Stats/Row" unique_id=1036238793]
-custom_minimum_size = Vector2(52, 0)
+[node name="Strength" type="Label" parent="Stats/Row"]
+custom_minimum_size = Vector2(50, 0)
 layout_mode = 2
 size_flags_vertical = 1
 mouse_filter = 2
@@ -191,8 +287,8 @@ horizontal_alignment = 1
 vertical_alignment = 1
 clip_text = true
 
-[node name="AgilityIcon" type="TextureRect" parent="Stats/Row" unique_id=477609069]
-custom_minimum_size = Vector2(44, 44)
+[node name="AgilityIcon" type="TextureRect" parent="Stats/Row"]
+custom_minimum_size = Vector2(42, 42)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
@@ -209,8 +305,8 @@ text = "敏捷"
 label_settings = SubResource("stat_name")
 vertical_alignment = 1
 
-[node name="Agility" type="Label" parent="Stats/Row" unique_id=1756161506]
-custom_minimum_size = Vector2(52, 0)
+[node name="Agility" type="Label" parent="Stats/Row"]
+custom_minimum_size = Vector2(50, 0)
 layout_mode = 2
 size_flags_vertical = 1
 mouse_filter = 2
@@ -221,8 +317,8 @@ horizontal_alignment = 1
 vertical_alignment = 1
 clip_text = true
 
-[node name="IntelligenceIcon" type="TextureRect" parent="Stats/Row" unique_id=1718311893]
-custom_minimum_size = Vector2(44, 44)
+[node name="IntelligenceIcon" type="TextureRect" parent="Stats/Row"]
+custom_minimum_size = Vector2(42, 42)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
@@ -239,8 +335,8 @@ text = "智力"
 label_settings = SubResource("stat_name")
 vertical_alignment = 1
 
-[node name="Intelligence" type="Label" parent="Stats/Row" unique_id=1405634636]
-custom_minimum_size = Vector2(52, 0)
+[node name="Intelligence" type="Label" parent="Stats/Row"]
+custom_minimum_size = Vector2(50, 0)
 layout_mode = 2
 size_flags_vertical = 1
 mouse_filter = 2

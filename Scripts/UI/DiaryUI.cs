@@ -169,7 +169,7 @@ public partial class DiaryUI : Control
         canClose = false;
         closeTapStarted = false;
         _hintTimer = 0;
-        dateLabel.Text = $"第{date}天 晴";
+        dateLabel.Text = $"第{date}天 {GameManager.Instance.DailyWeatherName}";
         dateLabel.Modulate = new Color(1f, 1f, 1f, 0f);
         titleRow.Hide();
 
