@@ -53,7 +53,7 @@ corner_radius_top_right = 16
 corner_radius_bottom_right = 16
 corner_radius_bottom_left = 16
 
-[node name="MainUI" type="Control" node_paths=PackedStringArray("propertyBtn", "sleepBtn")]
+[node name="MainUI" type="Control" unique_id=1577991856 node_paths=PackedStringArray("propertyBtn", "sleepBtn")]
 process_priority = 10
 texture_filter = 1
 layout_mode = 3
@@ -68,7 +68,7 @@ script = ExtResource("1_xv1u1")
 propertyBtn = NodePath("PropertyUI")
 sleepBtn = NodePath("Sleep")
 
-[node name="LightningFlash" type="ColorRect" parent="."]
+[node name="LightningFlash" type="ColorRect" parent="." unique_id=1580059514]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -78,7 +78,7 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(1, 1, 1, 0)
 
-[node name="TopShade" type="TextureRect" parent="."]
+[node name="TopShade" type="TextureRect" parent="." unique_id=445524210]
 texture_filter = 2
 layout_mode = 1
 anchors_preset = 10
@@ -89,7 +89,7 @@ mouse_filter = 2
 texture = SubResource("top_shade_tex")
 expand_mode = 1
 
-[node name="BottomShade" type="TextureRect" parent="."]
+[node name="BottomShade" type="TextureRect" parent="." unique_id=924128112]
 texture_filter = 2
 layout_mode = 1
 anchors_preset = 12
@@ -103,7 +103,7 @@ mouse_filter = 2
 texture = SubResource("bottom_shade_tex")
 expand_mode = 1
 
-[node name="FacilityEntries" type="Control" parent="."]
+[node name="FacilityEntries" type="Control" parent="." unique_id=1728964134]
 visible = false
 layout_mode = 1
 anchors_preset = 15
@@ -113,10 +113,10 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="PropertyUI" parent="." instance=ExtResource("2_8cqdv")]
+[node name="PropertyUI" parent="." unique_id=1496142335 instance=ExtResource("2_8cqdv")]
 layout_mode = 1
 
-[node name="Sleep" type="TextureButton" parent="."]
+[node name="Sleep" type="TextureButton" parent="." unique_id=1265982438]
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0
@@ -133,18 +133,20 @@ mouse_default_cursor_shape = 2
 ignore_texture_size = true
 stretch_mode = 0
 
-[node name="bg" type="Panel" parent="Sleep"]
+[node name="bg" type="Panel" parent="Sleep" unique_id=1794290444]
 use_parent_material = true
 layout_mode = 1
-anchors_preset = 15
+anchors_preset = -1
+anchor_top = 0.085
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_top = -0.0050001144
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("sleep_plate_style")
 
-[node name="InnerRim" type="Panel" parent="Sleep/bg"]
+[node name="InnerRim" type="Panel" parent="Sleep/bg" unique_id=196230806]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -158,26 +160,25 @@ grow_vertical = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("sleep_inner_rim")
 
-[node name="Icon" type="TextureRect" parent="Sleep"]
+[node name="Icon" type="TextureRect" parent="Sleep" unique_id=1790810927]
 layout_mode = 1
 anchors_preset = -1
-offset_left = 30.0
-offset_top = 22.0
-offset_right = 138.0
-offset_bottom = 130.0
+offset_left = 21.0
+offset_top = 31.0
+offset_right = 129.0
+offset_bottom = 139.0
 mouse_filter = 2
 texture = ExtResource("10_e10a1")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="ButtonName" type="Label" parent="Sleep"]
+[node name="ButtonName" type="Label" parent="Sleep" unique_id=1222586546]
 layout_mode = 1
 anchors_preset = -1
-offset_left = 154.0
-offset_top = 26.0
-offset_right = 332.0
-offset_bottom = 126.0
-mouse_filter = 2
+offset_left = 156.0
+offset_top = 35.0
+offset_right = 334.0
+offset_bottom = 135.0
 theme_override_colors/font_color = Color(0.992157, 0.968627, 0.909804, 1)
 theme_override_colors/font_shadow_color = Color(0.243137, 0.133333, 0.0431373, 0.72)
 theme_override_constants/shadow_offset_x = 1
@@ -187,5 +188,5 @@ text = "去睡觉"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Sta_Hun" parent="." instance=ExtResource("12_i0lr5")]
+[node name="Sta_Hun" parent="." unique_id=422341797 instance=ExtResource("12_i0lr5")]
 layout_mode = 1

@@ -766,6 +766,16 @@ public partial class PlayerManager : Node, ISaveable
         RefreshHungerState();
     }
 
+    internal void InitializeExploreStaminaForNewGame()
+    {
+        var tent = FindTentConfig();
+        if (tent == null) return;
+
+        maxexploreStamina = tent.ExploreStamina;
+        exploreStamina = tent.ExploreStamina - GetAddition(10016);
+        GetItem?.Invoke();
+    }
+
     private void RefreshHungerState()
     {
         var previousLimits = CaptureResourceLimits();

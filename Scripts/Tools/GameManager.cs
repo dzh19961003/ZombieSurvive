@@ -320,19 +320,14 @@ public partial class GameManager : Node2D,ISaveable
         _morningHeroActivityPending = false;
 
         var player = PlayerManager.Instance;
-        if (player == null)
+        var seatedActivity = GetSeatedHeroActivity();
+        if (player == null || IsRainyDaytime || seatedActivity == HeroActivity.Sick)
         {
-            SetHeroActivity(HeroActivity.Resting);
+            SetHeroActivity(seatedActivity);
             return;
         }
 
         int hunger = player.Hunger;
-        if (hunger <= 1)
-        {
-            SetHeroActivity(HeroActivity.Sick);
-            return;
-        }
-
         if (DayCount >= 3 && hunger == 2 && !HasNegativeState(player))
         {
             SetHeroActivity(HeroActivity.Guitar);
@@ -342,6 +337,9 @@ public partial class GameManager : Node2D,ISaveable
 
         SetHeroActivity(GD.Randf() < 0.5f ? HeroActivity.Resting : HeroActivity.Lookout);
     }
+
+    internal static HeroActivity GetSeatedHeroActivity() =>
+        PlayerManager.Instance?.Hunger is <= 1 ? HeroActivity.Sick : HeroActivity.Resting;
 
     private static bool HasNegativeState(PlayerManager player)
     {
@@ -387,6 +385,7 @@ public partial class GameManager : Node2D,ISaveable
     public Weather CurrentWeather => currentTimePeriod == MaxTimePeriod && !_previewNightWeather
         ? Weather.Sunny : DailyWeather;
     public bool IsRaining => CurrentWeather != Weather.Sunny;
+    internal bool IsRainyDaytime => currentTimePeriod < MaxTimePeriod && IsRaining;
     public event Action WeatherChanged;
 
     internal void SetDebugWeather(Weather weather)
@@ -725,6 +724,7 @@ public partial class GameManager : Node2D,ISaveable
         player?.TryEquipItem(4, EquipmentSlot.Weapon);
         player?.TryEquipItem(5, EquipmentSlot.Armor);
         player?.TryEquipItem(6, EquipmentSlot.Helmet);
+        player?.InitializeExploreStaminaForNewGame();
 
         // 从 scriptList 里取一个随机ID
         if (ConfigManager.Instance.scriptList == null || ConfigManager.Instance.scriptList.Count == 0)

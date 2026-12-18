@@ -14,17 +14,19 @@ public partial class Base : Node2D
     }
 
     private readonly List<TextureSwap> _staticSwaps = new();
-    private readonly List<Sprite2D> _rainShadows = new();
+    private Node2D _dayRainShadows;
+    private Node2D _nightRainShadows;
     private Train _train;
     private Workstation _workstation;
     private Tent _tent;
+    private Sprite2D _tentSprite;
     private Plant _plant;
     private RooftopAmbience _rooftopAmbience;
     private Sprite2D _clothes;
     private Transform2D _clothesTransform;
     private AnimationPlayer _clothesWind;
     private Node2D _heroActivities;
-    private readonly Dictionary<HeroActivity, Node2D> _heroAnimations = new();
+    private readonly Dictionary<HeroActivity, (Node2D Node, Vector2 Position)> _heroAnimations = new();
     private Node2D _activeHeroAnimation;
     private bool _departing;
     private AudioStreamPlayer _dayAmbience;
@@ -73,7 +75,8 @@ public partial class Base : Node2D
         _tent = GetNodeOrNull<Tent>("Tent");
         _plant = GetNodeOrNull<Plant>("Plant");
         _rooftopAmbience = GetNodeOrNull<RooftopAmbience>("RooftopAmbience");
-        CreateRainShadows();
+        _dayRainShadows = GetNode<Node2D>("RainShadows/Day");
+        _nightRainShadows = GetNode<Node2D>("RainShadows/Night");
         _heroActivities = GetNodeOrNull<Node2D>("HeroActivities");
         _morningGuitar = GetNode<AudioStreamPlayer>("MorningGuitar");
         RegisterHeroAnimation(HeroActivity.Sick, "HeroActivities/HeroSick");
@@ -86,6 +89,8 @@ public partial class Base : Node2D
         RegisterHeroAnimation(HeroActivity.Running, "Train/HeroTreadmill");
         RegisterHeroAnimation(HeroActivity.Dumbbell, "HeroActivities/HeroDumbbell");
         RegisterHeroAnimation(HeroActivity.NightReading, "Tent/HeroNightReading");
+        _tentSprite = GetNode<Sprite2D>("Tent/Tent");
+        _tentSprite.TextureChanged += RefreshHeroAnimation;
 
         CallDeferred(nameof(DeferredInit));
     }
@@ -164,7 +169,7 @@ public partial class Base : Node2D
         if (GetNodeOrNull<Node2D>(path) is not { } animation) return;
         animation.Hide();
         animation.ProcessMode = ProcessModeEnum.Disabled;
-        _heroAnimations.Add(activity, animation);
+        _heroAnimations.Add(activity, (animation, animation.Position));
     }
 
     internal void SetDeparting(bool departing)
@@ -175,13 +180,31 @@ public partial class Base : Node2D
             _guitarToday = false;
             _morningGuitar.Stop();
         }
-        ShowHeroAnimation(GameManager.Instance.CurrentHeroActivity);
+        RefreshHeroAnimation();
+    }
+
+    private void RefreshHeroAnimation()
+    {
+        if (GameManager.Instance is { } game)
+            ShowHeroAnimation(game.CurrentHeroActivity);
     }
 
     private void ShowHeroAnimation(HeroActivity activity)
     {
+        bool rainyDaytime = GameManager.Instance?.IsRainyDaytime == true;
+        if (rainyDaytime && activity is (HeroActivity.Guitar or HeroActivity.Lookout))
+            activity = GameManager.GetSeatedHeroActivity();
+
         // 跑步和夜读分别挂在跑步机和帐篷上，也要与出门动作互斥。
-        _heroAnimations.TryGetValue(_departing ? HeroActivity.None : activity, out var nextAnimation);
+        _heroAnimations.TryGetValue(_departing ? HeroActivity.None : activity, out var animation);
+        var nextAnimation = animation.Node;
+        if (nextAnimation != null && activity is (HeroActivity.Sick or HeroActivity.Resting or HeroActivity.Reading))
+        {
+            if (rainyDaytime)
+                nextAnimation.GlobalPosition = _tentSprite.ToGlobal(Tent.RainSeatOffset);
+            else
+                nextAnimation.Position = animation.Position;
+        }
         if (_activeHeroAnimation == nextAnimation) return;
         if (_activeHeroAnimation != null)
         {
@@ -208,6 +231,7 @@ public partial class Base : Node2D
     private void RefreshEnvironment()
     {
         UpdateRooftopAudio();
+        RefreshHeroAnimation();
         CallDeferred(nameof(RefreshAllTextures));
     }
 
@@ -275,7 +299,7 @@ public partial class Base : Node2D
         bool daytime = game?.CurrentTimePeriod < GameManager.MaxTimePeriod;
         bool audible = IsVisibleInTree() && _startMenu?.Visible != true
             && !exploring && (daytime || game?.IsRaining == true);
-        bool playGuitar = audible && daytime && _guitarToday && !_departing;
+        bool playGuitar = audible && daytime && game?.IsRaining == false && _guitarToday && !_departing;
         if (playGuitar && !_morningGuitar.Playing) _morningGuitar.Play();
         if (!playGuitar && _morningGuitar.Playing) _morningGuitar.Stop();
 
@@ -350,70 +374,9 @@ public partial class Base : Node2D
         _workstation?.RefreshTexture();
         _tent?.RefreshTexture();
         _plant?.RefreshTexture();
-        foreach (var shadow in _rainShadows)
-            shadow.Visible = isRaining;
+        _dayRainShadows.Visible = isRaining && !isNight;
+        _nightRainShadows.Visible = isRaining && isNight;
         _rooftopAmbience?.SetEnvironmentMode(isNight, isRaining);
-    }
-
-    private void CreateRainShadows()
-    {
-        var texture = new GradientTexture2D
-        {
-            Width = 128,
-            Height = 128,
-            Fill = GradientTexture2D.FillEnum.Radial,
-            FillFrom = new Vector2(0.5f, 0.5f),
-            FillTo = new Vector2(1f, 0.5f),
-            Gradient = new Gradient
-            {
-                Offsets = new[] { 0f, 0.52f, 0.82f, 1f },
-                Colors = new[]
-                {
-                    new Color(0f, 0f, 0f, 0.70f),
-                    new Color(0f, 0f, 0f, 0.48f),
-                    new Color(0f, 0f, 0f, 0.17f),
-                    Colors.Transparent
-                }
-            }
-        };
-
-        // 中心和尺寸以贴图画布为基准，设施升级后跟随贴图重新计算。
-        AddRainShadow("Warehouse/Warehouse", texture, new(0.41f, 0.92f), new(0.86f, 0.21f));
-        AddRainShadow("Warehouse/Warehouse", texture, new(0.84f, 0.89f), new(0.30f, 0.19f), secondary: true);
-        AddRainShadow("Door/Door", texture, new(0.50f, 0.88f), new(0.84f, 0.13f));
-        AddRainShadow("Radio/Table", texture, new(0.46f, 0.89f), new(0.80f, 0.26f));
-        AddRainShadow("Tent/Tent", texture, new(0.50f, 0.88f), new(1.01f, 0.23f));
-        AddRainShadow("Train/Train", texture, new(0.51f, 0.87f), new(0.98f, 0.22f));
-        AddRainShadow("Workstation/Workstation", texture, new(0.50f, 0.85f), new(0.99f, 0.23f));
-        AddRainShadow("Workstation/Workstation", texture, new(0.45f, 0.94f), new(0.36f, 0.14f), secondary: true);
-        AddRainShadow("Plant/Plant", texture, new(0.47f, 0.87f), new(1.04f, 0.27f));
-        AddRainShadow("Plant/Plant2", texture, new(0.47f, 0.87f), new(1.04f, 0.27f));
-    }
-
-    private void AddRainShadow(string path, Texture2D texture, Vector2 center, Vector2 size, bool secondary = false)
-    {
-        var furniture = GetNode<Sprite2D>(path);
-        var shadow = new Sprite2D
-        {
-            Name = secondary ? "RainShadowSecondary" : "RainShadow",
-            Texture = texture,
-            TextureFilter = TextureFilterEnum.Linear,
-            SelfModulate = new Color(1f, 1f, 1f, secondary ? 0.83f : 1f),
-            ShowBehindParent = true,
-            Visible = false
-        };
-        furniture.AddChild(shadow);
-        _rainShadows.Add(shadow);
-
-        void FitToFurniture()
-        {
-            var rect = furniture.GetRect();
-            shadow.Position = rect.Position + rect.Size * center;
-            shadow.Scale = rect.Size * size / texture.GetSize();
-        }
-
-        furniture.TextureChanged += FitToFurniture;
-        FitToFurniture();
     }
 
     private void RegisterStaticSwap(string nodePath, string dayFile, string nightFile,

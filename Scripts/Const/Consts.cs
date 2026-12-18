@@ -6,7 +6,7 @@ public static class Consts
     public const double UnarmedDamageMultiplier = 0.6;
 
     // 每天早晨起床判定当天白天是否为雨天的百分比概率（0~100，调试期先填 100）。
-    public const int RainyDayChance = 100;
+    public const int RainyDayChance = 20;
     // 已判定为雨天时，出现雷雨的百分比概率（0~100）。
     public const int ThunderstormChance = 30;
 

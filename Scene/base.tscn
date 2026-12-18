@@ -33,9 +33,29 @@
 [ext_resource type="PackedScene" path="res://Assets/Animations/Characters/Hero/Treadmill/hero_treadmill.tscn" id="hero_treadmill"]
 [ext_resource type="PackedScene" path="res://Assets/Animations/Characters/Hero/Watering/hero_watering.tscn" id="hero_watering"]
 [ext_resource type="PackedScene" path="res://Assets/Animations/Characters/Hero/Workbench/hero_workbench.tscn" id="hero_workbench"]
-[ext_resource type="Shader" path="res://Assets/Images/Base/bg_foliage_wind.gdshader" id="shader_bg_wind"]
-[ext_resource type="Shader" path="res://Assets/Images/Base/tent_wind.gdshader" id="shader_tent_wind"]
-[ext_resource type="Script" path="res://Scripts/Furnitures/RooftopAmbience.cs" id="script_rooftop_ambience"]
+[ext_resource type="Script" uid="uid://k43efl512xki" path="res://Scripts/Furnitures/RooftopAmbience.cs" id="script_rooftop_ambience"]
+[ext_resource type="Shader" uid="uid://mdloe0wb87qs" path="res://Assets/Images/Base/bg_foliage_wind.gdshader" id="shader_bg_wind"]
+[ext_resource type="Shader" uid="uid://b2i1npyiweg8u" path="res://Assets/Images/Base/tent_wind.gdshader" id="shader_tent_wind"]
+[ext_resource type="Texture2D" uid="uid://bqtf2pdprg60h" path="res://Assets/Images/Base/Rain/furniture_shadow_flat.png" id="texture_rain_shadow_flat"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bg_foliage_wind"]
+resource_local_to_scene = true
+shader = ExtResource("shader_bg_wind")
+shader_parameter/time_sec = 0.0
+shader_parameter/wind_strength = 1.0
+shader_parameter/night_mode = false
+
+[sub_resource type="Gradient" id="Gradient_rain_shadow"]
+offsets = PackedFloat32Array(0, 0.52, 0.82, 1)
+colors = PackedColorArray(0, 0, 0, 0.7, 0, 0, 0, 0.48, 0, 0, 0, 0.17, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_rain_shadow"]
+gradient = SubResource("Gradient_rain_shadow")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hu5nu"]
 size = Vector2(390, 363.25)
@@ -46,6 +66,12 @@ size = Vector2(252, 327)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_abi3o"]
 size = Vector2(365, 296)
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_tent_wind"]
+resource_local_to_scene = true
+shader = ExtResource("shader_tent_wind")
+shader_parameter/time_sec = 0.0
+shader_parameter/wind_strength = 1.0
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_xmqyn"]
 size = Vector2(438, 272)
 
@@ -53,18 +79,6 @@ size = Vector2(438, 272)
 resource_local_to_scene = true
 shader = ExtResource("15_clothes_wind")
 shader_parameter/wind_phase = 0.0
-shader_parameter/wind_strength = 1.0
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_bg_foliage_wind"]
-resource_local_to_scene = true
-shader = ExtResource("shader_bg_wind")
-shader_parameter/time_sec = 0.0
-shader_parameter/wind_strength = 1.0
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_tent_wind"]
-resource_local_to_scene = true
-shader = ExtResource("shader_tent_wind")
-shader_parameter/time_sec = 0.0
 shader_parameter/wind_strength = 1.0
 
 [sub_resource type="Animation" id="Animation_clothes_reset"]
@@ -125,6 +139,107 @@ position = Vector2(0, -2.842171e-14)
 scale = Vector2(1.2080537, 1.4302224)
 texture = ExtResource("1_t37pv")
 centered = false
+
+[node name="RainShadows" type="Node2D" parent="." unique_id=104752368]
+texture_filter = 2
+
+[node name="Day" type="Node2D" parent="RainShadows" unique_id=30291333]
+visible = false
+
+[node name="Warehouse" type="Sprite2D" parent="RainShadows/Day" unique_id=1105483689]
+position = Vector2(421.00003, 562)
+scale = Vector2(4.438606, 5.34375)
+texture = ExtResource("texture_rain_shadow_flat")
+
+[node name="Radio" type="Sprite2D" parent="RainShadows/Day" unique_id=606926892]
+position = Vector2(276, 746.99994)
+scale = Vector2(1.4921874, 0.7042475)
+texture = SubResource("GradientTexture2D_rain_shadow")
+
+[node name="Door" type="Sprite2D" parent="RainShadows/Day" unique_id=1340495519]
+position = Vector2(826.5, 590.5)
+scale = Vector2(2.445312, 2.9531245)
+texture = ExtResource("texture_rain_shadow_flat")
+
+[node name="Train" type="Sprite2D" parent="RainShadows/Day" unique_id=1158794254]
+position = Vector2(831, 1669)
+scale = Vector2(3.328557, 4.5703115)
+texture = ExtResource("texture_rain_shadow_flat")
+
+[node name="Tent" type="Sprite2D" parent="RainShadows/Day" unique_id=1328688400]
+position = Vector2(569, 928.45764)
+scale = Vector2(5.643767, 3.0540257)
+texture = SubResource("GradientTexture2D_rain_shadow")
+
+[node name="Workstation" type="Sprite2D" parent="RainShadows/Day" unique_id=617104226]
+position = Vector2(843, 1298)
+scale = Vector2(3.032881, 1.7148681)
+texture = SubResource("GradientTexture2D_rain_shadow")
+
+[node name="WorkstationSecondary" type="Sprite2D" parent="RainShadows/Day" unique_id=1519211471]
+self_modulate = Color(1, 1, 1, 0.83)
+position = Vector2(831.99994, 1372)
+scale = Vector2(0.992579, 0.310998)
+texture = SubResource("GradientTexture2D_rain_shadow")
+
+[node name="Plant" type="Sprite2D" parent="RainShadows/Day" unique_id=858078427]
+position = Vector2(340.415, 1403.0001)
+scale = Vector2(3.97789, 3.812501)
+texture = ExtResource("texture_rain_shadow_flat")
+
+[node name="Plant2" type="Sprite2D" parent="RainShadows/Day" unique_id=1068774087]
+position = Vector2(340.415, 1563)
+scale = Vector2(3.97789, 3.812501)
+texture = ExtResource("texture_rain_shadow_flat")
+
+[node name="Night" type="Node2D" parent="RainShadows" unique_id=1816283263]
+visible = false
+
+[node name="Warehouse" type="Sprite2D" parent="RainShadows/Night" unique_id=1808336774]
+position = Vector2(421.00003, 562)
+scale = Vector2(4.438606, 5.34375)
+texture = ExtResource("texture_rain_shadow_flat")
+
+[node name="Radio" type="Sprite2D" parent="RainShadows/Night" unique_id=1565856502]
+position = Vector2(276, 746.99994)
+scale = Vector2(1.4921874, 0.7042475)
+texture = SubResource("GradientTexture2D_rain_shadow")
+
+[node name="Door" type="Sprite2D" parent="RainShadows/Night" unique_id=2019699897]
+position = Vector2(826.5, 590.5)
+scale = Vector2(2.445312, 2.9531245)
+texture = ExtResource("texture_rain_shadow_flat")
+
+[node name="Train" type="Sprite2D" parent="RainShadows/Night" unique_id=1649609177]
+position = Vector2(831, 1669)
+scale = Vector2(3.328557, 4.5703115)
+texture = ExtResource("texture_rain_shadow_flat")
+
+[node name="Tent" type="Sprite2D" parent="RainShadows/Night" unique_id=454744161]
+position = Vector2(569, 928.45764)
+scale = Vector2(5.643767, 3.0540257)
+texture = SubResource("GradientTexture2D_rain_shadow")
+
+[node name="Workstation" type="Sprite2D" parent="RainShadows/Night" unique_id=736219092]
+position = Vector2(843, 1298)
+scale = Vector2(3.032881, 1.7148681)
+texture = SubResource("GradientTexture2D_rain_shadow")
+
+[node name="WorkstationSecondary" type="Sprite2D" parent="RainShadows/Night" unique_id=1933927905]
+self_modulate = Color(1, 1, 1, 0.83)
+position = Vector2(831.99994, 1372)
+scale = Vector2(0.992579, 0.310998)
+texture = SubResource("GradientTexture2D_rain_shadow")
+
+[node name="Plant" type="Sprite2D" parent="RainShadows/Night" unique_id=633839560]
+position = Vector2(340.415, 1403.0001)
+scale = Vector2(3.97789, 3.812501)
+texture = ExtResource("texture_rain_shadow_flat")
+
+[node name="Plant2" type="Sprite2D" parent="RainShadows/Night" unique_id=1820022425]
+position = Vector2(340.415, 1563)
+scale = Vector2(3.97789, 3.812501)
+texture = ExtResource("texture_rain_shadow_flat")
 
 [node name="Warehouse" type="Area2D" parent="." unique_id=559613430]
 position = Vector2(404, 416)
@@ -225,7 +340,7 @@ position = Vector2(959, 1000)
 
 [node name="HeroSick" parent="HeroActivities" unique_id=1957138304 instance=ExtResource("hero_sick")]
 visible = false
-position = Vector2(431, 690)
+position = Vector2(905, 681)
 
 [node name="HeroResting" parent="HeroActivities" unique_id=613443484 instance=ExtResource("hero_resting")]
 position = Vector2(906, 679)

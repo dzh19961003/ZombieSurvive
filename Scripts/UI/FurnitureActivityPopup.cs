@@ -26,6 +26,9 @@ public partial class FurnitureActivityPopup : CanvasLayer
 
     internal void Play(HeroActivity activity, string title, Action completed, Action revealPickups = null)
     {
+        bool readingInRain = activity == HeroActivity.Reading && GameManager.Instance?.IsRainyDaytime == true;
+        var tentPosition = new Vector2(298, 160);
+        const float tentScale = 0.60f;
         var display = activity switch
         {
             HeroActivity.Workbench => new Display("workstation", new(294, 158), 0.9953f,
@@ -36,17 +39,20 @@ public partial class FurnitureActivityPopup : CanvasLayer
                 "Treadmill/hero_treadmill", "Runner", Vector2.Zero, 0),
             HeroActivity.Dumbbell => new Display("train", new(298, 163), 1.02f,
                 "Dumbbell/hero_dumbbell", "Pose", new(369, 279), 1),
+            HeroActivity.Reading when readingInRain => new Display("tent", tentPosition, tentScale,
+                "Reading/hero_reading", "ReadingSprite", tentPosition + Tent.RainSeatOffset * tentScale, 1),
             HeroActivity.Reading => new Display("train", new(298, 163), 1.02f,
                 "Reading/hero_reading", "ReadingSprite", new(468, 275), 1),
             _ => throw new ArgumentOutOfRangeException(nameof(activity)),
         };
 
         var stage = GetNode<Control>("Overlay/Frame/Stage");
-        AddEquipment(stage, display.Building, 2, display.EquipmentPosition, display.EquipmentScale);
+        AddEquipment(stage, display.Building, readingInRain ? Tent.TextureLevel : 2,
+            display.EquipmentPosition, display.EquipmentScale, readingInRain);
 
         var hero = GD.Load<PackedScene>($"{HeroDirectory}{display.AnimationScene}.tscn").Instantiate<Node2D>();
         hero.Position = display.HeroPosition;
-        hero.Scale = Vector2.One * (activity == HeroActivity.Workbench ? 1.2f : 1.0f);
+        hero.Scale = Vector2.One * (readingInRain ? tentScale : activity == HeroActivity.Workbench ? 1.2f : 1.0f);
         stage.AddChild(hero);
         hero.Show();
         var sprite = hero.GetNode<AnimatedSprite2D>(display.SpriteName);
@@ -78,14 +84,16 @@ public partial class FurnitureActivityPopup : CanvasLayer
         GetNode<AudioStreamPlayer>("ConstructionSound").Play();
     }
 
-    private static void AddEquipment(Control stage, string building, int level, Vector2 position, float scale)
+    private static void AddEquipment(Control stage, string building, int level, Vector2 position, float scale,
+        bool rainyTent = false)
     {
+        string path = building == "tent"
+            ? $"res://Assets/Images/Base/{(rainyTent ? "Rain/" : "")}tent_{level}.png"
+            : $"{PreviewDirectory}{building}/preview_level_{level}.png";
         stage.AddChild(new Sprite2D
         {
             Name = "Train", // The treadmill character follows this sibling's belt anchor.
-            Texture = GD.Load<Texture2D>(building == "tent"
-                ? $"res://Assets/Images/Base/tent_{level}.png"
-                : $"{PreviewDirectory}{building}/preview_level_{level}.png"),
+            Texture = GD.Load<Texture2D>(path),
             Position = position,
             Scale = Vector2.One * scale,
         });
