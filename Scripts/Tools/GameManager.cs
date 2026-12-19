@@ -62,7 +62,10 @@ public partial class GameManager : Node2D,ISaveable
 
     private string runId = Guid.NewGuid().ToString("N");
     internal string SummaryKey => $"{runId}-{dayCount}";
+    internal int RadioPlaylistSeed => Guid.TryParse(runId, out var id) ? id.GetHashCode() : currentScriptID;
     internal DailyResults Today { get; private set; } = new();
+    internal RadioChannel SelectedRadioChannel { get; set; }
+    internal int RadioLastOpenedDay { get; set; }
 
     internal void BeginBuildingExploration()
     {
@@ -196,6 +199,8 @@ public partial class GameManager : Node2D,ISaveable
             { "dayCount", dayCount },
             { "runId", runId },
             { "currentScriptID", currentScriptID },
+            { "radioChannel", (int)SelectedRadioChannel },
+            { "radioLastOpenedDay", RadioLastOpenedDay },
             { "isRainyDay", IsRainyDay },
             { "isThunderstorm", IsThunderstorm },
             { "roomExploreNum", roomSave },
@@ -209,7 +214,11 @@ public partial class GameManager : Node2D,ISaveable
         dayCount = data.ContainsKey("dayCount") ? (int)data["dayCount"] : 1;
         currentScriptID = data.ContainsKey("currentScriptID") ? (int)data["currentScriptID"] : 0;
         runId = data.TryGetValue("runId", out var savedRun) ? savedRun.AsString() : $"legacy-{currentScriptID}";
-        _previewNightWeather = false;
+        SelectedRadioChannel = data.TryGetValue("radioChannel", out var savedChannel)
+            && Enum.IsDefined(typeof(RadioChannel), savedChannel.AsInt32())
+            ? (RadioChannel)savedChannel.AsInt32() : RadioChannel.Broadcast;
+        RadioLastOpenedDay = data.TryGetValue("radioLastOpenedDay", out var lastOpenedDay)
+            ? lastOpenedDay.AsInt32() : 0;
         if (data.TryGetValue("isRainyDay", out var savedRain))
         {
             DailyWeather = !savedRain.AsBool() ? Weather.Sunny
@@ -291,6 +300,7 @@ public partial class GameManager : Node2D,ISaveable
     public event Action<HeroActivity> HeroActivityChanged;
     public event Action MorningGuitarStarted;
     private bool _morningHeroActivityPending;
+    internal bool IsMorningHeroActivityPending => _morningHeroActivityPending;
 
     public void RecordHeroActivity(HeroActivity activity)
     {
@@ -380,25 +390,21 @@ public partial class GameManager : Node2D,ISaveable
         _ => "晴"
     };
 
-    // 正常入夜会放晴，GM 可单独预览夜间的雨和雷雨，日记仍记录当天天气。
-    private bool _previewNightWeather;
-    public Weather CurrentWeather => currentTimePeriod == MaxTimePeriod && !_previewNightWeather
-        ? Weather.Sunny : DailyWeather;
-    public bool IsRaining => CurrentWeather != Weather.Sunny;
+    // 当天的各时段共用同一次天气结果。
+    public Weather CurrentWeather => DailyWeather;
+    public bool IsRaining => IsRainyDay;
     internal bool IsRainyDaytime => currentTimePeriod < MaxTimePeriod && IsRaining;
     public event Action WeatherChanged;
 
     internal void SetDebugWeather(Weather weather)
     {
         DailyWeather = weather;
-        _previewNightWeather = currentTimePeriod == MaxTimePeriod;
         WeatherChanged?.Invoke();
     }
 
     internal void SetDebugTimePeriod(int period)
     {
         if (period == currentTimePeriod) return;
-        _previewNightWeather = period == MaxTimePeriod;
         SetTimePeriod(period);
     }
     //当前时段
@@ -411,7 +417,6 @@ public partial class GameManager : Node2D,ISaveable
     //时间推进
     public void AdvanceTime()
     {
-        _previewNightWeather = false;
         bool nextDay = currentTimePeriod >= MaxTimePeriod;
         if (nextDay)
         {
@@ -450,7 +455,6 @@ public partial class GameManager : Node2D,ISaveable
 
     public void RollDailyWeather()
     {
-        _previewNightWeather = false;
         DailyWeather = !RollChance(Consts.RainyDayChance) ? Weather.Sunny
             : RollChance(Consts.ThunderstormChance) ? Weather.Thunderstorm : Weather.Rain;
     }
@@ -716,6 +720,8 @@ public partial class GameManager : Node2D,ISaveable
     public void NewGameStart()
     {
         runId = Guid.NewGuid().ToString("N");
+        SelectedRadioChannel = RadioChannel.Broadcast;
+        RadioLastOpenedDay = 0;
         Today = new();
         var player = PlayerManager.Instance;
         player?.ResetHungerForNewGame();
@@ -723,7 +729,6 @@ public partial class GameManager : Node2D,ISaveable
         player?.InitializePreviewInventory();
         player?.TryEquipItem(4, EquipmentSlot.Weapon);
         player?.TryEquipItem(5, EquipmentSlot.Armor);
-        player?.TryEquipItem(6, EquipmentSlot.Helmet);
         player?.InitializeExploreStaminaForNewGame();
 
         // 从 scriptList 里取一个随机ID
@@ -818,6 +823,9 @@ public partial class GameManager : Node2D,ISaveable
         }
         return "";
     }
+    public string GetRadioTextForCurrentDay() =>
+        ConfigManager.Instance?.radioList?.Find(entry =>
+            entry.Day == dayCount && entry.ScriptID?.Contains(currentScriptID) == true)?.Diaries ?? "";
     #endregion
 
 }

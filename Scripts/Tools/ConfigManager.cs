@@ -83,6 +83,11 @@ namespace MyProject
         /// <summary>ItemPool 配置字典（以 ID 为键）</summary>
         public Dictionary<int, ItemPool> itemPoolDic { get; private set; }
 
+        /// <summary>Radio 配置列表</summary>
+        public List<Radio> radioList { get; private set; }
+        /// <summary>Radio 配置字典（以 ID 为键）</summary>
+        public Dictionary<int, Radio> radioDic { get; private set; }
+
         /// <summary>RoofPlants 配置列表</summary>
         public List<RoofPlants> roofPlantsList { get; private set; }
         /// <summary>RoofPlants 配置字典（以 ID 为键）</summary>
@@ -199,6 +204,10 @@ namespace MyProject
             itemPoolList = JsonLoader.LoadToList<ItemPool>("item_pool");
             itemPoolDic = JsonLoader.LoadToDic<ItemPool>("item_pool");
             GD.Print("[ConfigManager] ItemPool loaded: List=" + (itemPoolList?.Count ?? 0) + ", Dic=" + (itemPoolDic?.Count ?? 0));
+
+            radioList = JsonLoader.LoadToList<Radio>("radio");
+            radioDic = JsonLoader.LoadToDic<Radio>("radio");
+            GD.Print("[ConfigManager] Radio loaded: List=" + (radioList?.Count ?? 0) + ", Dic=" + (radioDic?.Count ?? 0));
 
             roofPlantsList = JsonLoader.LoadToList<RoofPlants>("roof_plants");
             roofPlantsDic = JsonLoader.LoadToDic<RoofPlants>("roof_plants");

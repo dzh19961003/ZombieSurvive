@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://qdlmdi5kvult"]
 
+[ext_resource type="PackedScene" path="res://UI/WarehouseDetails.tscn" id="item_preview"]
 [ext_resource type="Script" path="res://Scripts/UI/WorkStation/WorkstationUI.cs" id="1_script"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/building/workstation/header_backdrop.png" id="2_backdrop"]
 [ext_resource type="PackedScene" path="res://UI/WorkStation/WSUpgradeUI.tscn" id="3_upgradeui"]
@@ -72,6 +73,18 @@ corner_radius_bottom_right = 24
 corner_radius_bottom_left = 24
 
 [sub_resource type="StyleBoxEmpty" id="EmptyFocus"]
+
+[sub_resource type="StyleBoxFlat" id="LevelHelpStyle"]
+bg_color = Color(0.04, 0.19, 0.27, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.3, 0.74, 0.86, 1)
+corner_radius_top_left = 32
+corner_radius_top_right = 32
+corner_radius_bottom_right = 32
+corner_radius_bottom_left = 32
 
 [sub_resource type="StyleBoxTexture" id="BarTrack"]
 texture = ExtResource("9_bar")
@@ -312,11 +325,27 @@ offset_bottom = 60.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.494118, 0.890196, 0.94902, 1)
 theme_override_font_sizes/font_size = 36
-text = "Lv.2 / 5"
+text = "Lv.2"
 horizontal_alignment = 2
 vertical_alignment = 1
 
+[node name="LevelHelp" type="Button" parent="Frame/SummaryBar"]
+layout_mode = 0
+offset_left = 788.0
+offset_top = 20.0
+offset_right = 852.0
+offset_bottom = 84.0
+mouse_default_cursor_shape = 2
+tooltip_text = "查看制作等级来源"
+theme_override_colors/font_color = Color(0.494118, 0.890196, 0.94902, 1)
+theme_override_font_sizes/font_size = 36
+theme_override_styles/normal = SubResource("LevelHelpStyle")
+theme_override_styles/hover = SubResource("LevelHelpStyle")
+theme_override_styles/pressed = SubResource("LevelHelpStyle")
+text = "?"
+
 [node name="Progress" type="ProgressBar" parent="Frame/SummaryBar"]
+visible = false
 layout_mode = 0
 offset_left = 28.0
 offset_top = 66.0
@@ -394,10 +423,67 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="WSMakeUI" parent="Frame" instance=ExtResource("4_makeui")]
+[node name="WSMakeUI" parent="Frame" node_paths=PackedStringArray("_preview") instance=ExtResource("4_makeui")]
+_preview = NodePath("../../ItemPreview")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+
+[node name="LevelOverlay" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.005, 0.025, 0.05, 0.65)
+
+[node name="Center" type="CenterContainer" parent="LevelOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Card" type="PanelContainer" parent="LevelOverlay/Center"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("PopupFrameStyle")
+
+[node name="Padding" type="MarginContainer" parent="LevelOverlay/Center/Card"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 44
+theme_override_constants/margin_top = 32
+theme_override_constants/margin_right = 44
+theme_override_constants/margin_bottom = 32
+
+[node name="Rows" type="VBoxContainer" parent="LevelOverlay/Center/Card/Padding"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 18
+
+[node name="Total" type="Label" parent="LevelOverlay/Center/Card/Padding/Rows"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.494, 0.89, 0.949, 1)
+theme_override_font_sizes/font_size = 40
+
+[node name="Line" type="ColorRect" parent="LevelOverlay/Center/Card/Padding/Rows"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.15, 0.42, 0.56, 1)
+
+[node name="Sources" type="Label" parent="LevelOverlay/Center/Card/Padding/Rows"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.988, 0.969, 0.902, 1)
+theme_override_font_sizes/font_size = 32
+theme_override_constants/line_spacing = 16
+
+[node name="ItemPreview" parent="." instance=ExtResource("item_preview")]
+visible = false
+layout_mode = 1

@@ -23,7 +23,6 @@ public partial class PlantUI : Control
     private Control _ripeDot;
 
     private bool _isPlantTabActive;
-    private bool _initializedDefaultTab;
 
     private static readonly Color ActiveTabTextColor = new(0.988f, 0.969f, 0.902f, 1f);
     private static readonly Color InactiveTabTextColor = new(0.475f, 0.675f, 0.788f, 1f);
@@ -72,24 +71,12 @@ public partial class PlantUI : Control
         if (PlayerManager.Instance is { } player)
             player.GetItem += OnPlayerDataChanged;
 
-        SelectInitialTab();
-        RefreshHeader();
+        SelectDefaultTab();
     }
 
-    private void SelectInitialTab()
+    private void SelectDefaultTab()
     {
-        bool unlocked = IsPlantUsable();
-        if (!_initializedDefaultTab)
-        {
-            _initializedDefaultTab = true;
-            if (unlocked) SwitchToPlant();
-            else SwitchToUpgrade();
-            return;
-        }
-
-        if (!unlocked && _isPlantTabActive)
-            SwitchToUpgrade();
-        else if (_isPlantTabActive)
+        if (IsPlantUsable())
             SwitchToPlant();
         else
             SwitchToUpgrade();
@@ -101,9 +88,7 @@ public partial class PlantUI : Control
     private void OnVisibilityChanged()
     {
         if (!IsVisibleInTree()) return;
-        if (!IsPlantUsable() && _isPlantTabActive)
-            SwitchToUpgrade();
-        RefreshHeader();
+        SelectDefaultTab();
     }
 
     private void OnPlayerDataChanged() => CallDeferred(nameof(RefreshHeader));

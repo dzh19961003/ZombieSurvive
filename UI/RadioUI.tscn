@@ -1,0 +1,481 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/UI/Radio/RadioUI.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/building/radio/header_backdrop.png" id="2_backdrop"]
+[ext_resource type="Texture2D" uid="uid://0ioky7hovi26" path="res://Assets/Images/UI/building/closeBtn.png" id="3_close"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Main/facility_radio.png" id="4_radio_icon"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/divider.png" id="6_divider"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/panel.png" id="7_panel"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/inset.png" id="8_inset"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/rule.png" id="9_rule"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/building/radio/radio_body.png" id="10_radio_body"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/building/radio/radio_knob.png" id="11_radio_knob"]
+[ext_resource type="Script" path="res://Scripts/UI/Radio/RadioDialOverlay.cs" id="12_dial_overlay"]
+[ext_resource type="Theme" path="res://Assets/Images/UI/building/furniture_theme.tres" id="13_theme"]
+
+[sub_resource type="StyleBoxFlat" id="PopupFrameStyle"]
+bg_color = Color(0.0156863, 0.101961, 0.168627, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.298039, 0.639216, 0.811765, 1)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+shadow_color = Color(0, 0, 0, 0.72)
+shadow_size = 28
+shadow_offset = Vector2(0, 14)
+
+[sub_resource type="StyleBoxFlat" id="CloseNormal"]
+bg_color = Color(0.0196078, 0.0941176, 0.152941, 0.78)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.341176, 0.643137, 0.807843, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="CloseHover"]
+bg_color = Color(0.0509804, 0.164706, 0.25098, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.494118, 0.788235, 0.941176, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxEmpty" id="EmptyFocus"]
+
+[sub_resource type="StyleBoxFlat" id="ScaleTagInit"]
+bg_color = Color(0.02, 0.09, 0.15, 0.82)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.27, 0.52, 0.67, 0.65)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="RadioUI" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture_filter = 1
+theme = ExtResource("13_theme")
+script = ExtResource("1_script")
+
+[node name="Mask" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0117647, 0.0392157, 0.0784314, 0.68)
+
+[node name="Frame" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -466.0
+offset_top = -810.0
+offset_right = 466.0
+offset_bottom = 810.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="BG" type="Panel" parent="Frame"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("PopupFrameStyle")
+
+[node name="HeaderBackdrop" type="TextureRect" parent="Frame"]
+texture_filter = 2
+layout_mode = 0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 928.0
+offset_bottom = 452.0
+mouse_filter = 2
+texture = ExtResource("2_backdrop")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="TitleIcon" type="TextureRect" parent="Frame"]
+texture_filter = 1
+layout_mode = 0
+offset_left = 28.0
+offset_top = 24.0
+offset_right = 88.0
+offset_bottom = 82.0
+mouse_filter = 2
+texture = ExtResource("4_radio_icon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="RadioName" type="Label" parent="Frame"]
+layout_mode = 0
+offset_left = 104.0
+offset_top = 14.0
+offset_right = 460.0
+offset_bottom = 94.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.988235, 0.968627, 0.901961, 1)
+theme_override_colors/font_shadow_color = Color(0.0117647, 0.054902, 0.0941176, 0.85)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 4
+theme_override_font_sizes/font_size = 54
+text = "收音机"
+vertical_alignment = 1
+
+[node name="closeBtn" type="Button" parent="Frame"]
+layout_mode = 0
+offset_left = 838.0
+offset_top = 20.0
+offset_right = 906.0
+offset_bottom = 88.0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("CloseNormal")
+theme_override_styles/hover = SubResource("CloseHover")
+theme_override_styles/pressed = SubResource("CloseNormal")
+theme_override_styles/focus = SubResource("EmptyFocus")
+
+[node name="Icon" type="TextureRect" parent="Frame/closeBtn"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -18.0
+offset_top = -18.0
+offset_right = 18.0
+offset_bottom = 18.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_close")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SectionHeading" type="Control" parent="Frame"]
+layout_mode = 0
+offset_top = 414.0
+offset_right = 932.0
+offset_bottom = 464.0
+mouse_filter = 2
+
+[node name="Left" type="TextureRect" parent="Frame/SectionHeading"]
+layout_mode = 0
+offset_left = 152.0
+offset_top = 19.0
+offset_right = 362.0
+offset_bottom = 33.0
+mouse_filter = 2
+texture = ExtResource("6_divider")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Title" type="Label" parent="Frame/SectionHeading"]
+layout_mode = 0
+offset_left = 370.0
+offset_top = 0.0
+offset_right = 562.0
+offset_bottom = 50.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.988235, 0.968627, 0.901961, 1)
+theme_override_colors/font_shadow_color = Color(0.00784314, 0.0392157, 0.0627451, 0.85)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 3
+theme_override_font_sizes/font_size = 36
+text = "调频收听"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Right" type="TextureRect" parent="Frame/SectionHeading"]
+layout_mode = 0
+offset_left = 570.0
+offset_top = 19.0
+offset_right = 780.0
+offset_bottom = 33.0
+mouse_filter = 2
+texture = ExtResource("6_divider")
+expand_mode = 1
+stretch_mode = 0
+flip_h = true
+
+[node name="RadioStageCard" type="NinePatchRect" parent="Frame"]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 472.0
+offset_right = 904.0
+offset_bottom = 1054.0
+mouse_filter = 2
+texture = ExtResource("7_panel")
+patch_margin_left = 32
+patch_margin_top = 32
+patch_margin_right = 32
+patch_margin_bottom = 32
+
+[node name="StageWell" type="NinePatchRect" parent="Frame/RadioStageCard"]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 18.0
+offset_right = 856.0
+offset_bottom = 514.0
+mouse_filter = 2
+texture = ExtResource("8_inset")
+patch_margin_left = 22
+patch_margin_top = 22
+patch_margin_right = 22
+patch_margin_bottom = 22
+
+[node name="RadioBody" type="TextureRect" parent="Frame/RadioStageCard"]
+texture_filter = 2
+layout_mode = 0
+offset_left = 58.0
+offset_top = 36.0
+offset_right = 818.0
+offset_bottom = 494.0
+mouse_filter = 2
+texture = ExtResource("10_radio_body")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="DialOverlay" type="Control" parent="Frame/RadioStageCard"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("12_dial_overlay")
+DialCenter = Vector2(608, 253.5)
+
+[node name="KnobSprite" type="TextureRect" parent="Frame/RadioStageCard"]
+texture_filter = 2
+layout_mode = 0
+offset_left = 508.0
+offset_top = 153.5
+offset_right = 708.0
+offset_bottom = 353.5
+rotation = -0.837758
+pivot_offset = Vector2(100, 100)
+mouse_filter = 2
+texture = ExtResource("11_radio_knob")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="KnobTouchZone" type="Control" parent="Frame/RadioStageCard"]
+layout_mode = 0
+offset_left = 480.0
+offset_top = 136.0
+offset_right = 736.0
+offset_bottom = 380.0
+mouse_default_cursor_shape = 2
+
+[node name="ScaleTag0" type="Button" parent="Frame/RadioStageCard"]
+layout_mode = 0
+offset_left = 444.0
+offset_top = 112.0
+offset_right = 548.0
+offset_bottom = 154.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("ScaleTagInit")
+theme_override_styles/hover = SubResource("ScaleTagInit")
+theme_override_styles/pressed = SubResource("ScaleTagInit")
+theme_override_styles/focus = SubResource("EmptyFocus")
+
+[node name="Label" type="Label" parent="Frame/RadioStageCard/ScaleTag0"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.725, 0.38, 1)
+theme_override_font_sizes/font_size = 24
+text = "88.6"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ScaleTag1" type="Button" parent="Frame/RadioStageCard"]
+layout_mode = 0
+offset_left = 556.0
+offset_top = 112.0
+offset_right = 660.0
+offset_bottom = 154.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("ScaleTagInit")
+theme_override_styles/hover = SubResource("ScaleTagInit")
+theme_override_styles/pressed = SubResource("ScaleTagInit")
+theme_override_styles/focus = SubResource("EmptyFocus")
+
+[node name="Label" type="Label" parent="Frame/RadioStageCard/ScaleTag1"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.55, 0.73, 0.84, 1)
+theme_override_font_sizes/font_size = 24
+text = "104.2"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ScaleTag2" type="Button" parent="Frame/RadioStageCard"]
+layout_mode = 0
+offset_left = 668.0
+offset_top = 112.0
+offset_right = 772.0
+offset_bottom = 154.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("ScaleTagInit")
+theme_override_styles/hover = SubResource("ScaleTagInit")
+theme_override_styles/pressed = SubResource("ScaleTagInit")
+theme_override_styles/focus = SubResource("EmptyFocus")
+
+[node name="Label" type="Label" parent="Frame/RadioStageCard/ScaleTag2"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.55, 0.73, 0.84, 1)
+theme_override_font_sizes/font_size = 24
+text = "关闭"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TuneHint" type="Label" parent="Frame/RadioStageCard"]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 524.0
+offset_right = 848.0
+offset_bottom = 568.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.494118, 0.666667, 0.776471, 1)
+theme_override_font_sizes/font_size = 26
+text = "按住旋钮拖动调频，或直接点击频道切换电台"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BroadcastBox" type="NinePatchRect" parent="Frame"]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 1072.0
+offset_right = 904.0
+offset_bottom = 1584.0
+mouse_filter = 2
+texture = ExtResource("7_panel")
+patch_margin_left = 32
+patch_margin_top = 32
+patch_margin_right = 32
+patch_margin_bottom = 32
+
+[node name="Icon" type="TextureRect" parent="Frame/BroadcastBox"]
+texture_filter = 1
+layout_mode = 0
+offset_left = 34.0
+offset_top = 24.0
+offset_right = 84.0
+offset_bottom = 74.0
+mouse_filter = 2
+texture = ExtResource("4_radio_icon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Caption" type="Label" parent="Frame/BroadcastBox"]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 18.0
+offset_right = 250.0
+offset_bottom = 80.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.6824, 0.8039, 0.8706, 1)
+theme_override_font_sizes/font_size = 33
+text = "当前节目"
+vertical_alignment = 1
+
+[node name="Separator" type="TextureRect" parent="Frame/BroadcastBox"]
+layout_mode = 0
+offset_left = 260.0
+offset_top = 30.0
+offset_right = 263.0
+offset_bottom = 69.0
+mouse_filter = 2
+texture = ExtResource("9_rule")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="ProgramTitle" type="Label" parent="Frame/BroadcastBox"]
+layout_mode = 0
+offset_left = 286.0
+offset_top = 18.0
+offset_right = 844.0
+offset_bottom = 80.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.7255, 0.4118, 1)
+theme_override_font_sizes/font_size = 36
+text = "FM 88.6 · 城市广播"
+vertical_alignment = 1
+
+[node name="HeaderRule" type="ColorRect" parent="Frame/BroadcastBox"]
+layout_mode = 0
+offset_left = 34.0
+offset_top = 90.0
+offset_right = 842.0
+offset_bottom = 92.0
+mouse_filter = 2
+color = Color(0.298039, 0.603922, 0.768627, 0.34)
+
+[node name="Scroll" type="ScrollContainer" parent="Frame/BroadcastBox"]
+layout_mode = 0
+offset_left = 36.0
+offset_top = 110.0
+offset_right = 842.0
+offset_bottom = 480.0
+follow_focus = true
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 1
+
+[node name="Text" type="Label" parent="Frame/BroadcastBox/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.851, 0.9137, 0.9529, 1)
+theme_override_constants/line_spacing = 14
+theme_override_font_sizes/font_size = 33
+autowrap_mode = 3

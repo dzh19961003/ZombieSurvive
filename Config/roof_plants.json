@@ -6,12 +6,12 @@
     "growNum(int)": 0,
     "icon(string)": "preview_level_1",
     "itemID(int)": [
-      7,
-      9,
+      324,
+      309,
       10015
     ],
     "itemNum(int)": [
-      2,
+      1,
       2,
       2
     ]
@@ -23,13 +23,13 @@
     "growNum(int)": 2,
     "icon(string)": "preview_level_2",
     "itemID(int)": [
-      7,
-      9,
+      324,
+      310,
       10015
     ],
     "itemNum(int)": [
-      3,
-      3,
+      2,
+      2,
       3
     ]
   },
@@ -40,13 +40,13 @@
     "growNum(int)": 4,
     "icon(string)": "preview_level_3",
     "itemID(int)": [
-      7,
-      9,
+      325,
+      324,
       10015
     ],
     "itemNum(int)": [
-      4,
-      4,
+      2,
+      3,
       4
     ]
   },
@@ -57,13 +57,13 @@
     "growNum(int)": 6,
     "icon(string)": "preview_level_4",
     "itemID(int)": [
-      7,
-      9,
+      326,
+      325,
       10015
     ],
     "itemNum(int)": [
-      5,
-      5,
+      2,
+      4,
       5
     ]
   }

@@ -110,8 +110,9 @@ namespace MyProject
                 () => PlantManager.Instance?.PlantUnlocked == true);
             AddLockableEntry(train, "自律区", 4, train.OpenTrainUI,
                 () => PlayerManager.Instance?.TrainUnlocked == true);
-            AddEntry(rooftop.GetNode<Node2D>("Radio"), "收音机",
-                GD.Load<Texture2D>(FacilityAssets + "facility_radio.png"));
+            var radio = rooftop.GetNode<global::Radio>("Radio");
+            AddEntry(radio, "收音机",
+                GD.Load<Texture2D>(FacilityAssets + "facility_radio.png"), radio.OpenRadioUI);
 
             var door = rooftop.GetNode<Door>("Door");
             var exploreEntry = AddEntry(door, "外出探索",

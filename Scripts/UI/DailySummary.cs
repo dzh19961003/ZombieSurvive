@@ -9,6 +9,9 @@ public partial class DailySummary : Control
 {
     private GameManager game;
     private const int Line = 53;
+    private const float WritingSpeed = 32f;
+    private const float MinimumWritingSeconds = 0.42f;
+    private const float PenReferencePageHeight = 1695f;
     private const string Cards = "res://Assets/Images/UI/Explore/Strategy/Cards/";
     private static readonly Color Ink = new("#412c21");
     private static readonly Color[] TalentColors = { new("#276038"), new("#18598c"), new("#753d96"), new("#a34c09") };
@@ -17,6 +20,12 @@ public partial class DailySummary : Control
     private ScrollContainer page;
     private TextureRect walletIcon;
     private Label balance, hint;
+    private Node2D pen;
+    private AudioStreamPlayer writingSound;
+    private float writingVolume;
+    private Label writingLabel;
+    private Tween writingTween;
+    private TaskCompletionSource writingCompletion;
     private int y = 114;
     private bool canClose;
     private Vector2? press;
@@ -29,6 +38,16 @@ public partial class DailySummary : Control
         content = page.GetNode<Control>("Content");
         walletIcon = stage.GetNode<TextureRect>("Wallet/Icon");
         hint = stage.GetNode<Label>("Hint");
+        pen = stage.GetNode<Node2D>("Pen");
+        writingSound = GetNode<AudioStreamPlayer>("WritingSound");
+        writingVolume = writingSound.VolumeLinear;
+        if (writingSound.Stream is AudioStreamMP3 stream)
+        {
+            var loop = (AudioStreamMP3)stream.Duplicate();
+            loop.Loop = true;
+            writingSound.Stream = loop;
+        }
+        VisibilityChanged += OnVisibilityChanged;
         try
         {
             game = GameManager.Instance;
@@ -49,6 +68,10 @@ public partial class DailySummary : Control
                 await Wait(0.55);
                 await FlyRewards(before, gain);
             }
+        }
+        catch (OperationCanceledException)
+        {
+            return;
         }
         catch (Exception error)
         {
@@ -73,6 +96,9 @@ public partial class DailySummary : Control
     public override void _ExitTree()
     {
         if (IsInstanceValid(game)) game.TimeChanged -= OnTimeChanged;
+        VisibilityChanged -= OnVisibilityChanged;
+        FinishWriting(cancel: true);
+        if (IsInstanceValid(writingSound)) writingSound.Stream = null;
     }
 
     private async Task OpenBook()
@@ -311,7 +337,82 @@ public partial class DailySummary : Control
         return label;
     }
 
-    private static Task Write(Label label) => TextTyper.TypeTextAsync(label, label.Text);
+    private Task Write(Label label)
+    {
+        if (!IsVisibleInTree()) return Task.CompletedTask;
+
+        int characters = 0;
+        foreach (var rune in label.Text.EnumerateRunes()) characters++;
+        if (characters == 0) return Task.CompletedTask;
+
+        label.VisibleCharactersBehavior = TextServer.VisibleCharactersBehavior.CharsAfterShaping;
+        label.VisibleCharacters = 0;
+        pen.Scale = Vector2.One * (page.Size.Y / PenReferencePageHeight);
+        writingLabel = label;
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        writingCompletion = completion;
+
+        float duration = Mathf.Max(MinimumWritingSeconds, characters / WritingSpeed);
+        if (writingSound.Stream != null)
+        {
+            float maxStart = Mathf.Max(0f, (float)writingSound.Stream.GetLength() - duration - 0.1f);
+            writingSound.VolumeLinear = 0.001f;
+            writingSound.Play(Random.Shared.NextSingle() * Mathf.Min(1.4f, maxStart));
+        }
+
+        writingTween = CreateTween().SetIgnoreTimeScale(true);
+        writingTween.TweenMethod(Callable.From<float>(time => UpdateWriting(time, duration, characters)),
+            0f, duration, duration);
+        writingTween.TweenCallback(Callable.From(() => FinishWriting()));
+        return completion.Task;
+    }
+
+    private void UpdateWriting(float time, float duration, int characters)
+    {
+        float progress = time / duration * characters;
+        int index = Mathf.Min((int)progress, characters - 1);
+        writingLabel.VisibleCharacters = index + 1;
+
+        float fade = Mathf.SmoothStep(0f, 0.12f, time)
+            * (1f - Mathf.SmoothStep(duration - 0.12f, duration, time));
+        writingSound.VolumeLinear = writingVolume * Mathf.Max(0.001f, fade);
+
+        var bounds = writingLabel.GetCharacterBounds(index);
+        if (!bounds.HasArea()) return;
+
+        float bob = Mathf.Sin(time * Mathf.Tau * 3f);
+        var tip = bounds.Position + new Vector2(
+            bounds.Size.X * Mathf.Lerp(0.10f, 0.95f, Mathf.Clamp(progress - index, 0f, 1f)),
+            bounds.Size.Y * (5f / 6f) + bob * 3f);
+        pen.GlobalPosition = writingLabel.GetGlobalTransform() * tip;
+        pen.Rotation = bob * 0.025f;
+        pen.Modulate = new Color(1f, 1f, 1f, fade);
+        pen.Visible = page.GetGlobalRect().HasPoint(pen.GlobalPosition);
+    }
+
+    private void FinishWriting(bool cancel = false)
+    {
+        if (writingCompletion == null) return;
+
+        writingTween?.Kill();
+        writingTween = null;
+        if (!cancel && IsInstanceValid(writingLabel))
+            writingLabel.VisibleCharacters = -1;
+        if (IsInstanceValid(pen)) pen.Hide();
+        if (IsInstanceValid(writingSound)) writingSound.Stop();
+
+        var completion = writingCompletion;
+        writingLabel = null;
+        writingCompletion = null;
+        if (cancel) completion.TrySetCanceled();
+        else completion.TrySetResult();
+    }
+
+    private void OnVisibilityChanged()
+    {
+        if (!IsVisibleInTree())
+            FinishWriting(cancel: IsQueuedForDeletion());
+    }
 
     private async Task Fade(Control group)
     {
@@ -331,7 +432,15 @@ public partial class DailySummary : Control
         if (!IsVisibleInTree()) return;
         if (input is InputEventMouseButton { ButtonIndex: MouseButton.Left } mouse)
         {
-            if (mouse.Pressed) press = canClose ? mouse.Position : null;
+            if (mouse.Pressed)
+            {
+                press = canClose ? mouse.Position : null;
+                if (writingCompletion != null)
+                {
+                    GetViewport().SetInputAsHandled();
+                    FinishWriting();
+                }
+            }
             else if (canClose && press.HasValue && press.Value.DistanceTo(mouse.Position) < 12)
             {
                 GetViewport().SetInputAsHandled();
@@ -341,6 +450,11 @@ public partial class DailySummary : Control
             }
             return;
         }
-        if (input is InputEventKey) GetViewport().SetInputAsHandled();
+        if (input is InputEventKey key)
+        {
+            GetViewport().SetInputAsHandled();
+            if (key is { Keycode: Key.Space, Pressed: true, Echo: false })
+                FinishWriting();
+        }
     }
 }

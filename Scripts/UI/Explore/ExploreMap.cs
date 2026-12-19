@@ -13,6 +13,11 @@ public partial class ExploreMap : Control
     private TextureRect _paper;
     private ShaderMaterial _paperMaterial;
     private AudioStreamPlayer _openSound;
+    private ColorRect _rainOverlay;
+    private AudioStreamPlayer _rainAmbience;
+    private AudioStreamPlayer _thunder;
+    private Timer _thunderDelay;
+    private bool _insideBuilding;
 
     public override void _Ready()
     {
@@ -21,12 +26,64 @@ public partial class ExploreMap : Control
         _paper = _stage.GetNode<TextureRect>("mapBG");
         _paperMaterial = (ShaderMaterial)_paper.Material;
         _openSound = GetNode<AudioStreamPlayer>("OpenSound");
+        _rainOverlay = _stage.GetNode<ColorRect>("RainOverlay");
+        _rainAmbience = GetNode<AudioStreamPlayer>("RainAmbience");
+        _thunder = GetNode<AudioStreamPlayer>("MapThunder");
+        _thunderDelay = GetNode<Timer>("MapThunderDelay");
+        if (_rainAmbience.Stream is AudioStreamMP3 rain) rain.Loop = true;
+        _thunderDelay.Timeout += () => _thunder.Play();
+        _thunder.Finished += () => _thunderDelay.Start(10.0);
 
-        if (GameManager.Instance == null)
+        if (GameManager.Instance is not { } game)
             return;
 
         backBtn.Pressed += ConfirmReturnToBase;
         InitialMap(new Array<int> { 5, 4, 3, 2, 1 });
+        VisibilityChanged += RefreshWeather;
+        game.TimeChanged += OnTimeChanged;
+        game.WeatherChanged += RefreshWeather;
+        RefreshWeather();
+    }
+
+    public override void _ExitTree()
+    {
+        if (GameManager.Instance is { } game)
+        {
+            game.TimeChanged -= OnTimeChanged;
+            game.WeatherChanged -= RefreshWeather;
+        }
+        _rainAmbience.Stop();
+        _rainAmbience.Stream = null;
+        _thunder.Stop();
+        _thunder.Stream = null;
+    }
+
+    internal void SetInsideBuilding(bool inside)
+    {
+        _insideBuilding = inside;
+        RefreshWeather();
+    }
+
+    private void OnTimeChanged(int period, int day) => RefreshWeather();
+
+    private void RefreshWeather()
+    {
+        var game = GameManager.Instance;
+        bool rainy = IsVisibleInTree() && !_insideBuilding && game?.IsRaining == true;
+        bool storm = rainy && game.IsThunderstorm;
+        _rainOverlay.Visible = rainy;
+        ((ShaderMaterial)_rainOverlay.Material).SetShaderParameter("storm", storm ? 1f : 0f);
+        if (rainy && !_rainAmbience.Playing) _rainAmbience.Play();
+        if (!rainy && _rainAmbience.Playing) _rainAmbience.Stop();
+        if (!storm)
+        {
+            _thunderDelay.Stop();
+            _thunder.Stop();
+        }
+        else if (!_thunder.Playing && _thunderDelay.IsStopped())
+        {
+            _thunderDelay.Start(5.0);
+        }
     }
 
     internal void PrepareEntrance()

@@ -2,55 +2,55 @@
   {
     "ID(int)": 1,
     "level(int)": 1,
-    "roofStamina(int)": 10,
-    "exploreStamina(int)": 30,
+    "roofStamina(int)": 20,
+    "exploreStamina(int)": 25,
     "hpRecover(int)": 40,
     "icon(string)": "tent_1",
     "itemID(int)": [
-      7,
-      9,
+      321,
+      302,
       10015
     ],
     "itemNum(int)": [
-      2,
-      2,
-      2
+      5,
+      6,
+      10
     ]
   },
   {
     "ID(int)": 2,
     "level(int)": 2,
-    "roofStamina(int)": 20,
-    "exploreStamina(int)": 50,
+    "roofStamina(int)": 25,
+    "exploreStamina(int)": 35,
     "hpRecover(int)": 60,
     "icon(string)": "tent_2",
     "itemID(int)": [
-      7,
-      9,
+      322,
+      321,
       10015
     ],
     "itemNum(int)": [
-      3,
-      3,
-      3
+      6,
+      8,
+      15
     ]
   },
   {
     "ID(int)": 3,
     "level(int)": 3,
     "roofStamina(int)": 30,
-    "exploreStamina(int)": 70,
+    "exploreStamina(int)": 50,
     "hpRecover(int)": 80,
     "icon(string)": "tent_3",
     "itemID(int)": [
-      7,
-      9,
+      323,
+      322,
       10015
     ],
     "itemNum(int)": [
-      4,
-      4,
-      4
+      8,
+      10,
+      20
     ]
   }
 ]

@@ -236,7 +236,7 @@ offset_bottom = 82.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.988235, 0.968627, 0.901961, 1)
 theme_override_font_sizes/font_size = 33
-text = "配方等级上限"
+text = "制作等级"
 vertical_alignment = 1
 
 [node name="Values" type="HBoxContainer" parent="EffectsCard/LevelRow"]

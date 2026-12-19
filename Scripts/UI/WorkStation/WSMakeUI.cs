@@ -1,7 +1,6 @@
 using Godot;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using MyProject;
 
 public partial class WSMakeUI : Control
@@ -29,6 +28,9 @@ public partial class WSMakeUI : Control
     private Texture2D _staminaTex;
 
     private Label _headingLabel;
+    private Button _showAll;
+    private ScrollContainer _recipeScroll;
+    private bool _refreshPending;
     private VBoxContainer _recipeList;
     private Button _rowTemplate;
 
@@ -36,14 +38,20 @@ public partial class WSMakeUI : Control
     private Label _detailTip;
     private TextureRect _detailIcon;
     private Label _detailName;
-    private RichTextLabel _detailSummary;
+    [Export] private WarehouseDetails _preview;
+    private Label _detailSummary;
+    private Label _detailStats;
+    private Button _itemHelp;
+    private Control _effort;
+    private Control _effortDivider;
+    private HBoxContainer _costs;
+    private Label _staminaCount;
     private Button _actionBtn;
     private Label _actionLabel;
 
     private RoofWorkstationItem _selectedCfg;
     private readonly List<Button> _rows = new();
     private readonly List<RoofWorkstationItem> _rowCfgs = new();
-    private readonly Dictionary<Texture2D, Texture2D> _fittedIcons = new();
 
     public override void _Ready()
     {
@@ -56,11 +64,23 @@ public partial class WSMakeUI : Control
         _headingLabel = GetNode<Label>("HeadingWrap/Heading");
         _detailInfo = GetNode<Control>("DetailCard/DetailInfo");
         _detailTip = GetNode<Label>("DetailCard/DetailTip");
-        _detailIcon = GetNode<TextureRect>("DetailCard/DetailInfo/DetailIconBox/Icon");
-        _detailName = GetNode<Label>("DetailCard/DetailInfo/DetailName");
-        _detailSummary = GetNode<RichTextLabel>("DetailCard/DetailInfo/DetailSummary");
+        var identity = _detailInfo.GetNode<Control>("Overview/Identity");
+        _detailIcon = identity.GetNode<TextureRect>("DetailIconBox/Icon");
+        _detailName = identity.GetNode<Label>("Copy/Title/DetailName");
+        _detailSummary = identity.GetNode<Label>("Copy/DetailSummary");
+        _detailStats = _detailInfo.GetNode<Label>("Overview/DetailStats");
+        _costs = _detailInfo.GetNode<HBoxContainer>("Costs");
+        _itemHelp = identity.GetNode<Button>("DetailIconBox/ItemHelp");
+        _itemHelp.Pressed += () =>
+        {
+            if (_selectedCfg != null) _preview.OpenPreview(_selectedCfg.ItemID);
+        };
         _actionBtn = GetNode<Button>("DetailCard/ActionBtn");
-        _actionLabel = GetNode<Label>("DetailCard/ActionBtn/Label");
+        _actionLabel = _actionBtn.GetNode<Label>("Content/Label");
+        _effort = _actionBtn.GetNode<Control>("Content/Effort");
+        _effortDivider = _actionBtn.GetNode<Control>("Content/Divider");
+        _effort.GetNode<TextureRect>("Stamina").Texture = _staminaTex;
+        _staminaCount = _effort.GetNode<Label>("StaminaCount");
 
         _recipeList = GetNode<VBoxContainer>("ListShell/RecipeScroll/RecipeList");
         _rowTemplate = GetNode<Button>("ListShell/RecipeScroll/RecipeList/RowTemplate");
@@ -71,11 +91,28 @@ public partial class WSMakeUI : Control
         if (disassemb != null) disassemb.Pressed += () => SwitchTab(TabType.Decompose);
         if (_actionBtn != null) _actionBtn.Pressed += OnActionPressed;
 
-        var recipeScroll = GetNode<ScrollContainer>("ListShell/RecipeScroll");
-        recipeScroll.GuiInput += OnScrollGuiInput;
+        _recipeScroll = GetNode<ScrollContainer>("ListShell/RecipeScroll");
+        _recipeScroll.GuiInput += OnScrollGuiInput;
+        _showAll = GetNode<Button>("HeadingWrap/ShowAll");
+        var empty = new StyleBoxEmpty();
+        foreach (var state in new[] { "normal", "hover", "pressed", "hover_pressed", "disabled", "focus" })
+            _showAll.AddThemeStyleboxOverride(state, empty);
+        _showAll.Draw += DrawShowAllCheck;
+        _showAll.Toggled += _ => ResetList();
 
         VisibilityChanged += OnVisibilityChanged;
         CallDeferred(nameof(DeferredInit));
+    }
+
+    private void DrawShowAllCheck()
+    {
+        var origin = new Vector2(6, (_showAll.Size.Y - 36) / 2);
+        var box = new Rect2(origin, new Vector2(36, 36));
+        var cyan = new Color("#7ee3f2");
+        _showAll.DrawRect(box, _showAll.ButtonPressed ? cyan : InactiveTabTextColor, false, 3);
+        if (_showAll.ButtonPressed)
+            _showAll.DrawPolyline(new[] { origin + new Vector2(6, 17), origin + new Vector2(15, 26),
+                origin + new Vector2(30, 9) }, cyan, 5, true);
     }
 
     public override void _ExitTree()
@@ -102,17 +139,29 @@ public partial class WSMakeUI : Control
 
     private void OnVisibilityChanged()
     {
-        if (!Visible) return;
+        if (!IsVisibleInTree())
+        {
+            _preview?.Hide();
+            return;
+        }
+        if (_showAll == null) return;
         RefreshTabLocks();
         RefreshRows();
-        RefreshDetailPanel();
     }
 
     private void OnPlayerDataChanged()
     {
-        CallDeferred(nameof(RefreshTabLocks));
-        CallDeferred(nameof(RefreshRows));
-        CallDeferred(nameof(RefreshDetailPanel));
+        if (_refreshPending || !IsVisibleInTree()) return;
+        _refreshPending = true;
+        CallDeferred(nameof(RefreshAfterInventoryChange));
+    }
+
+    private void RefreshAfterInventoryChange()
+    {
+        _refreshPending = false;
+        if (!IsVisibleInTree()) return;
+        RefreshTabLocks();
+        RefreshRows();
     }
 
     private bool IsTabUnlocked(TabType tab)
@@ -185,16 +234,15 @@ public partial class WSMakeUI : Control
             };
         }
 
-        _selectedCfg = null;
         RefreshTabLocks();
-        RefreshRows();
+        ResetList();
+    }
 
-        // 默认选中第一条有效配方，便于直接查看与制作
-        var firstCfg = _rowCfgs.FirstOrDefault(c => c != null);
-        if (firstCfg != null)
-            SelectRow(firstCfg);
-        else
-            ClearSelection();
+    private void ResetList()
+    {
+        _selectedCfg = null;
+        _recipeScroll.ScrollVertical = 0;
+        RefreshRows();
     }
 
     private void RefreshRows()
@@ -220,6 +268,9 @@ public partial class WSMakeUI : Control
             _ => all
         };
 
+        rows = _showAll.ButtonPressed
+            ? rows.OrderByDescending(IsRowAvailable)
+            : rows.Where(IsRowAvailable);
         foreach (var cfg in rows)
         {
             var row = (Button)_rowTemplate.Duplicate();
@@ -231,112 +282,79 @@ public partial class WSMakeUI : Control
             _rowCfgs.Add(cfg);
         }
 
+        if (_selectedCfg == null || !_rowCfgs.Contains(_selectedCfg))
+            _selectedCfg = _rowCfgs.FirstOrDefault();
         RefreshSelectionMark();
+        RefreshDetailPanel();
     }
 
     private void FillRow(Button row, RoofWorkstationItem cfg)
     {
-        row.Disabled = false;
-
-        var iconBox = row.GetNode<Panel>("IconBox");
-        var icon = row.GetNode<TextureRect>("IconBox/Icon");
+        var player = PlayerManager.Instance;
+        bool dismantle = currentTab == TabType.Decompose;
+        bool locked = !dismantle && cfg.Level > (player?.TotalMakeLevel ?? 1);
         var nameLabel = row.GetNode<Label>("Name");
-        var sep = row.GetNode<ColorRect>("Sep");
         var arrow = row.GetNode<Label>("Arrow");
-        var costDivider = row.GetNode<Control>("CostDivider");
-        var lockTip = row.GetNode<Label>("LockTip");
+        var materials = row.GetNode<Control>("Materials");
         var owned = row.GetNode<Panel>("Owned");
+        var effort = row.GetNode<Control>("Slot3");
+        var lockHint = row.GetNode<Control>("Locked");
 
-        row.GetNode<Panel>("SelectMark").Visible = false;
-        iconBox.Visible = true;
-        nameLabel.Visible = true;
-        sep.Visible = false;
-        arrow.Visible = false;
-        costDivider.Visible = false;
-        lockTip.Visible = false;
-        owned.Visible = false;
-
-        icon.Texture = GetFittedItemIcon(cfg.ItemID);
-        nameLabel.Text = GetItemName(cfg.ItemID);
-        nameLabel.OffsetRight = 340f;
-
-        if (currentTab == TabType.Decompose)
+        row.GetNode<TextureRect>("IconBox/Icon").Texture = UIManager.GetMaterialIcon(cfg.ItemID);
+        if (dismantle) nameLabel.OffsetRight = arrow.OffsetLeft - 6;
+        SetItemTitle(nameLabel, cfg.ItemID, 33);
+        nameLabel.AddThemeColorOverride("font_color", locked ? LockedColor : ValueColor);
+        arrow.Visible = owned.Visible = dismantle;
+        row.GetNode<ColorRect>("Sep").Visible = !dismantle;
+        row.GetNode<Control>("CostDivider").Visible = effort.Visible = !locked && !dismantle && cfg.Stamina > 0;
+        materials.Visible = !locked;
+        lockHint.Visible = locked;
+        if (locked)
         {
-            arrow.Visible = true;
-            sep.Visible = true;
-            nameLabel.OffsetRight = arrow.OffsetLeft - 6f;
+            lockHint.GetNode<Label>("LockTip").Text = $"需制作等级 Lv.{cfg.Level}";
+            return;
+        }
 
-            var getIDs = cfg.GetID ?? new List<int>();
-            var getNums = cfg.GetNum ?? new List<int>();
-            for (int i = 0; i < 2; i++)
-            {
-                bool has = i < getIDs.Count;
-                int num = (has && i < getNums.Count) ? getNums[i] : 0;
-                SetSlot(row, i, has, has ? UIManager.GetMaterialIcon(getIDs[i]) : null, $"×{num}", ValueColor);
-            }
-            SetSlot(row, 2, false, null, "", ValueColor);
+        var ids = dismantle ? cfg.GetID : cfg.MaterialID;
+        var amounts = dismantle ? cfg.GetNum : cfg.MaterialNum;
+        for (int i = 0; i < materials.GetChildCount(); i++)
+        {
+            var slot = materials.GetChild<Control>(i);
+            slot.Visible = i < (ids?.Count ?? 0);
+            if (!slot.Visible) continue;
+            int amount = i < (amounts?.Count ?? 0) ? amounts[i] : 0;
+            bool enough = dismantle || (player?.GetItemCount(ids[i]) ?? 0) >= amount;
+            SetSlot(slot, UIManager.GetMaterialIcon(ids[i]), amount, enough);
+        }
 
-            int have = PlayerManager.Instance?.GetItemCount(cfg.ItemID) ?? 0;
-            owned.Visible = true;
+        if (dismantle)
+        {
+            int have = player?.GetItemCount(cfg.ItemID) ?? 0;
             var ownedLabel = owned.GetNode<Label>("Label");
-            ownedLabel.Text = $"拥有 ×{have}";
+            WarehouseItem.SetFittedText(ownedLabel, $"拥有 ×{have}", owned.Size.X - 16, 26, 14);
             ownedLabel.AddThemeColorOverride("font_color", have > 0 ? ValueColor : LockedColor);
-            return;
         }
-
-        sep.Visible = true;
-        int totalMakeLevel = (PlayerManager.Instance?.WorkStationLevel ?? 1) + (PlayerManager.Instance?.PlayerMakeLevel ?? 0);
-        if (cfg.Level > totalMakeLevel)
+        else if (effort.Visible)
         {
-            lockTip.Visible = true;
-            lockTip.Text = $"需总制作等级 Lv.{cfg.Level}";
-            nameLabel.AddThemeColorOverride("font_color", LockedColor);
-            SetSlot(row, 0, false, null, "", ValueColor);
-            SetSlot(row, 1, false, null, "", ValueColor);
-            SetSlot(row, 2, false, null, "", ValueColor);
-            return;
+            SetSlot(effort, _staminaTex, cfg.Stamina, (player?.BaseStamina ?? 0) >= cfg.Stamina);
         }
-
-        nameLabel.AddThemeColorOverride("font_color", ValueColor);
-
-        var mats = cfg.MaterialID ?? new List<int>();
-        var matNums = cfg.MaterialNum ?? new List<int>();
-        for (int i = 0; i < 2; i++)
-        {
-            if (i >= mats.Count)
-            {
-                SetSlot(row, i, false, null, "", ValueColor);
-                continue;
-            }
-            int need = i < matNums.Count ? matNums[i] : 0;
-            bool enough = (PlayerManager.Instance?.GetItemCount(mats[i]) ?? 0) >= need;
-            SetSlot(row, i, true, UIManager.GetMaterialIcon(mats[i]), $"×{need}", enough ? ValueColor : InsufficientColor);
-        }
-
-        int stamina = PlayerManager.Instance?.BaseStamina ?? 0;
-        costDivider.Visible = cfg.Stamina > 0;
-        SetSlot(row, 2, cfg.Stamina > 0, _staminaTex, $"×{cfg.Stamina}", stamina >= cfg.Stamina ? ValueColor : InsufficientColor);
     }
 
-    private static void SetSlot(Button row, int index, bool visible, Texture2D tex, string numText, Color numColor)
+    private static void SetSlot(Control slot, Texture2D texture, int amount, bool enough)
     {
-        var slot = row.GetNode<Control>($"Slot{index + 1}");
-        slot.Visible = visible;
-        if (!visible) return;
-
-        slot.GetNode<TextureRect>("Icon").Texture = tex;
+        slot.GetNode<TextureRect>("Icon").Texture = texture;
         var count = slot.GetNode<Label>("Count");
-        count.Text = numText;
-        count.AddThemeColorOverride("font_color", numColor);
+        count.Text = $"×{amount}";
+        count.AddThemeColorOverride("font_color", enough ? ValueColor : InsufficientColor);
     }
 
     private bool IsRowAvailable(RoofWorkstationItem cfg)
     {
-        if (cfg == null || PlayerManager.Instance == null) return false;
+        if (cfg == null || PlayerManager.Instance == null || !IsTabUnlocked(currentTab)) return false;
         if (currentTab == TabType.Decompose)
             return PlayerManager.Instance.GetItemCount(cfg.ItemID) > 0;
 
-        if (cfg.Level > PlayerManager.Instance.WorkStationLevel + PlayerManager.Instance.PlayerMakeLevel) return false;
+        if (cfg.Level > PlayerManager.Instance.TotalMakeLevel) return false;
 
         if (cfg.MaterialID != null)
         {
@@ -367,13 +385,10 @@ public partial class WSMakeUI : Control
 
         _detailTip.Visible = false;
         _detailInfo.Visible = true;
-        _detailIcon.Texture = GetFittedItemIcon(_selectedCfg.ItemID);
-        _detailName.Text = GetItemName(_selectedCfg.ItemID);
-        if (_detailSummary != null)
-        {
-            _detailSummary.Text = "";
-            _detailSummary.Visible = false;
-        }
+        _detailIcon.Texture = UIManager.GetMaterialIcon(_selectedCfg.ItemID);
+        SetItemTitle(_detailName, _selectedCfg.ItemID, 36);
+        RefreshItemStats(_selectedCfg.ItemID);
+        RefreshCosts(_selectedCfg);
 
         _actionLabel.Text = currentTab switch
         {
@@ -386,6 +401,70 @@ public partial class WSMakeUI : Control
         bool enabled = IsRowAvailable(_selectedCfg);
         _actionBtn.Disabled = !enabled;
         _actionBtn.Material = enabled ? null : _disabledActionMaterial;
+    }
+
+    private static void SetItemTitle(Label label, int id, int size)
+    {
+        var item = ConfigManager.Instance.itemDic[id];
+        label.GetNode<ColorRect>("../RarityLine").Color = WarehouseItem.GetRarityStyle(item.Rarity).Accent;
+        WarehouseItem.SetFittedText(label, item.Name, label.OffsetRight - label.OffsetLeft, size, 23);
+    }
+
+    private void RefreshItemStats(int id)
+    {
+        var config = ConfigManager.Instance;
+        var item = config.itemDic[id];
+        _detailStats.Text = "";
+        _itemHelp.Visible = item.Type is 1 or 2 or 3;
+        if (item.Type is 1 or 2)
+        {
+            string stat = item.Type == 1 ? "饱食度" : "生命值";
+            _detailSummary.Text = $"{stat}回复：{item.Num:+0;-0;0}";
+            if (config.stateDic.TryGetValue(item.BuffID, out var state))
+                _detailStats.Text = state.Effect;
+        }
+        else if (PlayerManager.TryGetEquipment(id, out var equipment))
+        {
+            _detailSummary.Text = string.IsNullOrWhiteSpace(equipment.EffectDes) ? "无特殊效果" : equipment.EffectDes;
+            var player = PlayerManager.Instance;
+            if (equipment.Type == (int)EquipmentSlot.Weapon)
+                _detailStats.Text = $"伤害：{WarehouseDetails.Number(player.GetWeaponDamage(equipment))}";
+            else if (equipment.Type != (int)EquipmentSlot.Accessory)
+                _detailStats.Text = $"护甲值：{WarehouseDetails.Number(player.GetEquipmentDefence(equipment))}";
+        }
+        else
+        {
+            _detailSummary.Text = "制作材料";
+            _itemHelp.Hide();
+        }
+        _detailStats.Visible = !string.IsNullOrWhiteSpace(_detailStats.Text);
+        _detailStats.AddThemeFontSizeOverride("font_size", item.Type == 3 ? 32 : 26);
+    }
+
+    private void RefreshCosts(RoofWorkstationItem cfg)
+    {
+        bool dismantle = currentTab == TabType.Decompose;
+        bool usesStamina = !dismantle && cfg.Stamina > 0;
+        _effort.Visible = _effortDivider.Visible = usesStamina;
+        _staminaCount.Text = $"×{cfg.Stamina}";
+
+        for (int i = 0; i < _costs.GetChildCount(); i++)
+        {
+            var slot = _costs.GetChild<HBoxContainer>(i);
+            slot.Visible = dismantle ? i == 0 : i < (cfg.MaterialID?.Count ?? 0);
+            if (!slot.Visible) continue;
+
+            int id = dismantle ? cfg.ItemID : cfg.MaterialID[i];
+            int need = dismantle ? 1 : cfg.MaterialNum[i];
+            int owned = PlayerManager.Instance.GetItemCount(id);
+            slot.TooltipText = GetItemName(id);
+            var icon = slot.GetNode<TextureRect>("Icon");
+            icon.Texture = UIManager.GetMaterialIcon(id);
+            var count = slot.GetNode<Label>("Count");
+            float width = slot.CustomMinimumSize.X - icon.CustomMinimumSize.X - slot.GetThemeConstant("separation");
+            WarehouseItem.SetFittedText(count, $"×{owned}/{need}", width, 30, 14);
+            count.AddThemeColorOverride("font_color", owned < need ? InsufficientColor : Colors.White);
+        }
     }
 
     private void RefreshSelectionMark()
@@ -404,7 +483,7 @@ public partial class WSMakeUI : Control
         _selectedCfg = null;
         if (_detailTip != null)
         {
-            _detailTip.Text = currentTab switch
+            _detailTip.Text = _rowCfgs.Count == 0 ? "暂无可用配方，勾选「展示所有」查看全部" : currentTab switch
             {
                 TabType.Cook => "请在上方选择食谱",
                 TabType.Decompose => "请在上方选择物品进行拆解",
@@ -440,7 +519,7 @@ public partial class WSMakeUI : Control
         var cfg = _selectedCfg;
 
         bool decompose = currentTab == TabType.Decompose;
-        if (!decompose && cfg.Level > pm.WorkStationLevel + pm.PlayerMakeLevel)
+        if (!decompose && cfg.Level > pm.TotalMakeLevel)
         {
             UIManager.Instance?.ShowCommonTips2("制作等级不足");
             return;
@@ -527,24 +606,7 @@ public partial class WSMakeUI : Control
 
         GD.Print($"[WSMakeUI] {(decompose ? "拆解" : "制作")}：{GetItemName(cfg.ItemID)} 完成");
 
-        CallDeferred(nameof(RefreshRows));
-        CallDeferred(nameof(RefreshDetailPanel));
-    }
-
-    private Texture2D GetFittedItemIcon(int itemID)
-    {
-        var texture = UIManager.Instance?.GetItemIcon(itemID);
-        if (texture == null) return null;
-        if (_fittedIcons.TryGetValue(texture, out var fitted)) return fitted;
-
-        using var image = texture.GetImage();
-        if (image == null) return texture;
-        var bounds = image.GetUsedRect();
-        fitted = bounds.HasArea()
-            ? new AtlasTexture { Atlas = texture, Region = bounds, FilterClip = true }
-            : texture;
-        _fittedIcons[texture] = fitted;
-        return fitted;
+        OnPlayerDataChanged();
     }
 
     private static string GetItemName(int itemID)

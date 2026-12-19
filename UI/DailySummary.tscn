@@ -6,6 +6,8 @@
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Diary/notebook-cover.png" id="cover"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Diary/experience_book.png" id="xp"]
 [ext_resource type="AudioStream" path="res://Assets/sound/notebook_open.mp3" id="sound"]
+[ext_resource type="PackedScene" path="res://UI/DiaryPen.tscn" id="pen"]
+[ext_resource type="AudioStream" path="res://Assets/sound/pen_writing.mp3" id="writing"]
 
 [sub_resource type="StyleBoxFlat" id="bar"]
 bg_color = Color(0.06, 0.16, 0.21, 1)
@@ -58,6 +60,9 @@ horizontal_scroll_mode = 0
 custom_minimum_size = Vector2(740, 1290)
 mouse_filter = 2
 
+[node name="Pen" parent="Stage" instance=ExtResource("pen")]
+visible = false
+
 [node name="Wallet" type="Panel" parent="Stage"]
 offset_left = 804.0
 offset_top = 33.0
@@ -92,4 +97,9 @@ vertical_alignment = 1
 [node name="OpenSound" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("sound")
 volume_db = -6.1
+bus = &"Effects"
+
+[node name="WritingSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("writing")
+volume_db = -3.44226
 bus = &"Effects"

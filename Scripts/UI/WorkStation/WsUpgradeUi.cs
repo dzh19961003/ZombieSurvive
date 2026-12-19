@@ -38,6 +38,7 @@ public partial class WsUpgradeUi : Control
     private Control _reqHeadingWrap;
     private Label _reqTitle;
     private Control _reqRow;
+    private FacilityUpgradeLayout _layout;
     private Label _maxTip;
     private Label _upgradeLabel;
 
@@ -70,6 +71,7 @@ public partial class WsUpgradeUi : Control
         _reqHeadingWrap = GetNode<Control>("ReqHeading");
         _reqTitle = GetNode<Label>("ReqHeading/ReqTitle");
         _reqRow = GetNode<Control>("ReqRow");
+        _layout = new FacilityUpgradeLayout(this, _reqHeadingWrap, _reqRow, upgrade);
         _maxTip = GetNode<Label>("MaxTip");
 
         _reqSlots = new Control[]
@@ -151,6 +153,7 @@ public partial class WsUpgradeUi : Control
         currentLevel = PlayerManager.Instance.WorkStationLevel;
         bool isUnlockStep = currentLevel == 1 && !PlayerManager.Instance.WorkstationUnlocked;
         bool isMaxLevel = currentLevel >= MaxLevel && PlayerManager.Instance.WorkstationUnlocked;
+        _layout.ApplyRepairMode(isUnlockStep);
 
         int targetLevel = isUnlockStep ? 2 : Mathf.Clamp(currentLevel + 1, 1, MaxLevel);
 
@@ -347,7 +350,7 @@ public partial class WsUpgradeUi : Control
             UIManager.Instance.ShowFurnitureUpgrade(FurnitureActivityPopup.UpgradeTarget.Workstation, () =>
             {
                 if (IsInstanceValid(this) && IsInsideTree()) ApplyUpgrade(level);
-            });
+            }, isRepair: isUnlock);
             return;
         }
 

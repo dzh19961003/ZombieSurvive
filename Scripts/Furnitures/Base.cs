@@ -19,6 +19,7 @@ public partial class Base : Node2D
     private Train _train;
     private Workstation _workstation;
     private Tent _tent;
+    private Radio _radio;
     private Sprite2D _tentSprite;
     private Plant _plant;
     private RooftopAmbience _rooftopAmbience;
@@ -73,6 +74,7 @@ public partial class Base : Node2D
         _train = GetNodeOrNull<Train>("Train");
         _workstation = GetNodeOrNull<Workstation>("Workstation");
         _tent = GetNodeOrNull<Tent>("Tent");
+        _radio = GetNodeOrNull<Radio>("Radio");
         _plant = GetNodeOrNull<Plant>("Plant");
         _rooftopAmbience = GetNodeOrNull<RooftopAmbience>("RooftopAmbience");
         _dayRainShadows = GetNode<Node2D>("RainShadows/Day");
@@ -138,12 +140,14 @@ public partial class Base : Node2D
         GameManager.Instance.TimeChanged += OnTimeChanged;
         GameManager.Instance.WeatherChanged += RefreshEnvironment;
         GameManager.Instance.MorningGuitarStarted += StartMorningGuitar;
+        if (_radio != null) _radio.MusicSelectedManually += OnRadioMusicSelected;
         GameManager.Instance.HeroActivityChanged += ShowHeroAnimation;
         ShowHeroAnimation(GameManager.Instance.CurrentHeroActivity);
     }
 
     public override void _ExitTree()
     {
+        if (IsInstanceValid(_radio)) _radio.MusicSelectedManually -= OnRadioMusicSelected;
         if (_dayAmbience != null)
         {
             VisibilityChanged -= UpdateRooftopAudio;
@@ -175,6 +179,7 @@ public partial class Base : Node2D
     internal void SetDeparting(bool departing)
     {
         _departing = departing;
+        RefreshRadioPlayback();
         if (departing)
         {
             _guitarToday = false;
@@ -226,6 +231,8 @@ public partial class Base : Node2D
         if (period == 0 || period == GameManager.MaxTimePeriod || GameManager.Instance.ExplorationBattle != null)
             _guitarToday = false;
         RefreshEnvironment();
+        if (GameManager.Instance.IsMorningHeroActivityPending)
+            CallDeferred(nameof(RefreshRadioPlayback));
     }
 
     private void RefreshEnvironment()
@@ -240,6 +247,14 @@ public partial class Base : Node2D
         // 当天曲目独立于当前动作，浇水、制作等只切换角色动画。
         _guitarToday = true;
         UpdateRooftopAudio();
+    }
+
+    private void OnRadioMusicSelected()
+    {
+        if (!_guitarToday) return;
+        _guitarToday = false;
+        _morningGuitar.Stop();
+        RefreshRadioPlayback();
     }
 
     public override void _UnhandledKeyInput(InputEvent input)
@@ -294,6 +309,7 @@ public partial class Base : Node2D
     private void UpdateRooftopAudio()
     {
         EndMenuPreview();
+        RefreshRadioPlayback();
         var game = GameManager.Instance;
         bool exploring = game?.ExplorationBattle != null;
         bool daytime = game?.CurrentTimePeriod < GameManager.MaxTimePeriod;
@@ -334,6 +350,14 @@ public partial class Base : Node2D
         float targetVolume = (desiredStream == _rainAmbienceStream) ? 0.65f : 0.55f;
         _ambienceFade.TweenProperty(_dayAmbience, "volume_linear", audible ? targetVolume : 0.001f, 1.2);
         if (!audible) _ambienceFade.TweenCallback(Callable.From(_dayAmbience.Stop));
+    }
+
+    private void RefreshRadioPlayback()
+    {
+        bool allowed = !_departing && !_guitarToday && IsVisibleInTree() && _startMenu?.Visible != true
+            && GameManager.Instance is
+                { ExplorationBattle: null, CurrentTimePeriod: < GameManager.MaxTimePeriod, IsMorningHeroActivityPending: false };
+        _radio?.SetMusicAllowed(allowed);
     }
 
     private void RefreshAllTextures()

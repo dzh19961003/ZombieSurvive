@@ -22,7 +22,6 @@ public partial class TrainUI : Control
     private ProgressBar _summaryProgress;
 
     private bool _isExerciseTabActive;
-    private bool _initializedDefaultTab;
 
     private static readonly Color ActiveTabTextColor = new(0.988f, 0.969f, 0.902f, 1f);
     private static readonly Color InactiveTabTextColor = new(0.475f, 0.675f, 0.788f, 1f);
@@ -70,24 +69,12 @@ public partial class TrainUI : Control
         if (PlayerManager.Instance is { } player)
             player.GetItem += OnPlayerDataChanged;
 
-        SelectInitialTab();
-        RefreshHeader();
+        SelectDefaultTab();
     }
 
-    private void SelectInitialTab()
+    private void SelectDefaultTab()
     {
-        bool unlocked = IsTrainUsable();
-        if (!_initializedDefaultTab)
-        {
-            _initializedDefaultTab = true;
-            if (unlocked) SwitchToExercise();
-            else SwitchToUpgrade();
-            return;
-        }
-
-        if (!unlocked && _isExerciseTabActive)
-            SwitchToUpgrade();
-        else if (_isExerciseTabActive)
+        if (IsTrainUsable())
             SwitchToExercise();
         else
             SwitchToUpgrade();
@@ -99,9 +86,7 @@ public partial class TrainUI : Control
     private void OnVisibilityChanged()
     {
         if (!IsVisibleInTree()) return;
-        if (!IsTrainUsable() && _isExerciseTabActive)
-            SwitchToUpgrade();
-        RefreshHeader();
+        SelectDefaultTab();
     }
 
     private void OnPlayerDataChanged() => CallDeferred(nameof(RefreshHeader));

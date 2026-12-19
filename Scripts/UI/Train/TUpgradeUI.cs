@@ -38,6 +38,7 @@ public partial class TUpgradeUI : Control
     private Control _reqHeadingWrap;
     private Label _reqTitle;
     private Control _reqRow;
+    private FacilityUpgradeLayout _layout;
     private Label _maxTip;
     private Label _upgradeLabel;
 
@@ -73,6 +74,7 @@ public partial class TUpgradeUI : Control
         _reqHeadingWrap = GetNode<Control>("ReqHeading");
         _reqTitle = GetNode<Label>("ReqHeading/ReqTitle");
         _reqRow = GetNode<Control>("ReqRow");
+        _layout = new FacilityUpgradeLayout(this, _reqHeadingWrap, _reqRow, upgrade);
         _maxTip = GetNode<Label>("MaxTip");
 
         _reqSlots = new Control[]
@@ -154,6 +156,7 @@ public partial class TUpgradeUI : Control
         currentLevel = PlayerManager.Instance.TrainLevel;
         bool isUnlockStep = currentLevel == 1 && !PlayerManager.Instance.TrainUnlocked;
         bool isMaxLevel = currentLevel >= MaxLevel && PlayerManager.Instance.TrainUnlocked;
+        _layout.ApplyRepairMode(isUnlockStep);
 
         int targetLevel = isUnlockStep ? 2 : Mathf.Clamp(currentLevel + 1, 1, MaxLevel);
 
@@ -352,7 +355,7 @@ public partial class TUpgradeUI : Control
             UIManager.Instance.ShowFurnitureUpgrade(FurnitureActivityPopup.UpgradeTarget.Train, () =>
             {
                 if (IsInstanceValid(this) && IsInsideTree()) ApplyUpgrade(level);
-            });
+            }, isRepair: isUnlock);
             return;
         }
 

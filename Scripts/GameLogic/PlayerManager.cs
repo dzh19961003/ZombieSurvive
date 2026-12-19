@@ -112,7 +112,10 @@ public partial class PlayerManager : Node, ISaveable
     public int MaxexploreStamina {get{return maxexploreStamina + GetAddition(10018);}private set{}}
     public int BagNum {get{return bagNum;}private set{}}
     public int Hunger {get{return hunger + GetAddition(10019);}private set{}}
-    public int PlayerMakeLevel{ get{return playerMakeLevel + GetAddition(10020);}private set{}}
+    public int IntelligenceMakeLevel => Intelligence / 10;
+    public int MakeLevelBonus => playerMakeLevel + GetAddition(10020);
+    public int PlayerMakeLevel => IntelligenceMakeLevel + MakeLevelBonus;
+    public int TotalMakeLevel => WorkStationLevel + PlayerMakeLevel;
     public int ArmDmg { get { return dmg + GetAddition(10021); } private set { } }
     public int BodyDmg { get { return dmg + GetAddition(10022); } private set { } }
     public int HeadDmg { get { return dmg + GetAddition(10023); } private set { } }
@@ -291,7 +294,8 @@ public partial class PlayerManager : Node, ISaveable
         (MaxHp, GetAddition(10001), MaxArmor, MaxBaseStamina, MaxexploreStamina);
 
     private void ApplyResourceLimitChanges(
-        (double Hp, int HpBonus, double Armor, int BaseStamina, int ExploreStamina) previous)
+        (double Hp, int HpBonus, double Armor, int BaseStamina, int ExploreStamina) previous,
+        bool restoringSave = false)
     {
         double maxHp = MaxHp;
         double hpChange = maxHp - previous.Hp;
@@ -308,13 +312,18 @@ public partial class PlayerManager : Node, ISaveable
         if (maxArmor != previous.Armor)
             SetArmor(armor + GetAddition(10010) + (maxArmor - previous.Armor));
 
-        int maxBase = MaxBaseStamina;
-        if (maxBase != previous.BaseStamina)
-            baseStamina = Math.Clamp(BaseStamina + Math.Min(0, maxBase - previous.BaseStamina), 0, Math.Max(0, maxBase)) - GetAddition(10015);
+        // 状态按上限净变化结算，刷新同一状态不会再次补充体力。读档校准不发放增量。
+        int baseChange = MaxBaseStamina - previous.BaseStamina;
+        int exploreChange = MaxexploreStamina - previous.ExploreStamina;
+        if (baseChange != 0 || exploreChange != 0)
+            AdjustStaminaForLimits(restoringSave ? Math.Min(0, baseChange) : baseChange,
+                restoringSave ? Math.Min(0, exploreChange) : exploreChange);
+    }
 
-        int maxExplore = MaxexploreStamina;
-        if (maxExplore != previous.ExploreStamina)
-            exploreStamina = Math.Clamp(ExploreStamina + Math.Min(0, maxExplore - previous.ExploreStamina), 0, Math.Max(0, maxExplore)) - GetAddition(10016);
+    private void AdjustStaminaForLimits(int baseChange, int exploreChange)
+    {
+        baseStamina = Math.Clamp(BaseStamina + baseChange, 0, Math.Max(0, MaxBaseStamina)) - GetAddition(10015);
+        exploreStamina = Math.Clamp(ExploreStamina + exploreChange, 0, Math.Max(0, MaxexploreStamina)) - GetAddition(10016);
     }
 
     //获得状态：状态唯一，重复获得时重置为初始天数而非叠加
@@ -497,7 +506,11 @@ public partial class PlayerManager : Node, ISaveable
             GD.Print($"[PlayerManager] 已拥有天赋：ID={ID}，跳过重复添加");
             return;
         }
+        int previousBase = MaxBaseStamina;
+        int previousExplore = MaxexploreStamina;
         talentID.Add(ID);
+        AdjustStaminaForLimits(Math.Max(0, MaxBaseStamina - previousBase),
+            Math.Max(0, MaxexploreStamina - previousExplore));
         GameManager.Instance?.Today.Talents.Add(ID);
         
         GetItem?.Invoke();
@@ -565,29 +578,25 @@ public partial class PlayerManager : Node, ISaveable
     }
     public void SetTentLevel(int level)
     {
-        var previousTent = level > _tentLevel ? FindTentConfig() : null;
+        bool upgrading = level > _tentLevel;
         _tentLevel = Mathf.Max(1, level);
-        UpdateTentStaminaLimits(previousTent);
+        UpdateTentStaminaLimits(upgrading);
         GetItem?.Invoke();
     }
 
     private RoofTent FindTentConfig() =>
         ConfigManager.Instance?.roofTentList?.Find(tent => tent.Level == _tentLevel);
 
-    private void UpdateTentStaminaLimits(RoofTent previousTent = null)
+    private void UpdateTentStaminaLimits(bool upgrading = false)
     {
         var tent = FindTentConfig();
         if (tent == null) return;
 
+        int baseGain = upgrading ? Math.Max(0, tent.RoofStamina - maxBaseStamina) : 0;
+        int exploreGain = upgrading ? Math.Max(0, tent.ExploreStamina - maxexploreStamina) : 0;
         maxBaseStamina = tent.RoofStamina;
         maxexploreStamina = tent.ExploreStamina;
-        if (previousTent != null)
-        {
-            baseStamina += Math.Max(0, tent.RoofStamina - previousTent.RoofStamina);
-            exploreStamina += Math.Max(0, tent.ExploreStamina - previousTent.ExploreStamina);
-        }
-        baseStamina = Math.Min(baseStamina, MaxBaseStamina - GetAddition(10015));
-        exploreStamina = Math.Min(exploreStamina, MaxexploreStamina - GetAddition(10016));
+        AdjustStaminaForLimits(baseGain, exploreGain);
     }
     //通知UI刷新
     public void NotifyChanged()
@@ -886,11 +895,11 @@ public partial class PlayerManager : Node, ISaveable
                 break;
             case 10017:
                 maxBaseStamina += (int)amount;
-                baseStamina = Mathf.Min(baseStamina, MaxBaseStamina);
+                AdjustStaminaForLimits(Math.Max(0, (int)amount), 0);
                 break;
             case 10018:
                 maxexploreStamina += (int)amount;
-                exploreStamina = Mathf.Min(exploreStamina, MaxexploreStamina);
+                AdjustStaminaForLimits(0, Math.Max(0, (int)amount));
                 break;
             case 10019:
             {
@@ -960,8 +969,13 @@ public partial class PlayerManager : Node, ISaveable
     {
         // 图标验收用，新游戏时仓库内的每件配置物品各放 1 个。
         ItemDic.Clear();
+        GrantAllItems(1);
+    }
+
+    internal void GrantAllItems(int amount)
+    {
         foreach (int itemId in ConfigManager.Instance.itemDic.Keys)
-            ChangeInventoryCount(itemId, 1);
+            ChangeInventoryCount(itemId, amount);
 
         GetItem?.Invoke();
     }
@@ -978,7 +992,7 @@ public partial class PlayerManager : Node, ISaveable
     }
     public override void _Process(double delta)
     {
-        if (Input.IsActionJustPressed("ui_accept"))
+        if (Input.IsActionJustPressed("ui_accept") && UIManager.Instance?.IsNightSummaryVisible != true)
         {
             //测试
             AddItem(1,5);
@@ -1153,7 +1167,7 @@ public partial class PlayerManager : Node, ISaveable
         UpdateTentStaminaLimits();
 
         SyncHungerState();
-        ApplyResourceLimitChanges(previousLimits);
+        ApplyResourceLimitChanges(previousLimits, restoringSave: true);
         SetArmor(legacyArmor ? MaxArmor : Armor);
 
         GD.Print($"[PlayerManager] 数据恢复完成：HP={Hp}/{MaxHp}, Str={Strength}({strength_exp}/{ExpMax}), Agi={Agility}({agility_exp}/{ExpMax}), Int={Intelligence}({intelligence_exp}/{ExpMax})");

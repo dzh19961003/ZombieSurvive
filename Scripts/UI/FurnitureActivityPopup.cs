@@ -62,7 +62,7 @@ public partial class FurnitureActivityPopup : CanvasLayer
         Begin(title, completed);
     }
 
-    internal void PlayUpgrade(UpgradeTarget target, Action completed)
+    internal void PlayUpgrade(UpgradeTarget target, Action completed, bool isRepair)
     {
         var (building, equipmentPosition, equipmentScale, heroPosition) = target switch
         {
@@ -80,7 +80,7 @@ public partial class FurnitureActivityPopup : CanvasLayer
         if (target == UpgradeTarget.Tent)
             _repairHero.Scale = Vector2.One * 0.82f;
         stage.AddChild(_repairHero);
-        Begin("升级中...", completed);
+        Begin(isRepair ? "修复中..." : "升级中...", completed);
         GetNode<AudioStreamPlayer>("ConstructionSound").Play();
     }
 

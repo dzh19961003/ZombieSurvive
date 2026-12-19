@@ -38,8 +38,8 @@ internal sealed class InventoryItemActions
         var player = PlayerManager.Instance;
         return item.Type switch
         {
-            1 => source != InventoryItemSource.BattleBag && IsFillingFood(item)
-                && player.Hunger < PlayerManager.MaxHunger,
+            1 => source != InventoryItemSource.BattleBag
+                && (item.Num == 0 || (IsFillingFood(item) && player.Hunger < PlayerManager.MaxHunger)),
             2 => IsHealingMedicine(item) && player.Hp < player.MaxHp,
             3 => source == InventoryItemSource.Warehouse
                 && PlayerManager.TryGetEquipment(item.ID, out var equipment)
@@ -68,10 +68,14 @@ internal sealed class InventoryItemActions
         else if (GameManager.Instance.RemoveBagItem(item.ID, 1) != 1)
             return false;
 
-        player.AddItem(item.EffectType, item.Num);
+        // 咖啡、茶等只施加状态，配置中没有直接回复效果。
+        if (item.Num != 0)
+            player.AddItem(item.EffectType, item.Num);
         if (source != InventoryItemSource.BattleBag && item.BuffID > 0
             && ConfigManager.Instance.stateDic.ContainsKey(item.BuffID))
             player.GetState(item.BuffID);
+        if (item.Type == 1)
+            UIManager.Instance?.PlayFoodChewSound();
         return true;
     }
 

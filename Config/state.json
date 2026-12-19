@@ -537,5 +537,89 @@
       105,
       106
     ]
+  },
+  {
+    "ID(int)": 29,
+    "name(string)": "速溶咖啡",
+    "positive(int)": 1,
+    "effect(string)": "最大基地体力+3",
+    "effctType(int)": [
+      10017
+    ],
+    "effctNum(int)": [
+      3
+    ],
+    "time(int)": 1,
+    "removeState(int)": []
+  },
+  {
+    "ID(int)": 30,
+    "name(string)": "手冲咖啡",
+    "positive(int)": 1,
+    "effect(string)": "最大基地体力+5",
+    "effctType(int)": [
+      10017
+    ],
+    "effctNum(int)": [
+      5
+    ],
+    "time(int)": 1,
+    "removeState(int)": []
+  },
+  {
+    "ID(int)": 31,
+    "name(string)": "蓝山咖啡",
+    "positive(int)": 1,
+    "effect(string)": "最大基地体力+8",
+    "effctType(int)": [
+      10017
+    ],
+    "effctNum(int)": [
+      8
+    ],
+    "time(int)": 1,
+    "removeState(int)": []
+  },
+  {
+    "ID(int)": 32,
+    "name(string)": "袋泡茶",
+    "positive(int)": 1,
+    "effect(string)": "最大探索体力+3，",
+    "effctType(int)": [
+      10018
+    ],
+    "effctNum(int)": [
+      3
+    ],
+    "time(int)": 1,
+    "removeState(int)": []
+  },
+  {
+    "ID(int)": 33,
+    "name(string)": "茉莉花茶",
+    "positive(int)": 1,
+    "effect(string)": "最大探索体力+5",
+    "effctType(int)": [
+      10018
+    ],
+    "effctNum(int)": [
+      5
+    ],
+    "time(int)": 1,
+    "removeState(int)": []
+  },
+  {
+    "ID(int)": 34,
+    "name(string)": "龙井茶",
+    "positive(int)": 1,
+    "effect(string)": "最大探索体力+8",
+    "effctType(int)": [
+      10018
+    ],
+    "effctNum(int)": [
+      8
+    ],
+    "time(int)": 1,
+    "removeState(int)": []
   }
 ]

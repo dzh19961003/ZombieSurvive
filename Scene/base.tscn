@@ -19,6 +19,7 @@
 [ext_resource type="Texture2D" uid="uid://pukei8e6q0tx" path="res://Assets/Images/Base/clothes_2.png" id="14_fo3oa"]
 [ext_resource type="Shader" uid="uid://gaxb0cedrgmf" path="res://Assets/Images/Base/clothes_wind.gdshader" id="15_clothes_wind"]
 [ext_resource type="Texture2D" uid="uid://deshg72xd18xb" path="res://Assets/Images/Base/radio_table.png" id="16_radio"]
+[ext_resource type="Script" path="res://Scripts/Furnitures/Radio.cs" id="17_radio_script"]
 [ext_resource type="Script" uid="uid://binbdhb7nqmnm" path="res://Scripts/Furnitures/NightLightSprite.cs" id="21_night_light"]
 [ext_resource type="PackedScene" uid="uid://diqjof7ffrcgr" path="res://UI/Plant/MatureTip.tscn" id="22_mtip"]
 [ext_resource type="AudioStream" uid="uid://c6rqbj0ey16ab" path="res://Assets/sound/rooftop_afterlight_acoustic.mp3" id="guitar_audio"]
@@ -124,6 +125,9 @@ size = Vector2(276.39063, 225.59766)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_1udy3"]
 size = Vector2(398.63223, 315.2644)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_radio"]
+size = Vector2(180, 170)
 
 [node name="Base" type="Node2D" unique_id=1002387130 groups=["base_facility_anchors"]]
 script = ExtResource("1_ktgr2")
@@ -260,11 +264,15 @@ shape = SubResource("RectangleShape2D_hu5nu")
 [node name="EntryAnchor" type="Marker2D" parent="Warehouse" unique_id=718426064]
 position = Vector2(-55, -35)
 
-[node name="Radio" type="Node2D" parent="." unique_id=690284915]
+[node name="Radio" type="Area2D" parent="." unique_id=690284915]
 position = Vector2(279, 706)
+script = ExtResource("17_radio_script")
 
 [node name="Table" type="Sprite2D" parent="Radio" unique_id=702497851]
 texture = ExtResource("16_radio")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Radio" unique_id=702497852]
+shape = SubResource("RectangleShape2D_radio")
 
 [node name="EntryAnchor" type="Marker2D" parent="Radio" unique_id=801762483]
 position = Vector2(0, -66)

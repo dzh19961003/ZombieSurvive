@@ -1,4 +1,5 @@
 using Godot;
+using MyProject;
 
 public partial class WorkstationUI : Control
 {
@@ -12,7 +13,8 @@ public partial class WorkstationUI : Control
 
     private StyleBoxTexture _tabActiveStyle;
     private StyleBoxTexture _tabInactiveStyle;
-    private StyleBoxTexture _barFillCyan;
+    private Button _levelHelp;
+    private Control _levelOverlay;
     private StyleBoxTexture _barFillAmber;
 
     private Label _levelBadgeLabel;
@@ -22,7 +24,6 @@ public partial class WorkstationUI : Control
     private ProgressBar _summaryProgress;
 
     private bool _isMakeTabActive;
-    private bool _initializedDefaultTab;
 
     private static readonly Color ActiveTabTextColor = new(0.988f, 0.969f, 0.902f, 1f);
     private static readonly Color InactiveTabTextColor = new(0.475f, 0.675f, 0.788f, 1f);
@@ -44,8 +45,11 @@ public partial class WorkstationUI : Control
         _tabActiveStyle = MakeNineStyle(tabSelTex, 18);
         _tabInactiveStyle = MakeNineStyle(tabUnselTex, 22);
 
-        _barFillCyan = MakeNineStyle(barTex, 8);
-        _barFillCyan.ModulateColor = new Color(0.38f, 0.83f, 0.91f, 1f);
+        _levelHelp = GetNode<Button>("Frame/SummaryBar/LevelHelp");
+        _levelHelp.Pressed += ShowLevelHelp;
+        _levelOverlay = GetNode<Control>("LevelOverlay");
+        _levelOverlay.GuiInput += OnLevelOverlayInput;
+        Hidden += _levelOverlay.Hide;
 
         _barFillAmber = MakeNineStyle(barTex, 8);
         _barFillAmber.ModulateColor = new Color(1f, 0.682f, 0.337f, 1f);
@@ -70,24 +74,12 @@ public partial class WorkstationUI : Control
         if (PlayerManager.Instance is { } player)
             player.GetItem += OnPlayerDataChanged;
 
-        SelectInitialTab();
-        RefreshHeader();
+        SelectDefaultTab();
     }
 
-    private void SelectInitialTab()
+    private void SelectDefaultTab()
     {
-        bool unlocked = IsWorkstationUsable();
-        if (!_initializedDefaultTab)
-        {
-            _initializedDefaultTab = true;
-            if (unlocked) SwitchToMake();
-            else SwitchToUpgrade();
-            return;
-        }
-
-        if (!unlocked && _isMakeTabActive)
-            SwitchToUpgrade();
-        else if (_isMakeTabActive)
+        if (IsWorkstationUsable())
             SwitchToMake();
         else
             SwitchToUpgrade();
@@ -99,9 +91,7 @@ public partial class WorkstationUI : Control
     private void OnVisibilityChanged()
     {
         if (!IsVisibleInTree()) return;
-        if (!IsWorkstationUsable() && _isMakeTabActive)
-            SwitchToUpgrade();
-        RefreshHeader();
+        SelectDefaultTab();
     }
 
     private void OnPlayerDataChanged() => CallDeferred(nameof(RefreshHeader));
@@ -149,10 +139,41 @@ public partial class WorkstationUI : Control
         RefreshHeader();
     }
 
+    private void ShowLevelHelp()
+    {
+        var player = PlayerManager.Instance;
+        if (player == null) return;
+        var rows = _levelOverlay.GetNode<Control>("Center/Card/Padding/Rows");
+        rows.GetNode<Label>("Total").Text = $"总制作等级：{player.TotalMakeLevel}";
+        var text = $"工作台制作等级：{player.WorkStationLevel}\n" +
+                   $"玩家制作等级：{player.IntelligenceMakeLevel}（智力每10点+1）";
+        int remaining = player.MakeLevelBonus;
+        foreach (var id in player.GetTalentID())
+        {
+            if (!ConfigManager.Instance.talentDic.TryGetValue(id, out var talent)) continue;
+            int bonus = PlayerManager.GetTalentStatAddition(talent, 10020);
+            if (bonus == 0) continue;
+            text += $"\n{talent.Name}：{bonus}";
+            remaining -= bonus;
+        }
+        if (remaining != 0) text += $"\n其他加成：{remaining}";
+        rows.GetNode<Label>("Sources").Text = text;
+        _levelOverlay.Show();
+    }
+
+    private void OnLevelOverlayInput(InputEvent input)
+    {
+        if (input is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: false }
+            or InputEventScreenTouch { Pressed: false })
+        {
+            _levelOverlay.AcceptEvent();
+            _levelOverlay.Hide();
+        }
+    }
+
     public void RefreshHeader()
     {
         int stationLevel = PlayerManager.Instance?.WorkStationLevel ?? 2;
-        int roleLevel = PlayerManager.Instance?.PlayerMakeLevel ?? 0;
         bool unlocked = PlayerManager.Instance == null || IsWorkstationUsable();
 
         if (_levelBadgeLabel != null)
@@ -161,19 +182,19 @@ public partial class WorkstationUI : Control
         if (_summaryCaption == null || _summaryValue == null || _summaryProgress == null)
             return;
 
+        _levelHelp.Visible = _isMakeTabActive;
+        _summaryProgress.Visible = !_isMakeTabActive;
+        _summaryDiamond.OffsetTop = _isMakeTabActive ? 46 : 28;
+        _summaryDiamond.OffsetBottom = _summaryDiamond.OffsetTop + 12;
+        _summaryCaption.Position = new Vector2(56, _isMakeTabActive ? 27 : 10);
+        _summaryValue.Position = new Vector2(330, _isMakeTabActive ? 26 : 8);
+        _summaryValue.OffsetRight = _isMakeTabActive ? 768 : 846;
         if (_isMakeTabActive)
         {
-            int totalLevel = roleLevel + stationLevel;
-            int maxTotal = Mathf.Max(MaxWorkstationLevel, roleLevel + MaxWorkstationLevel);
             _summaryDiamond.Color = CyanValueColor;
-            _summaryCaption.Text = roleLevel > 0 ? "总制作等级" : "制作等级";
-            _summaryValue.Text = roleLevel > 0
-                ? $"Lv.{totalLevel}（含角色 +{roleLevel}）"
-                : $"Lv.{stationLevel} / {MaxWorkstationLevel}";
+            _summaryCaption.Text = "制作等级";
+            _summaryValue.Text = $"Lv.{PlayerManager.Instance?.TotalMakeLevel ?? stationLevel}";
             _summaryValue.AddThemeColorOverride("font_color", CyanValueColor);
-            _summaryProgress.MaxValue = maxTotal;
-            _summaryProgress.Value = Mathf.Clamp(totalLevel, 0, maxTotal);
-            _summaryProgress.AddThemeStyleboxOverride("fill", _barFillCyan);
         }
         else
         {

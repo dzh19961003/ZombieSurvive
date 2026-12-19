@@ -61,6 +61,14 @@ public partial class GmMenu : Control
             _periods.Add(button);
         }
 
+        var inventoryRow = AddRow(rows, "Inventory", "仓库");
+        var grant = AddOption(inventoryRow, "所有物品各 +10", () =>
+        {
+            PlayerManager.Instance.GrantAllItems(10);
+            UIManager.Instance.ShowCommonTips2("所有物品已各增加 10 个", allowClickThrough: true);
+        });
+        grant.ToggleMode = false;
+
         Hidden += Close;
         SetOpen(false);
     }

@@ -35,6 +35,7 @@ public partial class PlantUpgradeUI : Control
     private Control _reqHeadingWrap;
     private Label _reqTitle;
     private Control _reqRow;
+    private FacilityUpgradeLayout _layout;
     private Label _maxTip;
     private Label _upgradeLabel;
 
@@ -70,6 +71,7 @@ public partial class PlantUpgradeUI : Control
         _reqHeadingWrap = GetNode<Control>("ReqHeading");
         _reqTitle = GetNode<Label>("ReqHeading/ReqTitle");
         _reqRow = GetNode<Control>("ReqRow");
+        _layout = new FacilityUpgradeLayout(this, _reqHeadingWrap, _reqRow, upgrade);
         _maxTip = GetNode<Label>("MaxTip");
 
         _reqSlots = new Control[]
@@ -151,6 +153,7 @@ public partial class PlantUpgradeUI : Control
         currentLevel = PlantManager.Instance.PlantLevel;
         bool isUnlockStep = currentLevel == 1 && !PlantManager.Instance.PlantUnlocked;
         bool isMaxLevel = currentLevel >= MaxLevel && PlantManager.Instance.PlantUnlocked;
+        _layout.ApplyRepairMode(isUnlockStep);
 
         var curCfg = FindConfig(currentLevel);
         var nextCfg = isUnlockStep ? FindConfig(2) : FindConfig(currentLevel + 1);
@@ -340,7 +343,7 @@ public partial class PlantUpgradeUI : Control
             UIManager.Instance.ShowFurnitureUpgrade(FurnitureActivityPopup.UpgradeTarget.Plant, () =>
             {
                 if (IsInstanceValid(this) && IsInsideTree()) ApplyUpgrade(level);
-            });
+            }, isRepair: isUnlock);
             return;
         }
 

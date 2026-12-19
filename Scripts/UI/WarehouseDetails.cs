@@ -41,6 +41,8 @@ public partial class WarehouseDetails : Control
     internal bool Open(WarehouseItem cell, InventoryItemActions actions, Action onUsed = null) =>
         Open(cell.ID, actions, onUsed);
 
+    internal bool OpenPreview(int itemId) => Open(itemId, null, null);
+
     internal void OpenEquipped(EquipmentSlot slot, int itemId) => Open(itemId, null, null, slot);
 
     private bool Open(int itemId, InventoryItemActions actions, Action onUsed, EquipmentSlot? equippedSlot = null)
@@ -145,7 +147,7 @@ public partial class WarehouseDetails : Control
             3 => "装备",
             _ => ""
         };
-        _action.Visible = _action.Text.Length > 0;
+        _action.Visible = (equippedSlot.HasValue || actions != null) && _action.Text.Length > 0;
 
         _scroll.ScrollVertical = 0;
         Show();
@@ -166,6 +168,12 @@ public partial class WarehouseDetails : Control
 
             _stock.Text = "已装备";
             _action.Disabled = false;
+            return;
+        }
+
+        if (_actions == null)
+        {
+            _stock.Text = $"库存 {PlayerManager.Instance.GetItemCount(ItemId)}";
             return;
         }
 
@@ -198,7 +206,7 @@ public partial class WarehouseDetails : Control
         _onUsed?.Invoke();
     }
 
-    private static string Number(double value) => value.ToString("#,0.#", CultureInfo.InvariantCulture);
+    internal static string Number(double value) => value.ToString("#,0.#", CultureInfo.InvariantCulture);
 
     private static string GetCategory(int type, EquipmentSlot? slot) => slot switch
     {

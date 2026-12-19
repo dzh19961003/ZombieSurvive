@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://deoueql4psbch"
-path="res://.godot/imported/knife1_icon.png-b42c2d25cf544c00ef5578a6ed121eef.ctex"
+uid="uid://cetffvae6c2el"
+path="res://.godot/imported/material_25_icon.png-30d0d4f2624878eb5c171899704bb016.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Images/Items/knife1_icon.png"
-dest_files=["res://.godot/imported/knife1_icon.png-b42c2d25cf544c00ef5578a6ed121eef.ctex"]
+source_file="res://Assets/Images/Items/material_25_icon.png"
+dest_files=["res://.godot/imported/material_25_icon.png-30d0d4f2624878eb5c171899704bb016.ctex"]
 
 [params]
 

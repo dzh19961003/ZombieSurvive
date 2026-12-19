@@ -23,6 +23,7 @@ public partial class UIManager : Node
         IsInstanceValid(overflowSupplies) && !overflowSupplies.IsQueuedForDeletion() ? overflowSupplies : null;
     private AudioStreamPlayer explorationMusic;
     private AudioStreamPlayer backpackOpenSound;
+    private AudioStreamPlayer foodChewSound;
     private Tween musicFade;
     private bool insideExplorationBuilding;
     private ExploreEncounterWarning encounterWarning;
@@ -49,6 +50,13 @@ public partial class UIManager : Node
             Stream = GD.Load<AudioStream>("res://Assets/sound/backpack_unzip.wav")
         };
         AddChild(backpackOpenSound);
+        foodChewSound = new AudioStreamPlayer
+        {
+            Name = "FoodChewSound",
+            Bus = "Effects",
+            Stream = GD.Load<AudioStream>("res://Assets/sound/food_chew.mp3")
+        };
+        AddChild(foodChewSound);
         PrepareFacilitySounds();
         // 启动先显示开始菜单，点"新游戏"后再进主界面
         StartMenuPanel = ShowUI(Paths.StartMenu);
@@ -57,6 +65,7 @@ public partial class UIManager : Node
     }
 
     internal void PlayBackpackOpenSound() => backpackOpenSound.Play();
+    internal void PlayFoodChewSound() => foodChewSound.Play();
 
     private void ConnectVitalNotices()
     {
@@ -133,6 +142,8 @@ public partial class UIManager : Node
     internal void SetInsideExplorationBuilding(bool inside)
     {
         insideExplorationBuilding = inside;
+        if (_panels.TryGetValue(Paths.ExploreMap, out var panel) && panel is ExploreMap map)
+            map.SetInsideBuilding(inside);
         RefreshExplorationMusic();
     }
 
@@ -542,8 +553,8 @@ public partial class UIManager : Node
             RevealPickups();
     }
 
-    internal void ShowFurnitureUpgrade(FurnitureActivityPopup.UpgradeTarget target, Action completed)
-        => CreateFurnitureActivityPopup()?.PlayUpgrade(target, completed);
+    internal void ShowFurnitureUpgrade(FurnitureActivityPopup.UpgradeTarget target, Action completed, bool isRepair = false)
+        => CreateFurnitureActivityPopup()?.PlayUpgrade(target, completed, isRepair);
 
     private FurnitureActivityPopup CreateFurnitureActivityPopup()
     {
@@ -706,9 +717,14 @@ public partial class UIManager : Node
         return true;
     }
 
+    private const string NightSummaryPath = "res://UI/DailySummary.tscn";
+
+    internal bool IsNightSummaryVisible =>
+        _panels.TryGetValue(NightSummaryPath, out var panel) && panel.IsVisibleInTree();
+
     internal void ShowNightSummary()
     {
-        if (ShowUI("res://UI/DailySummary.tscn") is DailySummary summary)
+        if (ShowUI(NightSummaryPath) is DailySummary summary)
         {
             HideUI(Paths.MainUI);
             summary.ScrollToTop();

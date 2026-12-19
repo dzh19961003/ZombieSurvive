@@ -55,7 +55,7 @@ public partial class WarehouseItem : Item
         SetFittedText(numLabel, quantity, quantityWidth, QuantityFontSize, 1);
     }
 
-    private static void SetFittedText(Label label, string text, float availableWidth, int fontSize, int minimumFontSize)
+    internal static void SetFittedText(Label label, string text, float availableWidth, int fontSize, int minimumFontSize)
     {
         var font = label.GetThemeFont("font");
         while (fontSize > minimumFontSize && font.GetStringSize(text, fontSize: fontSize).X > availableWidth)

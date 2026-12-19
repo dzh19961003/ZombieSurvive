@@ -1,35 +1,81 @@
 [
   {
     "ID(int)": 1,
-    "itemID(int)": 4,
+    "itemID(int)": 501,
     "type(int)": 1,
-    "level(int)": 1,
+    "level(int)": 10,
     "materialID(int)": [
-      9,
-      7
+      316,
+      320
     ],
     "materialNum(int)": [
-      2,
-      2
+      3,
+      3
     ],
-    "stamina(int)": 1,
+    "stamina(int)": 4,
     "getID(int)": [
-      9,
-      7
+      316,
+      320
     ],
     "getNum(int)": [
-      1,
-      1
+      2,
+      2
     ]
   },
   {
     "ID(int)": 2,
-    "itemID(int)": 5,
+    "itemID(int)": 502,
     "type(int)": 1,
-    "level(int)": 2,
+    "level(int)": 6,
     "materialID(int)": [
-      9,
-      7
+      315,
+      319
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 3,
+    "getID(int)": [
+      315,
+      319
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 3,
+    "itemID(int)": 503,
+    "type(int)": 1,
+    "level(int)": 3,
+    "materialID(int)": [
+      314,
+      318
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 2,
+    "getID(int)": [
+      314,
+      318
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 4,
+    "itemID(int)": 504,
+    "type(int)": 1,
+    "level(int)": 1,
+    "materialID(int)": [
+      313,
+      317
     ],
     "materialNum(int)": [
       3,
@@ -37,65 +83,1324 @@
     ],
     "stamina(int)": 1,
     "getID(int)": [
-      9,
-      7
+      313,
+      317
     ],
     "getNum(int)": [
       2,
-      1
-    ]
-  },
-  {
-    "ID(int)": 3,
-    "itemID(int)": 6,
-    "type(int)": 1,
-    "level(int)": 3,
-    "materialID(int)": [
-      9,
-      7
-    ],
-    "materialNum(int)": [
-      4,
-      4
-    ],
-    "stamina(int)": 1,
-    "getID(int)": [
-      9,
-      7
-    ],
-    "getNum(int)": [
-      3,
-      1
-    ]
-  },
-  {
-    "ID(int)": 4,
-    "itemID(int)": 8,
-    "type(int)": 1,
-    "level(int)": 5,
-    "materialID(int)": [
-      9,
-      7
-    ],
-    "materialNum(int)": [
-      5,
-      5
-    ],
-    "stamina(int)": 2,
-    "getID(int)": [
-      9
-    ],
-    "getNum(int)": [
-      4
+      2
     ]
   },
   {
     "ID(int)": 5,
-    "itemID(int)": 1,
+    "itemID(int)": 505,
+    "type(int)": 1,
+    "level(int)": 10,
+    "materialID(int)": [
+      308,
+      312
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 4,
+    "getID(int)": [
+      308,
+      312
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 6,
+    "itemID(int)": 506,
+    "type(int)": 1,
+    "level(int)": 6,
+    "materialID(int)": [
+      307,
+      311
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 3,
+    "getID(int)": [
+      307,
+      311
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 7,
+    "itemID(int)": 507,
+    "type(int)": 1,
+    "level(int)": 3,
+    "materialID(int)": [
+      306,
+      310
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 2,
+    "getID(int)": [
+      306,
+      310
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 8,
+    "itemID(int)": 508,
+    "type(int)": 1,
+    "level(int)": 1,
+    "materialID(int)": [
+      305,
+      309
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 1,
+    "getID(int)": [
+      305,
+      309
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 9,
+    "itemID(int)": 509,
+    "type(int)": 1,
+    "level(int)": 10,
+    "materialID(int)": [
+      316,
+      320
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 4,
+    "getID(int)": [
+      316,
+      320
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 10,
+    "itemID(int)": 510,
+    "type(int)": 1,
+    "level(int)": 6,
+    "materialID(int)": [
+      315,
+      319
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 3,
+    "getID(int)": [
+      315,
+      319
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 11,
+    "itemID(int)": 511,
+    "type(int)": 1,
+    "level(int)": 3,
+    "materialID(int)": [
+      314,
+      318
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 2,
+    "getID(int)": [
+      314,
+      318
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 12,
+    "itemID(int)": 512,
+    "type(int)": 1,
+    "level(int)": 1,
+    "materialID(int)": [
+      313,
+      317
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 1,
+    "getID(int)": [
+      313,
+      317
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 13,
+    "itemID(int)": 513,
+    "type(int)": 1,
+    "level(int)": 10,
+    "materialID(int)": [
+      316,
+      320
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 4,
+    "getID(int)": [
+      316,
+      320
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 14,
+    "itemID(int)": 514,
+    "type(int)": 1,
+    "level(int)": 6,
+    "materialID(int)": [
+      315,
+      319
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 3,
+    "getID(int)": [
+      315,
+      319
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 15,
+    "itemID(int)": 515,
+    "type(int)": 1,
+    "level(int)": 3,
+    "materialID(int)": [
+      314,
+      318
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 2,
+    "getID(int)": [
+      314,
+      318
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 16,
+    "itemID(int)": 516,
+    "type(int)": 1,
+    "level(int)": 1,
+    "materialID(int)": [
+      313,
+      317
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 1,
+    "getID(int)": [
+      313,
+      317
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 17,
+    "itemID(int)": 517,
+    "type(int)": 1,
+    "level(int)": 10,
+    "materialID(int)": [
+      308,
+      312
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 4,
+    "getID(int)": [
+      308,
+      312
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 18,
+    "itemID(int)": 518,
+    "type(int)": 1,
+    "level(int)": 6,
+    "materialID(int)": [
+      307,
+      311
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 3,
+    "getID(int)": [
+      307,
+      311
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 19,
+    "itemID(int)": 519,
+    "type(int)": 1,
+    "level(int)": 3,
+    "materialID(int)": [
+      306,
+      310
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 2,
+    "getID(int)": [
+      306,
+      310
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 20,
+    "itemID(int)": 520,
+    "type(int)": 1,
+    "level(int)": 1,
+    "materialID(int)": [
+      305,
+      309
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 1,
+    "getID(int)": [
+      305,
+      309
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 21,
+    "itemID(int)": 521,
+    "type(int)": 1,
+    "level(int)": 10,
+    "materialID(int)": [
+      316,
+      320
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 4,
+    "getID(int)": [
+      316,
+      320
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 22,
+    "itemID(int)": 522,
+    "type(int)": 1,
+    "level(int)": 6,
+    "materialID(int)": [
+      315,
+      319
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 3,
+    "getID(int)": [
+      315,
+      319
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 23,
+    "itemID(int)": 523,
+    "type(int)": 1,
+    "level(int)": 3,
+    "materialID(int)": [
+      314,
+      318
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 2,
+    "getID(int)": [
+      314,
+      318
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 24,
+    "itemID(int)": 524,
+    "type(int)": 1,
+    "level(int)": 1,
+    "materialID(int)": [
+      313,
+      317
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 1,
+    "getID(int)": [
+      313,
+      317
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 25,
+    "itemID(int)": 525,
+    "type(int)": 1,
+    "level(int)": 10,
+    "materialID(int)": [
+      304,
+      308
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 4,
+    "getID(int)": [
+      304,
+      308
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 26,
+    "itemID(int)": 526,
+    "type(int)": 1,
+    "level(int)": 6,
+    "materialID(int)": [
+      303,
+      307
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 3,
+    "getID(int)": [
+      303,
+      307
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 27,
+    "itemID(int)": 527,
+    "type(int)": 1,
+    "level(int)": 3,
+    "materialID(int)": [
+      302,
+      306
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 2,
+    "getID(int)": [
+      302,
+      306
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 28,
+    "itemID(int)": 528,
+    "type(int)": 1,
+    "level(int)": 1,
+    "materialID(int)": [
+      301,
+      305
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 1,
+    "getID(int)": [
+      301,
+      305
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 29,
+    "itemID(int)": 529,
+    "type(int)": 1,
+    "level(int)": 10,
+    "materialID(int)": [
+      308,
+      312
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 4,
+    "getID(int)": [
+      308,
+      312
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 30,
+    "itemID(int)": 530,
+    "type(int)": 1,
+    "level(int)": 6,
+    "materialID(int)": [
+      307,
+      311
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 3,
+    "getID(int)": [
+      307,
+      311
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 31,
+    "itemID(int)": 531,
+    "type(int)": 1,
+    "level(int)": 3,
+    "materialID(int)": [
+      306,
+      310
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 2,
+    "getID(int)": [
+      306,
+      310
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 32,
+    "itemID(int)": 532,
+    "type(int)": 1,
+    "level(int)": 1,
+    "materialID(int)": [
+      305,
+      309
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 1,
+    "getID(int)": [
+      305,
+      309
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 33,
+    "itemID(int)": 533,
+    "type(int)": 1,
+    "level(int)": 10,
+    "materialID(int)": [
+      316,
+      320
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 4,
+    "getID(int)": [
+      316,
+      320
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 34,
+    "itemID(int)": 534,
+    "type(int)": 1,
+    "level(int)": 6,
+    "materialID(int)": [
+      315,
+      319
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 3,
+    "getID(int)": [
+      315,
+      319
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 35,
+    "itemID(int)": 535,
+    "type(int)": 1,
+    "level(int)": 3,
+    "materialID(int)": [
+      314,
+      318
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 2,
+    "getID(int)": [
+      314,
+      318
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 36,
+    "itemID(int)": 536,
+    "type(int)": 1,
+    "level(int)": 1,
+    "materialID(int)": [
+      313,
+      317
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 1,
+    "getID(int)": [
+      313,
+      317
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 37,
+    "itemID(int)": 537,
+    "type(int)": 1,
+    "level(int)": 10,
+    "materialID(int)": [
+      316,
+      320
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 4,
+    "getID(int)": [
+      316,
+      320
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 38,
+    "itemID(int)": 538,
+    "type(int)": 1,
+    "level(int)": 6,
+    "materialID(int)": [
+      315,
+      319
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 3,
+    "getID(int)": [
+      315,
+      319
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 39,
+    "itemID(int)": 539,
+    "type(int)": 1,
+    "level(int)": 3,
+    "materialID(int)": [
+      314,
+      318
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 2,
+    "getID(int)": [
+      314,
+      318
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 40,
+    "itemID(int)": 540,
+    "type(int)": 1,
+    "level(int)": 1,
+    "materialID(int)": [
+      313,
+      317
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 1,
+    "getID(int)": [
+      313,
+      317
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 41,
+    "itemID(int)": 541,
+    "type(int)": 1,
+    "level(int)": 10,
+    "materialID(int)": [
+      304,
+      308
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 4,
+    "getID(int)": [
+      304,
+      308
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 42,
+    "itemID(int)": 542,
+    "type(int)": 1,
+    "level(int)": 6,
+    "materialID(int)": [
+      303,
+      307
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 3,
+    "getID(int)": [
+      303,
+      307
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 43,
+    "itemID(int)": 543,
+    "type(int)": 1,
+    "level(int)": 3,
+    "materialID(int)": [
+      302,
+      306
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 2,
+    "getID(int)": [
+      302,
+      306
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 44,
+    "itemID(int)": 544,
+    "type(int)": 1,
+    "level(int)": 1,
+    "materialID(int)": [
+      301,
+      305
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 1,
+    "getID(int)": [
+      301,
+      305
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 45,
+    "itemID(int)": 545,
+    "type(int)": 1,
+    "level(int)": 10,
+    "materialID(int)": [
+      308,
+      312
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 4,
+    "getID(int)": [
+      308,
+      312
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 46,
+    "itemID(int)": 546,
+    "type(int)": 1,
+    "level(int)": 6,
+    "materialID(int)": [
+      307,
+      311
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 3,
+    "getID(int)": [
+      307,
+      311
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 47,
+    "itemID(int)": 547,
+    "type(int)": 1,
+    "level(int)": 3,
+    "materialID(int)": [
+      306,
+      310
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 2,
+    "getID(int)": [
+      306,
+      310
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 48,
+    "itemID(int)": 548,
+    "type(int)": 1,
+    "level(int)": 1,
+    "materialID(int)": [
+      305,
+      309
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 1,
+    "getID(int)": [
+      305,
+      309
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 49,
+    "itemID(int)": 549,
+    "type(int)": 1,
+    "level(int)": 10,
+    "materialID(int)": [
+      316,
+      320
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 4,
+    "getID(int)": [
+      316,
+      320
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 50,
+    "itemID(int)": 550,
+    "type(int)": 1,
+    "level(int)": 6,
+    "materialID(int)": [
+      315,
+      319
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 3,
+    "getID(int)": [
+      315,
+      319
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 51,
+    "itemID(int)": 551,
+    "type(int)": 1,
+    "level(int)": 3,
+    "materialID(int)": [
+      314,
+      318
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 2,
+    "getID(int)": [
+      314,
+      318
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 52,
+    "itemID(int)": 552,
+    "type(int)": 1,
+    "level(int)": 1,
+    "materialID(int)": [
+      313,
+      317
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 1,
+    "getID(int)": [
+      313,
+      317
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 53,
+    "itemID(int)": 553,
+    "type(int)": 1,
+    "level(int)": 10,
+    "materialID(int)": [
+      304,
+      308
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 4,
+    "getID(int)": [
+      304,
+      308
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 54,
+    "itemID(int)": 554,
+    "type(int)": 1,
+    "level(int)": 6,
+    "materialID(int)": [
+      303,
+      307
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 3,
+    "getID(int)": [
+      303,
+      307
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 55,
+    "itemID(int)": 555,
+    "type(int)": 1,
+    "level(int)": 3,
+    "materialID(int)": [
+      302,
+      306
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 2,
+    "getID(int)": [
+      302,
+      306
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 56,
+    "itemID(int)": 556,
+    "type(int)": 1,
+    "level(int)": 1,
+    "materialID(int)": [
+      301,
+      305
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 1,
+    "getID(int)": [
+      301,
+      305
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 57,
+    "itemID(int)": 557,
+    "type(int)": 1,
+    "level(int)": 10,
+    "materialID(int)": [
+      308,
+      312
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 4,
+    "getID(int)": [
+      308,
+      312
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 58,
+    "itemID(int)": 558,
+    "type(int)": 1,
+    "level(int)": 6,
+    "materialID(int)": [
+      307,
+      311
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 3,
+    "getID(int)": [
+      307,
+      311
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 59,
+    "itemID(int)": 559,
+    "type(int)": 1,
+    "level(int)": 3,
+    "materialID(int)": [
+      306,
+      310
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 2,
+    "getID(int)": [
+      306,
+      310
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 60,
+    "itemID(int)": 560,
+    "type(int)": 1,
+    "level(int)": 1,
+    "materialID(int)": [
+      305,
+      309
+    ],
+    "materialNum(int)": [
+      3,
+      3
+    ],
+    "stamina(int)": 1,
+    "getID(int)": [
+      305,
+      309
+    ],
+    "getNum(int)": [
+      2,
+      2
+    ]
+  },
+  {
+    "ID(int)": 61,
+    "itemID(int)": 233,
     "type(int)": 2,
     "level(int)": 1,
     "materialID(int)": [
-      9
+      333
+    ],
+    "materialNum(int)": [
+      1
+    ],
+    "stamina(int)": 1,
+    "getID(int)": [],
+    "getNum(int)": []
+  },
+  {
+    "ID(int)": 62,
+    "itemID(int)": 234,
+    "type(int)": 2,
+    "level(int)": 2,
+    "materialID(int)": [
+      333
     ],
     "materialNum(int)": [
       2
@@ -103,5 +1408,762 @@
     "stamina(int)": 1,
     "getID(int)": [],
     "getNum(int)": []
+  },
+  {
+    "ID(int)": 63,
+    "itemID(int)": 235,
+    "type(int)": 2,
+    "level(int)": 4,
+    "materialID(int)": [
+      333
+    ],
+    "materialNum(int)": [
+      3
+    ],
+    "stamina(int)": 1,
+    "getID(int)": [],
+    "getNum(int)": []
+  },
+  {
+    "ID(int)": 64,
+    "itemID(int)": 236,
+    "type(int)": 2,
+    "level(int)": 1,
+    "materialID(int)": [
+      334
+    ],
+    "materialNum(int)": [
+      1
+    ],
+    "stamina(int)": 1,
+    "getID(int)": [],
+    "getNum(int)": []
+  },
+  {
+    "ID(int)": 65,
+    "itemID(int)": 237,
+    "type(int)": 2,
+    "level(int)": 2,
+    "materialID(int)": [
+      334
+    ],
+    "materialNum(int)": [
+      2
+    ],
+    "stamina(int)": 1,
+    "getID(int)": [],
+    "getNum(int)": []
+  },
+  {
+    "ID(int)": 66,
+    "itemID(int)": 238,
+    "type(int)": 2,
+    "level(int)": 4,
+    "materialID(int)": [
+      334
+    ],
+    "materialNum(int)": [
+      3
+    ],
+    "stamina(int)": 1,
+    "getID(int)": [],
+    "getNum(int)": []
+  },
+  {
+    "ID(int)": 67,
+    "itemID(int)": 207,
+    "type(int)": 2,
+    "level(int)": 3,
+    "materialID(int)": [
+      16
+    ],
+    "materialNum(int)": [
+      1
+    ],
+    "stamina(int)": 1,
+    "getID(int)": [],
+    "getNum(int)": []
+  },
+  {
+    "ID(int)": 68,
+    "itemID(int)": 208,
+    "type(int)": 2,
+    "level(int)": 3,
+    "materialID(int)": [
+      14
+    ],
+    "materialNum(int)": [
+      1
+    ],
+    "stamina(int)": 1,
+    "getID(int)": [],
+    "getNum(int)": []
+  },
+  {
+    "ID(int)": 69,
+    "itemID(int)": 209,
+    "type(int)": 2,
+    "level(int)": 3,
+    "materialID(int)": [
+      17,
+      12
+    ],
+    "materialNum(int)": [
+      1,
+      1
+    ],
+    "stamina(int)": 1,
+    "getID(int)": [],
+    "getNum(int)": []
+  },
+  {
+    "ID(int)": 70,
+    "itemID(int)": 210,
+    "type(int)": 2,
+    "level(int)": 3,
+    "materialID(int)": [
+      15
+    ],
+    "materialNum(int)": [
+      1
+    ],
+    "stamina(int)": 1,
+    "getID(int)": [],
+    "getNum(int)": []
+  },
+  {
+    "ID(int)": 71,
+    "itemID(int)": 211,
+    "type(int)": 2,
+    "level(int)": 3,
+    "materialID(int)": [
+      17
+    ],
+    "materialNum(int)": [
+      2
+    ],
+    "stamina(int)": 1,
+    "getID(int)": [],
+    "getNum(int)": []
+  },
+  {
+    "ID(int)": 72,
+    "itemID(int)": 212,
+    "type(int)": 2,
+    "level(int)": 3,
+    "materialID(int)": [
+      14
+    ],
+    "materialNum(int)": [
+      1
+    ],
+    "stamina(int)": 1,
+    "getID(int)": [],
+    "getNum(int)": []
+  },
+  {
+    "ID(int)": 73,
+    "itemID(int)": 213,
+    "type(int)": 2,
+    "level(int)": 6,
+    "materialID(int)": [
+      14
+    ],
+    "materialNum(int)": [
+      2
+    ],
+    "stamina(int)": 1,
+    "getID(int)": [],
+    "getNum(int)": []
+  },
+  {
+    "ID(int)": 74,
+    "itemID(int)": 214,
+    "type(int)": 2,
+    "level(int)": 6,
+    "materialID(int)": [
+      15,
+      12
+    ],
+    "materialNum(int)": [
+      1,
+      2
+    ],
+    "stamina(int)": 1,
+    "getID(int)": [],
+    "getNum(int)": []
+  },
+  {
+    "ID(int)": 75,
+    "itemID(int)": 215,
+    "type(int)": 2,
+    "level(int)": 6,
+    "materialID(int)": [
+      15,
+      11
+    ],
+    "materialNum(int)": [
+      1,
+      2
+    ],
+    "stamina(int)": 1,
+    "getID(int)": [],
+    "getNum(int)": []
+  },
+  {
+    "ID(int)": 76,
+    "itemID(int)": 216,
+    "type(int)": 2,
+    "level(int)": 6,
+    "materialID(int)": [
+      16
+    ],
+    "materialNum(int)": [
+      2
+    ],
+    "stamina(int)": 1,
+    "getID(int)": [],
+    "getNum(int)": []
+  },
+  {
+    "ID(int)": 77,
+    "itemID(int)": 217,
+    "type(int)": 2,
+    "level(int)": 6,
+    "materialID(int)": [
+      16,
+      12
+    ],
+    "materialNum(int)": [
+      1,
+      2
+    ],
+    "stamina(int)": 1,
+    "getID(int)": [],
+    "getNum(int)": []
+  },
+  {
+    "ID(int)": 78,
+    "itemID(int)": 218,
+    "type(int)": 2,
+    "level(int)": 6,
+    "materialID(int)": [
+      14,
+      13
+    ],
+    "materialNum(int)": [
+      1,
+      2
+    ],
+    "stamina(int)": 1,
+    "getID(int)": [],
+    "getNum(int)": []
+  },
+  {
+    "ID(int)": 79,
+    "itemID(int)": 219,
+    "type(int)": 2,
+    "level(int)": 6,
+    "materialID(int)": [
+      16,
+      13
+    ],
+    "materialNum(int)": [
+      1,
+      2
+    ],
+    "stamina(int)": 1,
+    "getID(int)": [],
+    "getNum(int)": []
+  },
+  {
+    "ID(int)": 80,
+    "itemID(int)": 220,
+    "type(int)": 2,
+    "level(int)": 6,
+    "materialID(int)": [
+      14,
+      206
+    ],
+    "materialNum(int)": [
+      1,
+      1
+    ],
+    "stamina(int)": 1,
+    "getID(int)": [],
+    "getNum(int)": []
+  },
+  {
+    "ID(int)": 81,
+    "itemID(int)": 302,
+    "type(int)": 1,
+    "level(int)": 3,
+    "materialID(int)": [
+      301
+    ],
+    "materialNum(int)": [
+      3
+    ],
+    "stamina(int)": 2,
+    "getID(int)": [],
+    "getNum(int)": []
+  },
+  {
+    "ID(int)": 82,
+    "itemID(int)": 303,
+    "type(int)": 1,
+    "level(int)": 6,
+    "materialID(int)": [
+      302
+    ],
+    "materialNum(int)": [
+      3
+    ],
+    "stamina(int)": 3,
+    "getID(int)": [],
+    "getNum(int)": []
+  },
+  {
+    "ID(int)": 83,
+    "itemID(int)": 304,
+    "type(int)": 1,
+    "level(int)": 10,
+    "materialID(int)": [
+      303
+    ],
+    "materialNum(int)": [
+      3
+    ],
+    "stamina(int)": 4,
+    "getID(int)": [],
+    "getNum(int)": []
+  },
+  {
+    "ID(int)": 84,
+    "itemID(int)": 306,
+    "type(int)": 1,
+    "level(int)": 3,
+    "materialID(int)": [
+      305
+    ],
+    "materialNum(int)": [
+      3
+    ],
+    "stamina(int)": 2,
+    "getID(int)": [],
+    "getNum(int)": []
+  },
+  {
+    "ID(int)": 85,
+    "itemID(int)": 307,
+    "type(int)": 1,
+    "level(int)": 6,
+    "materialID(int)": [
+      306
+    ],
+    "materialNum(int)": [
+      3
+    ],
+    "stamina(int)": 3,
+    "getID(int)": [],
+    "getNum(int)": []
+  },
+  {
+    "ID(int)": 86,
+    "itemID(int)": 308,
+    "type(int)": 1,
+    "level(int)": 10,
+    "materialID(int)": [
+      307
+    ],
+    "materialNum(int)": [
+      3
+    ],
+    "stamina(int)": 4,
+    "getID(int)": [],
+    "getNum(int)": []
+  },
+  {
+    "ID(int)": 87,
+    "itemID(int)": 310,
+    "type(int)": 1,
+    "level(int)": 3,
+    "materialID(int)": [
+      309
+    ],
+    "materialNum(int)": [
+      3
+    ],
+    "stamina(int)": 2,
+    "getID(int)": [],
+    "getNum(int)": []
+  },
+  {
+    "ID(int)": 88,
+    "itemID(int)": 311,
+    "type(int)": 1,
+    "level(int)": 6,
+    "materialID(int)": [
+      310
+    ],
+    "materialNum(int)": [
+      3
+    ],
+    "stamina(int)": 3,
+    "getID(int)": [],
+    "getNum(int)": []
+  },
+  {
+    "ID(int)": 89,
+    "itemID(int)": 312,
+    "type(int)": 1,
+    "level(int)": 10,
+    "materialID(int)": [
+      311
+    ],
+    "materialNum(int)": [
+      3
+    ],
+    "stamina(int)": 4,
+    "getID(int)": [],
+    "getNum(int)": []
+  },
+  {
+    "ID(int)": 90,
+    "itemID(int)": 314,
+    "type(int)": 1,
+    "level(int)": 3,
+    "materialID(int)": [
+      313
+    ],
+    "materialNum(int)": [
+      3
+    ],
+    "stamina(int)": 2,
+    "getID(int)": [],
+    "getNum(int)": []
+  },
+  {
+    "ID(int)": 91,
+    "itemID(int)": 315,
+    "type(int)": 1,
+    "level(int)": 6,
+    "materialID(int)": [
+      314
+    ],
+    "materialNum(int)": [
+      3
+    ],
+    "stamina(int)": 3,
+    "getID(int)": [],
+    "getNum(int)": []
+  },
+  {
+    "ID(int)": 92,
+    "itemID(int)": 316,
+    "type(int)": 1,
+    "level(int)": 10,
+    "materialID(int)": [
+      315
+    ],
+    "materialNum(int)": [
+      3
+    ],
+    "stamina(int)": 4,
+    "getID(int)": [],
+    "getNum(int)": []
+  },
+  {
+    "ID(int)": 93,
+    "itemID(int)": 318,
+    "type(int)": 1,
+    "level(int)": 3,
+    "materialID(int)": [
+      317
+    ],
+    "materialNum(int)": [
+      3
+    ],
+    "stamina(int)": 2,
+    "getID(int)": [],
+    "getNum(int)": []
+  },
+  {
+    "ID(int)": 94,
+    "itemID(int)": 319,
+    "type(int)": 1,
+    "level(int)": 6,
+    "materialID(int)": [
+      318
+    ],
+    "materialNum(int)": [
+      3
+    ],
+    "stamina(int)": 3,
+    "getID(int)": [],
+    "getNum(int)": []
+  },
+  {
+    "ID(int)": 95,
+    "itemID(int)": 320,
+    "type(int)": 1,
+    "level(int)": 10,
+    "materialID(int)": [
+      319
+    ],
+    "materialNum(int)": [
+      3
+    ],
+    "stamina(int)": 4,
+    "getID(int)": [],
+    "getNum(int)": []
+  },
+  {
+    "ID(int)": 96,
+    "itemID(int)": 321,
+    "type(int)": 1,
+    "level(int)": 3,
+    "materialID(int)": [
+      302
+    ],
+    "materialNum(int)": [
+      2
+    ],
+    "stamina(int)": 2,
+    "getID(int)": [
+      302
+    ],
+    "getNum(int)": [
+      1
+    ]
+  },
+  {
+    "ID(int)": 97,
+    "itemID(int)": 322,
+    "type(int)": 1,
+    "level(int)": 6,
+    "materialID(int)": [
+      311
+    ],
+    "materialNum(int)": [
+      2
+    ],
+    "stamina(int)": 3,
+    "getID(int)": [
+      311
+    ],
+    "getNum(int)": [
+      1
+    ]
+  },
+  {
+    "ID(int)": 98,
+    "itemID(int)": 323,
+    "type(int)": 1,
+    "level(int)": 10,
+    "materialID(int)": [
+      304
+    ],
+    "materialNum(int)": [
+      2
+    ],
+    "stamina(int)": 4,
+    "getID(int)": [
+      304
+    ],
+    "getNum(int)": [
+      1
+    ]
+  },
+  {
+    "ID(int)": 99,
+    "itemID(int)": 324,
+    "type(int)": 1,
+    "level(int)": 3,
+    "materialID(int)": [
+      309
+    ],
+    "materialNum(int)": [
+      6
+    ],
+    "stamina(int)": 2,
+    "getID(int)": [
+      309
+    ],
+    "getNum(int)": [
+      3
+    ]
+  },
+  {
+    "ID(int)": 100,
+    "itemID(int)": 325,
+    "type(int)": 1,
+    "level(int)": 6,
+    "materialID(int)": [
+      310,
+      318
+    ],
+    "materialNum(int)": [
+      4,
+      2
+    ],
+    "stamina(int)": 3,
+    "getID(int)": [
+      310,
+      318
+    ],
+    "getNum(int)": [
+      2,
+      1
+    ]
+  },
+  {
+    "ID(int)": 101,
+    "itemID(int)": 326,
+    "type(int)": 1,
+    "level(int)": 10,
+    "materialID(int)": [
+      320,
+      309
+    ],
+    "materialNum(int)": [
+      2,
+      4
+    ],
+    "stamina(int)": 4,
+    "getID(int)": [
+      320,
+      309
+    ],
+    "getNum(int)": [
+      1,
+      2
+    ]
+  },
+  {
+    "ID(int)": 102,
+    "itemID(int)": 327,
+    "type(int)": 1,
+    "level(int)": 3,
+    "materialID(int)": [
+      314
+    ],
+    "materialNum(int)": [
+      2
+    ],
+    "stamina(int)": 2,
+    "getID(int)": [
+      314
+    ],
+    "getNum(int)": [
+      1
+    ]
+  },
+  {
+    "ID(int)": 103,
+    "itemID(int)": 328,
+    "type(int)": 1,
+    "level(int)": 6,
+    "materialID(int)": [
+      315,
+      317
+    ],
+    "materialNum(int)": [
+      2,
+      4
+    ],
+    "stamina(int)": 3,
+    "getID(int)": [
+      315,
+      317
+    ],
+    "getNum(int)": [
+      1,
+      2
+    ]
+  },
+  {
+    "ID(int)": 104,
+    "itemID(int)": 329,
+    "type(int)": 1,
+    "level(int)": 10,
+    "materialID(int)": [
+      320,
+      319
+    ],
+    "materialNum(int)": [
+      2,
+      2
+    ],
+    "stamina(int)": 4,
+    "getID(int)": [
+      320,
+      319
+    ],
+    "getNum(int)": [
+      1,
+      1
+    ]
+  },
+  {
+    "ID(int)": 105,
+    "itemID(int)": 330,
+    "type(int)": 1,
+    "level(int)": 3,
+    "materialID(int)": [
+      310
+    ],
+    "materialNum(int)": [
+      2
+    ],
+    "stamina(int)": 2,
+    "getID(int)": [
+      310
+    ],
+    "getNum(int)": [
+      1
+    ]
+  },
+  {
+    "ID(int)": 106,
+    "itemID(int)": 331,
+    "type(int)": 1,
+    "level(int)": 6,
+    "materialID(int)": [
+      314
+    ],
+    "materialNum(int)": [
+      6
+    ],
+    "stamina(int)": 3,
+    "getID(int)": [
+      314
+    ],
+    "getNum(int)": [
+      3
+    ]
+  },
+  {
+    "ID(int)": 107,
+    "itemID(int)": 332,
+    "type(int)": 1,
+    "level(int)": 10,
+    "materialID(int)": [
+      315,
+      310
+    ],
+    "materialNum(int)": [
+      4,
+      2
+    ],
+    "stamina(int)": 4,
+    "getID(int)": [
+      315,
+      310
+    ],
+    "getNum(int)": [
+      2,
+      1
+    ]
   }
 ]

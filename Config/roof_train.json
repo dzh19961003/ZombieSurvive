@@ -6,12 +6,12 @@
     "maxTrainTimes(int)": 0,
     "icon(string)": "preview_level_1",
     "itemID(int)": [
-      7,
-      9,
+      330,
+      305,
       10015
     ],
     "itemNum(int)": [
-      2,
+      1,
       2,
       2
     ]
@@ -23,13 +23,13 @@
     "maxTrainTimes(int)": 2,
     "icon(string)": "preview_level_2",
     "itemID(int)": [
-      7,
-      9,
+      330,
+      301,
       10015
     ],
     "itemNum(int)": [
-      3,
-      3,
+      2,
+      2,
       3
     ]
   },
@@ -40,13 +40,13 @@
     "maxTrainTimes(int)": 3,
     "icon(string)": "preview_level_3",
     "itemID(int)": [
-      7,
-      9,
+      330,
+      314,
       10015
     ],
     "itemNum(int)": [
-      4,
-      4,
+      2,
+      3,
       4
     ]
   },
@@ -57,13 +57,13 @@
     "maxTrainTimes(int)": 4,
     "icon(string)": "preview_level_4",
     "itemID(int)": [
-      7,
-      9,
+      331,
+      319,
       10015
     ],
     "itemNum(int)": [
-      5,
-      5,
+      2,
+      4,
       5
     ]
   },
@@ -74,14 +74,14 @@
     "maxTrainTimes(int)": 5,
     "icon(string)": "preview_level_5",
     "itemID(int)": [
-      7,
-      9,
+      332,
+      331,
       10015
     ],
     "itemNum(int)": [
-      999,
-      999,
-      999
+      3,
+      4,
+      6
     ]
   }
 ]
