@@ -268,9 +268,24 @@ public partial class WSMakeUI : Control
             _ => all
         };
 
-        rows = _showAll.ButtonPressed
-            ? rows.OrderByDescending(IsRowAvailable)
-            : rows.Where(IsRowAvailable);
+        if (currentTab == TabType.Decompose)
+        {
+            rows = _showAll.ButtonPressed
+                ? rows.OrderByDescending(IsRowAvailable)
+                : rows.Where(IsRowAvailable);
+        }
+        else
+        {
+            var player = PlayerManager.Instance;
+            bool HasRequiredLevel(RoofWorkstationItem cfg) => cfg.Level <= (player?.TotalMakeLevel ?? 1);
+            bool IsPinnedTool(RoofWorkstationItem cfg) => currentTab == TabType.Make && IsToolRecipe(cfg);
+
+            var ordered = rows.Where(cfg => IsPinnedTool(cfg)
+                    ? IsToolRecipeVisible(cfg, player)
+                    : _showAll.ButtonPressed || HasRequiredLevel(cfg))
+                .OrderByDescending(IsPinnedTool);
+            rows = _showAll.ButtonPressed ? ordered.ThenByDescending(HasRequiredLevel) : ordered;
+        }
         foreach (var cfg in rows)
         {
             var row = (Button)_rowTemplate.Duplicate();
@@ -353,6 +368,8 @@ public partial class WSMakeUI : Control
         if (cfg == null || PlayerManager.Instance == null || !IsTabUnlocked(currentTab)) return false;
         if (currentTab == TabType.Decompose)
             return PlayerManager.Instance.GetItemCount(cfg.ItemID) > 0;
+        if (currentTab == TabType.Make && IsToolRecipe(cfg) && !IsToolRecipeVisible(cfg, PlayerManager.Instance))
+            return false;
 
         if (cfg.Level > PlayerManager.Instance.TotalMakeLevel) return false;
 
@@ -366,6 +383,23 @@ public partial class WSMakeUI : Control
         }
 
         return PlayerManager.Instance.BaseStamina >= cfg.Stamina;
+    }
+
+    private static bool IsToolRecipe(RoofWorkstationItem cfg) =>
+        ConfigManager.Instance?.itemDic?.TryGetValue(cfg.ItemID, out var item) == true && Item.IsTool(item);
+
+    private static bool IsToolRecipeVisible(RoofWorkstationItem cfg, PlayerManager player)
+    {
+        if (player == null || player.HasItem(cfg.ItemID)) return false;
+
+        int requiredStationLevel = ConfigManager.Instance.itemDic[cfg.ItemID].Rarity switch
+        {
+            1 => 2,
+            2 => 3,
+            3 => 4,
+            _ => 1
+        };
+        return player.WorkStationLevel >= requiredStationLevel;
     }
 
     private void SelectRow(RoofWorkstationItem cfg)
@@ -434,7 +468,7 @@ public partial class WSMakeUI : Control
         }
         else
         {
-            _detailSummary.Text = "制作材料";
+            _detailSummary.Text = Item.IsTool(item) ? "关键道具·探索使用" : "制作材料";
             _itemHelp.Hide();
         }
         _detailStats.Visible = !string.IsNullOrWhiteSpace(_detailStats.Text);
@@ -517,6 +551,12 @@ public partial class WSMakeUI : Control
         if (PlayerManager.Instance == null || ConfigManager.Instance == null) return;
         var pm = PlayerManager.Instance;
         var cfg = _selectedCfg;
+
+        if (currentTab == TabType.Make && IsToolRecipe(cfg) && !IsToolRecipeVisible(cfg, pm))
+        {
+            RefreshRows();
+            return;
+        }
 
         bool decompose = currentTab == TabType.Decompose;
         if (!decompose && cfg.Level > pm.TotalMakeLevel)

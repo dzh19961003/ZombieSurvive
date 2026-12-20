@@ -29,6 +29,8 @@ public partial class States : Control
         StateName.Text = state.Name;
         HitArea.TooltipText = state.Name;
         Background.ThemeTypeVariation = state.Positive == 1 ? "PropertyPositive" : "PropertyNegative";
+        StateName.AddThemeColorOverride("font_color",
+            Color.FromHtml(state.Positive == 1 ? "#d5fae0" : "#ffd8d5"));
 
         int remaining = PlayerManager.Instance != null ? PlayerManager.Instance.GetStateRemainingDays(ID) : state.Time;
         TimeLen.Text = $"{remaining} 天";

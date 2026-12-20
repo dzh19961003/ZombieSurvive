@@ -1,10 +1,25 @@
 [gd_scene format=3 uid="uid://c51i3w42dmgai"]
 
 [ext_resource type="Script" uid="uid://m8g4ncuhax6q" path="res://Scripts/UI/CommonTips.cs" id="1_script"]
-[ext_resource type="Texture2D" uid="uid://bx30m7ws166x7" path="res://Assets/Images/UI/Common/dialog_panel.png" id="2_panel"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/inset.png" id="2_inset"]
 [ext_resource type="Theme" uid="uid://ggbkibme25xp" path="res://Assets/Images/UI/Common/common_tips_theme.tres" id="3_theme"]
-[ext_resource type="Texture2D" uid="uid://cnwymxlj1c1mn" path="res://Assets/Images/UI/Details/close.svg" id="4_close"]
+[ext_resource type="Texture2D" uid="uid://0ioky7hovi26" path="res://Assets/Images/UI/building/closeBtn.png" id="4_close"]
 [ext_resource type="Texture2D" uid="uid://wd0nf3t3eepf" path="res://Assets/Images/UI/Common/dialog_bag_icon.png" id="5_bag"]
+
+[sub_resource type="StyleBoxFlat" id="PopupFrameStyle"]
+bg_color = Color(0.0156863, 0.101961, 0.168627, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.298039, 0.639216, 0.811765, 1)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+shadow_color = Color(0, 0, 0, 0.72)
+shadow_size = 28
+shadow_offset = Vector2(0, 14)
 
 [node name="CommonTips" type="Control" unique_id=1772226433 node_paths=PackedStringArray("closeBtn", "confirmBtn", "cancelBtn", "titleLabel", "tipsLabel", "bodyScroll", "actionRow", "bagBtn")]
 texture_filter = 1
@@ -32,7 +47,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 0.72)
+color = Color(0.0117647, 0.0392157, 0.0784314, 0.68)
 
 [node name="Dialog" type="Control" parent="." unique_id=521362713]
 layout_mode = 1
@@ -41,10 +56,10 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -492.0
-offset_top = -304.0
-offset_right = 492.0
-offset_bottom = 304.0
+offset_left = -442.0
+offset_top = -284.0
+offset_right = 442.0
+offset_bottom = 284.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
@@ -57,17 +72,72 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("2_panel")
 expand_mode = 1
+
+[node name="FramePanel" type="Panel" parent="Dialog/bg2"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("PopupFrameStyle")
+
+[node name="HeaderDivider" type="ColorRect" parent="Dialog/bg2"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 36.0
+offset_top = 100.0
+offset_right = -36.0
+offset_bottom = 102.0
+grow_horizontal = 2
+mouse_filter = 2
+color = Color(0.298039, 0.639216, 0.811765, 0.36)
+
+[node name="HeaderGlow" type="ColorRect" parent="Dialog/bg2"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 262.0
+offset_top = 100.0
+offset_right = -262.0
+offset_bottom = 102.0
+grow_horizontal = 2
+mouse_filter = 2
+color = Color(0.46, 0.82, 0.96, 0.68)
+
+[node name="BodyWell" type="NinePatchRect" parent="Dialog/bg2"]
+texture_filter = 2
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 36.0
+offset_top = 122.0
+offset_right = -36.0
+offset_bottom = -164.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_inset")
+patch_margin_left = 22
+patch_margin_top = 22
+patch_margin_right = 22
+patch_margin_bottom = 22
 
 [node name="title" type="Label" parent="Dialog" unique_id=522329453]
 layout_mode = 0
-offset_left = 120.0
-offset_top = 22.0
-offset_right = 864.0
-offset_bottom = 128.0
-theme_override_colors/font_color = Color(0.96, 0.99, 1, 1)
-theme_override_font_sizes/font_size = 68
+offset_left = 104.0
+offset_top = 16.0
+offset_right = 780.0
+offset_bottom = 92.0
+theme_override_colors/font_color = Color(0.988235, 0.968627, 0.901961, 1)
+theme_override_colors/font_shadow_color = Color(0.0117647, 0.054902, 0.0941176, 0.85)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 4
+theme_override_font_sizes/font_size = 46
 text = "提示标题"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -76,21 +146,28 @@ text_overrun_behavior = 3
 
 [node name="closeBtn" type="Button" parent="Dialog" unique_id=1843843949]
 layout_mode = 0
-offset_left = 868.0
-offset_top = 36.0
-offset_right = 948.0
-offset_bottom = 116.0
+offset_left = 784.0
+offset_top = 20.0
+offset_right = 848.0
+offset_bottom = 84.0
 tooltip_text = "关闭"
 mouse_default_cursor_shape = 2
 theme_type_variation = &"CommonClose"
 
 [node name="Icon" type="TextureRect" parent="Dialog/closeBtn" unique_id=1179670628]
-self_modulate = Color(1.11, 1.08, 1, 1)
-layout_mode = 0
-offset_left = 15.0
-offset_top = 15.0
-offset_right = 65.0
-offset_bottom = 65.0
+texture_filter = 2
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -17.0
+offset_top = -17.0
+offset_right = 17.0
+offset_bottom = 17.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 texture = ExtResource("4_close")
 expand_mode = 1
@@ -98,48 +175,54 @@ stretch_mode = 5
 
 [node name="BodyScroll" type="ScrollContainer" parent="Dialog" unique_id=1069378061]
 layout_mode = 0
-offset_left = 68.0
-offset_top = 190.0
-offset_right = 934.0
-offset_bottom = 412.0
+offset_left = 58.0
+offset_top = 142.0
+offset_right = 826.0
+offset_bottom = 384.0
 horizontal_scroll_mode = 0
 
 [node name="BodyContent" type="VBoxContainer" parent="Dialog/BodyScroll" unique_id=840725188]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 3
 mouse_filter = 2
+alignment = 1
 
 [node name="tips" type="Label" parent="Dialog/BodyScroll/BodyContent" unique_id=908680359]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.8, 0.91, 0.97, 1)
-theme_override_constants/line_spacing = 20
-theme_override_font_sizes/font_size = 44
+theme_override_colors/font_color = Color(0.851, 0.918, 0.961, 1)
+theme_override_constants/line_spacing = 14
+theme_override_font_sizes/font_size = 36
 text = "这里显示提示内容。
-可用于说明操作结果、规则或确认信息。
-请确认后选择下一步操作。"
+可用于说明操作结果、规则或确认信息。"
+horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="ActionRow" type="HBoxContainer" parent="Dialog" unique_id=586152876]
 layout_mode = 1
-anchors_preset = 10
+anchors_preset = 12
+anchor_top = 1.0
 anchor_right = 1.0
-offset_left = 48.0
-offset_top = 438.0
-offset_right = -48.0
-offset_bottom = 556.0
+anchor_bottom = 1.0
+offset_left = 36.0
+offset_top = -138.0
+offset_right = -36.0
+offset_bottom = -34.0
+grow_horizontal = 2
+grow_vertical = 0
 mouse_filter = 2
-theme_override_constants/separation = 28
+theme_override_constants/separation = 26
 
 [node name="cancelButton" type="Button" parent="Dialog/ActionRow" unique_id=122699789]
-custom_minimum_size = Vector2(160, 118)
+custom_minimum_size = Vector2(160, 104)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
 text = "取消"
 
 [node name="confirmButton" type="Button" parent="Dialog/ActionRow" unique_id=71780939]
-custom_minimum_size = Vector2(160, 118)
+custom_minimum_size = Vector2(160, 104)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
@@ -154,10 +237,10 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -200.0
-offset_top = 12.0
-offset_right = 200.0
-offset_bottom = 124.0
+offset_left = -196.0
+offset_top = 14.0
+offset_right = 196.0
+offset_bottom = 118.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_default_cursor_shape = 2
@@ -166,10 +249,10 @@ text = "收拾背包"
 
 [node name="Icon" type="TextureRect" parent="Dialog/bagButton" unique_id=1445734203]
 layout_mode = 0
-offset_left = 8.0
-offset_top = 1.0
-offset_right = 118.0
-offset_bottom = 111.0
+offset_left = 14.0
+offset_top = 4.0
+offset_right = 108.0
+offset_bottom = 98.0
 mouse_filter = 2
 texture = ExtResource("5_bag")
 expand_mode = 1

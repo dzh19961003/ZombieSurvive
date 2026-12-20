@@ -51,9 +51,24 @@ public partial class Item : Control
             numLabel.Text = num.ToString();
         }		       
     }
-    internal static Texture2D GetIcon(MyProject.Item item) =>
-        string.IsNullOrEmpty(item?.Icon) ? null
-            : ResourceLoader.Load<Texture2D>($"res://Assets/Images/Items/{item.Icon}.png");
+    internal const string ToolNamePrefix = "[工具]";
+
+    internal static bool IsTool(MyProject.Item item) =>
+        item?.Name?.StartsWith(ToolNamePrefix, System.StringComparison.Ordinal) == true;
+
+    internal static Texture2D GetIcon(MyProject.Item item)
+    {
+        if (string.IsNullOrEmpty(item?.Icon)) return null;
+
+        const string iconDirectory = "res://Assets/Images/Items/";
+        // 沿用配置表的通用工具图标，若有该工具的专用资源则优先显示。
+        if (item.Icon == "tools_icon" && IsTool(item))
+        {
+            string toolIcon = $"{iconDirectory}explore_tool_{item.ID}_icon.png";
+            if (ResourceLoader.Exists(toolIcon)) return ResourceLoader.Load<Texture2D>(toolIcon);
+        }
+        return ResourceLoader.Load<Texture2D>($"{iconDirectory}{item.Icon}.png");
+    }
 
     internal static Texture2D GetTypeIcon(int type)
     {

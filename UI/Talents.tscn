@@ -1,14 +1,15 @@
 [gd_scene format=3 uid="uid://d3yd8heapq3r6"]
 
 [ext_resource type="Script" path="res://Scripts/UI/Talents.cs" id="script"]
-
 [ext_resource type="Theme" path="res://Assets/Images/UI/Property/property_theme.tres" id="theme"]
 
 [node name="Trait" type="Control" unique_id=103860773 node_paths=PackedStringArray("Background", "HitArea", "TalentName")]
-custom_minimum_size = Vector2(214, 79)
+custom_minimum_size = Vector2(198, 68)
 layout_mode = 3
-offset_right = 214.0
-offset_bottom = 79.0
+anchors_preset = 0
+offset_right = 198.0
+offset_bottom = 68.0
+size_flags_horizontal = 3
 mouse_filter = 2
 theme = ExtResource("theme")
 script = ExtResource("script")
@@ -18,19 +19,25 @@ TalentName = NodePath("TalentName")
 
 [node name="Background" type="Panel" parent="."]
 layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 theme_type_variation = &"PropertyRarity2"
 
 [node name="TalentName" type="Label" parent="."]
 layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 12.0
-offset_right = -12.0
+offset_left = 10.0
+offset_right = -10.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 27
 text = "特质名称"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -38,7 +45,10 @@ text_overrun_behavior = 3
 
 [node name="HitArea" type="Button" parent="."]
 layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme_type_variation = &"PropertyBadge"
+grow_horizontal = 2
+grow_vertical = 2
 mouse_default_cursor_shape = 2
+theme_type_variation = &"PropertyBadge"

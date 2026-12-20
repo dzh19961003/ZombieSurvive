@@ -93,7 +93,7 @@
 	"num(int)": null,
 	"buffID(int)": null,
 	"equipID(int)": 4,
-	"isImportant(int)": 1
+	"isImportant(int)": null
   },
   {
 	"ID(int)": 9,
@@ -1978,5 +1978,77 @@
 	"buffID(int)": null,
 	"equipID(int)": null,
 	"isImportant(int)": null
+  },
+  {
+	"ID(int)": 5011,
+	"name(string)": "[工具]粗麻绳",
+	"icon(string)": "tools_icon",
+	"type(int)": 5,
+	"rarity(int)": 1,
+	"effectType(int)": null,
+	"num(int)": null,
+	"buffID(int)": null,
+	"equipID(int)": null,
+	"isImportant(int)": 1
+  },
+  {
+	"ID(int)": 5012,
+	"name(string)": "[工具]加长镊子",
+	"icon(string)": "tools_icon",
+	"type(int)": 5,
+	"rarity(int)": 1,
+	"effectType(int)": null,
+	"num(int)": null,
+	"buffID(int)": null,
+	"equipID(int)": null,
+	"isImportant(int)": 1
+  },
+  {
+	"ID(int)": 5013,
+	"name(string)": "[工具]开锁器",
+	"icon(string)": "tools_icon",
+	"type(int)": 5,
+	"rarity(int)": 2,
+	"effectType(int)": null,
+	"num(int)": null,
+	"buffID(int)": null,
+	"equipID(int)": null,
+	"isImportant(int)": 1
+  },
+  {
+	"ID(int)": 5014,
+	"name(string)": "[工具]撬棍",
+	"icon(string)": "tools_icon",
+	"type(int)": 5,
+	"rarity(int)": 2,
+	"effectType(int)": null,
+	"num(int)": null,
+	"buffID(int)": null,
+	"equipID(int)": null,
+	"isImportant(int)": 1
+  },
+  {
+	"ID(int)": 5015,
+	"name(string)": "[工具]手电筒",
+	"icon(string)": "tools_icon",
+	"type(int)": 5,
+	"rarity(int)": 3,
+	"effectType(int)": null,
+	"num(int)": null,
+	"buffID(int)": null,
+	"equipID(int)": null,
+	"isImportant(int)": 1
+  },
+  {
+	"ID(int)": 5016,
+	"name(string)": "[工具]铁铲",
+	"icon(string)": "tools_icon",
+	"type(int)": 5,
+	"rarity(int)": 3,
+	"effectType(int)": null,
+	"num(int)": null,
+	"buffID(int)": null,
+	"equipID(int)": null,
+	"isImportant(int)": 1
   }
 ]

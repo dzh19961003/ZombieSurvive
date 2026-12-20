@@ -89,7 +89,7 @@ public partial class CommonTips : Control
         bagBtn.Visible = visible;
         if (fixedActionLayout) return;
 
-        float actionInset = visible ? 121.0f : 48.0f;
+        float actionInset = visible ? 121.0f : 36.0f;
         actionRow.OffsetLeft = actionInset;
         actionRow.OffsetRight = -actionInset;
     }

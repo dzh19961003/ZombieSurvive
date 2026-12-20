@@ -12,25 +12,35 @@ namespace MyProject
 
         private static readonly PackedScene StateCard = GD.Load<PackedScene>("res://UI/States.tscn");
         private static readonly PackedScene TalentCard = GD.Load<PackedScene>("res://UI/Talents.tscn");
+        private static readonly Color EmptySlotTextColor = new(0.56f, 0.72f, 0.83f, 1f);
+        private static readonly Color EquippedSlotTextColor = new(0.988f, 0.969f, 0.902f, 1f);
+        private static readonly Color DefaultWellBg = new(0.012f, 0.067f, 0.114f, 0.96f);
+        private static readonly Color DefaultWellBorder = new(0.157f, 0.365f, 0.498f, 0.88f);
 
         private PlayerManager _player;
         private Label _emptyStates;
         private Label _emptyTraits;
+        private Label _emptyImportantItems;
+        private GridContainer _importantItemSlots;
+        private Panel _importantItemCard;
         private (ProgressBar Bar, Label Text) _health;
         private (ProgressBar Bar, Label Text) _armor;
         private PropertyAttributeCard _strength;
         private PropertyAttributeCard _agility;
         private PropertyAttributeCard _intelligence;
         private WarehouseDetails _equipmentDetails;
-        private (EquipmentSlot Slot, Button HitArea, TextureRect Icon, TextureRect Plus, Label Name)[] _equipmentSlots;
+        private (EquipmentSlot Slot, string DefaultTitle, Panel Well, Button HitArea, TextureRect Icon, TextureRect Plus, Label Name)[] _equipmentSlots;
 
         public override void _Ready()
         {
             _emptyStates = GetNode<Label>("%EmptyStates");
             _emptyTraits = GetNode<Label>("%EmptyTraits");
+            _emptyImportantItems = GetNode<Label>("%EmptyImportantItems");
+            _importantItemSlots = GetNode<GridContainer>("%ImportantItemSlots");
+            _importantItemCard = GetNode<Panel>("%ImportantItemCard");
             _health = (GetNode<ProgressBar>("%HealthBar"), GetNode<Label>("%HealthText"));
             _armor = (GetNode<ProgressBar>("%ArmorBar"), GetNode<Label>("%ArmorText"));
-            var attributes = GetNode<Control>("Panel/Content/Sections/Profile/Stats/Attributes");
+            var attributes = GetNode<Control>("%Attributes");
             _strength = attributes.GetNode<PropertyAttributeCard>("Strength");
             _agility = attributes.GetNode<PropertyAttributeCard>("Agility");
             _intelligence = attributes.GetNode<PropertyAttributeCard>("Intelligence");
@@ -42,11 +52,9 @@ namespace MyProject
             if (_player == null) return;
 
             BindEquipmentSlots();
-            var special = GetNode<Control>("Panel/Content/Sections/SpecialItems/Slots");
-            foreach (var (slot, itemId) in new[] { ("Bandage", 2), ("Tools", 9), ("Ring", 8) })
-                special.GetNode<TextureRect>($"{slot}/Icon").Texture = UIManager.GetMaterialIcon(itemId);
             VisibilityChanged += RefreshWhenVisible;
             _player.GetItem += RefreshAttributes;
+            _player.ImportantItemsChanged += RefreshImportantItems;
             _player.GetItem2 += SpawnStateList;
             _player.GetTalent += SpawnTalentList;
             _player.EquipmentChanged += RefreshEquipmentSlots;
@@ -61,6 +69,7 @@ namespace MyProject
 
             VisibilityChanged -= RefreshWhenVisible;
             _player.GetItem -= RefreshAttributes;
+            _player.ImportantItemsChanged -= RefreshImportantItems;
             _player.GetItem2 -= SpawnStateList;
             _player.GetTalent -= SpawnTalentList;
             _player.EquipmentChanged -= RefreshEquipmentSlots;
@@ -76,24 +85,61 @@ namespace MyProject
         {
             RefreshAttributes();
             RefreshEquipmentSlots();
+            RefreshImportantItems();
             SpawnStateList(_player.GetStateArray());
             SpawnTalentList(_player.GetTalentID());
         }
 
+        private void RefreshImportantItems()
+        {
+            foreach (Node card in _importantItemSlots.GetChildren())
+            {
+                if (card == _importantItemCard) continue;
+                _importantItemSlots.RemoveChild(card);
+                card.QueueFree();
+            }
+
+            var items = ConfigManager.Instance.itemDic;
+            foreach (int id in _player.GetImportantItemIds())
+            {
+                if (!items.TryGetValue(id, out var item)) continue;
+                var card = (Panel)_importantItemCard.Duplicate();
+                card.UniqueNameInOwner = false;
+                card.TooltipText = item.Name;
+                var name = card.GetNode<Label>("Name");
+                name.Text = global::Item.IsTool(item) ? item.Name[global::Item.ToolNamePrefix.Length..] : item.Name;
+                if (item.Rarity is >= 1 and <= 4)
+                {
+                    var accent = WarehouseItem.GetRarityStyle(item.Rarity).Accent;
+                    name.AddThemeColorOverride("font_color", accent);
+                    card.AddThemeStyleboxOverride("panel", MakeSlotWellStyle(accent, 0.72f));
+                }
+                card.GetNode<TextureRect>("Icon").Texture = global::Item.GetIcon(item);
+                _importantItemSlots.AddChild(card);
+                card.Show();
+            }
+
+            bool isEmpty = _importantItemSlots.GetChildCount() == 1;
+            _importantItemSlots.Visible = !isEmpty;
+            _emptyImportantItems.Visible = isEmpty;
+        }
+
         private void BindEquipmentSlots()
         {
-            var slots = GetNode<Control>("Panel/Content/Sections/Equipment/Slots");
+            var slots = GetNode<Control>("%Slots");
             var types = Enum.GetValues<EquipmentSlot>();
-            _equipmentSlots = new (EquipmentSlot, Button, TextureRect, TextureRect, Label)[types.Length];
+            _equipmentSlots = new (EquipmentSlot, string, Panel, Button, TextureRect, TextureRect, Label)[types.Length];
             for (int i = 0; i < types.Length; i++)
             {
                 var slot = types[i];
                 var card = slots.GetNode<Control>(slot.ToString());
+                var well = card.GetNode<Panel>("Well");
                 var button = card.GetNode<Button>("HitArea");
                 var label = card.GetNode<Label>("Name");
-                _equipmentSlots[i] = (slot, button, card.GetNode<TextureRect>("Icon"),
+                string defaultTitle = label.Text;
+                _equipmentSlots[i] = (slot, defaultTitle, well, button, card.GetNode<TextureRect>("Icon"),
                     card.GetNode<TextureRect>("Plus"), label);
-                button.Pressed += () => OnEquipmentSlotPressed(slot, label.Text);
+                button.Pressed += () => OnEquipmentSlotPressed(slot, defaultTitle);
             }
         }
 
@@ -112,18 +158,55 @@ namespace MyProject
 
         private void RefreshEquipmentSlots()
         {
-            foreach (var (slot, button, icon, plus, label) in _equipmentSlots)
+            var items = ConfigManager.Instance?.itemDic;
+            foreach (var (slot, defaultTitle, well, button, icon, plus, label) in _equipmentSlots)
             {
                 int itemId = _player.GetEquippedItem(slot);
-                icon.Visible = itemId != 0;
-                plus.Visible = itemId == 0;
-                icon.Texture = itemId != 0 ? UIManager.Instance.GetItemIcon(itemId) : null;
-                button.TooltipText = itemId != 0
-                    ? ConfigManager.Instance.itemDic[itemId].Name
-                    : $"选择{label.Text}";
+                bool equipped = itemId != 0 && items != null && items.TryGetValue(itemId, out _);
+                icon.Visible = equipped;
+                plus.Visible = !equipped;
+                icon.Texture = equipped ? UIManager.Instance.GetItemIcon(itemId) : null;
+
+                if (equipped && items.TryGetValue(itemId, out var item))
+                {
+                    label.Text = item.Name;
+                    label.AddThemeColorOverride("font_color", EquippedSlotTextColor);
+                    button.TooltipText = item.Name;
+                    Color border = item.Rarity is >= 1 and <= 4
+                        ? WarehouseItem.GetRarityStyle(item.Rarity).Accent
+                        : DefaultWellBorder;
+                    well.AddThemeStyleboxOverride("panel", MakeSlotWellStyle(border, 0.90f));
+                }
+                else
+                {
+                    label.Text = defaultTitle;
+                    label.AddThemeColorOverride("font_color", EmptySlotTextColor);
+                    button.TooltipText = $"选择{defaultTitle}";
+                    well.AddThemeStyleboxOverride("panel", MakeSlotWellStyle(DefaultWellBorder, 0.88f, isDefault: true));
+                }
             }
 
             if (_equipmentDetails.Visible) _equipmentDetails.RefreshInventory();
+        }
+
+        private static StyleBoxFlat MakeSlotWellStyle(Color border, float borderAlpha, bool isDefault = false)
+        {
+            var c = border;
+            c.A = borderAlpha;
+            var bg = isDefault ? DefaultWellBg : DefaultWellBg.Lerp(border, 0.08f);
+            return new StyleBoxFlat
+            {
+                BgColor = bg,
+                BorderColor = c,
+                BorderWidthLeft = 2,
+                BorderWidthTop = 2,
+                BorderWidthRight = 2,
+                BorderWidthBottom = 2,
+                CornerRadiusTopLeft = 14,
+                CornerRadiusTopRight = 14,
+                CornerRadiusBottomLeft = 14,
+                CornerRadiusBottomRight = 14
+            };
         }
 
         public void RefreshAttributes()
@@ -155,7 +238,9 @@ namespace MyProject
                 card.ID = id;
                 StateAreas.AddChild(card);
             }
-            _emptyStates.Visible = StateAreas.GetChildCount() == 0;
+            bool isEmpty = StateAreas.GetChildCount() == 0;
+            StateAreas.Visible = !isEmpty;
+            _emptyStates.Visible = isEmpty;
         }
 
         public void SpawnTalentList(Array<int> talents)
@@ -167,7 +252,9 @@ namespace MyProject
                 TalentAreas.AddChild(card);
                 card.Setup(id);
             }
-            _emptyTraits.Visible = TalentAreas.GetChildCount() == 0;
+            bool isEmpty = TalentAreas.GetChildCount() == 0;
+            TalentAreas.Visible = !isEmpty;
+            _emptyTraits.Visible = isEmpty;
         }
 
         private static void ClearCards(GridContainer grid)

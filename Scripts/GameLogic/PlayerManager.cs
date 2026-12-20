@@ -17,6 +17,7 @@ public partial class PlayerManager : Node, ISaveable
     public static PlayerManager Instance { get; private set; }
     public string SaveKey => GetPath();
     public event Action GetItem;
+    public event Action ImportantItemsChanged;
     public event Action<Array<int>> GetItem2;
     
     public event Action<Array<int>> GetTalent;
@@ -33,6 +34,7 @@ public partial class PlayerManager : Node, ISaveable
     private static readonly int[] HungerStateIDs = new int[] { 5, 6, 7, 8 };
     //仓库
     private Dictionary<int, int> ItemDic = new Dictionary<int, int>();
+    private readonly System.Collections.Generic.SortedSet<int> _importantItemIds = new();
    //天赋列表
     private Array<int> talentID = new Array<int>() {};
     private Dictionary<int,int> ItemArray=new Dictionary<int, int>() { };
@@ -230,6 +232,13 @@ public partial class PlayerManager : Node, ISaveable
 
     private void ChangeInventoryCount(int itemId, int change)
     {
+        if (IsImportantItem(itemId))
+        {
+            if (change > 0 && _importantItemIds.Add(itemId))
+                ImportantItemsChanged?.Invoke();
+            return;
+        }
+
         int count = GetItemCount(itemId) + change;
         if (count > 0) ItemDic[itemId] = count;
         else ItemDic.Remove(itemId);
@@ -521,8 +530,14 @@ public partial class PlayerManager : Node, ISaveable
     
     public int GetItemCount(int id)
     {
+        if (_importantItemIds.Contains(id)) return 1;
         return ItemDic.ContainsKey(id) ? ItemDic[id] : 0;
     }
+
+    public Array<int> GetImportantItemIds() => new(_importantItemIds);
+
+    private static bool IsImportantItem(int id) =>
+        ConfigManager.Instance?.itemDic?.TryGetValue(id, out var item) == true && item.IsImportant == 1;
 
     //判断是否持有足够数量的物品
     public bool HasItem(int id, int amount = 1)
@@ -947,8 +962,9 @@ public partial class PlayerManager : Node, ISaveable
             int change = (int)amount;
             int before = GetItemCount(id);
             ChangeInventoryCount(id, change);
-            if (showPickup && change > 0)
-                UIManager.Instance?.ShowItemPickup(id, GetItemCount(id) - before);
+            int gained = GetItemCount(id) - before;
+            if (showPickup && gained > 0)
+                UIManager.Instance?.ShowItemPickup(id, gained);
         }
         GetItem?.Invoke();
     }
@@ -967,9 +983,16 @@ public partial class PlayerManager : Node, ISaveable
 
     internal void InitializePreviewInventory()
     {
-        // 图标验收用，新游戏时仓库内的每件配置物品各放 1 个。
+        // 图标验收用的起始仓库只预置普通物品。关键道具需在本局重新取得。
         ItemDic.Clear();
-        GrantAllItems(1);
+        _importantItemIds.Clear();
+        foreach (var (itemId, item) in ConfigManager.Instance.itemDic)
+        {
+            if (item.IsImportant != 1) ItemDic[itemId] = 1;
+        }
+
+        ImportantItemsChanged?.Invoke();
+        GetItem?.Invoke();
     }
 
     internal void GrantAllItems(int amount)
@@ -992,7 +1015,8 @@ public partial class PlayerManager : Node, ISaveable
     }
     public override void _Process(double delta)
     {
-        if (Input.IsActionJustPressed("ui_accept") && UIManager.Instance?.IsNightSummaryVisible != true)
+        if (Input.IsActionJustPressed("ui_accept") && GetViewport().GuiGetFocusOwner() is not LineEdit
+            && UIManager.Instance?.IsNightSummaryVisible != true)
         {
             //测试
             AddItem(1,5);
@@ -1034,6 +1058,7 @@ public partial class PlayerManager : Node, ISaveable
             { "intelligence_exp", intelligence_exp},
             { "ItemArray", ItemArray},
             { "ItemDic",ItemDic},
+            { "importantItemIds", GetImportantItemIds() },
             { nameof(weaponID), weaponID },
             { nameof(clothesID), clothesID },
             { nameof(helmetID), helmetID },
@@ -1101,6 +1126,15 @@ public partial class PlayerManager : Node, ISaveable
         // ItemArray = data.ContainsKey("ItemArray") ? (Array<int>)data["ItemArray"] : new Array<int>{1,2};
         // JSON 序列化后字典 key 会变成 string，需手动转回 int，并过滤数量为0的物品
         ItemDic = new Dictionary<int, int>();
+        _importantItemIds.Clear();
+        if (data.TryGetValue("importantItemIds", out var savedImportantItems))
+        {
+            foreach (var value in savedImportantItems.AsGodotArray())
+            {
+                int id = value.AsInt32();
+                if (IsImportantItem(id)) _importantItemIds.Add(id);
+            }
+        }
         if (data.ContainsKey("ItemDic"))
         {
             var rawDic = data["ItemDic"].AsGodotDictionary();
@@ -1108,7 +1142,10 @@ public partial class PlayerManager : Node, ISaveable
             {
                 int itemID = key.VariantType == Variant.Type.Int ? key.AsInt32() : int.Parse(key.AsString());
                 int count = (int)rawDic[key];
-                if (count > 0) ItemDic[itemID] = count;
+                if (count <= 0) continue;
+                // 兼容工具已进入普通库存的旧存档。
+                if (IsImportantItem(itemID)) _importantItemIds.Add(itemID);
+                else ItemDic[itemID] = count;
             }
         }
 
@@ -1176,6 +1213,7 @@ public partial class PlayerManager : Node, ISaveable
         // 延迟校准：确保所有加成生效后，体力值不超过上限
         CallDeferred(nameof(ClampAllStamina));
         NotifyEquipmentChanged();
+        ImportantItemsChanged?.Invoke();
         GetItem2?.Invoke(stateArray);
     }
 

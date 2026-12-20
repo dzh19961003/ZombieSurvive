@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bf2ub2j30sike"
-path="res://.godot/imported/dialog_cancel.png-33fcac9f55c3ee452cc22eef80e0edb9.ctex"
+uid="uid://bos602t7ng6pf"
+path="res://.godot/imported/slot_plus.png-233373509b21a2651479afb8d7d2dca1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Images/UI/Common/dialog_cancel.png"
-dest_files=["res://.godot/imported/dialog_cancel.png-33fcac9f55c3ee452cc22eef80e0edb9.ctex"]
+source_file="res://Assets/Images/UI/Property/slot_plus.png"
+dest_files=["res://.godot/imported/slot_plus.png-233373509b21a2651479afb8d7d2dca1.ctex"]
 
 [params]
 

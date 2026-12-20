@@ -14,6 +14,7 @@ public partial class GmMenu : Control
     private readonly StyleBoxFlat _normal = Box("#102e43", "#376482");
     private readonly StyleBoxFlat _hover = Box("#1b435d", "#75abc8");
     private readonly StyleBoxFlat _selected = Box("#634224", "#edbb70");
+    private LineEdit _itemCommand;
 
     public override void _Ready()
     {
@@ -69,9 +70,64 @@ public partial class GmMenu : Control
         });
         grant.ToggleMode = false;
 
+        var commandRow = AddRow(rows, "ItemGrant", "发物品");
+        _itemCommand = new LineEdit
+        {
+            Name = "Command",
+            PlaceholderText = "物品ID 数量（如 301 10）",
+            CustomMinimumSize = new Vector2(0, 80),
+            SizeFlagsHorizontal = SizeFlags.ExpandFill,
+            KeepEditingOnTextSubmit = true
+        };
+        _itemCommand.AddThemeFontSizeOverride("font_size", 26);
+        _itemCommand.AddThemeStyleboxOverride("normal", _normal);
+        _itemCommand.AddThemeStyleboxOverride("focus", _hover);
+        _itemCommand.TextSubmitted += GrantItem;
+        commandRow.AddChild(_itemCommand);
+
+        var execute = AddOption(commandRow, "执行", () => GrantItem(_itemCommand.Text));
+        execute.ToggleMode = false;
+        execute.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
+
         Hidden += Close;
         SetOpen(false);
     }
+
+    private void GrantItem(string command)
+    {
+        if (!Dropdown.Visible) return;
+
+        var parts = command.Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length != 2 || !int.TryParse(parts[0], out int id) ||
+            !int.TryParse(parts[1], out int count) || id <= 0 || id >= 10000 || count <= 0)
+        {
+            ShowGrantTip("请输入物品ID和正整数数量，例如 301 10");
+            return;
+        }
+
+        if (ConfigManager.Instance?.itemDic?.TryGetValue(id, out var item) != true)
+        {
+            ShowGrantTip($"找不到物品 ID {id}");
+            return;
+        }
+
+        var player = PlayerManager.Instance;
+        if (player == null) return;
+        int before = player.GetItemCount(id);
+        if (item.IsImportant != 1 && count > int.MaxValue - before)
+        {
+            ShowGrantTip("数量超过库存上限");
+            return;
+        }
+
+        player.AddItem(id, count);
+        int gained = player.GetItemCount(id) - before;
+        _itemCommand.Clear();
+        ShowGrantTip(gained > 0 ? $"已获得 {item.Name} ×{gained}" : $"已持有 {item.Name}");
+    }
+
+    private static void ShowGrantTip(string message) =>
+        UIManager.Instance?.ShowCommonTips2(message, allowClickThrough: true);
 
     private static StyleBoxFlat Box(string fill, string border)
     {
@@ -134,6 +190,7 @@ public partial class GmMenu : Control
         Dropdown.Visible = open;
         MouseFilter = open ? MouseFilterEnum.Stop : MouseFilterEnum.Ignore;
         if (open) RefreshSelection();
+        else _itemCommand.ReleaseFocus();
     }
 
     private void RefreshSelection()

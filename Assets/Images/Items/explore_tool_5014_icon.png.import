@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cg4t0wj1vjt5a"
-path="res://.godot/imported/trait_cards.png-e1c00e12f18c4b1ff11bfef8cce54568.ctex"
+uid="uid://bj6l5ymj05qoa"
+path="res://.godot/imported/explore_tool_5014_icon.png-fc7fa11fa9661e4e03bc817095fa50b4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Images/UI/Property/trait_cards.png"
-dest_files=["res://.godot/imported/trait_cards.png-e1c00e12f18c4b1ff11bfef8cce54568.ctex"]
+source_file="res://Assets/Images/Items/explore_tool_5014_icon.png"
+dest_files=["res://.godot/imported/explore_tool_5014_icon.png-fc7fa11fa9661e4e03bc817095fa50b4.ctex"]
 
 [params]
 

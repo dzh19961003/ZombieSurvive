@@ -3,55 +3,61 @@
 [ext_resource type="Script" path="res://Scripts/UI/PropertyUi.cs" id="script"]
 [ext_resource type="PackedScene" path="res://UI/WarehouseDetails.tscn" id="details"]
 [ext_resource type="PackedScene" path="res://UI/PropertyAttributeCard.tscn" id="attribute_card"]
-
 [ext_resource type="Theme" path="res://Assets/Images/UI/Property/property_theme.tres" id="theme"]
-
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Property/property_skin.png" id="skin"]
-
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Details/close.svg" id="close"]
-
+[ext_resource type="Texture2D" uid="uid://0ioky7hovi26" path="res://Assets/Images/UI/building/closeBtn.png" id="close"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Property/profile_badge.png" id="profile_badge"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Property/slot_plus.png" id="slot_plus"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/panel.png" id="exp_panel"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/inset.png" id="exp_inset"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/divider.png" id="exp_divider"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_vital_health.tres" id="hp"]
-
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_vital_armor.tres" id="armor"]
-
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/strong.png" id="strength"]
-
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/speed.png" id="agility"]
-
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/brain.png" id="intelligence"]
-
-
-
 
 [sub_resource type="AtlasTexture" id="Portrait"]
 atlas = ExtResource("skin")
-region = Rect2(328, 4, 184, 254)
+region = Rect2(335, 11, 170, 240)
 filter_clip = true
 
-[sub_resource type="AtlasTexture" id="ProfileIcon"]
-atlas = ExtResource("skin")
-region = Rect2(133, 146, 72, 59)
-filter_clip = true
+[sub_resource type="StyleBoxFlat" id="PortraitClipStyle"]
+bg_color = Color(0.145, 0.196, 0.251, 1)
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_right = 11
+corner_radius_bottom_left = 11
 
-[sub_resource type="AtlasTexture" id="EquipmentIcon"]
-atlas = ExtResource("skin")
-region = Rect2(210, 146, 45, 42)
-filter_clip = true
+[sub_resource type="StyleBoxTexture" id="OuterCardStyle"]
+content_margin_left = 18.0
+content_margin_top = 16.0
+content_margin_right = 18.0
+content_margin_bottom = 16.0
+texture = ExtResource("exp_panel")
+texture_margin_left = 32.0
+texture_margin_top = 32.0
+texture_margin_right = 32.0
+texture_margin_bottom = 32.0
 
-[sub_resource type="AtlasTexture" id="StateIcon"]
-atlas = ExtResource("skin")
-region = Rect2(264, 146, 44, 44)
-filter_clip = true
+[sub_resource type="StyleBoxTexture" id="PortraitWellStyle"]
+texture = ExtResource("exp_inset")
+texture_margin_left = 22.0
+texture_margin_top = 22.0
+texture_margin_right = 22.0
+texture_margin_bottom = 22.0
 
-[sub_resource type="AtlasTexture" id="TraitIcon"]
-atlas = ExtResource("skin")
-region = Rect2(133, 216, 44, 43)
-filter_clip = true
-
-[sub_resource type="AtlasTexture" id="EmptySlot"]
-atlas = ExtResource("skin")
-region = Rect2(0, 140, 121, 129)
-filter_clip = true
+[sub_resource type="StyleBoxFlat" id="EquipWellDefault"]
+bg_color = Color(0.012, 0.067, 0.114, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.157, 0.365, 0.498, 0.88)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
 
 [node name="PropertyUI" type="Control" unique_id=1276892508 node_paths=PackedStringArray("close_button", "StateAreas", "TalentAreas")]
 texture_filter = 1
@@ -64,715 +70,997 @@ grow_vertical = 2
 theme = ExtResource("theme")
 script = ExtResource("script")
 close_button = NodePath("Panel/Close")
-StateAreas = NodePath("Panel/Content/Sections/States/Cards/StateAreas")
-TalentAreas = NodePath("Panel/Content/Sections/Traits/Cards/TraitAreas")
+StateAreas = NodePath("Panel/Content/Sections/States/StatesCard/Body/StateAreas")
+TalentAreas = NodePath("Panel/Content/Sections/Traits/TraitsCard/Body/TraitAreas")
 
 [node name="Dim" type="ColorRect" parent="."]
 layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-mouse_filter = 2
-color = Color(0.0118, 0.0314, 0.0510, 0.56)
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0117647, 0.0392157, 0.0784314, 0.68)
 
 [node name="Panel" type="Panel" parent="."]
 layout_mode = 1
+anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -478.0
-offset_top = -786.0
-offset_right = 478.0
-offset_bottom = 856.0
+offset_left = -466.0
+offset_top = -810.0
+offset_right = 466.0
+offset_bottom = 810.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 theme_type_variation = &"PropertyFrame"
 
-[node name="HeadingDivider" type="ColorRect" parent="Panel"]
-layout_mode = 1
-anchor_right = 1.0
-offset_left = 10.0
-offset_top = 97.0
-offset_right = -10.0
-offset_bottom = 104.0
-mouse_filter = 2
-color = Color(0.1765, 0.3137, 0.4118, 1)
-
 [node name="HeadingIcon" type="TextureRect" parent="Panel"]
+texture_filter = 2
 layout_mode = 0
-offset_left = 39.0
-offset_top = 29.0
-offset_right = 105.0
-offset_bottom = 82.0
+offset_left = 32.0
+offset_top = 23.0
+offset_right = 92.0
+offset_bottom = 77.0
 mouse_filter = 2
-texture = SubResource("ProfileIcon")
+texture = ExtResource("profile_badge")
 expand_mode = 1
 stretch_mode = 5
 
 [node name="Title" type="Label" parent="Panel"]
 layout_mode = 0
-offset_left = 131.0
-offset_top = 22.0
-offset_right = 540.0
-offset_bottom = 85.0
+offset_left = 108.0
+offset_top = 14.0
+offset_right = 520.0
+offset_bottom = 88.0
 mouse_filter = 2
-theme_override_font_sizes/font_size = 48
+theme_override_colors/font_color = Color(0.988235, 0.968627, 0.901961, 1)
+theme_override_colors/font_shadow_color = Color(0.0117647, 0.054902, 0.0941176, 0.85)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 4
+theme_override_font_sizes/font_size = 50
 text = "个人属性"
-horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="Close" type="Button" parent="Panel"]
 layout_mode = 1
+anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -87.0
-offset_top = 30.0
-offset_right = -31.0
+offset_left = -94.0
+offset_top = 17.0
+offset_right = -26.0
 offset_bottom = 85.0
-theme_type_variation = &"PropertyClose"
+grow_horizontal = 0
 mouse_default_cursor_shape = 2
 tooltip_text = "关闭"
-icon = ExtResource("close")
-icon_alignment = 1
+theme_type_variation = &"PropertyClose"
+
+[node name="Icon" type="TextureRect" parent="Panel/Close"]
+texture_filter = 2
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -18.0
+offset_top = -18.0
+offset_right = 18.0
+offset_bottom = 18.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("close")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="HeadingDivider" type="ColorRect" parent="Panel"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 28.0
+offset_top = 98.0
+offset_right = -28.0
+offset_bottom = 100.0
+grow_horizontal = 2
+mouse_filter = 2
+color = Color(0.298039, 0.639216, 0.811765, 0.36)
+
+[node name="HeadingGlow" type="ColorRect" parent="Panel"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 296.0
+offset_top = 98.0
+offset_right = -296.0
+offset_bottom = 100.0
+grow_horizontal = 2
+mouse_filter = 2
+color = Color(0.46, 0.82, 0.96, 0.65)
 
 [node name="Content" type="ScrollContainer" parent="Panel"]
 layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 28.0
-offset_top = 117.0
+offset_top = 114.0
 offset_right = -28.0
-offset_bottom = -45.0
+offset_bottom = -24.0
+grow_horizontal = 2
+grow_vertical = 2
 follow_focus = true
 horizontal_scroll_mode = 0
 
 [node name="Sections" type="VBoxContainer" parent="Panel/Content"]
 layout_mode = 2
-mouse_filter = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 26
+mouse_filter = 2
+theme_override_constants/separation = 22
 
-[node name="Profile" type="Control" parent="Panel/Content/Sections"]
+[node name="ProfileCard" type="PanelContainer" parent="Panel/Content/Sections"]
+custom_minimum_size = Vector2(0, 374)
 layout_mode = 2
 mouse_filter = 2
-custom_minimum_size = Vector2(0, 343)
+theme_override_styles/panel = SubResource("OuterCardStyle")
 
-[node name="Portrait" type="TextureRect" parent="Panel/Content/Sections/Profile"]
+[node name="Profile" type="Control" parent="Panel/Content/Sections/ProfileCard"]
+custom_minimum_size = Vector2(0, 342)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="PortraitWell" type="Panel" parent="Panel/Content/Sections/ProfileCard/Profile"]
 layout_mode = 0
-offset_left = 5.0
-offset_right = 244.0
-offset_bottom = 331.0
+offset_right = 218.0
+offset_bottom = 342.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("PortraitWellStyle")
+
+[node name="PortraitClip" type="Panel" parent="Panel/Content/Sections/ProfileCard/Profile/PortraitWell"]
+clip_children = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("PortraitClipStyle")
+
+[node name="Portrait" type="TextureRect" parent="Panel/Content/Sections/ProfileCard/Profile/PortraitWell/PortraitClip"]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 texture = SubResource("Portrait")
 expand_mode = 1
-stretch_mode = 5
+stretch_mode = 6
 
-[node name="Stats" type="VBoxContainer" parent="Panel/Content/Sections/Profile"]
+[node name="Stats" type="VBoxContainer" parent="Panel/Content/Sections/ProfileCard/Profile"]
 layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 261.0
-offset_right = -2.0
+offset_left = 234.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/separation = 9
+theme_override_constants/separation = 12
 
-[node name="Vitals" type="GridContainer" parent="Panel/Content/Sections/Profile/Stats"]
+[node name="Vitals" type="VBoxContainer" parent="Panel/Content/Sections/ProfileCard/Profile/Stats"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/h_separation = 10
-theme_override_constants/v_separation = 9
-columns = 4
+theme_override_constants/separation = 10
 
-[node name="HealthIcon" type="TextureRect" parent="Panel/Content/Sections/Profile/Stats/Vitals"]
-custom_minimum_size = Vector2(53, 48)
+[node name="HealthBlock" type="VBoxContainer" parent="Panel/Content/Sections/ProfileCard/Profile/Stats/Vitals"]
 layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="TopRow" type="HBoxContainer" parent="Panel/Content/Sections/ProfileCard/Profile/Stats/Vitals/HealthBlock"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="HealthIcon" type="TextureRect" parent="Panel/Content/Sections/ProfileCard/Profile/Stats/Vitals/HealthBlock/TopRow"]
+texture_filter = 2
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 2
+size_flags_vertical = 4
 mouse_filter = 2
 texture = ExtResource("hp")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="HealthCaption" type="Label" parent="Panel/Content/Sections/Profile/Stats/Vitals"]
-custom_minimum_size = Vector2(76, 48)
+[node name="HealthCaption" type="Label" parent="Panel/Content/Sections/ProfileCard/Profile/Stats/Vitals/HealthBlock/TopRow"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 32
+theme_override_colors/font_color = Color(0.95, 0.97, 0.99, 1)
+theme_override_font_sizes/font_size = 28
 text = "生命"
 vertical_alignment = 1
 
-[node name="HealthTrack" type="Panel" parent="Panel/Content/Sections/Profile/Stats/Vitals"]
-custom_minimum_size = Vector2(120, 38)
+[node name="HealthText" type="Label" parent="Panel/Content/Sections/ProfileCard/Profile/Stats/Vitals/HealthBlock/TopRow"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 4
 mouse_filter = 2
-theme_type_variation = &"PropertyTrack"
-
-[node name="HealthBar" type="ProgressBar" parent="Panel/Content/Sections/Profile/Stats/Vitals/HealthTrack"]
-unique_name_in_owner = true
-layout_mode = 1
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 6.0
-offset_top = 6.0
-offset_right = -6.0
-offset_bottom = -6.0
-mouse_filter = 2
-theme_type_variation = &"PropertyHealth"
-show_percentage = false
-
-[node name="HealthText" type="Label" parent="Panel/Content/Sections/Profile/Stats/Vitals"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 48)
-layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(0.988, 0.969, 0.902, 1)
+theme_override_font_sizes/font_size = 28
 text = "0 / 100"
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="ArmorIcon" type="TextureRect" parent="Panel/Content/Sections/Profile/Stats/Vitals"]
-custom_minimum_size = Vector2(53, 48)
+[node name="HealthTrack" type="Panel" parent="Panel/Content/Sections/ProfileCard/Profile/Stats/Vitals/HealthBlock"]
+custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"PropertyTrack"
+
+[node name="HealthBar" type="ProgressBar" parent="Panel/Content/Sections/ProfileCard/Profile/Stats/Vitals/HealthBlock/HealthTrack"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 3.0
+offset_top = 3.0
+offset_right = -3.0
+offset_bottom = -3.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"PropertyHealth"
+show_percentage = false
+
+[node name="ArmorBlock" type="VBoxContainer" parent="Panel/Content/Sections/ProfileCard/Profile/Stats/Vitals"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="TopRow" type="HBoxContainer" parent="Panel/Content/Sections/ProfileCard/Profile/Stats/Vitals/ArmorBlock"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="ArmorIcon" type="TextureRect" parent="Panel/Content/Sections/ProfileCard/Profile/Stats/Vitals/ArmorBlock/TopRow"]
+texture_filter = 2
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 2
+size_flags_vertical = 4
 mouse_filter = 2
 texture = ExtResource("armor")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="ArmorCaption" type="Label" parent="Panel/Content/Sections/Profile/Stats/Vitals"]
-custom_minimum_size = Vector2(76, 48)
+[node name="ArmorCaption" type="Label" parent="Panel/Content/Sections/ProfileCard/Profile/Stats/Vitals/ArmorBlock/TopRow"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 32
+theme_override_colors/font_color = Color(0.95, 0.97, 0.99, 1)
+theme_override_font_sizes/font_size = 28
 text = "护甲"
 vertical_alignment = 1
 
-[node name="ArmorTrack" type="Panel" parent="Panel/Content/Sections/Profile/Stats/Vitals"]
-custom_minimum_size = Vector2(120, 38)
+[node name="ArmorText" type="Label" parent="Panel/Content/Sections/ProfileCard/Profile/Stats/Vitals/ArmorBlock/TopRow"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 4
 mouse_filter = 2
-theme_type_variation = &"PropertyTrack"
-
-[node name="ArmorBar" type="ProgressBar" parent="Panel/Content/Sections/Profile/Stats/Vitals/ArmorTrack"]
-unique_name_in_owner = true
-layout_mode = 1
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 6.0
-offset_top = 6.0
-offset_right = -6.0
-offset_bottom = -6.0
-mouse_filter = 2
-theme_type_variation = &"PropertyArmor"
-show_percentage = false
-
-[node name="ArmorText" type="Label" parent="Panel/Content/Sections/Profile/Stats/Vitals"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 48)
-layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(0.988, 0.969, 0.902, 1)
+theme_override_font_sizes/font_size = 28
 text = "0 / 100"
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="Attributes" type="HBoxContainer" parent="Panel/Content/Sections/Profile/Stats"]
+[node name="ArmorTrack" type="Panel" parent="Panel/Content/Sections/ProfileCard/Profile/Stats/Vitals/ArmorBlock"]
+custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 mouse_filter = 2
-size_flags_vertical = 3
-theme_override_constants/separation = 13
+theme_type_variation = &"PropertyTrack"
 
-[node name="Strength" parent="Panel/Content/Sections/Profile/Stats/Attributes" instance=ExtResource("attribute_card")]
+[node name="ArmorBar" type="ProgressBar" parent="Panel/Content/Sections/ProfileCard/Profile/Stats/Vitals/ArmorBlock/ArmorTrack"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 3.0
+offset_top = 3.0
+offset_right = -3.0
+offset_bottom = -3.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"PropertyArmor"
+show_percentage = false
+
+[node name="Attributes" type="HBoxContainer" parent="Panel/Content/Sections/ProfileCard/Profile/Stats"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Strength" parent="Panel/Content/Sections/ProfileCard/Profile/Stats/Attributes" instance=ExtResource("attribute_card")]
 layout_mode = 2
 Caption = "强健"
 IconTexture = ExtResource("strength")
-Accent = Color(0.917647, 0.717647, 0.435294, 1)
+Accent = Color(0.93, 0.67, 0.30, 1)
 
-[node name="Agility" parent="Panel/Content/Sections/Profile/Stats/Attributes" instance=ExtResource("attribute_card")]
+[node name="Agility" parent="Panel/Content/Sections/ProfileCard/Profile/Stats/Attributes" instance=ExtResource("attribute_card")]
 layout_mode = 2
 Caption = "敏捷"
 IconTexture = ExtResource("agility")
-Accent = Color(0.47451, 0.796078, 0.862745, 1)
+Accent = Color(0.36, 0.77, 0.90, 1)
 
-[node name="Intelligence" parent="Panel/Content/Sections/Profile/Stats/Attributes" instance=ExtResource("attribute_card")]
+[node name="Intelligence" parent="Panel/Content/Sections/ProfileCard/Profile/Stats/Attributes" instance=ExtResource("attribute_card")]
 layout_mode = 2
 Caption = "智力"
 IconTexture = ExtResource("intelligence")
-Accent = Color(0.717647, 0.603922, 0.898039, 1)
+Accent = Color(0.68, 0.51, 0.92, 1)
 
 [node name="Equipment" type="VBoxContainer" parent="Panel/Content/Sections"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 15
+theme_override_constants/separation = 10
 
-[node name="Heading" type="Panel" parent="Panel/Content/Sections/Equipment"]
+[node name="Heading" type="HBoxContainer" parent="Panel/Content/Sections/Equipment"]
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"PropertySection"
-custom_minimum_size = Vector2(0, 58)
+theme_override_constants/separation = 14
+alignment = 1
 
-[node name="Icon" type="TextureRect" parent="Panel/Content/Sections/Equipment/Heading"]
-layout_mode = 1
-anchor_bottom = 1.0
-offset_left = 17.0
-offset_top = 7.0
-offset_right = 67.0
-offset_bottom = -7.0
+[node name="LeftRule" type="TextureRect" parent="Panel/Content/Sections/Equipment/Heading"]
+texture_filter = 2
+custom_minimum_size = Vector2(210, 14)
+layout_mode = 2
+size_flags_vertical = 4
 mouse_filter = 2
-texture = SubResource("EquipmentIcon")
+texture = ExtResource("exp_divider")
 expand_mode = 1
-stretch_mode = 5
+stretch_mode = 0
 
 [node name="Name" type="Label" parent="Panel/Content/Sections/Equipment/Heading"]
-layout_mode = 1
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 85.0
-offset_right = -10.0
+custom_minimum_size = Vector2(172, 0)
+layout_mode = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 36
-text = "装备"
-horizontal_alignment = 0
+theme_override_colors/font_color = Color(0.988235, 0.968627, 0.901961, 1)
+theme_override_colors/font_shadow_color = Color(0.00784314, 0.0392157, 0.0627451, 0.85)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 3
+theme_override_font_sizes/font_size = 34
+text = "穿戴装备"
+horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Slots" type="HBoxContainer" parent="Panel/Content/Sections/Equipment"]
+[node name="RightRule" type="TextureRect" parent="Panel/Content/Sections/Equipment/Heading"]
+texture_filter = 2
+custom_minimum_size = Vector2(210, 14)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("exp_divider")
+expand_mode = 1
+stretch_mode = 0
+flip_h = true
+
+[node name="EquipCard" type="PanelContainer" parent="Panel/Content/Sections/Equipment"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("OuterCardStyle")
+
+[node name="Slots" type="HBoxContainer" parent="Panel/Content/Sections/Equipment/EquipCard"]
+unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 16
 
-[node name="Weapon" type="Panel" parent="Panel/Content/Sections/Equipment/Slots"]
+[node name="Weapon" type="Control" parent="Panel/Content/Sections/Equipment/EquipCard/Slots"]
+custom_minimum_size = Vector2(0, 190)
 layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"PropertyCard"
-custom_minimum_size = Vector2(0, 208)
 size_flags_horizontal = 3
+mouse_filter = 2
 
-[node name="Icon" type="TextureRect" parent="Panel/Content/Sections/Equipment/Slots/Weapon"]
+[node name="Well" type="Panel" parent="Panel/Content/Sections/Equipment/EquipCard/Slots/Weapon"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -42.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("EquipWellDefault")
+
+[node name="Icon" type="TextureRect" parent="Panel/Content/Sections/Equipment/EquipCard/Slots/Weapon"]
 visible = false
 layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 14.0
-offset_top = 8.0
-offset_right = -14.0
-offset_bottom = -48.0
+offset_left = 18.0
+offset_top = 12.0
+offset_right = -18.0
+offset_bottom = -54.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Plus" type="TextureRect" parent="Panel/Content/Sections/Equipment/Slots/Weapon"]
+[node name="Plus" type="TextureRect" parent="Panel/Content/Sections/Equipment/EquipCard/Slots/Weapon"]
+texture_filter = 2
 layout_mode = 1
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 44.0
-offset_top = 24.0
-offset_right = -44.0
-offset_bottom = -61.0
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -28.0
+offset_top = -49.0
+offset_right = 28.0
+offset_bottom = 7.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
-texture = SubResource("EmptySlot")
+texture = ExtResource("slot_plus")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Name" type="Label" parent="Panel/Content/Sections/Equipment/Slots/Weapon"]
+[node name="Name" type="Label" parent="Panel/Content/Sections/Equipment/EquipCard/Slots/Weapon"]
 layout_mode = 1
+anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 5.0
-offset_top = -49.0
-offset_right = -5.0
-offset_bottom = -7.0
+offset_left = 4.0
+offset_top = -38.0
+offset_right = -4.0
+grow_horizontal = 2
+grow_vertical = 0
 mouse_filter = 2
-theme_override_font_sizes/font_size = 31
+theme_override_colors/font_color = Color(0.56, 0.72, 0.83, 1)
+theme_override_font_sizes/font_size = 27
 text = "武器"
 horizontal_alignment = 1
 vertical_alignment = 1
+text_overrun_behavior = 3
 
-[node name="HitArea" type="Button" parent="Panel/Content/Sections/Equipment/Slots/Weapon"]
+[node name="HitArea" type="Button" parent="Panel/Content/Sections/Equipment/EquipCard/Slots/Weapon"]
 layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme_type_variation = &"PropertyBadge"
+grow_horizontal = 2
+grow_vertical = 2
 mouse_default_cursor_shape = 2
+theme_type_variation = &"PropertyBadge"
 
-[node name="Armor" type="Panel" parent="Panel/Content/Sections/Equipment/Slots"]
+[node name="Armor" type="Control" parent="Panel/Content/Sections/Equipment/EquipCard/Slots"]
+custom_minimum_size = Vector2(0, 190)
 layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"PropertyCard"
-custom_minimum_size = Vector2(0, 208)
 size_flags_horizontal = 3
+mouse_filter = 2
 
-[node name="Icon" type="TextureRect" parent="Panel/Content/Sections/Equipment/Slots/Armor"]
+[node name="Well" type="Panel" parent="Panel/Content/Sections/Equipment/EquipCard/Slots/Armor"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -42.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("EquipWellDefault")
+
+[node name="Icon" type="TextureRect" parent="Panel/Content/Sections/Equipment/EquipCard/Slots/Armor"]
 visible = false
 layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 14.0
-offset_top = 8.0
-offset_right = -14.0
-offset_bottom = -48.0
+offset_left = 18.0
+offset_top = 12.0
+offset_right = -18.0
+offset_bottom = -54.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Plus" type="TextureRect" parent="Panel/Content/Sections/Equipment/Slots/Armor"]
+[node name="Plus" type="TextureRect" parent="Panel/Content/Sections/Equipment/EquipCard/Slots/Armor"]
+texture_filter = 2
 layout_mode = 1
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 44.0
-offset_top = 24.0
-offset_right = -44.0
-offset_bottom = -61.0
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -28.0
+offset_top = -49.0
+offset_right = 28.0
+offset_bottom = 7.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
-texture = SubResource("EmptySlot")
+texture = ExtResource("slot_plus")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Name" type="Label" parent="Panel/Content/Sections/Equipment/Slots/Armor"]
+[node name="Name" type="Label" parent="Panel/Content/Sections/Equipment/EquipCard/Slots/Armor"]
 layout_mode = 1
+anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 5.0
-offset_top = -49.0
-offset_right = -5.0
-offset_bottom = -7.0
+offset_left = 4.0
+offset_top = -38.0
+offset_right = -4.0
+grow_horizontal = 2
+grow_vertical = 0
 mouse_filter = 2
-theme_override_font_sizes/font_size = 31
+theme_override_colors/font_color = Color(0.56, 0.72, 0.83, 1)
+theme_override_font_sizes/font_size = 27
 text = "护甲"
 horizontal_alignment = 1
 vertical_alignment = 1
+text_overrun_behavior = 3
 
-[node name="HitArea" type="Button" parent="Panel/Content/Sections/Equipment/Slots/Armor"]
+[node name="HitArea" type="Button" parent="Panel/Content/Sections/Equipment/EquipCard/Slots/Armor"]
 layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme_type_variation = &"PropertyBadge"
+grow_horizontal = 2
+grow_vertical = 2
 mouse_default_cursor_shape = 2
+theme_type_variation = &"PropertyBadge"
 
-[node name="Helmet" type="Panel" parent="Panel/Content/Sections/Equipment/Slots"]
+[node name="Helmet" type="Control" parent="Panel/Content/Sections/Equipment/EquipCard/Slots"]
+custom_minimum_size = Vector2(0, 190)
 layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"PropertyCard"
-custom_minimum_size = Vector2(0, 208)
 size_flags_horizontal = 3
+mouse_filter = 2
 
-[node name="Icon" type="TextureRect" parent="Panel/Content/Sections/Equipment/Slots/Helmet"]
+[node name="Well" type="Panel" parent="Panel/Content/Sections/Equipment/EquipCard/Slots/Helmet"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -42.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("EquipWellDefault")
+
+[node name="Icon" type="TextureRect" parent="Panel/Content/Sections/Equipment/EquipCard/Slots/Helmet"]
 visible = false
 layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 14.0
-offset_top = 8.0
-offset_right = -14.0
-offset_bottom = -48.0
+offset_left = 18.0
+offset_top = 12.0
+offset_right = -18.0
+offset_bottom = -54.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Plus" type="TextureRect" parent="Panel/Content/Sections/Equipment/Slots/Helmet"]
+[node name="Plus" type="TextureRect" parent="Panel/Content/Sections/Equipment/EquipCard/Slots/Helmet"]
+texture_filter = 2
 layout_mode = 1
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 44.0
-offset_top = 24.0
-offset_right = -44.0
-offset_bottom = -61.0
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -28.0
+offset_top = -49.0
+offset_right = 28.0
+offset_bottom = 7.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
-texture = SubResource("EmptySlot")
+texture = ExtResource("slot_plus")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Name" type="Label" parent="Panel/Content/Sections/Equipment/Slots/Helmet"]
+[node name="Name" type="Label" parent="Panel/Content/Sections/Equipment/EquipCard/Slots/Helmet"]
 layout_mode = 1
+anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 5.0
-offset_top = -49.0
-offset_right = -5.0
-offset_bottom = -7.0
+offset_left = 4.0
+offset_top = -38.0
+offset_right = -4.0
+grow_horizontal = 2
+grow_vertical = 0
 mouse_filter = 2
-theme_override_font_sizes/font_size = 31
+theme_override_colors/font_color = Color(0.56, 0.72, 0.83, 1)
+theme_override_font_sizes/font_size = 27
 text = "头盔"
 horizontal_alignment = 1
 vertical_alignment = 1
+text_overrun_behavior = 3
 
-[node name="HitArea" type="Button" parent="Panel/Content/Sections/Equipment/Slots/Helmet"]
+[node name="HitArea" type="Button" parent="Panel/Content/Sections/Equipment/EquipCard/Slots/Helmet"]
 layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme_type_variation = &"PropertyBadge"
+grow_horizontal = 2
+grow_vertical = 2
 mouse_default_cursor_shape = 2
+theme_type_variation = &"PropertyBadge"
 
-[node name="Accessory" type="Panel" parent="Panel/Content/Sections/Equipment/Slots"]
+[node name="Accessory" type="Control" parent="Panel/Content/Sections/Equipment/EquipCard/Slots"]
+custom_minimum_size = Vector2(0, 190)
 layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"PropertyCard"
-custom_minimum_size = Vector2(0, 208)
 size_flags_horizontal = 3
+mouse_filter = 2
 
-[node name="Icon" type="TextureRect" parent="Panel/Content/Sections/Equipment/Slots/Accessory"]
+[node name="Well" type="Panel" parent="Panel/Content/Sections/Equipment/EquipCard/Slots/Accessory"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -42.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("EquipWellDefault")
+
+[node name="Icon" type="TextureRect" parent="Panel/Content/Sections/Equipment/EquipCard/Slots/Accessory"]
 visible = false
 layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 14.0
-offset_top = 8.0
-offset_right = -14.0
-offset_bottom = -48.0
+offset_left = 18.0
+offset_top = 12.0
+offset_right = -18.0
+offset_bottom = -54.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Plus" type="TextureRect" parent="Panel/Content/Sections/Equipment/Slots/Accessory"]
+[node name="Plus" type="TextureRect" parent="Panel/Content/Sections/Equipment/EquipCard/Slots/Accessory"]
+texture_filter = 2
 layout_mode = 1
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 44.0
-offset_top = 24.0
-offset_right = -44.0
-offset_bottom = -61.0
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -28.0
+offset_top = -49.0
+offset_right = 28.0
+offset_bottom = 7.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
-texture = SubResource("EmptySlot")
+texture = ExtResource("slot_plus")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Name" type="Label" parent="Panel/Content/Sections/Equipment/Slots/Accessory"]
+[node name="Name" type="Label" parent="Panel/Content/Sections/Equipment/EquipCard/Slots/Accessory"]
 layout_mode = 1
+anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 5.0
-offset_top = -49.0
-offset_right = -5.0
-offset_bottom = -7.0
+offset_left = 4.0
+offset_top = -38.0
+offset_right = -4.0
+grow_horizontal = 2
+grow_vertical = 0
 mouse_filter = 2
-theme_override_font_sizes/font_size = 31
+theme_override_colors/font_color = Color(0.56, 0.72, 0.83, 1)
+theme_override_font_sizes/font_size = 27
 text = "饰品"
 horizontal_alignment = 1
 vertical_alignment = 1
+text_overrun_behavior = 3
 
-[node name="HitArea" type="Button" parent="Panel/Content/Sections/Equipment/Slots/Accessory"]
+[node name="HitArea" type="Button" parent="Panel/Content/Sections/Equipment/EquipCard/Slots/Accessory"]
 layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme_type_variation = &"PropertyBadge"
+grow_horizontal = 2
+grow_vertical = 2
 mouse_default_cursor_shape = 2
+theme_type_variation = &"PropertyBadge"
 
 [node name="States" type="VBoxContainer" parent="Panel/Content/Sections"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 10
 
-[node name="Heading" type="Panel" parent="Panel/Content/Sections/States"]
+[node name="Heading" type="HBoxContainer" parent="Panel/Content/Sections/States"]
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"PropertySection"
-custom_minimum_size = Vector2(0, 54)
+theme_override_constants/separation = 14
+alignment = 1
 
-[node name="Icon" type="TextureRect" parent="Panel/Content/Sections/States/Heading"]
-layout_mode = 1
-anchor_bottom = 1.0
-offset_left = 17.0
-offset_top = 7.0
-offset_right = 67.0
-offset_bottom = -7.0
+[node name="LeftRule" type="TextureRect" parent="Panel/Content/Sections/States/Heading"]
+texture_filter = 2
+custom_minimum_size = Vector2(210, 14)
+layout_mode = 2
+size_flags_vertical = 4
 mouse_filter = 2
-texture = SubResource("StateIcon")
+texture = ExtResource("exp_divider")
 expand_mode = 1
-stretch_mode = 5
+stretch_mode = 0
 
 [node name="Name" type="Label" parent="Panel/Content/Sections/States/Heading"]
-layout_mode = 1
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 85.0
-offset_right = -10.0
+custom_minimum_size = Vector2(172, 0)
+layout_mode = 2
 mouse_filter = 2
+theme_override_colors/font_color = Color(0.988235, 0.968627, 0.901961, 1)
+theme_override_colors/font_shadow_color = Color(0.00784314, 0.0392157, 0.0627451, 0.85)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 3
 theme_override_font_sizes/font_size = 34
-text = "状态"
-horizontal_alignment = 0
+text = "当前状态"
+horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Cards" type="VBoxContainer" parent="Panel/Content/Sections/States"]
+[node name="RightRule" type="TextureRect" parent="Panel/Content/Sections/States/Heading"]
+texture_filter = 2
+custom_minimum_size = Vector2(210, 14)
 layout_mode = 2
+size_flags_vertical = 4
 mouse_filter = 2
-custom_minimum_size = Vector2(0, 190)
+texture = ExtResource("exp_divider")
+expand_mode = 1
+stretch_mode = 0
+flip_h = true
 
-[node name="StateAreas" type="GridContainer" parent="Panel/Content/Sections/States/Cards"]
+[node name="StatesCard" type="PanelContainer" parent="Panel/Content/Sections/States"]
+custom_minimum_size = Vector2(0, 216)
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/h_separation = 10
+theme_override_styles/panel = SubResource("OuterCardStyle")
+
+[node name="Body" type="VBoxContainer" parent="Panel/Content/Sections/States/StatesCard"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="StateAreas" type="GridContainer" parent="Panel/Content/Sections/States/StatesCard/Body"]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/h_separation = 14
 theme_override_constants/v_separation = 14
 columns = 4
 
-[node name="EmptyStates" type="Label" parent="Panel/Content/Sections/States/Cards"]
+[node name="EmptyStates" type="Label" parent="Panel/Content/Sections/States/StatesCard/Body"]
 unique_name_in_owner = true
 layout_mode = 2
-custom_minimum_size = Vector2(0, 86)
+size_flags_vertical = 3
 mouse_filter = 2
+theme_override_colors/font_color = Color(0.49, 0.65, 0.76, 1)
 theme_override_font_sizes/font_size = 28
 text = "暂无状态"
 horizontal_alignment = 1
 vertical_alignment = 1
-theme_override_colors/font_color = Color(0.5490, 0.6627, 0.7412, 1)
 
 [node name="Traits" type="VBoxContainer" parent="Panel/Content/Sections"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 10
 
-[node name="Heading" type="Panel" parent="Panel/Content/Sections/Traits"]
+[node name="Heading" type="HBoxContainer" parent="Panel/Content/Sections/Traits"]
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"PropertySection"
-custom_minimum_size = Vector2(0, 54)
+theme_override_constants/separation = 14
+alignment = 1
 
-[node name="Icon" type="TextureRect" parent="Panel/Content/Sections/Traits/Heading"]
-layout_mode = 1
-anchor_bottom = 1.0
-offset_left = 17.0
-offset_top = 7.0
-offset_right = 67.0
-offset_bottom = -7.0
+[node name="LeftRule" type="TextureRect" parent="Panel/Content/Sections/Traits/Heading"]
+texture_filter = 2
+custom_minimum_size = Vector2(210, 14)
+layout_mode = 2
+size_flags_vertical = 4
 mouse_filter = 2
-texture = SubResource("TraitIcon")
+texture = ExtResource("exp_divider")
 expand_mode = 1
-stretch_mode = 5
+stretch_mode = 0
 
 [node name="Name" type="Label" parent="Panel/Content/Sections/Traits/Heading"]
-layout_mode = 1
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 85.0
-offset_right = -10.0
+custom_minimum_size = Vector2(172, 0)
+layout_mode = 2
 mouse_filter = 2
+theme_override_colors/font_color = Color(0.988235, 0.968627, 0.901961, 1)
+theme_override_colors/font_shadow_color = Color(0.00784314, 0.0392157, 0.0627451, 0.85)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 3
 theme_override_font_sizes/font_size = 34
-text = "特质"
-horizontal_alignment = 0
+text = "角色特质"
+horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Cards" type="VBoxContainer" parent="Panel/Content/Sections/Traits"]
+[node name="RightRule" type="TextureRect" parent="Panel/Content/Sections/Traits/Heading"]
+texture_filter = 2
+custom_minimum_size = Vector2(210, 14)
 layout_mode = 2
+size_flags_vertical = 4
 mouse_filter = 2
-custom_minimum_size = Vector2(0, 174)
+texture = ExtResource("exp_divider")
+expand_mode = 1
+stretch_mode = 0
+flip_h = true
 
-[node name="TraitAreas" type="GridContainer" parent="Panel/Content/Sections/Traits/Cards"]
+[node name="TraitsCard" type="PanelContainer" parent="Panel/Content/Sections/Traits"]
+custom_minimum_size = Vector2(0, 188)
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/h_separation = 10
-theme_override_constants/v_separation = 16
+theme_override_styles/panel = SubResource("OuterCardStyle")
+
+[node name="Body" type="VBoxContainer" parent="Panel/Content/Sections/Traits/TraitsCard"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TraitAreas" type="GridContainer" parent="Panel/Content/Sections/Traits/TraitsCard/Body"]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 14
 columns = 4
 
-[node name="EmptyTraits" type="Label" parent="Panel/Content/Sections/Traits/Cards"]
+[node name="EmptyTraits" type="Label" parent="Panel/Content/Sections/Traits/TraitsCard/Body"]
 unique_name_in_owner = true
 layout_mode = 2
-custom_minimum_size = Vector2(0, 86)
+size_flags_vertical = 3
 mouse_filter = 2
+theme_override_colors/font_color = Color(0.49, 0.65, 0.76, 1)
 theme_override_font_sizes/font_size = 28
 text = "暂无特质"
 horizontal_alignment = 1
 vertical_alignment = 1
-theme_override_colors/font_color = Color(0.5490, 0.6627, 0.7412, 1)
-
-[node name="SpecialItemsSpacing" type="Control" parent="Panel/Content/Sections"]
-layout_mode = 2
-mouse_filter = 2
 
 [node name="SpecialItems" type="VBoxContainer" parent="Panel/Content/Sections"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 25
+theme_override_constants/separation = 10
 
-[node name="Heading" type="Panel" parent="Panel/Content/Sections/SpecialItems"]
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"PropertySection"
-custom_minimum_size = Vector2(0, 58)
-
-[node name="Icon" type="TextureRect" parent="Panel/Content/Sections/SpecialItems/Heading"]
-layout_mode = 1
-anchor_bottom = 1.0
-offset_left = 17.0
-offset_top = 7.0
-offset_right = 67.0
-offset_bottom = -7.0
-mouse_filter = 2
-texture = SubResource("EquipmentIcon")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Name" type="Label" parent="Panel/Content/Sections/SpecialItems/Heading"]
-layout_mode = 1
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 85.0
-offset_right = -10.0
-mouse_filter = 2
-theme_override_font_sizes/font_size = 36
-text = "特殊道具"
-horizontal_alignment = 0
-vertical_alignment = 1
-
-[node name="Slots" type="HBoxContainer" parent="Panel/Content/Sections/SpecialItems"]
+[node name="Heading" type="HBoxContainer" parent="Panel/Content/Sections/SpecialItems"]
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 14
+alignment = 1
 
-[node name="Bandage" type="Panel" parent="Panel/Content/Sections/SpecialItems/Slots"]
+[node name="LeftRule" type="TextureRect" parent="Panel/Content/Sections/SpecialItems/Heading"]
+texture_filter = 2
+custom_minimum_size = Vector2(210, 14)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("exp_divider")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Name" type="Label" parent="Panel/Content/Sections/SpecialItems/Heading"]
+custom_minimum_size = Vector2(172, 0)
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"PropertyCard"
-custom_minimum_size = Vector2(116, 116)
+theme_override_colors/font_color = Color(0.988235, 0.968627, 0.901961, 1)
+theme_override_colors/font_shadow_color = Color(0.00784314, 0.0392157, 0.0627451, 0.85)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 3
+theme_override_font_sizes/font_size = 34
+text = "关键道具"
+horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="Icon" type="TextureRect" parent="Panel/Content/Sections/SpecialItems/Slots/Bandage"]
+[node name="RightRule" type="TextureRect" parent="Panel/Content/Sections/SpecialItems/Heading"]
+texture_filter = 2
+custom_minimum_size = Vector2(210, 14)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("exp_divider")
+expand_mode = 1
+stretch_mode = 0
+flip_h = true
+
+[node name="SpecialItemsCard" type="PanelContainer" parent="Panel/Content/Sections/SpecialItems"]
+custom_minimum_size = Vector2(0, 174)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("OuterCardStyle")
+
+[node name="Body" type="VBoxContainer" parent="Panel/Content/Sections/SpecialItems/SpecialItemsCard"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ImportantItemSlots" type="GridContainer" parent="Panel/Content/Sections/SpecialItems/SpecialItemsCard/Body"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 14
+columns = 6
+
+[node name="ImportantItemCard" type="Panel" parent="Panel/Content/Sections/SpecialItems/SpecialItemsCard/Body/ImportantItemSlots"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(126, 128)
+layout_mode = 2
+mouse_filter = 1
+theme_type_variation = &"PropertyCard"
+
+[node name="Icon" type="TextureRect" parent="Panel/Content/Sections/SpecialItems/SpecialItemsCard/Body/ImportantItemSlots/ImportantItemCard"]
 layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 12.0
-offset_top = 12.0
-offset_right = -12.0
-offset_bottom = -12.0
+offset_left = 14.0
+offset_top = 10.0
+offset_right = -14.0
+offset_bottom = -36.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Tools" type="Panel" parent="Panel/Content/Sections/SpecialItems/Slots"]
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"PropertyCard"
-custom_minimum_size = Vector2(116, 116)
-
-[node name="Icon" type="TextureRect" parent="Panel/Content/Sections/SpecialItems/Slots/Tools"]
+[node name="Name" type="Label" parent="Panel/Content/Sections/SpecialItems/SpecialItemsCard/Body/ImportantItemSlots/ImportantItemCard"]
 layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 12.0
-offset_top = 12.0
-offset_right = -12.0
-offset_bottom = -12.0
+offset_left = 6.0
+offset_top = -34.0
+offset_right = -6.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 0
 mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
+theme_override_font_sizes/font_size = 21
+horizontal_alignment = 1
+vertical_alignment = 1
+text_overrun_behavior = 3
 
-[node name="Ring" type="Panel" parent="Panel/Content/Sections/SpecialItems/Slots"]
+[node name="EmptyImportantItems" type="Label" parent="Panel/Content/Sections/SpecialItems/SpecialItemsCard/Body"]
+unique_name_in_owner = true
 layout_mode = 2
+size_flags_vertical = 3
 mouse_filter = 2
-theme_type_variation = &"PropertyCard"
-custom_minimum_size = Vector2(116, 116)
-
-[node name="Icon" type="TextureRect" parent="Panel/Content/Sections/SpecialItems/Slots/Ring"]
-layout_mode = 1
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 12.0
-offset_top = 12.0
-offset_right = -12.0
-offset_bottom = -12.0
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
+theme_override_colors/font_color = Color(0.49, 0.65, 0.76, 1)
+theme_override_font_sizes/font_size = 28
+text = "暂无关键道具"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="WarehouseDetails" parent="." instance=ExtResource("details")]
 visible = false

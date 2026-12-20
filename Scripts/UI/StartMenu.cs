@@ -9,9 +9,12 @@ using System.Threading.Tasks;
 public partial class StartMenu : Control
 {
     private const double PullbackSeconds = 2.0;
+    private const float TitleAspect = 3f;
 
     private StartMenuSunset _sunset;
     private TextureRect _title;
+    private float _titleHalfHeight = 150f;
+    private float _titleAlpha;
     private Control _buttons;
     private Button continueBtn;
     private StartMenuSettings _settings;
@@ -58,11 +61,13 @@ public partial class StartMenu : Control
 
         // 横屏时天空变窄，标题收至右侧并让出太阳所在的中线。
         float landscape = Mathf.SmoothStep(1f, 1.3f, aspect);
-        float titleY = Mathf.Lerp(0.16f, 0.29f, Mathf.SmoothStep(1.25f, 1.65f, aspect));
+        float titleY = Mathf.Lerp(0.218f, 0.29f, Mathf.SmoothStep(1.25f, 1.65f, aspect));
         CenterAt(_title, Mathf.Lerp(0.5f, 0.75f, landscape), titleY);
-        float halfWidth = Mathf.Min(Size.X * Mathf.Lerp(0.425f, 0.19f, landscape), 620f);
+        float halfWidth = Mathf.Min(Size.X * Mathf.Lerp(0.417f, 0.19f, landscape), 620f);
+        _titleHalfHeight = halfWidth / TitleAspect;
         _title.OffsetLeft = -halfWidth;
         _title.OffsetRight = halfWidth;
+        ApplyTitleVerticalOffsets();
     }
 
     private static void CenterAt(Control control, float x, float y)
@@ -100,11 +105,17 @@ public partial class StartMenu : Control
     private void UpdateIntro(float progress)
     {
         _sunset.SetPullbackProgress(progress);
-        float titleAlpha = Mathf.SmoothStep(0.53f, 0.92f, progress);
-        _title.Modulate = new Color(1f, 1f, 1f, titleAlpha);
-        _title.OffsetTop = -128f + 22f * (1f - titleAlpha);
-        _title.OffsetBottom = _title.OffsetTop + 256f;
+        _titleAlpha = Mathf.SmoothStep(0.53f, 0.92f, progress);
+        _title.Modulate = new Color(1f, 1f, 1f, _titleAlpha);
+        ApplyTitleVerticalOffsets();
         _buttons.Modulate = new Color(1f, 1f, 1f, Mathf.SmoothStep(0.72f, 1f, progress));
+    }
+
+    private void ApplyTitleVerticalOffsets()
+    {
+        float slide = 22f * (1f - _titleAlpha);
+        _title.OffsetTop = -_titleHalfHeight + slide;
+        _title.OffsetBottom = _titleHalfHeight + slide;
     }
 
     public void SyncContinueBtn()

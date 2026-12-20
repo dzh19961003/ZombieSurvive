@@ -32,7 +32,17 @@ namespace MyProject
             Show();
             TalentName.Text = talent.Name;
             HitArea.TooltipText = talent.Name;
-            Background.ThemeTypeVariation = $"PropertyRarity{Mathf.Clamp(talent.Rarity, 1, 4)}";
+            int rarity = Mathf.Clamp(talent.Rarity, 1, 4);
+            Background.ThemeTypeVariation = $"PropertyRarity{rarity}";
+            Color textColor = rarity switch
+            {
+                1 => Color.FromHtml("#cbf5d8"),
+                2 => Color.FromHtml("#cbe7ff"),
+                3 => Color.FromHtml("#e6d4ff"),
+                4 => Color.FromHtml("#ffe3ad"),
+                _ => Colors.White
+            };
+            TalentName.AddThemeColorOverride("font_color", textColor);
         }
 
         private void OpenDetails()

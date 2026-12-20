@@ -17,6 +17,22 @@ public static class Consts
     // 选中快速探索后，普通探索事件落空的基础百分比。
     public const int QuickExploreMissChance = 30;
 
+    // 探索事件获得物品时，具体发现直接发对应物品，容器发现按类别抽取。仅预留，尚未接入。
+    public const int ExploreDirectItemChance = 50;
+    public const int ExploreContainerChance = 100 - ExploreDirectItemChance;
+
+    // 所有容器类别共用。键为建筑星级，四列依次对应物品稀有度 1～4。
+    // 按各行权重之和计算概率，二星原始权重合计为 110。
+    public static readonly IReadOnlyDictionary<int, (int Rarity1, int Rarity2, int Rarity3, int Rarity4)>
+        ExploreContainerWeightsByStars = new Dictionary<int, (int, int, int, int)>
+        {
+            [1] = (50, 35, 10, 5),
+            [2] = (40, 45, 15, 10),
+            [3] = (25, 35, 25, 15),
+            [4] = (15, 35, 30, 20),
+            [5] = (10, 20, 40, 30),
+        };
+
     // 消耗体力探索后独立判定，敌人与特殊事件卡优先。
     public const int GoldenBackpackChance = 10;
     public const int SafeHouseChancePerFlip = 2;

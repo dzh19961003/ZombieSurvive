@@ -1,21 +1,16 @@
 [gd_scene format=3 uid="uid://mnqrb3ht0w74"]
 
 [ext_resource type="Script" path="res://Scripts/UI/States.cs" id="script"]
-
 [ext_resource type="Theme" path="res://Assets/Images/UI/Property/property_theme.tres" id="theme"]
-
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Property/property_skin.png" id="skin"]
-
-[sub_resource type="AtlasTexture" id="Hourglass"]
-atlas = ExtResource("skin")
-region = Rect2(210, 218, 16, 18)
-filter_clip = true
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Property/hourglass.png" id="hourglass"]
 
 [node name="Buff" type="Control" unique_id=1420942808 node_paths=PackedStringArray("Background", "HitArea", "StateName", "DurationIcon", "TimeLen")]
-custom_minimum_size = Vector2(214, 87)
+custom_minimum_size = Vector2(198, 82)
 layout_mode = 3
-offset_right = 214.0
-offset_bottom = 87.0
+anchors_preset = 0
+offset_right = 198.0
+offset_bottom = 82.0
+size_flags_horizontal = 3
 mouse_filter = 2
 theme = ExtResource("theme")
 script = ExtResource("script")
@@ -27,20 +22,25 @@ TimeLen = NodePath("Duration/TimeLen")
 
 [node name="Background" type="Panel" parent="."]
 layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 theme_type_variation = &"PropertyNegative"
 
 [node name="StateName" type="Label" parent="."]
 layout_mode = 1
+anchors_preset = 10
 anchor_right = 1.0
-offset_left = 12.0
-offset_top = 5.0
-offset_right = -12.0
-offset_bottom = 49.0
+offset_left = 10.0
+offset_top = 4.0
+offset_right = -10.0
+offset_bottom = 44.0
+grow_horizontal = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 27
 text = "状态名称"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -48,45 +48,54 @@ text_overrun_behavior = 3
 
 [node name="Divider" type="ColorRect" parent="."]
 layout_mode = 1
+anchors_preset = 10
 anchor_right = 1.0
-offset_left = 13.0
-offset_top = 47.0
-offset_right = -13.0
-offset_bottom = 49.0
+offset_left = 14.0
+offset_top = 44.0
+offset_right = -14.0
+offset_bottom = 45.0
+grow_horizontal = 2
 mouse_filter = 2
-color = Color(1, 1, 1, 0.19)
+color = Color(1, 1, 1, 0.16)
 
 [node name="Duration" type="HBoxContainer" parent="."]
 layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 9.0
-offset_top = 50.0
-offset_right = -9.0
-offset_bottom = -5.0
+offset_left = 8.0
+offset_top = 46.0
+offset_right = -8.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
-alignment = 1
 theme_override_constants/separation = 6
+alignment = 1
 
 [node name="Hourglass" type="TextureRect" parent="Duration"]
+texture_filter = 2
+custom_minimum_size = Vector2(20, 20)
 layout_mode = 2
+size_flags_vertical = 4
 mouse_filter = 2
-texture = SubResource("Hourglass")
+texture = ExtResource("hourglass")
 expand_mode = 1
 stretch_mode = 5
-custom_minimum_size = Vector2(18, 20)
 
 [node name="TimeLen" type="Label" parent="Duration"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 23
 text = "2 天"
-horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="HitArea" type="Button" parent="."]
 layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme_type_variation = &"PropertyBadge"
+grow_horizontal = 2
+grow_vertical = 2
 mouse_default_cursor_shape = 2
+theme_type_variation = &"PropertyBadge"

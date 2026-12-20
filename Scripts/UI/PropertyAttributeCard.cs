@@ -3,10 +3,11 @@ using System;
 
 public partial class PropertyAttributeCard : Panel
 {
-    private const int TotalFontSize = 58;
-    private const int BreakdownFontSize = 24;
-    private static readonly Color FrameFill = new("#101e29");
-    private static readonly Color IncreasedColor = new("#a2e5b1");
+    private const int TotalFontSize = 48;
+    private const int BreakdownFontSize = 22;
+    private static readonly Color FrameFill = new(0.02f, 0.086f, 0.145f, 0.96f);
+    private static readonly Color NormalValueColor = new(0.988f, 0.969f, 0.902f, 1f);
+    private static readonly Color IncreasedColor = new("#84eb9e");
     private static readonly Color DecreasedColor = new("#ff9d98");
 
     [Export] public string Caption { get; set; } = "";
@@ -24,31 +25,36 @@ public partial class PropertyAttributeCard : Panel
     {
         _value = GetNode<Label>("Value");
         _breakdownPlate = GetNode<Panel>("BreakdownPlate");
-        _breakdownStyle = CutCornerStyle(FrameFill, 5);
+        _breakdownStyle = RoundedStyle(new Color(0.015f, 0.07f, 0.12f, 0.92f), 7, 7, 7, 7);
         _breakdownPlate.AddThemeStyleboxOverride("panel", _breakdownStyle);
         _breakdown = GetNode<RichTextLabel>("Breakdown");
         _bar = GetNode<ProgressBar>("Bar");
         _experience = GetNode<Label>("Experience");
 
-        var edge = Accent.Darkened(0.49f);
-        var frame = CutCornerStyle(FrameFill, 13, edge);
-        frame.ShadowColor = new Color("#060f17");
-        frame.ShadowSize = 2;
+        var edge = Accent.Darkened(0.32f);
+        edge.A = 0.88f;
+        var frame = RoundedStyle(FrameFill, 14, 14, 14, 14, edge, 2);
+        frame.ShadowColor = new Color(0f, 0f, 0f, 0.35f);
+        frame.ShadowSize = 6;
         frame.ShadowOffset = new Vector2(0, 3);
         AddThemeStyleboxOverride("panel", frame);
 
+        var headerBg = new Color(0.04f, 0.13f, 0.21f, 0.95f).Lerp(Accent, 0.22f);
         GetNode<Panel>("Header").AddThemeStyleboxOverride("panel",
-            CutCornerStyle(new Color("#12232e").Lerp(Accent, 0.12f), 8));
+            RoundedStyle(headerBg, 10, 10, 4, 4));
         var heading = GetNode<Label>("Name");
         heading.Text = Caption;
-        heading.AddThemeColorOverride("font_color", Accent.Lightened(0.56f));
+        heading.AddThemeColorOverride("font_color", Accent.Lightened(0.48f));
 
+        var iconBorder = Accent.Darkened(0.48f);
+        iconBorder.A = 0.78f;
         GetNode<Panel>("IconFrame").AddThemeStyleboxOverride("panel",
-            CutCornerStyle(new Color("#0b1721"), 9, Accent.Darkened(0.62f)));
+            RoundedStyle(new Color(0.012f, 0.055f, 0.095f, 0.96f), 11, 11, 11, 11, iconBorder, 1));
         GetNode<Panel>("IconFrame/Inset").AddThemeStyleboxOverride("panel",
-            CutCornerStyle(new Color("#13232e").Lerp(Accent, 0.09f), 7));
+            RoundedStyle(new Color(0.025f, 0.105f, 0.17f, 0.90f).Lerp(Accent, 0.08f), 8, 8, 8, 8));
         GetNode<TextureRect>("IconFrame/Icon").Texture = IconTexture;
-        _bar.AddThemeStyleboxOverride("fill", CutCornerStyle(Accent.Darkened(0.17f), 3));
+
+        _bar.AddThemeStyleboxOverride("fill", RoundedStyle(Accent.Lightened(0.05f), 4, 4, 4, 4));
     }
 
     internal void UpdateValues(int originalValue, int value, int experience)
@@ -63,13 +69,22 @@ public partial class PropertyAttributeCard : Panel
         _breakdownPlate.Visible = _breakdown.Visible;
         if (modifier == 0)
         {
-            _value.RemoveThemeColorOverride("font_color");
+            _value.AddThemeColorOverride("font_color", NormalValueColor);
+            _value.OffsetTop = 54f;
+            _value.OffsetBottom = 122f;
         }
         else
         {
+            _value.OffsetTop = 44f;
+            _value.OffsetBottom = 98f;
             var color = modifier > 0 ? IncreasedColor : DecreasedColor;
             _value.AddThemeColorOverride("font_color", color);
-            _breakdownStyle.BgColor = new Color("#10202c").Lerp(color, 0.06f);
+            var plateBorder = color;
+            plateBorder.A = 0.32f;
+            _breakdownStyle.BgColor = new Color(0.02f, 0.085f, 0.14f, 0.94f).Lerp(color, 0.10f);
+            _breakdownStyle.BorderColor = plateBorder;
+            _breakdownStyle.SetBorderWidthAll(1);
+
             string original = originalValue.ToString();
             string change = $" {modifier:+0;-0}";
             _breakdown.AddThemeFontSizeOverride("normal_font_size",
@@ -88,7 +103,6 @@ public partial class PropertyAttributeCard : Panel
     private int FitNumber(Control number, StringName fontName, string text, int fontSize)
     {
         var font = number.GetThemeFont(fontName);
-        // 容器首次排版前，按卡片最小宽度计算数值栏的可用空间。
         float minimumWidth = CustomMinimumSize.X + number.OffsetRight - number.OffsetLeft;
         float width = Math.Max(number.Size.X, minimumWidth);
         while (fontSize > 12 && font.GetStringSize(text, fontSize: fontSize).X > width)
@@ -96,22 +110,20 @@ public partial class PropertyAttributeCard : Panel
         return fontSize;
     }
 
-    private static StyleBoxFlat CutCornerStyle(Color color, int bevel, Color? border = null)
+    private static StyleBoxFlat RoundedStyle(Color color, int tl, int tr, int br, int bl, Color? border = null, int borderWidth = 2)
     {
         var style = new StyleBoxFlat
         {
             BgColor = color,
-            CornerRadiusTopLeft = bevel,
-            CornerRadiusTopRight = bevel,
-            CornerRadiusBottomLeft = bevel,
-            CornerRadiusBottomRight = bevel,
-            CornerDetail = 1,
-            AntiAliasing = false
+            CornerRadiusTopLeft = tl,
+            CornerRadiusTopRight = tr,
+            CornerRadiusBottomRight = br,
+            CornerRadiusBottomLeft = bl
         };
         if (border is { } edge)
         {
             style.BorderColor = edge;
-            style.SetBorderWidthAll(2);
+            style.SetBorderWidthAll(borderWidth);
         }
         return style;
     }
