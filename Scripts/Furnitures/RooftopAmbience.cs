@@ -18,7 +18,6 @@ public partial class RooftopAmbience : Node2D
     private static readonly Vector2 ChimneyRimPos = new Vector2(470.1f, 293.5f);
     private static readonly Vector2 RadioDialCenter = new Vector2(287.5f, 680.5f);
     private static readonly Vector2 RadioLedPos = new Vector2(248.5f, 678.0f);
-    private static readonly Vector2 RadioWaveOrigin = new Vector2(259.0f, 672.0f);
     private static readonly Vector2 GuitarNoteOrigin = new Vector2(722.0f, 978.0f);
 
     // Exact bulb centers of Warehouse and Door night textures mapped to Base world coordinates
@@ -1319,7 +1318,7 @@ public partial class RooftopAmbience : Node2D
             }
         }
 
-        // Daytime radio standby LED + dial backlight + gentle signal ripple
+        // Daytime radio standby LED and dial backlight.
         float breath = 0.5f + 0.5f * Mathf.Sin(_timeSec * 2.1f);
         canvas.DrawRect(
             new Rect2(RadioDialCenter - new Vector2(11.5f, 3.5f), new Vector2(23f, 7f)),
@@ -1329,14 +1328,6 @@ public partial class RooftopAmbience : Node2D
         canvas.DrawCircle(RadioLedPos, 3.4f, new Color(0.98f, 0.72f, 0.28f, 0.16f + 0.18f * breath));
         canvas.DrawCircle(RadioLedPos, 1.5f, new Color(1.0f, 0.90f, 0.55f, 0.55f + 0.35f * breath));
 
-        float waveCycle = (_timeSec % 4.5f) / 2.2f;
-        if (waveCycle < 1.0f)
-        {
-            float waveRadius = Mathf.Lerp(7f, 26f, waveCycle);
-            float waveAlpha = (1.0f - waveCycle) * 0.20f;
-            canvas.DrawArc(RadioWaveOrigin, waveRadius, Mathf.DegToRad(-135f), Mathf.DegToRad(-45f),
-                14, new Color(1.0f, 0.88f, 0.60f, waveAlpha), 1.4f, true);
-        }
     }
 
     private void DrawAirEffects(Node2D canvas)

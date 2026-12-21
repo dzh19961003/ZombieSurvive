@@ -3,6 +3,7 @@
     "ID(int)": 1,
     "level(int)": 1,
     "type(int)": 1,
+    "des(string)": "咖啡店员",
     "image(string)": "enemy_1",
     "headNum(int)": 1,
     "bodyNum(int)": 1,
@@ -14,17 +15,17 @@
       50
     ],
     "headHP(double)": [
-      20
+      25
     ],
     "bodyHP(double)": [
-      40
+      41
     ],
     "armHP(double)": [
       12,
       12
     ],
-    "strong(double)": 10,
-    "speed(double)": 5,
+    "strong(double)": 7,
+    "speed(double)": 6,
     "enemyAttack(int)": 1,
     "enemyAction(int)": [
       101
@@ -32,9 +33,10 @@
   },
   {
     "ID(int)": 2,
-    "level(int)": 2,
+    "level(int)": 1,
     "type(int)": 1,
-    "image(string)": "enemy_1",
+    "des(string)": "社畜白领",
+    "image(string)": "enemy_2",
     "headNum(int)": 1,
     "bodyNum(int)": 1,
     "armNum(int)": 2,
@@ -45,17 +47,17 @@
       20
     ],
     "headHP(double)": [
-      25
+      26
     ],
     "bodyHP(double)": [
-      45
+      39
     ],
     "armHP(double)": [
-      10,
-      10
+      11,
+      11
     ],
-    "strong(double)": 15,
-    "speed(double)": 8,
+    "strong(double)": 7,
+    "speed(double)": 6,
     "enemyAttack(int)": 2,
     "enemyAction(int)": [
       101
@@ -63,10 +65,11 @@
   },
   {
     "ID(int)": 3,
-    "level(int)": 3,
-    "type(int)": 2,
-    "image(string)": "enemy_1",
-    "headNum(int)": 2,
+    "level(int)": 1,
+    "type(int)": 1,
+    "des(string)": "外卖小哥",
+    "image(string)": "enemy_3",
+    "headNum(int)": 1,
     "bodyNum(int)": 1,
     "armNum(int)": 2,
     "battleEffectID(int)": [
@@ -76,21 +79,916 @@
       5
     ],
     "headHP(double)": [
-      15,
-      15
-    ],
-    "bodyHP(double)": [
-      50
-    ],
-    "armHP(double)": [
-      18,
       18
     ],
-    "strong(double)": 20,
-    "speed(double)": 11,
+    "bodyHP(double)": [
+      32
+    ],
+    "armHP(double)": [
+      9,
+      9
+    ],
+    "strong(double)": 5,
+    "speed(double)": 9,
     "enemyAttack(int)": 3,
     "enemyAction(int)": [
       101
     ]
+  },
+  {
+    "ID(int)": 4,
+    "level(int)": 1,
+    "type(int)": 1,
+    "des(string)": "肥胖丧尸",
+    "image(string)": "enemy_4",
+    "headNum(int)": 1,
+    "bodyNum(int)": 2,
+    "armNum(int)": 2,
+    "battleEffectID(int)": [],
+    "battleEffectNum(int)": [],
+    "headHP(double)": [
+      25
+    ],
+    "bodyHP(double)": [
+      41,
+      41
+    ],
+    "armHP(double)": [
+      12,
+      12
+    ],
+    "strong(double)": 10,
+    "speed(double)": 3,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
+  },
+  {
+    "ID(int)": 5,
+    "level(int)": 2,
+    "type(int)": 1,
+    "des(string)": "网吧前台",
+    "image(string)": "enemy_5",
+    "headNum(int)": 1,
+    "bodyNum(int)": 1,
+    "armNum(int)": 2,
+    "battleEffectID(int)": [],
+    "battleEffectNum(int)": [],
+    "headHP(double)": [
+      28
+    ],
+    "bodyHP(double)": [
+      49
+    ],
+    "armHP(double)": [
+      13,
+      13
+    ],
+    "strong(double)": 6,
+    "speed(double)": 10,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
+  },
+  {
+    "ID(int)": 6,
+    "level(int)": 2,
+    "type(int)": 1,
+    "des(string)": "健壮白领",
+    "image(string)": "enemy_2",
+    "headNum(int)": 1,
+    "bodyNum(int)": 1,
+    "armNum(int)": 2,
+    "battleEffectID(int)": [],
+    "battleEffectNum(int)": [],
+    "headHP(double)": [
+      37
+    ],
+    "bodyHP(double)": [
+      59
+    ],
+    "armHP(double)": [
+      17,
+      17
+    ],
+    "strong(double)": 8,
+    "speed(double)": 8,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
+  },
+  {
+    "ID(int)": 7,
+    "level(int)": 2,
+    "type(int)": 1,
+    "des(string)": "变异病尸",
+    "image(string)": "enemy_6",
+    "headNum(int)": 1,
+    "bodyNum(int)": 2,
+    "armNum(int)": 3,
+    "battleEffectID(int)": [],
+    "battleEffectNum(int)": [],
+    "headHP(double)": [
+      30
+    ],
+    "bodyHP(double)": [
+      38,
+      37
+    ],
+    "armHP(double)": [
+      9,
+      9,
+      9
+    ],
+    "strong(double)": 5,
+    "speed(double)": 12,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
+  },
+  {
+    "ID(int)": 8,
+    "level(int)": 2,
+    "type(int)": 1,
+    "des(string)": "双头丧尸",
+    "image(string)": "enemy_7",
+    "headNum(int)": 2,
+    "bodyNum(int)": 1,
+    "armNum(int)": 2,
+    "battleEffectID(int)": [],
+    "battleEffectNum(int)": [],
+    "headHP(double)": [
+      26,
+      26
+    ],
+    "bodyHP(double)": [
+      44
+    ],
+    "armHP(double)": [
+      15,
+      15
+    ],
+    "strong(double)": 7,
+    "speed(double)": 10,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
+  },
+  {
+    "ID(int)": 9,
+    "level(int)": 2,
+    "type(int)": 1,
+    "des(string)": "肥胖丧尸",
+    "image(string)": "enemy_4",
+    "headNum(int)": 1,
+    "bodyNum(int)": 2,
+    "armNum(int)": 2,
+    "battleEffectID(int)": [],
+    "battleEffectNum(int)": [],
+    "headHP(double)": [
+      35
+    ],
+    "bodyHP(double)": [
+      55,
+      55
+    ],
+    "armHP(double)": [
+      16,
+      16
+    ],
+    "strong(double)": 12,
+    "speed(double)": 5,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
+  },
+  {
+    "ID(int)": 10,
+    "level(int)": 3,
+    "type(int)": 1,
+    "des(string)": "怪异游客",
+    "image(string)": "enemy_8",
+    "headNum(int)": 1,
+    "bodyNum(int)": 2,
+    "armNum(int)": 2,
+    "battleEffectID(int)": [],
+    "battleEffectNum(int)": [],
+    "headHP(double)": [
+      38
+    ],
+    "bodyHP(double)": [
+      60,
+      59
+    ],
+    "armHP(double)": [
+      20,
+      20
+    ],
+    "strong(double)": 8,
+    "speed(double)": 13,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
+  },
+  {
+    "ID(int)": 11,
+    "level(int)": 3,
+    "type(int)": 1,
+    "des(string)": "多肢丧尸",
+    "image(string)": "enemy_9",
+    "headNum(int)": 1,
+    "bodyNum(int)": 2,
+    "armNum(int)": 3,
+    "battleEffectID(int)": [],
+    "battleEffectNum(int)": [],
+    "headHP(double)": [
+      45
+    ],
+    "bodyHP(double)": [
+      48,
+      46
+    ],
+    "armHP(double)": [
+      12,
+      12,
+      12
+    ],
+    "strong(double)": 6,
+    "speed(double)": 16,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
+  },
+  {
+    "ID(int)": 12,
+    "level(int)": 3,
+    "type(int)": 1,
+    "des(string)": "修理工人",
+    "image(string)": "enemy_10",
+    "headNum(int)": 1,
+    "bodyNum(int)": 1,
+    "armNum(int)": 4,
+    "battleEffectID(int)": [],
+    "battleEffectNum(int)": [],
+    "headHP(double)": [
+      48
+    ],
+    "bodyHP(double)": [
+      82
+    ],
+    "armHP(double)": [
+      10,
+      10,
+      10,
+      10
+    ],
+    "strong(double)": 5,
+    "speed(double)": 16,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
+  },
+  {
+    "ID(int)": 13,
+    "level(int)": 3,
+    "type(int)": 1,
+    "des(string)": "麒麟臂丧尸",
+    "image(string)": "enemy_11",
+    "headNum(int)": 1,
+    "bodyNum(int)": 1,
+    "armNum(int)": 2,
+    "battleEffectID(int)": [],
+    "battleEffectNum(int)": [],
+    "headHP(double)": [
+      49
+    ],
+    "bodyHP(double)": [
+      89
+    ],
+    "armHP(double)": [
+      53,
+      12
+    ],
+    "strong(double)": 11,
+    "speed(double)": 10,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
+  },
+  {
+    "ID(int)": 14,
+    "level(int)": 3,
+    "type(int)": 1,
+    "des(string)": "健壮白领",
+    "image(string)": "enemy_2",
+    "headNum(int)": 1,
+    "bodyNum(int)": 1,
+    "armNum(int)": 2,
+    "battleEffectID(int)": [],
+    "battleEffectNum(int)": [],
+    "headHP(double)": [
+      53
+    ],
+    "bodyHP(double)": [
+      85
+    ],
+    "armHP(double)": [
+      24,
+      24
+    ],
+    "strong(double)": 9,
+    "speed(double)": 11,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
+  },
+  {
+    "ID(int)": 15,
+    "level(int)": 3,
+    "type(int)": 1,
+    "des(string)": "双头丧尸",
+    "image(string)": "enemy_7",
+    "headNum(int)": 2,
+    "bodyNum(int)": 1,
+    "armNum(int)": 2,
+    "battleEffectID(int)": [],
+    "battleEffectNum(int)": [],
+    "headHP(double)": [
+      38,
+      37
+    ],
+    "bodyHP(double)": [
+      64
+    ],
+    "armHP(double)": [
+      20,
+      20
+    ],
+    "strong(double)": 8,
+    "speed(double)": 13,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
+  },
+  {
+    "ID(int)": 16,
+    "level(int)": 3,
+    "type(int)": 1,
+    "des(string)": "肥胖丧尸",
+    "image(string)": "enemy_4",
+    "headNum(int)": 1,
+    "bodyNum(int)": 2,
+    "armNum(int)": 2,
+    "battleEffectID(int)": [],
+    "battleEffectNum(int)": [],
+    "headHP(double)": [
+      50
+    ],
+    "bodyHP(double)": [
+      79,
+      79
+    ],
+    "armHP(double)": [
+      22,
+      22
+    ],
+    "strong(double)": 13,
+    "speed(double)": 6,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
+  },
+  {
+    "ID(int)": 17,
+    "level(int)": 4,
+    "type(int)": 1,
+    "des(string)": "保安大叔",
+    "image(string)": "enemy_12",
+    "headNum(int)": 1,
+    "bodyNum(int)": 1,
+    "armNum(int)": 2,
+    "battleEffectID(int)": [],
+    "battleEffectNum(int)": [],
+    "headHP(double)": [
+      70
+    ],
+    "bodyHP(double)": [
+      145
+    ],
+    "armHP(double)": [
+      41,
+      41
+    ],
+    "strong(double)": 14,
+    "speed(double)": 11,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
+  },
+  {
+    "ID(int)": 18,
+    "level(int)": 4,
+    "type(int)": 1,
+    "des(string)": "三头怪尸",
+    "image(string)": "enemy_13",
+    "headNum(int)": 3,
+    "bodyNum(int)": 1,
+    "armNum(int)": 2,
+    "battleEffectID(int)": [],
+    "battleEffectNum(int)": [],
+    "headHP(double)": [
+      38,
+      38,
+      38
+    ],
+    "bodyHP(double)": [
+      76
+    ],
+    "armHP(double)": [
+      24,
+      24
+    ],
+    "strong(double)": 9,
+    "speed(double)": 19,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
+  },
+  {
+    "ID(int)": 19,
+    "level(int)": 4,
+    "type(int)": 1,
+    "des(string)": "肉台墩子",
+    "image(string)": "enemy_14",
+    "headNum(int)": 2,
+    "bodyNum(int)": 2,
+    "armNum(int)": 3,
+    "battleEffectID(int)": [],
+    "battleEffectNum(int)": [],
+    "headHP(double)": [
+      39,
+      39
+    ],
+    "bodyHP(double)": [
+      97,
+      97
+    ],
+    "armHP(double)": [
+      33,
+      33,
+      33
+    ],
+    "strong(double)": 15,
+    "speed(double)": 10,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
+  },
+  {
+    "ID(int)": 20,
+    "level(int)": 4,
+    "type(int)": 1,
+    "des(string)": "五肢步行尸",
+    "image(string)": "enemy_15",
+    "headNum(int)": 1,
+    "bodyNum(int)": 1,
+    "armNum(int)": 5,
+    "battleEffectID(int)": [],
+    "battleEffectNum(int)": [],
+    "headHP(double)": [
+      62
+    ],
+    "bodyHP(double)": [
+      93
+    ],
+    "armHP(double)": [
+      10,
+      10,
+      10,
+      10,
+      10
+    ],
+    "strong(double)": 5,
+    "speed(double)": 25,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
+  },
+  {
+    "ID(int)": 21,
+    "level(int)": 4,
+    "type(int)": 1,
+    "des(string)": "多肢丧尸",
+    "image(string)": "enemy_9",
+    "headNum(int)": 1,
+    "bodyNum(int)": 2,
+    "armNum(int)": 3,
+    "battleEffectID(int)": [],
+    "battleEffectNum(int)": [],
+    "headHP(double)": [
+      63
+    ],
+    "bodyHP(double)": [
+      64,
+      63
+    ],
+    "armHP(double)": [
+      16,
+      16,
+      16
+    ],
+    "strong(double)": 6,
+    "speed(double)": 21,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
+  },
+  {
+    "ID(int)": 22,
+    "level(int)": 4,
+    "type(int)": 1,
+    "des(string)": "麒麟臂丧尸",
+    "image(string)": "enemy_11",
+    "headNum(int)": 1,
+    "bodyNum(int)": 1,
+    "armNum(int)": 2,
+    "battleEffectID(int)": [],
+    "battleEffectNum(int)": [],
+    "headHP(double)": [
+      68
+    ],
+    "bodyHP(double)": [
+      120
+    ],
+    "armHP(double)": [
+      70,
+      16
+    ],
+    "strong(double)": 14,
+    "speed(double)": 13,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
+  },
+  {
+    "ID(int)": 23,
+    "level(int)": 4,
+    "type(int)": 1,
+    "des(string)": "健壮白领",
+    "image(string)": "enemy_2",
+    "headNum(int)": 1,
+    "bodyNum(int)": 1,
+    "armNum(int)": 2,
+    "battleEffectID(int)": [],
+    "battleEffectNum(int)": [],
+    "headHP(double)": [
+      73
+    ],
+    "bodyHP(double)": [
+      115
+    ],
+    "armHP(double)": [
+      31,
+      31
+    ],
+    "strong(double)": 10,
+    "speed(double)": 15,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
+  },
+  {
+    "ID(int)": 24,
+    "level(int)": 4,
+    "type(int)": 1,
+    "des(string)": "双头丧尸",
+    "image(string)": "enemy_7",
+    "headNum(int)": 2,
+    "bodyNum(int)": 1,
+    "armNum(int)": 2,
+    "battleEffectID(int)": [],
+    "battleEffectNum(int)": [],
+    "headHP(double)": [
+      52,
+      52
+    ],
+    "bodyHP(double)": [
+      86
+    ],
+    "armHP(double)": [
+      27,
+      27
+    ],
+    "strong(double)": 9,
+    "speed(double)": 17,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
+  },
+  {
+    "ID(int)": 25,
+    "level(int)": 4,
+    "type(int)": 1,
+    "des(string)": "肥胖丧尸",
+    "image(string)": "enemy_4",
+    "headNum(int)": 1,
+    "bodyNum(int)": 2,
+    "armNum(int)": 2,
+    "battleEffectID(int)": [],
+    "battleEffectNum(int)": [],
+    "headHP(double)": [
+      69
+    ],
+    "bodyHP(double)": [
+      106,
+      106
+    ],
+    "armHP(double)": [
+      29,
+      29
+    ],
+    "strong(double)": 16,
+    "speed(double)": 8,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
+  },
+  {
+    "ID(int)": 26,
+    "level(int)": 5,
+    "type(int)": 1,
+    "des(string)": "护士丧尸",
+    "image(string)": "enemy_16",
+    "headNum(int)": 1,
+    "bodyNum(int)": 1,
+    "armNum(int)": 2,
+    "battleEffectID(int)": [],
+    "battleEffectNum(int)": [],
+    "headHP(double)": [
+      74
+    ],
+    "bodyHP(double)": [
+      117
+    ],
+    "armHP(double)": [
+      30,
+      30
+    ],
+    "strong(double)": 10,
+    "speed(double)": 26,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
+  },
+  {
+    "ID(int)": 27,
+    "level(int)": 5,
+    "type(int)": 1,
+    "des(string)": "肉山丧尸",
+    "image(string)": "enemy_17",
+    "headNum(int)": 2,
+    "bodyNum(int)": 3,
+    "armNum(int)": 2,
+    "battleEffectID(int)": [],
+    "battleEffectNum(int)": [],
+    "headHP(double)": [
+      53,
+      53
+    ],
+    "bodyHP(double)": [
+      127,
+      127,
+      127
+    ],
+    "armHP(double)": [
+      40,
+      40
+    ],
+    "strong(double)": 18,
+    "speed(double)": 9,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
+  },
+  {
+    "ID(int)": 28,
+    "level(int)": 5,
+    "type(int)": 1,
+    "des(string)": "变异工人",
+    "image(string)": "enemy_18",
+    "headNum(int)": 1,
+    "bodyNum(int)": 2,
+    "armNum(int)": 3,
+    "battleEffectID(int)": [],
+    "battleEffectNum(int)": [],
+    "headHP(double)": [
+      91
+    ],
+    "bodyHP(double)": [
+      103,
+      101
+    ],
+    "armHP(double)": [
+      22,
+      22,
+      22
+    ],
+    "strong(double)": 7,
+    "speed(double)": 26,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
+  },
+  {
+    "ID(int)": 29,
+    "level(int)": 5,
+    "type(int)": 1,
+    "des(string)": "金属异尸",
+    "image(string)": "enemy_19",
+    "headNum(int)": 1,
+    "bodyNum(int)": 1,
+    "armNum(int)": 2,
+    "battleEffectID(int)": [],
+    "battleEffectNum(int)": [],
+    "headHP(double)": [
+      86
+    ],
+    "bodyHP(double)": [
+      234
+    ],
+    "armHP(double)": [
+      64,
+      64
+    ],
+    "strong(double)": 16,
+    "speed(double)": 13,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
+  },
+  {
+    "ID(int)": 30,
+    "level(int)": 5,
+    "type(int)": 1,
+    "des(string)": "多肢丧尸",
+    "image(string)": "enemy_9",
+    "headNum(int)": 1,
+    "bodyNum(int)": 2,
+    "armNum(int)": 3,
+    "battleEffectID(int)": [],
+    "battleEffectNum(int)": [],
+    "headHP(double)": [
+      86
+    ],
+    "bodyHP(double)": [
+      87,
+      87
+    ],
+    "armHP(double)": [
+      21,
+      21,
+      21
+    ],
+    "strong(double)": 7,
+    "speed(double)": 29,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
+  },
+  {
+    "ID(int)": 31,
+    "level(int)": 5,
+    "type(int)": 1,
+    "des(string)": "麒麟臂丧尸",
+    "image(string)": "enemy_11",
+    "headNum(int)": 1,
+    "bodyNum(int)": 1,
+    "armNum(int)": 2,
+    "battleEffectID(int)": [],
+    "battleEffectNum(int)": [],
+    "headHP(double)": [
+      94
+    ],
+    "bodyHP(double)": [
+      166
+    ],
+    "armHP(double)": [
+      95,
+      22
+    ],
+    "strong(double)": 15,
+    "speed(double)": 18,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
+  },
+  {
+    "ID(int)": 32,
+    "level(int)": 5,
+    "type(int)": 1,
+    "des(string)": "健壮白领",
+    "image(string)": "enemy_2",
+    "headNum(int)": 1,
+    "bodyNum(int)": 1,
+    "armNum(int)": 2,
+    "battleEffectID(int)": [],
+    "battleEffectNum(int)": [],
+    "headHP(double)": [
+      100
+    ],
+    "bodyHP(double)": [
+      159
+    ],
+    "armHP(double)": [
+      42,
+      42
+    ],
+    "strong(double)": 13,
+    "speed(double)": 20,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
+  },
+  {
+    "ID(int)": 33,
+    "level(int)": 5,
+    "type(int)": 1,
+    "des(string)": "双头丧尸",
+    "image(string)": "enemy_7",
+    "headNum(int)": 2,
+    "bodyNum(int)": 1,
+    "armNum(int)": 2,
+    "battleEffectID(int)": [],
+    "battleEffectNum(int)": [],
+    "headHP(double)": [
+      72,
+      72
+    ],
+    "bodyHP(double)": [
+      120
+    ],
+    "armHP(double)": [
+      35,
+      35
+    ],
+    "strong(double)": 12,
+    "speed(double)": 22,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
+  },
+  {
+    "ID(int)": 34,
+    "level(int)": 5,
+    "type(int)": 1,
+    "des(string)": "肥胖丧尸",
+    "image(string)": "enemy_4",
+    "headNum(int)": 1,
+    "bodyNum(int)": 2,
+    "armNum(int)": 2,
+    "battleEffectID(int)": [],
+    "battleEffectNum(int)": [],
+    "headHP(double)": [
+      95
+    ],
+    "bodyHP(double)": [
+      147,
+      147
+    ],
+    "armHP(double)": [
+      39,
+      39
+    ],
+    "strong(double)": 18,
+    "speed(double)": 11,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
+  },
+  {
+    "ID(int)": 35,
+    "level(int)": 5,
+    "type(int)": 1,
+    "des(string)": "三头怪尸",
+    "image(string)": "enemy_13",
+    "headNum(int)": 3,
+    "bodyNum(int)": 1,
+    "armNum(int)": 2,
+    "battleEffectID(int)": [],
+    "battleEffectNum(int)": [],
+    "headHP(double)": [
+      52,
+      52,
+      51
+    ],
+    "bodyHP(double)": [
+      105
+    ],
+    "armHP(double)": [
+      33,
+      33
+    ],
+    "strong(double)": 11,
+    "speed(double)": 24,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
+  },
+  {
+    "ID(int)": 36,
+    "level(int)": 5,
+    "type(int)": 1,
+    "des(string)": "五肢步行尸",
+    "image(string)": "enemy_15",
+    "headNum(int)": 1,
+    "bodyNum(int)": 1,
+    "armNum(int)": 5,
+    "battleEffectID(int)": [],
+    "battleEffectNum(int)": [],
+    "headHP(double)": [
+      86
+    ],
+    "bodyHP(double)": [
+      129
+    ],
+    "armHP(double)": [
+      13,
+      13,
+      13,
+      13,
+      13
+    ],
+    "strong(double)": 6,
+    "speed(double)": 31,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
   }
 ]

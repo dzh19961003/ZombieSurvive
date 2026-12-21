@@ -5,15 +5,18 @@ internal enum RadioChannel { Broadcast, Music, Off }
 
 public partial class Radio : Area2D
 {
+    private const string RadioExclusiveTrack = "res://Assets/sound/radio_bgm.mp3";
+
     private static readonly string[] MusicTracks =
     {
-        "res://Assets/sound/radio_bgm.mp3",
+        RadioExclusiveTrack,
         "res://Assets/sound/daybreak.mp3",
     };
 
     private AudioStreamPlayer _music;
     private AudioStreamPlayer _change;
     private bool _musicAllowed;
+    private RadioReminder _reminder;
 
     internal bool IsTuning => _change.Playing;
     internal event Action TuningFinished;
@@ -26,6 +29,8 @@ public partial class Radio : Area2D
         AddChild(_music);
         _change = AddPlayer("RadioChange", "Effects", "radio_change", loop: false);
         _change.Finished += OnTuningFinished;
+        _reminder = new RadioReminder { Name = "MorningReminder" };
+        AddChild(_reminder);
     }
 
     public override void _ExitTree()
@@ -68,6 +73,7 @@ public partial class Radio : Area2D
         var game = GameManager.Instance;
         if (game == null || game.RadioLastOpenedDay == game.DayCount) return;
         game.RadioLastOpenedDay = game.DayCount;
+        _reminder.ResetReminder();
         SelectChannel(RadioChannel.Broadcast, withTuningSound: false);
     }
 
@@ -116,6 +122,7 @@ public partial class Radio : Area2D
         if (_music.Stream?.ResourcePath != track)
         {
             _music.Stop();
+            _music.VolumeLinear = track == RadioExclusiveTrack ? 0.7f : 1f;
             var clip = GD.Load<AudioStreamMP3>(track);
             if (clip != null) clip.Loop = true;
             _music.Stream = clip;

@@ -18,6 +18,9 @@ namespace MyProject
         /// <summary>原始字段: type(int)</summary>
         public int Type { get; set; }
 
+        /// <summary>原始字段: des(string)</summary>
+        public string Des { get; set; }
+
         /// <summary>原始字段: image(string)</summary>
         public string Image { get; set; }
 

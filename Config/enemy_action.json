@@ -31,7 +31,7 @@
   },
   {
     "ID(int)": 101,
-    "name(string)": "蓄力",
+    "name(string)": "蓄力猛扑",
     "icon(string)": null,
     "des(string)": "造成{value=强健x2}点伤害，攻击手臂可打断",
     "statusID(int)": null,
@@ -53,21 +53,21 @@
     "ID(int)": 103,
     "name(string)": "适应",
     "icon(string)": null,
-    "des(string)": "本场战斗速度+4，攻击身体可打断",
+    "des(string)": "本场战斗速度+4，攻击头部可打断",
     "statusID(int)": null,
     "statusNum(int)": null,
-    "time(int)": 2,
-    "break(string)": "body"
+    "time(int)": 4,
+    "break(string)": "head"
   },
   {
     "ID(int)": 104,
     "name(string)": "再生",
     "icon(string)": null,
-    "des(string)": "所有肢体恢复{value=强健x3}点生命值，攻击头部可打断",
+    "des(string)": "所有肢体恢复{value=强健x3}点生命值，攻击身体可打断",
     "statusID(int)": null,
     "statusNum(int)": null,
-    "time(int)": 4,
-    "break(string)": "head"
+    "time(int)": 2,
+    "break(string)": "body"
   },
   {
     "ID(int)": 105,
@@ -86,7 +86,7 @@
     "des(string)": "对玩家施加1层耳鸣，攻击头部可打断",
     "statusID(int)": 106,
     "statusNum(int)": 1,
-    "time(int)": 2,
+    "time(int)": 4,
     "break(string)": "head"
   }
 ]

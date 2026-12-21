@@ -52,5 +52,23 @@
     "tickDamagePerStack(int)": null,
     "decayPerTick(int)": 1,
     "damageTakenPctPerStack(int)": null
+  },
+  {
+    "ID(int)": 107,
+    "description(string)": "腐蚀：每拥有一层，回合开始时护甲-3（不会扣减生命用于替代）",
+    "des(string)": "每拥有一层，回合开始时护甲-5",
+    "maxStacks(int)": null,
+    "tickDamagePerStack(int)": null,
+    "decayPerTick(int)": null,
+    "damageTakenPctPerStack(int)": null
+  },
+  {
+    "ID(int)": 108,
+    "description(string)": null,
+    "des(string)": null,
+    "maxStacks(int)": null,
+    "tickDamagePerStack(int)": null,
+    "decayPerTick(int)": null,
+    "damageTakenPctPerStack(int)": null
   }
 ]

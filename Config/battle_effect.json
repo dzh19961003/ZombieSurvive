@@ -122,5 +122,37 @@
   {
     "ID(int)": 503,
     "description(string)": "自残：受到单次伤害超过20时，对玩家造成5点伤害。"
+  },
+  {
+    "ID(int)": 504,
+    "description(string)": "狂躁：每受到3次攻击，伤害+20%"
+  },
+  {
+    "ID(int)": 505,
+    "description(string)": "Charger：手部权重加200点"
+  },
+  {
+    "ID(int)": 506,
+    "description(string)": "多汁：每次受到伤害会喷溅液体，给玩家施加1层腐蚀"
+  },
+  {
+    "ID(int)": 507,
+    "description(string)": "摇头晃脑：任意头部肢体残缺后，清空玩家的精准攻击头部次数"
+  },
+  {
+    "ID(int)": 508,
+    "description(string)": "身残志坚：任意身体肢体残缺后，清空玩家的精准攻击身体次数"
+  },
+  {
+    "ID(int)": 509,
+    "description(string)": "张牙舞爪：任意手部肢体残缺后，手部权重-50，最低为1"
+  },
+  {
+    "ID(int)": 510,
+    "description(string)": "送啥都快：自己回合开始时，敏捷+1"
+  },
+  {
+    "ID(int)": 511,
+    "description(string)": "禁行：攻击后，减少玩家进度条20%"
   }
 ]
