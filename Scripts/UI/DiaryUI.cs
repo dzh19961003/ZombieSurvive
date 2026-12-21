@@ -34,6 +34,7 @@ public partial class DiaryUI : Control
     private ColorRect backdrop;
     private DiaryNotebook notebook;
     private string pendingBody;
+    private string entryKey;
     private bool review;
     private long? entranceStartedAt;
     private long? openingStartedAt;
@@ -169,7 +170,9 @@ public partial class DiaryUI : Control
         canClose = false;
         closeTapStarted = false;
         _hintTimer = 0;
-        dateLabel.Text = $"第{date}天 {GameManager.Instance.DailyWeatherName}";
+        var game = GameManager.Instance;
+        entryKey = date == game.DayCount ? game.SummaryKey : null;
+        dateLabel.Text = $"第{date}天 {game.DailyWeatherName}";
         dateLabel.Modulate = new Color(1f, 1f, 1f, 0f);
         titleRow.Hide();
 
@@ -399,5 +402,6 @@ public partial class DiaryUI : Control
             UIManager.Instance.DeleteUI(this);
         else
             QueueFree();
+        GameManager.Instance?.MarkCurrentDiaryClosed(entryKey);
     }
 }

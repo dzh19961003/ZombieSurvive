@@ -45,7 +45,7 @@ public static class Consts
     public const int WanderingZombieMaxPerRoom = 2;
 
     public const int ExploreNoiseCapacity = 10;
-    public const int ExplorationNoiseEffectId = 10028;
+    public const int ExplorationNoiseEffectId = 10031;
     public const float ZombieExploreNoisePenalty = 1f;
 
     public static readonly List<int> carefulExploreProgress = new List<int> { 7, 8 };

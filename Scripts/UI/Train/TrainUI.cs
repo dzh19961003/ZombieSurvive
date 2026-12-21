@@ -20,6 +20,10 @@ public partial class TrainUI : Control
     private Label _summaryCaption;
     private Label _summaryValue;
     private ProgressBar _summaryProgress;
+    private Button _experienceHelp;
+    private Control _experienceOverlay;
+    private Label _experienceTotals;
+    private Label _experienceSources;
 
     private bool _isExerciseTabActive;
 
@@ -35,6 +39,15 @@ public partial class TrainUI : Control
         _summaryCaption = GetNode<Label>("Frame/SummaryBar/Caption");
         _summaryValue = GetNode<Label>("Frame/SummaryBar/Value");
         _summaryProgress = GetNode<ProgressBar>("Frame/SummaryBar/Progress");
+
+        _experienceHelp = GetNode<Button>("Frame/ExperienceHelp");
+        _experienceOverlay = GetNode<Control>("ExperienceOverlay");
+        var experienceRows = _experienceOverlay.GetNode<Control>("Center/Card/Padding/Rows");
+        _experienceTotals = experienceRows.GetNode<Label>("Totals");
+        _experienceSources = experienceRows.GetNode<Label>("Sources");
+        _experienceHelp.Pressed += ShowExperienceHelp;
+        _experienceOverlay.GuiInput += OnExperienceOverlayInput;
+        Hidden += _experienceOverlay.Hide;
 
         var tabSelTex = ResourceLoader.Load<Texture2D>("res://Assets/Images/UI/building/warehouse/tabSelectedl.png");
         var tabUnselTex = ResourceLoader.Load<Texture2D>("res://Assets/Images/UI/Explore/Expedition/inset.png");
@@ -117,6 +130,8 @@ public partial class TrainUI : Control
         _isExerciseTabActive = false;
         if (upgradePanel != null) upgradePanel.Visible = true;
         if (exercisePanel != null) exercisePanel.Visible = false;
+        _experienceHelp.Hide();
+        _experienceOverlay.Hide();
 
         ApplyTabStyle(upgrade, true);
         ApplyTabStyle(exercise, false);
@@ -128,6 +143,7 @@ public partial class TrainUI : Control
         _isExerciseTabActive = true;
         if (upgradePanel != null) upgradePanel.Visible = false;
         if (exercisePanel != null) exercisePanel.Visible = true;
+        _experienceHelp.Show();
 
         ApplyTabStyle(upgrade, false);
         ApplyTabStyle(exercise, true);
@@ -141,6 +157,9 @@ public partial class TrainUI : Control
 
         if (_levelBadgeLabel != null)
             _levelBadgeLabel.Text = unlocked ? $"Lv.{trainLevel}" : "待修复";
+
+        if (_experienceOverlay.Visible && PlayerManager.Instance is { } player)
+            RefreshExperienceHelp(player);
 
         if (_summaryCaption == null || _summaryValue == null || _summaryProgress == null)
             return;
@@ -170,6 +189,41 @@ public partial class TrainUI : Control
             _summaryProgress.MaxValue = MaxTrainLevel;
             _summaryProgress.Value = unlocked ? Mathf.Clamp(trainLevel, 0, MaxTrainLevel) : 0;
             _summaryProgress.AddThemeStyleboxOverride("fill", _barFillAmber);
+        }
+    }
+
+    internal static string FormatBonusPercent(double percent) => $"{percent:+0.##;-0.##;+0}%";
+
+    private void ShowExperienceHelp()
+    {
+        if (PlayerManager.Instance is not { } player) return;
+        RefreshExperienceHelp(player);
+        _experienceOverlay.Show();
+    }
+
+    private void RefreshExperienceHelp(PlayerManager player)
+    {
+        double shared = player.GetSharedTrainingBonusPercent(player.TrainLevel);
+        double strength = player.GetAttributeExperienceBonusPercent(PlayerManager.TrainStatType.Strength);
+        double agility = player.GetAttributeExperienceBonusPercent(PlayerManager.TrainStatType.Agility);
+        double intelligence = player.GetAttributeExperienceBonusPercent(PlayerManager.TrainStatType.Intelligence);
+
+        _experienceTotals.Text = $"强健加成效率：{FormatBonusPercent(shared + strength)}\n" +
+                                 $"速度加成效率：{FormatBonusPercent(shared + agility)}\n" +
+                                 $"智力加成效率：{FormatBonusPercent(shared + intelligence)}";
+        _experienceSources.Text = $"总经验加成：{FormatBonusPercent(shared)}\n" +
+                                  $"强健单独加成：{FormatBonusPercent(strength)}\n" +
+                                  $"速度单独加成：{FormatBonusPercent(agility)}\n" +
+                                  $"智力单独加成：{FormatBonusPercent(intelligence)}";
+    }
+
+    private void OnExperienceOverlayInput(InputEvent input)
+    {
+        if (input is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: false }
+            or InputEventScreenTouch { Pressed: false })
+        {
+            _experienceOverlay.AcceptEvent();
+            _experienceOverlay.Hide();
         }
     }
 

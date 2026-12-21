@@ -347,7 +347,7 @@ grow_vertical = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.55, 0.73, 0.84, 1)
 theme_override_font_sizes/font_size = 24
-text = "104.2"
+text = "102.4"
 horizontal_alignment = 1
 vertical_alignment = 1
 

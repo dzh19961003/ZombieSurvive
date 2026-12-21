@@ -66,6 +66,13 @@ public partial class GameManager : Node2D,ISaveable
     internal DailyResults Today { get; private set; } = new();
     internal RadioChannel SelectedRadioChannel { get; set; }
     internal int RadioLastOpenedDay { get; set; }
+    private int _lastClosedDiaryDay;
+    internal bool HasClosedCurrentDiary => _lastClosedDiaryDay == dayCount;
+
+    internal void MarkCurrentDiaryClosed(string entryKey)
+    {
+        if (entryKey == SummaryKey) _lastClosedDiaryDay = dayCount;
+    }
 
     internal void BeginBuildingExploration()
     {
@@ -211,6 +218,7 @@ public partial class GameManager : Node2D,ISaveable
 
     public void LoadSaveData(Dictionary data)
     {
+        _lastClosedDiaryDay = 0;
         dayCount = data.ContainsKey("dayCount") ? (int)data["dayCount"] : 1;
         currentScriptID = data.ContainsKey("currentScriptID") ? (int)data["currentScriptID"] : 0;
         runId = data.TryGetValue("runId", out var savedRun) ? savedRun.AsString() : $"legacy-{currentScriptID}";
@@ -431,8 +439,11 @@ public partial class GameManager : Node2D,ISaveable
             currentTimePeriod++;
         }
         
-        PlayerManager.Instance?.OnTimeAdvanced();
-        if (nextDay) PlantManager.Instance?.GrowPlants();
+        if (nextDay)
+        {
+            PlayerManager.Instance?.OnDayAdvanced();
+            PlantManager.Instance?.GrowPlants();
+        }
         RefreshHeroActivityForTime();
         TimeChanged?.Invoke(currentTimePeriod, dayCount);
         GD.Print($"[GameManager] 时间推进 → 第{dayCount}天 {CurrentTimePeriodName}");
@@ -722,6 +733,7 @@ public partial class GameManager : Node2D,ISaveable
         runId = Guid.NewGuid().ToString("N");
         SelectedRadioChannel = RadioChannel.Broadcast;
         RadioLastOpenedDay = 0;
+        _lastClosedDiaryDay = 0;
         Today = new();
         var player = PlayerManager.Instance;
         player?.ResetHungerForNewGame();

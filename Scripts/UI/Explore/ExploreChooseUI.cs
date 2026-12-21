@@ -292,6 +292,11 @@ public partial class ExploreChooseUI : Control
                 gm.ApplyEventNoise(currentRoom, num);
                 roomHeader.SetNoise(gm.exploreNoise);
             }
+            else if (id is 10006 or 10007 or 10008)
+            {
+                int gained = pm.GainExperienceFromEffect(id, num);
+                SpawnAttributeFloat(UIManager.Instance.GetItemIcon(id), gained, order++);
+            }
             else if (id >= 10000)
             {
                 pm.AddItem(id, num);

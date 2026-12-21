@@ -133,5 +133,20 @@
 	"ID(int)": 10027,
 	"type(string)": "玩家体力",
 	"imageIcon(string)": "heart_icon.png"
+  },
+  {
+	"ID(int)": 10028,
+	"type(string)": "强健经验获取效率",
+	"imageIcon(string)": "heart_icon.png"
+  },
+  {
+	"ID(int)": 10029,
+	"type(string)": "速度经验获取效率",
+	"imageIcon(string)": "heart_icon.png"
+  },
+  {
+	"ID(int)": 10030,
+	"type(string)": "智力经验获取效率",
+	"imageIcon(string)": "heart_icon.png"
   }
 ]

@@ -203,11 +203,11 @@ public partial class TUpgradeUI : Control
     // 经验获取效率 / 单项每日次数（去量词化，纯数字展示）
     private void RefreshStats(RoofTrain curCfg, RoofTrain nextCfg, bool isUnlockStep, bool showNext)
     {
-        int playerPercent = GetPlayerExpBonusPercent();
-        int curExp = isUnlockStep ? 0 : (playerPercent + (curCfg?.ExpAdd ?? 0));
+        var player = PlayerManager.Instance;
+        double curExp = isUnlockStep ? 0 : player.GetSharedTrainingBonusPercent(currentLevel);
         int curTimes = isUnlockStep ? 0 : (curCfg?.MaxTrainTimes ?? 0);
 
-        _expCur.Text = curExp > 0 ? $"+{curExp}%" : $"{curExp}%";
+        _expCur.Text = curExp == 0 ? "0%" : TrainUI.FormatBonusPercent(curExp);
         _timesCur.Text = curTimes.ToString();
 
         _expArrow.Visible = showNext;
@@ -220,23 +220,15 @@ public partial class TUpgradeUI : Control
 
         if (showNext)
         {
-            int nextExp = playerPercent + (nextCfg?.ExpAdd ?? 0);
+            double nextExp = player.GetSharedTrainingBonusPercent(nextCfg.Level);
             int nextTimes = nextCfg?.MaxTrainTimes ?? curTimes;
 
-            _expNext.Text = nextExp > 0 ? $"+{nextExp}%" : $"{nextExp}%";
+            _expNext.Text = nextExp == 0 ? "0%" : TrainUI.FormatBonusPercent(nextExp);
             _timesNext.Text = nextTimes.ToString();
 
-            _expDelta.Text = $"+{Mathf.Max(0, nextExp - curExp)}%";
+            _expDelta.Text = TrainUI.FormatBonusPercent(Math.Max(0, nextExp - curExp));
             _timesDelta.Text = $"+{Mathf.Max(0, nextTimes - curTimes)}";
         }
-    }
-
-    private static int GetPlayerExpBonusPercent()
-    {
-        if (PlayerManager.Instance == null) return 0;
-        double bonus = PlayerManager.Instance.Intelligence * Consts.expPerIntellect
-                     + (PlayerManager.Instance.Exp_acq_rate - 1.0) * 100.0;
-        return (int)Math.Round(bonus);
     }
 
     private void RefreshRequirements(RoofTrain cfg, bool isUnlockStep, bool isMaxLevel)

@@ -1,5 +1,4 @@
 using Godot;
-using System;
 using MyProject;
 
 public partial class TExerciseUI : Control
@@ -22,7 +21,7 @@ public partial class TExerciseUI : Control
 
     private readonly Furniture[] _furnitures =
     {
-        new() { DisplayName = "哑铃", ExpLabel = "力量经验", ActionText = "撸铁 »", StatType = PlayerManager.TrainStatType.Strength },
+        new() { DisplayName = "哑铃", ExpLabel = "强健经验", ActionText = "撸铁 »", StatType = PlayerManager.TrainStatType.Strength },
         new() { DisplayName = "跑步机", ExpLabel = "速度经验", ActionText = "跑步 »", StatType = PlayerManager.TrainStatType.Agility },
         new() { DisplayName = "书柜", ExpLabel = "智力经验", ActionText = "阅读 »", StatType = PlayerManager.TrainStatType.Intelligence },
     };
@@ -95,47 +94,36 @@ public partial class TExerciseUI : Control
 
     private void RefreshDisplay()
     {
-        if (PlayerManager.Instance == null || ConfigManager.Instance == null) return;
+        if (PlayerManager.Instance is not { } player || ConfigManager.Instance == null) return;
 
-        int trainLevel = PlayerManager.Instance.TrainLevel;
-        int staminaCost = PlayerManager.Instance.TrainStaminaCostValue;
-        int finalExp = CalcFinalExp();
-
-        RefreshFootnote(trainLevel);
-        RefreshRows(staminaCost, finalExp);
+        double sharedBonus = player.GetSharedTrainingBonusPercent(player.TrainLevel);
+        _bottomNote.Text = $"当前经验效率 {TrainUI.FormatBonusPercent(sharedBonus)} · 次日早晨重置次数";
+        RefreshRows(player);
     }
 
-    private void RefreshFootnote(int trainLevel)
+    private void RefreshRows(PlayerManager player)
     {
-        var cfg = GetLevelConfig(trainLevel);
-        int equipPercent = cfg != null ? cfg.ExpAdd : 0;
-        int totalBonus = GetPlayerExpBonusPercent() + equipPercent;
-        if (_bottomNote != null)
-            _bottomNote.Text = $"当前经验效率 {(totalBonus >= 0 ? "+" : "")}{totalBonus}% · 每日零点重置次数";
-    }
-
-    private void RefreshRows(int staminaCost, int finalExp)
-    {
-        int maxTimes = PlayerManager.Instance.MaxTrainTimes;
-        bool noStamina = !PlayerManager.Instance.CanConsumeTrainStamina;
+        int maxTimes = player.MaxTrainTimes;
+        int staminaCost = player.TrainStaminaCostValue;
+        bool noStamina = !player.CanConsumeTrainStamina;
 
         for (int i = 0; i < _furnitures.Length; i++)
         {
             Furniture f = _furnitures[i];
             RowUi row = _rows[i];
 
-            int used = PlayerManager.Instance.GetTrainTimes(i);
+            int used = player.GetTrainTimes(i);
             bool timesUp = used >= maxTimes;
 
             row.Name.Text = f.DisplayName;
             row.ExpLabel.Text = f.ExpLabel;
-            row.ExpGain.Text = $"+{finalExp}";
+            row.ExpGain.Text = $"+{player.PreviewTrainingExperience(f.StatType)}";
             row.ExpGain.AddThemeColorOverride("font_color", timesUp ? MutedColor : ExpAmberColor);
 
             row.Times.Text = $"今日 {used} / {maxTimes}";
             row.Times.AddThemeColorOverride("font_color", timesUp ? MutedColor : PillActiveTextColor);
 
-            row.StaminaNum.Text = $"体力 ×{staminaCost}";
+            row.StaminaNum.Text = $"基地体力 ×{staminaCost}";
             row.StaminaNum.AddThemeColorOverride("font_color",
                 timesUp ? MutedColor : (noStamina ? InsufficientColor : StaminaNormalColor));
 
@@ -149,28 +137,27 @@ public partial class TExerciseUI : Control
 
     private void OnTrainPressed(int index)
     {
-        if (PlayerManager.Instance == null || ConfigManager.Instance == null) return;
+        if (PlayerManager.Instance is not { } player || ConfigManager.Instance == null) return;
         Furniture f = _furnitures[index];
 
-        if (!PlayerManager.Instance.TrainUnlocked)
+        if (!player.TrainUnlocked)
         {
             UIManager.Instance?.ShowCommonTips2("得先修好才能使用");
             return;
         }
-        if (PlayerManager.Instance.GetTrainTimes(index) >= PlayerManager.Instance.MaxTrainTimes)
+        if (player.GetTrainTimes(index) >= player.MaxTrainTimes)
         {
             UIManager.Instance?.ShowCommonTips2("今天太累了，明天再锻炼吧");
             return;
         }
-        if (!PlayerManager.Instance.TryConsumeTrainStamina())
+        if (!player.TryConsumeTrainStamina())
         {
-            UIManager.Instance?.ShowCommonTips2("体力不足，锻炼不动了");
+            UIManager.Instance?.ShowCommonTips2("基地体力不足，锻炼不动了");
             return;
         }
 
-        int finalExp = CalcFinalExp();
-        PlayerManager.Instance.GainTrainExp(f.StatType, finalExp);
-        PlayerManager.Instance.AddTrainTimes(index);
+        int finalExp = player.GainTrainExp(f.StatType);
+        player.AddTrainTimes(index);
 
         var activity = f.StatType switch
         {
@@ -190,32 +177,5 @@ public partial class TExerciseUI : Control
             if (IsInstanceValid(this) && IsVisibleInTree())
                 UIManager.Instance?.ShowCommonTips2($"{f.ExpLabel}+{finalExp}");
         });
-    }
-
-    private static RoofTrain GetLevelConfig(int level)
-    {
-        var dic = ConfigManager.Instance?.roofTrainDic;
-        return dic != null && dic.TryGetValue(level, out var cfg) ? cfg : null;
-    }
-
-    private static int GetPlayerExpBonusPercent()
-    {
-        if (PlayerManager.Instance == null) return 0;
-        double bonus = PlayerManager.Instance.Intelligence * Consts.expPerIntellect
-                     + (PlayerManager.Instance.Exp_acq_rate - 1.0) * 100.0;
-        return (int)Math.Round(bonus);
-    }
-
-    private static int CalcFinalExp()
-    {
-        if (PlayerManager.Instance == null || ConfigManager.Instance == null) return Consts.trainExp;
-
-        var cfg = GetLevelConfig(PlayerManager.Instance.TrainLevel);
-        int trainBonusPercent = cfg != null ? cfg.ExpAdd : 0;
-
-        double playerBonusPercent = PlayerManager.Instance.Intelligence * Consts.expPerIntellect
-                                  + (PlayerManager.Instance.Exp_acq_rate - 1.0) * 100.0;
-
-        return (int)Math.Round(Consts.trainExp * (1.0 + (playerBonusPercent + trainBonusPercent) / 100.0));
     }
 }

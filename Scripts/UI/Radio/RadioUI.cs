@@ -268,7 +268,7 @@ public partial class RadioUI : Control
         _programTitleLabel.Text = channel switch
         {
             RadioChannel.Broadcast => "FM 88.6 · 城市广播",
-            RadioChannel.Music => "104.2 城市之声",
+            RadioChannel.Music => "FM 102.4 · 城市之声",
             _ => "关闭",
         };
         bool silent = channel == RadioChannel.Off

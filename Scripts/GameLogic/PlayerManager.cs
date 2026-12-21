@@ -42,9 +42,6 @@ public partial class PlayerManager : Node, ISaveable
     private Array<int> stateArray = new Array<int>() { };
     //状态剩余天数表：key=状态ID，value=剩余天数（每日结算-1，归0移除）
     private Dictionary<int, int> StateTimeDic = new Dictionary<int, int>();
-    //当前自然日内已推进的时段数（0~3）。每满4个时段算完整一天，触发 OnDayEnd。
-    private int timePeriodsElapsed = 0;
-    public const int PeriodsPerDay = 4;
     // 槽位存储物品 ID，0 表示空槽。
     public int weaponID { get; private set; }
     public int clothesID { get; private set; }
@@ -60,6 +57,9 @@ public partial class PlayerManager : Node, ISaveable
     private int agility_exp = 0;
     private int intelligence_exp = 0;
     private double exp_acq_rate = 1.0;
+    private double _strengthExpBonusPercent;
+    private double _agilityExpBonusPercent;
+    private double _intelligenceExpBonusPercent;
     private double armor = 0;
     private double armorCapacityBonus;
     private int attack_limb_weight = 100;
@@ -82,8 +82,8 @@ public partial class PlayerManager : Node, ISaveable
     private int _tentLevel = 1;
     private bool _workstationUnlocked = false;
     private bool _trainUnlocked = false;
-   //每次锻炼消耗的玩家体力
-    private const int TrainStaminaCost = 5;        
+    // 每次锻炼消耗的基地体力
+    private const int TrainStaminaCost = 5;
     //玩家体力基础满值
     private const int PlayerStaminaBaseFull = 5;
     //各家具今日已锻炼次数
@@ -98,10 +98,10 @@ public partial class PlayerManager : Node, ISaveable
     public int Intelligence {get{return intelligenceBase + GetAddition(10005);}private set{}}
     internal (int Strength, int Agility, int Intelligence) BaseAttributes =>
         (strengthBase, agilityBase, intelligenceBase);
-    public int Strength_exp {get{return (int)(strength_exp + GetAddition(10006)* Exp_acq_rate); }private set{}}
-    public int Agility_exp {get{return (int)(agility_exp + GetAddition(10007) * Exp_acq_rate); }private set{}}
-    public int Intelligence_exp {get{return (int)(intelligence_exp + GetAddition(10008) * Exp_acq_rate); }private set{}}
-    public double Exp_acq_rate {get{return exp_acq_rate + GetAddition(10009);}private set{}}
+    public int Strength_exp => GetDisplayedExperience(TrainStatType.Strength, strength_exp);
+    public int Agility_exp => GetDisplayedExperience(TrainStatType.Agility, agility_exp);
+    public int Intelligence_exp => GetDisplayedExperience(TrainStatType.Intelligence, intelligence_exp);
+    public double Exp_acq_rate => 1.0 + GetSharedExperienceBonusPercent() / 100.0;
     public double Armor => Math.Clamp(armor + GetAddition(10010), 0, MaxArmor);
     public double MaxArmor => Math.Max(0, Math.Round(
         GetEquippedDefence(clothesID) + GetEquippedDefence(helmetID) + armorCapacityBonus + GetAddition(10011), 1));
@@ -410,22 +410,12 @@ public partial class PlayerManager : Node, ISaveable
         return stateArray.Remove(id) || hadTimer;
     }
 
-    public void OnTimeAdvanced()
+    internal void OnDayAdvanced()
     {
-        timePeriodsElapsed++;
-        GD.Print($"[PlayerManager] 时段累计 {timePeriodsElapsed}/{PeriodsPerDay}");
-        if (timePeriodsElapsed >= PeriodsPerDay)
-        {
-            timePeriodsElapsed = 0;
-            GD.Print("[PlayerManager] 完整一天结束，开始每日结算");
-            // 先结算状态到期和锻炼次数，再扣饱食度。
-            // 顺序很关键：饱食度扣减会触发 SyncHungerState 增删 StateTimeDic 的 key，
-            // 必须在 OnDayEnd 拷贝 keys 快照之后执行，否则 OnDayEnd 拿旧快照做
-            // StateTimeDic[id]-=1 会 KeyNotFoundException。
-            OnDayEnd();
-            // 饱食度-1，后续接入结局触发（挪到结算之后，避免和 OnDayEnd 的 keys 快照打架）
-            AddItem(10019, -1);
-        }
+        GD.Print("[PlayerManager] 完整一天结束，开始每日结算");
+        // 先结算状态到期和锻炼次数，再扣饱食度并更新饱食状态。
+        OnDayEnd();
+        AddItem(10019, -1);
     }
 
     //每日结算：所有状态剩余天数-1，归0时移除状态
@@ -641,15 +631,15 @@ public partial class PlayerManager : Node, ISaveable
     }
 
     //锻炼体力是否充足
-    public bool CanConsumeTrainStamina => Playerstaminacost >= TrainStaminaCost;
+    public bool CanConsumeTrainStamina => BaseStamina >= TrainStaminaCost;
 
-    //每次锻炼消耗的玩家体力点
     public int TrainStaminaCostValue => TrainStaminaCost;
 
     public bool TryConsumeTrainStamina()
     {
-        if (Playerstaminacost < TrainStaminaCost) return false;
-        AddItem(10027, -TrainStaminaCost);
+        if (!CanConsumeTrainStamina) return false;
+        baseStamina -= TrainStaminaCost;
+        GetItem?.Invoke();
         return true;
     }
 
@@ -709,6 +699,69 @@ public partial class PlayerManager : Node, ISaveable
         Agility = 1,
         Intelligence = 2
     }
+
+    private double GetSharedExperienceBonusPercent() =>
+        Math.Round((exp_acq_rate - 1.0) * 100.0, 10) + GetExperienceEfficiencyAddition(10009);
+
+    internal double GetAttributeExperienceBonusPercent(TrainStatType type) => type switch
+    {
+        TrainStatType.Strength => _strengthExpBonusPercent + GetExperienceEfficiencyAddition(10028),
+        TrainStatType.Agility => _agilityExpBonusPercent + GetExperienceEfficiencyAddition(10029),
+        TrainStatType.Intelligence => _intelligenceExpBonusPercent + GetExperienceEfficiencyAddition(10030),
+        _ => 0
+    };
+
+    private int GetExperienceEfficiencyAddition(int effectId)
+    {
+        int bonus = GetAddition(effectId);
+        foreach (var slot in Enum.GetValues<EquipmentSlot>())
+        {
+            if (TryGetEquipment(GetEquippedItem(slot), out var equipment) && equipment.EffectType == effectId)
+                bonus += equipment.EffectNum;
+        }
+        return bonus;
+    }
+
+    internal double GetSharedTrainingBonusPercent(int trainLevel)
+    {
+        var levels = ConfigManager.Instance?.roofTrainDic;
+        int facilityBonus = levels != null && levels.TryGetValue(trainLevel, out var level) ? level.ExpAdd : 0;
+        return Intelligence * Consts.expPerIntellect + facilityBonus + GetSharedExperienceBonusPercent();
+    }
+
+    internal int PreviewTrainingExperience(TrainStatType type)
+    {
+        double bonus = GetSharedTrainingBonusPercent(TrainLevel) + GetAttributeExperienceBonusPercent(type);
+        return (int)Math.Round(ScaleExperience(Consts.trainExp, bonus));
+    }
+
+    private static double ScaleExperience(double amount, double bonusPercent) =>
+        amount * Math.Max(0, 100.0 + bonusPercent) / 100.0;
+
+    private int GetDisplayedExperience(TrainStatType type, int storedExperience)
+    {
+        double bonus = GetSharedExperienceBonusPercent() + GetAttributeExperienceBonusPercent(type);
+        return (int)(storedExperience + ScaleExperience(GetAddition(10006 + (int)type), bonus));
+    }
+
+    internal int GainExperienceFromEffect(int effectId, double amount)
+    {
+        if (amount <= 0) return 0;
+
+        var type = (TrainStatType)(effectId - 10006);
+        double bonus = GetSharedExperienceBonusPercent() + GetAttributeExperienceBonusPercent(type);
+        int gained = (int)ScaleExperience(amount, bonus);
+        GrantExperience(type, gained);
+        return gained;
+    }
+
+    internal int GainTrainExp(TrainStatType type)
+    {
+        int gained = PreviewTrainingExperience(type);
+        GrantExperience(type, gained);
+        return gained;
+    }
+
     private void LevelUpFromExperience(TrainStatType type)
     {
         if (GameManager.Instance is { } game)
@@ -716,40 +769,32 @@ public partial class PlayerManager : Node, ISaveable
         AddItem(10003 + (int)type, 1);
     }
 
-    public void GainTrainExp(TrainStatType type, int amount)
+    private void GrantExperience(TrainStatType type, int amount)
     {
         if (amount <= 0) return;
         switch (type)
         {
             case TrainStatType.Strength:
-                strength_exp += amount;
-                while (strength_exp >= ExpMax)
-                {
-                    strength_exp -= ExpMax;
-                    LevelUpFromExperience(TrainStatType.Strength);
-                    
-                }
+                AddExperienceToAttribute(type, ref strength_exp, amount);
                 break;
             case TrainStatType.Agility:
-                agility_exp += amount;
-                while (agility_exp >= ExpMax)
-                {
-                    agility_exp -= ExpMax;
-                    LevelUpFromExperience(TrainStatType.Agility);
-                    
-                }
+                AddExperienceToAttribute(type, ref agility_exp, amount);
                 break;
             case TrainStatType.Intelligence:
-                intelligence_exp += amount;
-                while (intelligence_exp >= ExpMax)
-                {
-                    intelligence_exp -= ExpMax;
-                    LevelUpFromExperience(TrainStatType.Intelligence);
-                    
-                }
+                AddExperienceToAttribute(type, ref intelligence_exp, amount);
                 break;
         }
         GetItem?.Invoke();
+    }
+
+    private void AddExperienceToAttribute(TrainStatType type, ref int experience, int amount)
+    {
+        experience += amount;
+        while (experience >= ExpMax)
+        {
+            experience -= ExpMax;
+            LevelUpFromExperience(type);
+        }
     }
 
     //获取指定状态的剩余天数
@@ -854,37 +899,12 @@ public partial class PlayerManager : Node, ISaveable
                 ChangeBaseAttribute(TrainStatType.Intelligence, ref intelligenceBase, (int)amount);
                 break;
             case 10006:
-                if (amount <= 0) return;
-                strength_exp += (int)(amount*Exp_acq_rate);
-                while (strength_exp >= ExpMax)
-                {
-                    strength_exp -= ExpMax;
-                    LevelUpFromExperience(TrainStatType.Strength);
-                    GD.Print($"[PlayerManager] 强健经验满，强健+1 → {Strength}");
-                }
-                break;
             case 10007:
-                if (amount <= 0) return;
-                agility_exp += (int)(amount * Exp_acq_rate);
-                while (agility_exp >= ExpMax)
-                {
-                    agility_exp -= ExpMax;
-                    LevelUpFromExperience(TrainStatType.Agility);
-                   
-                }
-                break;
             case 10008:
-                if (amount <= 0) return;
-                intelligence_exp += (int)(amount * Exp_acq_rate);
-                while (intelligence_exp >= ExpMax)
-                {
-                    intelligence_exp -= ExpMax;
-                    LevelUpFromExperience(TrainStatType.Intelligence);
-                    
-                }
-                break;
+                GainExperienceFromEffect(id, amount);
+                return;
             case 10009:
-                exp_acq_rate += amount;
+                exp_acq_rate += amount / 100.0;
                 break;
             case 10010:
                 SetArmor(Armor + amount);
@@ -949,6 +969,15 @@ public partial class PlayerManager : Node, ISaveable
                 break;
             case 10027:
                 playerstaminacost = Mathf.Clamp(playerstaminacost + (int)amount, 0, PlayerStaminaBaseFull);
+                break;
+            case 10028:
+                _strengthExpBonusPercent += amount;
+                break;
+            case 10029:
+                _agilityExpBonusPercent += amount;
+                break;
+            case 10030:
+                _intelligenceExpBonusPercent += amount;
                 break;
                 
             default:
@@ -1032,7 +1061,7 @@ public partial class PlayerManager : Node, ISaveable
             AddItem(10002, 20);
             AddItem(10003, 10);
             // // 经验获取效率测试
-            // AddItem(10009, 0.1);
+            // AddItem(10009, 10);
             // GetState(2);
             AddItem(10019, -1);
             // baseStamina = Math.Min(baseStamina + 5, MaxBaseStamina);
@@ -1067,6 +1096,9 @@ public partial class PlayerManager : Node, ISaveable
             { "stateArray", stateArray},
             { "stateTimeDic", StateTimeDic},
             {"exp_acq_rate", exp_acq_rate},
+            {nameof(_strengthExpBonusPercent), _strengthExpBonusPercent},
+            {nameof(_agilityExpBonusPercent), _agilityExpBonusPercent},
+            {nameof(_intelligenceExpBonusPercent), _intelligenceExpBonusPercent},
             {"armor", armor},
             {"armorCapacityBonus", armorCapacityBonus},
             {"attack_limb_weight", attack_limb_weight},
@@ -1104,7 +1136,10 @@ public partial class PlayerManager : Node, ISaveable
         strength_exp        = data.ContainsKey("strength_exp")        ? (int)data["strength_exp"]        : 0;
         agility_exp         = data.ContainsKey("agility_exp")         ? (int)data["agility_exp"]         : 0;
         intelligence_exp    = data.ContainsKey("intelligence_exp")    ? (int)data["intelligence_exp"]    : 0;
-        exp_acq_rate        = data.ContainsKey("exp_acq_rate")        ? (int)data["exp_acq_rate"]        : 1.0;
+        exp_acq_rate = Tools.LoadDouble(data, "exp_acq_rate", 1.0);
+        _strengthExpBonusPercent = Tools.LoadDouble(data, nameof(_strengthExpBonusPercent), 0);
+        _agilityExpBonusPercent = Tools.LoadDouble(data, nameof(_agilityExpBonusPercent), 0);
+        _intelligenceExpBonusPercent = Tools.LoadDouble(data, nameof(_intelligenceExpBonusPercent), 0);
         armor               = Tools.LoadDouble(data, "armor",         0);
         bool legacyArmor = !data.ContainsKey("armorCapacityBonus");
         armorCapacityBonus = legacyArmor
@@ -1176,9 +1211,6 @@ public partial class PlayerManager : Node, ISaveable
                 RemoveBlockedStates(state);
         }
 
-        // timePeriodsElapsed 不存不读：它表示"当天已推进的时段数"，
-        // 属于"时段/当天进度"，按需求"回到当天早晨"时时段进度本就应为 0，
-        // 让它保持字段初始值 0，避免读档把上次推进的进度带回来导致多跨天。
         playerstaminacost=data.ContainsKey("playerstaminacost") ? (int)data["playerstaminacost"] : 5;
 
         // trainTimesDic 同样处理 key 类型问题

@@ -2,10 +2,11 @@ using Godot;
 
 internal partial class RadioReminder : Node2D
 {
-    private const double RepeatSeconds = 2.0;
+    private const double RepeatSeconds = 5.0;
     private const float BurstSeconds = 0.5f;
     private const float SignalStaggerSeconds = 0.085f;
     private const string TextureDirectory = "res://Assets/Images/Base/";
+    private const string ReminderSound = "res://Assets/sound/radio_daily.mp3";
 
     // 相对机身底部支点的位置，与基地里的收音机贴图对齐。
     private static readonly Vector2 ReceiverPivot = new(-5f, -4f);
@@ -24,10 +25,11 @@ internal partial class RadioReminder : Node2D
     private Sprite2D _desk;
     private Sprite2D _receiver;
     private Node2D _marks;
+    private AudioStreamPlayer _sound;
+    private Timer _repeat;
     private (Texture2D Desk, Texture2D Receiver) _dryTextures;
     private (Texture2D Desk, Texture2D Receiver) _rainTextures;
     private int _reminderDay;
-    private double _elapsed;
     private float _pulse;
 
     public override void _Ready()
@@ -49,6 +51,26 @@ internal partial class RadioReminder : Node2D
         _marks = new Node2D { Name = "SignalAndVibration", ZIndex = 4, Visible = false };
         _marks.Draw += DrawMarks;
         AddChild(_marks);
+
+        _sound = new AudioStreamPlayer
+        {
+            Name = "DailyRadioSound",
+            Bus = "Effects",
+            Stream = GD.Load<AudioStreamMP3>(ReminderSound),
+        };
+        AddChild(_sound);
+        _repeat = new Timer { Name = "RepeatDelay", OneShot = true, WaitTime = RepeatSeconds, IgnoreTimeScale = true };
+        AddChild(_repeat);
+        _sound.Finished += OnSoundFinished;
+        _repeat.Timeout += PlayBurst;
+    }
+
+    public override void _ExitTree()
+    {
+        _sound.Finished -= OnSoundFinished;
+        _repeat.Timeout -= PlayBurst;
+        _sound.Stop();
+        _sound.Stream = null;
     }
 
     private static (Texture2D, Texture2D) LoadTextures(string directory) =>
@@ -59,9 +81,7 @@ internal partial class RadioReminder : Node2D
     {
         var game = GameManager.Instance;
         var ui = UIManager.Instance;
-        if (game == null || game.RadioLastOpenedDay == game.DayCount
-            || game.CurrentTimePeriod == GameManager.MaxTimePeriod || game.ExplorationBattle != null
-            || !IsVisibleInTree() || ui?.MainHud?.IsVisibleInTree() != true || ui.IsSceneClickBlocked())
+        if (!CanRemind(game, ui))
         {
             ResetReminder();
             return;
@@ -69,15 +89,16 @@ internal partial class RadioReminder : Node2D
 
         if (_reminderDay != game.DayCount)
         {
+            ResetReminder();
             _reminderDay = game.DayCount;
-            _elapsed = 0;
-            // 提高收音机按钮，给天线上方留出三道弧线的空间。
-            _entryAnchor.Position = _entryPosition + new Vector2(0f, -56f);
+            PlayBurst();
         }
 
-        _pulse = (float)(_elapsed % RepeatSeconds);
-        _elapsed += delta;
-        bool bursting = _pulse < BurstSeconds;
+        bool unobscured = !ui.IsSceneClickBlocked();
+        // 提高收音机按钮，给天线上方留出三道弧线的空间。
+        _entryAnchor.Position = unobscured ? _entryPosition + new Vector2(0f, -56f) : _entryPosition;
+        _pulse += (float)delta;
+        bool bursting = unobscured && _pulse < BurstSeconds;
         SetBurstVisible(bursting);
         if (!bursting) return;
 
@@ -94,10 +115,28 @@ internal partial class RadioReminder : Node2D
         _marks.QueueRedraw();
     }
 
+    private bool CanRemind(GameManager game, UIManager ui) =>
+        game != null && game.HasClosedCurrentDiary && game.RadioLastOpenedDay != game.DayCount
+        && game.CurrentTimePeriod < GameManager.MaxTimePeriod && game.ExplorationBattle == null
+        && IsVisibleInTree() && ui?.MainHud?.IsVisibleInTree() == true;
+
+    private void PlayBurst()
+    {
+        var game = GameManager.Instance;
+        if (!CanRemind(game, UIManager.Instance) || _reminderDay != game.DayCount) return;
+        _pulse = 0f;
+        if (_sound.Stream != null) _sound.Play();
+        else _repeat.Start();
+    }
+
+    private void OnSoundFinished() => _repeat.Start();
+
     internal void ResetReminder()
     {
         if (_reminderDay == 0) return;
         _reminderDay = 0;
+        _sound.Stop();
+        _repeat.Stop();
         _entryAnchor.Position = _entryPosition;
         SetBurstVisible(false);
     }

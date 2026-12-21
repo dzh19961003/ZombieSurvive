@@ -2050,5 +2050,101 @@
 	"buffID(int)": null,
 	"equipID(int)": null,
 	"isImportant(int)": 1
+  },
+  {
+	"ID(int)": 239,
+	"name(string)": "苏打饼干",
+	"icon(string)": "food_39_icon",
+	"type(int)": 1,
+	"rarity(int)": 1,
+	"effectType(int)": 10019,
+	"num(int)": 1,
+	"buffID(int)": null,
+	"equipID(int)": null,
+	"isImportant(int)": null
+  },
+  {
+	"ID(int)": 240,
+	"name(string)": "午餐肉罐头",
+	"icon(string)": "food_40_icon",
+	"type(int)": 1,
+	"rarity(int)": 2,
+	"effectType(int)": 10019,
+	"num(int)": 2,
+	"buffID(int)": null,
+	"equipID(int)": null,
+	"isImportant(int)": null
+  },
+  {
+	"ID(int)": 241,
+	"name(string)": "风干牛肉",
+	"icon(string)": "food_41_icon",
+	"type(int)": 1,
+	"rarity(int)": 3,
+	"effectType(int)": 10019,
+	"num(int)": 3,
+	"buffID(int)": 39,
+	"equipID(int)": null,
+	"isImportant(int)": null
+  },
+  {
+	"ID(int)": 242,
+	"name(string)": "自热米饭",
+	"icon(string)": "food_42_icon",
+	"type(int)": 1,
+	"rarity(int)": 4,
+	"effectType(int)": 10019,
+	"num(int)": 3,
+	"buffID(int)": 38,
+	"equipID(int)": null,
+	"isImportant(int)": null
+  },
+  {
+	"ID(int)": 243,
+	"name(string)": "应急口粮",
+	"icon(string)": "food_43_icon",
+	"type(int)": 1,
+	"rarity(int)": 4,
+	"effectType(int)": 10019,
+	"num(int)": 3,
+	"buffID(int)": null,
+	"equipID(int)": null,
+	"isImportant(int)": null
+  },
+  {
+	"ID(int)": 244,
+	"name(string)": "矿泉水",
+	"icon(string)": "food_44_icon",
+	"type(int)": 1,
+	"rarity(int)": 1,
+	"effectType(int)": null,
+	"num(int)": null,
+	"buffID(int)": 37,
+	"equipID(int)": null,
+	"isImportant(int)": null
+  },
+  {
+	"ID(int)": 245,
+	"name(string)": "冰冰茶",
+	"icon(string)": "food_45_icon",
+	"type(int)": 1,
+	"rarity(int)": 2,
+	"effectType(int)": null,
+	"num(int)": null,
+	"buffID(int)": 35,
+	"equipID(int)": null,
+	"isImportant(int)": null
+  },
+  {
+	"ID(int)": 246,
+	"name(string)": "椰子椰汁",
+	"icon(string)": "food_46_icon",
+	"type(int)": 1,
+	"rarity(int)": 3,
+	"effectType(int)": null,
+	"num(int)": null,
+	"buffID(int)": 36,
+	"equipID(int)": null,
+	"isImportant(int)": null
   }
 ]
