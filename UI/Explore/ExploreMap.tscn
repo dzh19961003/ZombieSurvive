@@ -12,6 +12,7 @@
 [ext_resource type="Shader" path="res://Assets/Images/UI/Explore/explore_map_rain.gdshader" id="10_rain_shader"]
 [ext_resource type="AudioStream" path="res://Assets/sound/rain_ambience.mp3" id="11_rain"]
 [ext_resource type="AudioStream" path="res://Assets/sound/thunder.mp3" id="12_thunder"]
+[ext_resource type="Shader" path="res://Assets/Images/UI/Explore/explore_map_lighting.gdshader" id="13_lighting_shader"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_blur"]
 shader = ExtResource("2_blur")
@@ -23,6 +24,14 @@ shader = ExtResource("8_unfold")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_rain"]
 resource_local_to_scene = true
 shader = ExtResource("10_rain_shader")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_lighting"]
+resource_local_to_scene = true
+shader = ExtResource("13_lighting_shader")
+shader_parameter/rain_amount = 0.0
+shader_parameter/storm_amount = 0.0
+shader_parameter/dusk_amount = 0.0
+shader_parameter/night_amount = 0.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_paper_shadow"]
 bg_color = Color(0, 0, 0, 0)
@@ -154,6 +163,20 @@ offset_right = 735.83
 offset_bottom = 511.01
 scale = Vector2(0.943, 0.943)
 discovered = false
+
+[node name="MapLightingCopy" type="BackBufferCopy" parent="Stage"]
+copy_mode = 2
+
+[node name="LightingOverlay" type="ColorRect" parent="Stage"]
+visible = false
+material = SubResource("ShaderMaterial_lighting")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 
 [node name="RainOverlay" type="ColorRect" parent="Stage"]
 visible = false

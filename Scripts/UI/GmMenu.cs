@@ -15,6 +15,7 @@ public partial class GmMenu : Control
     private readonly StyleBoxFlat _hover = Box("#1b435d", "#75abc8");
     private readonly StyleBoxFlat _selected = Box("#634224", "#edbb70");
     private LineEdit _itemCommand;
+    private LineEdit _battleEnemyId;
 
     public override void _Ready()
     {
@@ -89,8 +90,48 @@ public partial class GmMenu : Control
         execute.ToggleMode = false;
         execute.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
 
+        var battleRow = AddRow(rows, "BattleDebug", "战斗调试");
+        _battleEnemyId = new LineEdit
+        {
+            Name = "EnemyId",
+            PlaceholderText = "怪物ID（如 3）",
+            CustomMinimumSize = new Vector2(0, 80),
+            SizeFlagsHorizontal = SizeFlags.ExpandFill,
+            VirtualKeyboardType = LineEdit.VirtualKeyboardTypeEnum.Number
+        };
+        _battleEnemyId.AddThemeFontSizeOverride("font_size", 26);
+        _battleEnemyId.AddThemeStyleboxOverride("normal", _normal);
+        _battleEnemyId.AddThemeStyleboxOverride("focus", _hover);
+        _battleEnemyId.TextSubmitted += StartDebugBattle;
+        battleRow.AddChild(_battleEnemyId);
+
+        var startBattle = AddOption(battleRow, "开始战斗", () => StartDebugBattle(_battleEnemyId.Text));
+        startBattle.ToggleMode = false;
+        startBattle.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
+
         Hidden += Close;
         SetOpen(false);
+    }
+
+    private void StartDebugBattle(string input)
+    {
+        if (!Dropdown.Visible)
+            return;
+
+        if (!int.TryParse(input, out int enemyId) || enemyId <= 0)
+        {
+            ShowTip("请输入有效的怪物 ID");
+            return;
+        }
+        if (ConfigManager.Instance?.enemyDic?.TryGetValue(enemyId, out var enemy) != true)
+        {
+            ShowTip($"找不到怪物 ID {enemyId}");
+            return;
+        }
+        if (UIManager.Instance?.OpenDebugBattle(enemy) == true)
+            Close();
+        else
+            ShowTip("当前无法开始战斗");
     }
 
     private void GrantItem(string command)
@@ -101,13 +142,13 @@ public partial class GmMenu : Control
         if (parts.Length != 2 || !int.TryParse(parts[0], out int id) ||
             !int.TryParse(parts[1], out int count) || id <= 0 || id >= 10000 || count <= 0)
         {
-            ShowGrantTip("请输入物品ID和正整数数量，例如 301 10");
+            ShowTip("请输入物品ID和正整数数量，例如 301 10");
             return;
         }
 
         if (ConfigManager.Instance?.itemDic?.TryGetValue(id, out var item) != true)
         {
-            ShowGrantTip($"找不到物品 ID {id}");
+            ShowTip($"找不到物品 ID {id}");
             return;
         }
 
@@ -116,17 +157,17 @@ public partial class GmMenu : Control
         int before = player.GetItemCount(id);
         if (item.IsImportant != 1 && count > int.MaxValue - before)
         {
-            ShowGrantTip("数量超过库存上限");
+            ShowTip("数量超过库存上限");
             return;
         }
 
         player.AddItem(id, count);
         int gained = player.GetItemCount(id) - before;
         _itemCommand.Clear();
-        ShowGrantTip(gained > 0 ? $"已获得 {item.Name} ×{gained}" : $"已持有 {item.Name}");
+        ShowTip(gained > 0 ? $"已获得 {item.Name} ×{gained}" : $"已持有 {item.Name}");
     }
 
-    private static void ShowGrantTip(string message) =>
+    private static void ShowTip(string message) =>
         UIManager.Instance?.ShowCommonTips2(message, allowClickThrough: true);
 
     private static StyleBoxFlat Box(string fill, string border)
@@ -190,7 +231,11 @@ public partial class GmMenu : Control
         Dropdown.Visible = open;
         MouseFilter = open ? MouseFilterEnum.Stop : MouseFilterEnum.Ignore;
         if (open) RefreshSelection();
-        else _itemCommand.ReleaseFocus();
+        else
+        {
+            _itemCommand.ReleaseFocus();
+            _battleEnemyId.ReleaseFocus();
+        }
     }
 
     private void RefreshSelection()

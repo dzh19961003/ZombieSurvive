@@ -1,77 +1,77 @@
 [
   {
-    "ID(int)": 1,
-    "level(int)": 1,
-    "icon(string)": "preview_level_1",
-    "itemID(int)": [
-      327,
-      313,
-      10015
-    ],
-    "itemNum(int)": [
-      1,
-      2,
-      2
-    ]
+	"ID(int)": 1,
+	"level(int)": 1,
+	"icon(string)": "preview_level_1",
+	"itemID(int)": [
+	  327,
+	  313,
+	  10015
+	],
+	"itemNum(int)": [
+	  1,
+	  2,
+	  2
+	]
   },
   {
-    "ID(int)": 2,
-    "level(int)": 2,
-    "icon(string)": "preview_level_2",
-    "itemID(int)": [
-      327,
-      317,
-      10015
-    ],
-    "itemNum(int)": [
-      2,
-      2,
-      3
-    ]
+	"ID(int)": 2,
+	"level(int)": 2,
+	"icon(string)": "preview_level_2",
+	"itemID(int)": [
+	  327,
+	  317,
+	  10015
+	],
+	"itemNum(int)": [
+	  2,
+	  2,
+	  3
+	]
   },
   {
-    "ID(int)": 3,
-    "level(int)": 3,
-    "icon(string)": "preview_level_3",
-    "itemID(int)": [
-      327,
-      318,
-      10015
-    ],
-    "itemNum(int)": [
-      2,
-      3,
-      4
-    ]
+	"ID(int)": 3,
+	"level(int)": 3,
+	"icon(string)": "preview_level_3",
+	"itemID(int)": [
+	  327,
+	  318,
+	  10015
+	],
+	"itemNum(int)": [
+	  2,
+	  3,
+	  4
+	]
   },
   {
-    "ID(int)": 4,
-    "level(int)": 4,
-    "icon(string)": "preview_level_4",
-    "itemID(int)": [
-      328,
-      319,
-      10015
-    ],
-    "itemNum(int)": [
-      2,
-      4,
-      5
-    ]
+	"ID(int)": 4,
+	"level(int)": 4,
+	"icon(string)": "preview_level_4",
+	"itemID(int)": [
+	  328,
+	  319,
+	  10015
+	],
+	"itemNum(int)": [
+	  2,
+	  4,
+	  5
+	]
   },
   {
-    "ID(int)": 5,
-    "level(int)": 5,
-    "icon(string)": "preview_level_5",
-    "itemID(int)": [
-      329,
-      328,
-      10015
-    ],
-    "itemNum(int)": [
-      3,
-      4,
-      6
-    ]
+	"ID(int)": 5,
+	"level(int)": 5,
+	"icon(string)": "preview_level_5",
+	"itemID(int)": [
+	  329,
+	  328,
+	  10015
+	],
+	"itemNum(int)": [
+	  3,
+	  4,
+	  6
+	]
   }
 ]

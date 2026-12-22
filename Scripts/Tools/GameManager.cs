@@ -383,7 +383,7 @@ public partial class GameManager : Node2D,ISaveable
     // 时段最大值
     public const int MaxTimePeriod = 3;
     // 时段中文名称数组
-    private static readonly string[] TimePeriodNames = { "早晨", "上午", "下午", "夜晚" };
+    private static readonly string[] TimePeriodNames = { "早晨", "上午", "黄昏", "夜晚" };
     private int currentTimePeriod = 0;
     private int dayCount = 1;
     public enum Weather { Sunny, Rain, Thunderstorm }

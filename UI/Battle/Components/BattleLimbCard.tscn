@@ -6,8 +6,12 @@
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/Main/limb_track.png" id="track"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/Main/empty_track.png" id="empty"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/Main/missing_tag.png" id="missing"]
+[ext_resource type="Shader" path="res://Assets/Images/UI/Battle/battle_random_target_glow.gdshader" id="random_glow"]
 
 [ext_resource type="PackedScene" path="res://UI/Battle/Components/BattleBleedBadge.tscn" id="bleed_badge"]
+
+[sub_resource type="ShaderMaterial" id="random_glow_material"]
+shader = ExtResource("random_glow")
 
 [sub_resource type="StyleBoxFlat" id="target_keyline"]
 draw_center = false
@@ -151,6 +155,18 @@ theme_override_styles/panel = SubResource("target_keyline")
 position = Vector2(247, 69)
 color = Color(1, 0.773, 0.506, 1)
 polygon = PackedVector2Array(0, -7, 7, 0, 0, 7, -7, 0)
+
+[node name="RandomTargetGlow" type="ColorRect" parent="."]
+visible = false
+material = SubResource("random_glow_material")
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -12.0
+offset_top = -12.0
+offset_right = 12.0
+offset_bottom = 12.0
+mouse_filter = 2
 
 [node name="LimbStatuses" type="Control" parent="."]
 layout_mode = 0

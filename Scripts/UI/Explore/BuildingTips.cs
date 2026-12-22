@@ -5,9 +5,15 @@ public partial class BuildingTips : Control
 {
     private const string ScenePath = "res://UI/Explore/BuildingTips.tscn";
     private static readonly Color DifficultyFull = new("#FF9B38");
-    private static readonly Color DifficultyEmpty = new("#55778B");
-    private static readonly Color SupplyFull = new("#50B9ED");
-    private static readonly Color SupplyEmpty = new("#24516A");
+    private static readonly Color DifficultyEmpty = new("#4C6678");
+    private static readonly Color SupplyFull = new("#4FC4F5");
+    private static readonly Color SupplyEmpty = new("#133347");
+    private static readonly StyleBoxFlat SupplyPipFull = CreateSupplyPipStyle(
+        new Color(0.309804f, 0.768627f, 0.960784f, 1f),
+        new Color(0.619608f, 0.909804f, 1f, 0.9f));
+    private static readonly StyleBoxFlat SupplyPipEmpty = CreateSupplyPipStyle(
+        new Color(0.0745098f, 0.2f, 0.278431f, 0.9f),
+        new Color(0.141176f, 0.301961f, 0.4f, 0.85f));
 
     [Export] private Label nameLabel;
     [Export] private TextureRect buildingPortrait;
@@ -85,11 +91,34 @@ public partial class BuildingTips : Control
             star.GetChild<Control>(i).Modulate = i < value ? DifficultyFull : DifficultyEmpty;
     }
 
+    private static StyleBoxFlat CreateSupplyPipStyle(Color bg, Color border)
+    {
+        return new StyleBoxFlat
+        {
+            BgColor = bg,
+            BorderColor = border,
+            BorderWidthLeft = 1,
+            BorderWidthTop = 1,
+            BorderWidthRight = 1,
+            BorderWidthBottom = 1,
+            CornerRadiusTopLeft = 6,
+            CornerRadiusTopRight = 6,
+            CornerRadiusBottomRight = 6,
+            CornerRadiusBottomLeft = 6,
+        };
+    }
+
     private static void SetSupply(HBoxContainer row, int rating)
     {
         int value = Mathf.Clamp(rating, 0, 5);
         for (int i = 0; i < row.GetChildCount(); i++)
-            ((ColorRect)row.GetChild(i)).Color = i < value ? SupplyFull : SupplyEmpty;
+        {
+            var child = row.GetChild(i);
+            if (child is Panel pip)
+                pip.AddThemeStyleboxOverride("panel", i < value ? SupplyPipFull : SupplyPipEmpty);
+            else if (child is ColorRect rect)
+                rect.Color = i < value ? SupplyFull : SupplyEmpty;
+        }
     }
 
     private void Close()

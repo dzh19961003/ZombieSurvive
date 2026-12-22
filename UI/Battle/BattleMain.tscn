@@ -16,6 +16,10 @@
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/Main/street_shade.png" id="shade"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/Main/timeline.png" id="timeline"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/Main/vital_track.png" id="track"]
+[ext_resource type="Shader" path="res://Assets/Images/UI/Battle/enemy_hit_slash.gdshader" id="hit_slash"]
+[ext_resource type="Shader" path="res://Assets/Images/UI/Battle/player_hit_vignette.gdshader" id="player_hit_vignette"]
+[ext_resource type="AudioStream" path="res://Assets/sound/battle_choose.mp3" id="battle_choose"]
+[ext_resource type="AudioStream" path="res://Assets/sound/zombie_appear.mp3" id="zombie_appear"]
 
 [ext_resource type="PackedScene" path="res://UI/Battle/Components/BattleAttackCard.tscn" id="attack_card"]
 
@@ -27,6 +31,13 @@ colors = PackedColorArray(0.004, 0.110, 0.188, 0, 0.012, 0.118, 0.196, 1, 0.004,
 gradient = SubResource("lower_fade")
 fill_to = Vector2(0, 1)
 
+[sub_resource type="ShaderMaterial" id="hit_slash_material"]
+resource_local_to_scene = true
+shader = ExtResource("hit_slash")
+
+[sub_resource type="ShaderMaterial" id="player_hit_vignette_material"]
+shader = ExtResource("player_hit_vignette")
+
 [node name="BattleMain" type="Control" unique_id=421082799]
 texture_filter = 1
 layout_mode = 3
@@ -37,6 +48,26 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("theme")
 script = ExtResource("battle_script")
+
+[node name="RandomTargetSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("battle_choose")
+bus = &"Effects"
+
+[node name="EnemyAttackSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("zombie_appear")
+bus = &"Effects"
+
+[node name="PlayerHitVignette" type="ColorRect" parent="."]
+visible = false
+z_index = 10
+material = SubResource("player_hit_vignette_material")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 
 [node name="Background" type="TextureRect" parent="." unique_id=1307730410]
 layout_mode = 1
@@ -65,17 +96,17 @@ expand_mode = 1
 [node name="EnemyPresentation" type="Control" parent="." unique_id=2049728936]
 anchors_preset = 0
 offset_left = 0
-offset_top = 287
+offset_top = 302
 offset_right = 1080
-offset_bottom = 1151
+offset_bottom = 1646
 mouse_filter = 2
 
 [node name="GroundShadow" type="TextureRect" parent="EnemyPresentation" unique_id=1988394810]
 layout_mode = 0
-offset_left = 319
-offset_top = 813
-offset_right = 725
-offset_bottom = 875
+offset_left = 224
+offset_top = 1312
+offset_right = 832
+offset_bottom = 1374
 mouse_filter = 2
 texture = ExtResource("shadow")
 expand_mode = 1
@@ -83,15 +114,25 @@ stretch_mode = 5
 
 [node name="EnemySprite" type="TextureRect" parent="EnemyPresentation" unique_id=1147114677]
 layout_mode = 0
-offset_left = 246
+offset_left = 100
 offset_top = 0
-offset_right = 806
-offset_bottom = 850
+offset_right = 996
+offset_bottom = 1344
 mouse_filter = 2
 texture_filter = 2
 texture = ExtResource("zombie")
 expand_mode = 1
 stretch_mode = 5
+
+[node name="HitSlash" type="ColorRect" parent="EnemyPresentation"]
+visible = false
+material = SubResource("hit_slash_material")
+layout_mode = 0
+offset_left = 28
+offset_top = 22
+offset_right = 1052
+offset_bottom = 854
+mouse_filter = 2
 
 [node name="EnemyHeader" type="Panel" parent="." unique_id=1967176635]
 layout_mode = 0

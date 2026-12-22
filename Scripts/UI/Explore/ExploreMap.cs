@@ -4,6 +4,9 @@ using Godot.Collections;
 public partial class ExploreMap : Control
 {
     private const double UnfoldSeconds = 0.60;
+    private const double DuskTransitionSeconds = 2.20;
+    private const double DuskTransitionDelay = 0.28;
+    private const double NightTransitionSeconds = 1.80;
 
     [Export] public Buildings[] buildings;
     [Export] public TextureButton backBtn;
@@ -13,11 +16,24 @@ public partial class ExploreMap : Control
     private TextureRect _paper;
     private ShaderMaterial _paperMaterial;
     private AudioStreamPlayer _openSound;
+    private Time _clock;
+    private ColorRect _lightingOverlay;
+    private ShaderMaterial _lightingMaterial;
     private ColorRect _rainOverlay;
     private AudioStreamPlayer _rainAmbience;
     private AudioStreamPlayer _thunder;
     private Timer _thunderDelay;
     private bool _insideBuilding;
+
+    private Tween _lightingTween;
+    private float _rainAmount;
+    private float _stormAmount;
+    private float _duskAmount;
+    private float _nightAmount;
+    private int _periodWhenEnteredBuilding = -1;
+    private int _pendingSunnyTransitionPeriod = -1;
+    private int _pendingClockFromPeriod = -1;
+    private int _pendingClockToPeriod = -1;
 
     public override void _Ready()
     {
@@ -26,6 +42,9 @@ public partial class ExploreMap : Control
         _paper = _stage.GetNode<TextureRect>("mapBG");
         _paperMaterial = (ShaderMaterial)_paper.Material;
         _openSound = GetNode<AudioStreamPlayer>("OpenSound");
+        _clock = _stage.GetNodeOrNull<Time>("Clock");
+        _lightingOverlay = _stage.GetNode<ColorRect>("LightingOverlay");
+        _lightingMaterial = (ShaderMaterial)_lightingOverlay.Material;
         _rainOverlay = _stage.GetNode<ColorRect>("RainOverlay");
         _rainAmbience = GetNode<AudioStreamPlayer>("RainAmbience");
         _thunder = GetNode<AudioStreamPlayer>("MapThunder");
@@ -39,18 +58,20 @@ public partial class ExploreMap : Control
 
         backBtn.Pressed += ConfirmReturnToBase;
         InitialMap(new Array<int> { 5, 4, 3, 2, 1 });
-        VisibilityChanged += RefreshWeather;
+        VisibilityChanged += OnVisibilityChanged;
         game.TimeChanged += OnTimeChanged;
-        game.WeatherChanged += RefreshWeather;
+        game.WeatherChanged += OnWeatherChanged;
         RefreshWeather();
+        ApplyLightingImmediate();
     }
 
     public override void _ExitTree()
     {
+        KillLightingTween();
         if (GameManager.Instance is { } game)
         {
             game.TimeChanged -= OnTimeChanged;
-            game.WeatherChanged -= RefreshWeather;
+            game.WeatherChanged -= OnWeatherChanged;
         }
         _rainAmbience.Stop();
         _rainAmbience.Stream = null;
@@ -58,13 +79,63 @@ public partial class ExploreMap : Control
         _thunder.Stream = null;
     }
 
-    internal void SetInsideBuilding(bool inside)
+    public void SetInsideBuilding(bool inside)
     {
+        if (inside && !_insideBuilding && GameManager.Instance is { } game)
+        {
+            // 进入建筑前记录当前时段（此时尚未 AdvanceTime），用于出来时判断光照与时钟过渡
+            _periodWhenEnteredBuilding = game.CurrentTimePeriod;
+            _clock?.SetHoldAutoRefresh(true);
+        }
+        else if (!inside && _insideBuilding && GameManager.Instance is { } gm)
+        {
+            bool periodAdvanced = _periodWhenEnteredBuilding >= 0 && gm.CurrentTimePeriod > _periodWhenEnteredBuilding;
+            if (periodAdvanced)
+            {
+                _pendingClockFromPeriod = _periodWhenEnteredBuilding;
+                _pendingClockToPeriod = gm.CurrentTimePeriod;
+            }
+            else
+            {
+                _pendingClockFromPeriod = -1;
+                _pendingClockToPeriod = -1;
+                _clock?.SetHoldAutoRefresh(false);
+            }
+
+            // 第一次探索出来（上午 1 -> 黄昏 2）或第二次出来（黄昏 2 -> 夜晚 3），仅晴天触发线性光照过渡；雨天保持不变
+            if (!gm.IsRaining && periodAdvanced)
+                _pendingSunnyTransitionPeriod = gm.CurrentTimePeriod;
+            else
+                _pendingSunnyTransitionPeriod = -1;
+        }
+
         _insideBuilding = inside;
         RefreshWeather();
+        if (!_insideBuilding && _pendingSunnyTransitionPeriod < 0)
+            ApplyLightingImmediate();
     }
 
-    private void OnTimeChanged(int period, int day) => RefreshWeather();
+    private void OnVisibilityChanged()
+    {
+        RefreshWeather();
+        if (IsVisibleInTree() && !_insideBuilding && _pendingSunnyTransitionPeriod < 0)
+            ApplyLightingImmediate();
+    }
+
+    private void OnTimeChanged(int period, int day)
+    {
+        RefreshWeather();
+        // 在建筑内推进时间时不立即跳变地图光照，留待走出建筑展开地图时平滑过渡
+        if (!_insideBuilding && _pendingSunnyTransitionPeriod < 0)
+            ApplyLightingImmediate();
+    }
+
+    private void OnWeatherChanged()
+    {
+        _pendingSunnyTransitionPeriod = -1;
+        RefreshWeather();
+        ApplyLightingImmediate();
+    }
 
     private void RefreshWeather()
     {
@@ -86,7 +157,136 @@ public partial class ExploreMap : Control
         }
     }
 
-    internal void PrepareEntrance()
+    private void KillLightingTween()
+    {
+        if (_lightingTween != null && GodotObject.IsInstanceValid(_lightingTween))
+            _lightingTween.Kill();
+        _lightingTween = null;
+    }
+
+    private void SetLightingValues(float rain, float storm, float dusk, float night)
+    {
+        _rainAmount = rain;
+        _stormAmount = storm;
+        _duskAmount = dusk;
+        _nightAmount = night;
+
+        if (_lightingMaterial == null || _lightingOverlay == null)
+            return;
+
+        _lightingMaterial.SetShaderParameter("rain_amount", rain);
+        _lightingMaterial.SetShaderParameter("storm_amount", storm);
+        _lightingMaterial.SetShaderParameter("dusk_amount", dusk);
+        _lightingMaterial.SetShaderParameter("night_amount", night);
+        _lightingOverlay.Visible = rain > 0.001f || dusk > 0.001f || night > 0.001f;
+    }
+
+    private void ApplyLightingImmediate()
+    {
+        KillLightingTween();
+        var game = GameManager.Instance;
+        if (game == null)
+        {
+            SetLightingValues(0f, 0f, 0f, 0f);
+            return;
+        }
+
+        if (game.IsRaining)
+        {
+            // 雨天全天保持阴沉冷色光照，不随下午切黄昏
+            SetLightingValues(1f, game.IsThunderstorm ? 1f : 0f, 0f, 0f);
+            return;
+        }
+
+        int period = game.CurrentTimePeriod;
+        if (period == 2)
+            SetLightingValues(0f, 0f, 1f, 0f);
+        else if (period >= 3)
+            SetLightingValues(0f, 0f, 0f, 1f);
+        else
+            SetLightingValues(0f, 0f, 0f, 0f);
+    }
+
+    private void PrepareLightingForEntrance()
+    {
+        KillLightingTween();
+        var game = GameManager.Instance;
+        if (game == null)
+        {
+            SetLightingValues(0f, 0f, 0f, 0f);
+            return;
+        }
+
+        if (_pendingClockFromPeriod >= 0 && _pendingClockToPeriod > _pendingClockFromPeriod)
+            _clock?.PreparePeriodTransition(_pendingClockFromPeriod, game.DayCount);
+        else
+            _clock?.SetHoldAutoRefresh(false);
+
+        // 雨天保持阴沉光照不变
+        if (game.IsRaining)
+        {
+            _pendingSunnyTransitionPeriod = -1;
+            SetLightingValues(1f, game.IsThunderstorm ? 1f : 0f, 0f, 0f);
+            return;
+        }
+
+        if (_pendingSunnyTransitionPeriod == 2)
+        {
+            // 首次探索出来：先以晴天正常光线展开地图，随后线性过渡到黄昏
+            SetLightingValues(0f, 0f, 0f, 0f);
+        }
+        else if (_pendingSunnyTransitionPeriod >= 3)
+        {
+            // 第二次探索出来：从黄昏光线线性过渡到夜晚
+            float startDusk = _periodWhenEnteredBuilding == 2 ? 1f : 0f;
+            SetLightingValues(0f, 0f, startDusk, 0f);
+        }
+        else
+        {
+            ApplyLightingImmediate();
+        }
+    }
+
+    private void PlayPendingLightingTransition()
+    {
+        var game = GameManager.Instance;
+        int targetPeriod = _pendingSunnyTransitionPeriod;
+        int clockToPeriod = _pendingClockToPeriod;
+        _pendingSunnyTransitionPeriod = -1;
+        _pendingClockFromPeriod = -1;
+        _pendingClockToPeriod = -1;
+        _periodWhenEnteredBuilding = -1;
+
+        if (game != null && clockToPeriod >= 0)
+            _clock?.PlayPeriodTransition(clockToPeriod, game.DayCount, DuskTransitionDelay);
+
+        if (game == null || game.IsRaining || targetPeriod < 2)
+            return;
+
+        KillLightingTween();
+        _lightingTween = CreateTween().SetIgnoreTimeScale(true);
+        _lightingTween.SetTrans(Tween.TransitionType.Linear);
+
+        if (targetPeriod == 2)
+        {
+            // 晴天正常光线 (0) -> 晴天下午黄昏光线 (1) 线性过渡
+            _lightingTween.TweenInterval(DuskTransitionDelay);
+            _lightingTween.TweenMethod(
+                Callable.From<float>(t => SetLightingValues(0f, 0f, t, 0f)),
+                0f, 1f, DuskTransitionSeconds);
+        }
+        else if (targetPeriod >= 3)
+        {
+            // 黄昏 -> 夜晚 线性过渡
+            float startDusk = _duskAmount;
+            _lightingTween.TweenInterval(DuskTransitionDelay);
+            _lightingTween.TweenMethod(
+                Callable.From<float>(t => SetLightingValues(0f, 0f, Mathf.Lerp(startDusk, 0f, t), t)),
+                0f, 1f, NightTransitionSeconds);
+        }
+    }
+
+    public void PrepareEntrance()
     {
         _paper.PivotOffset = _paper.Size * 0.5f;
         _paperShadow.PivotOffset = _paperShadow.Size * 0.5f;
@@ -94,9 +294,10 @@ public partial class ExploreMap : Control
         _paperShadow.Modulate = new Color(1f, 1f, 1f, 0f);
         _stage.MouseBehaviorRecursive = MouseBehaviorRecursiveEnum.Disabled;
         SetBuildingOpacity(0f);
+        PrepareLightingForEntrance();
     }
 
-    internal void PlayEntrance()
+    public void PlayEntrance()
     {
         var entrance = CreateTween().SetIgnoreTimeScale(true);
         entrance.TweenInterval(0.12);
@@ -107,6 +308,8 @@ public partial class ExploreMap : Control
         entrance.TweenMethod(Callable.From<float>(SetBuildingOpacity), 0f, 1f, 0.10);
         entrance.TweenCallback(Callable.From(() =>
             _stage.MouseBehaviorRecursive = MouseBehaviorRecursiveEnum.Inherited));
+
+        PlayPendingLightingTransition();
     }
 
     private void SetPaperProgress(float progress)

@@ -349,7 +349,7 @@ internal sealed class BattleEncounter
         }
     }
 
-    public IEnumerable<EnemyActionSlot> ResolveEnemyActionSteps(IReadOnlyList<EnemyActionSlot> displayOrder)
+    public IEnumerable<EnemyAction> EnemyActionSteps(IReadOnlyList<EnemyActionSlot> displayOrder)
     {
         // 本回合到期的行动先标为 0，其余倒计时等到期行动结算完再扣减。
         foreach (var slot in displayOrder)
@@ -363,14 +363,13 @@ internal sealed class BattleEncounter
 
             if (preview.TurnsRemaining == 0)
             {
-                ResolveEnemyAction(preview.Definition);
-                yield return slot;
+                yield return preview.Definition;
                 SetEnemyAction(slot, null);
             }
             else
             {
                 SetEnemyAction(slot, preview with { TurnsRemaining = preview.TurnsRemaining - 1 });
-                yield return slot;
+                yield return null;
             }
         }
     }
@@ -409,16 +408,21 @@ internal sealed class BattleEncounter
         return null;
     }
 
-    private void ResolveEnemyAction(EnemyAction action)
+    internal static bool IsDamagingEnemyAction(EnemyAction action) => action.ID < 100 || action.ID is 101 or 102;
+
+    internal bool ResolveEnemyAction(EnemyAction action)
     {
         if (action == null)
-            return;
+            return false;
 
-        bool isBasicAttack = action.ID < 100;
-        if (isBasicAttack || action.ID is 101 or 102)
+        bool hitPlayer = false;
+        if (IsDamagingEnemyAction(action))
         {
+            double armorBefore = PlayerArmor;
+            double healthBefore = player?.Hp ?? 0;
             double damage = BattleDescription.FirstValue(action.Des, ResolveEnemyAttribute) ?? 0;
-            DamagePlayer(EnemyAttackDamage(damage, isBasicAttack));
+            DamagePlayer(EnemyAttackDamage(damage, action.ID < 100));
+            hitPlayer = PlayerArmor < armorBefore || (player?.Hp ?? 0) < healthBefore;
         }
         else if (action.ID == 103)
             enemySpeedBonus += 4;
@@ -440,6 +444,7 @@ internal sealed class BattleEncounter
 
         if (!PlayerDefeated && action.StatusNum > 0 && battleStatuses?.GetValueOrDefault(action.StatusID) is { } status)
             playerStatuses[status] = AddStacks(playerStatuses.GetValueOrDefault(status), action.StatusNum, status.MaxStacks);
+        return hitPlayer;
     }
 
     private void AddEffect(int id, int amount)

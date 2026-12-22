@@ -218,9 +218,15 @@ public partial class UIManager : Node
         bool opened = key.ShiftPressed
             ? OpenRandomDebugBattle()
             : ConfigManager.Instance?.enemyDic?.TryGetValue(1, out var enemy) == true &&
-                OpenBattle(enemy, new BattleSession(PlayerManager.Instance), null);
+                OpenDebugBattle(enemy);
         if (opened)
             GetViewport().SetInputAsHandled();
+    }
+
+    internal bool OpenDebugBattle(Enemy enemy)
+    {
+        var player = PlayerManager.Instance;
+        return OS.IsDebugBuild() && player != null && OpenBattle(enemy, new BattleSession(player), null);
     }
 
     private bool OpenRandomDebugBattle()

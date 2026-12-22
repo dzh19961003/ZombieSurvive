@@ -20,6 +20,7 @@ public partial class BattleAttackCard : Control
     private Tween actionPulse;
 
     public Button ActionButton { get; private set; }
+    public Button AnimationToggle { get; private set; }
 
     public override void _Ready()
     {
@@ -44,6 +45,14 @@ public partial class BattleAttackCard : Control
         var lineColor = new Color(precision ? "#593974" : "#235774");
         GetNode<ColorRect>("RuleLeft").Color = lineColor;
         GetNode<ColorRect>("RuleRight").Color = lineColor;
+        AnimationToggle = GetNode<Button>("AnimationToggle");
+        if (!precision)
+        {
+            GetNode<ColorRect>("RuleRight").Hide();
+            AnimationToggle.Show();
+            AnimationToggle.Draw += DrawAnimationCheck;
+            AnimationToggle.Toggled += _ => AnimationToggle.QueueRedraw();
+        }
         var tileStyle = new StyleBoxFlat { BgColor = new Color(precision ? "#1c132b" : "#071d2a"),
             BorderColor = lineColor, AntiAliasing = false, CornerDetail = 2 };
         tileStyle.SetBorderWidthAll(2);
@@ -98,6 +107,17 @@ public partial class BattleAttackCard : Control
     }
 
     private void CenterActionPivot() => ActionButton.PivotOffset = ActionButton.Size / 2;
+
+    private void DrawAnimationCheck()
+    {
+        var origin = new Vector2(14, (AnimationToggle.Size.Y - 29) / 2);
+        var tint = new Color(AnimationToggle.Disabled ? "#7a94a3" :
+            AnimationToggle.ButtonPressed ? "#7ee3f2" : "#adc9db");
+        AnimationToggle.DrawRect(new Rect2(origin, new Vector2(29, 29)), tint, false, 3);
+        if (AnimationToggle.ButtonPressed)
+            AnimationToggle.DrawPolyline(new[] { origin + new Vector2(5, 14),
+                origin + new Vector2(12, 21), origin + new Vector2(24, 7) }, tint, 4, true);
+    }
 
     private void UpdateActionPulse(bool enabled)
     {
