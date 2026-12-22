@@ -138,7 +138,7 @@ public partial class GameManager : Node2D,ISaveable
         bool canSpawnEnemy = (noisy || search && left > 0) && room.EnemyPool > 0 &&
             UIManager.HasBattleEnemies(room.EnemyPool);
         bool zombie = noisy && canSpawnEnemy;
-        bool bag = search && GD.RandRange(0, 99) < Consts.GoldenBackpackChance;
+        bool bag = search && Rolls.HasBackpack && GD.RandRange(0, 99) < Consts.GoldenBackpackChance;
         int roll = GD.RandRange(0, 99);
         bool wandering = search && left > 0 && canSpawnEnemy && deck.CanSpawnWandering
             && GD.RandRange(0, 99) < Consts.WanderingZombieChance;
@@ -158,9 +158,7 @@ public partial class GameManager : Node2D,ISaveable
     //房间第一次被读到时会初始化成 room 表里的 exploreNum
     public Dictionary<int, int> roomExploreNum = new Dictionary<int, int>();
 
-    //当前事件
-    public Array<int> carefulEventArray = new Array<int>();
-    public Array<int> quickEventArray = new Array<int>();
+    internal ExploreRolls Rolls { get; private set; }
 
     //怪物ID
     public int enemyID=0;
@@ -293,6 +291,7 @@ public partial class GameManager : Node2D,ISaveable
             return;
         }
         Instance = this;
+        Rolls = new ExploreRolls(ConfigManager.Instance, message => GD.PrintErr(message));
 
         this.AddToGroup("Save");
         RollDailyWeather();
@@ -692,37 +691,6 @@ public partial class GameManager : Node2D,ISaveable
     }
     #endregion
 
-    public void LoadEvent(int roomID)
-    {
-        Array<int> eventArray = new Array<int>();
-        Array<int> eventArray2 = new Array<int>();
-
-        foreach (var item in ConfigManager.Instance.roomDic[roomID].EventPool)
-        {
-            
-            foreach (var item2 in ConfigManager.Instance.eventPoolDic[item].Event)
-            {
-                if (ConfigManager.Instance.eventDic[item2].HeadType == 1 && !eventArray.Contains(item2) && ConfigManager.Instance.eventDic[item2].EventType!=102 && ConfigManager.Instance.eventDic[item2].EventType != 103)
-                {
-                    eventArray.Add(item2);
-                }
-            }
-        }
-        foreach (var item in ConfigManager.Instance.roomDic[roomID].EventPool2)
-        {
-
-            foreach (var item2 in ConfigManager.Instance.eventPoolDic[item].Event)
-            {
-                if (ConfigManager.Instance.eventDic[item2].HeadType == 1 && !eventArray2.Contains(item2) && ConfigManager.Instance.eventDic[item2].EventType != 102 && ConfigManager.Instance.eventDic[item2].EventType != 103)
-                {
-                    eventArray2.Add(item2);
-                }
-            }
-        }
-        carefulEventArray = eventArray;
-        quickEventArray = eventArray2;
-    }
-
     #region 剧本与日记
     /// <summary>
     /// 新游戏开始时调用：从 script 表随机一个剧本ID（当前为 1~4），
@@ -791,8 +759,6 @@ public partial class GameManager : Node2D,ISaveable
         currentEventID = 1;
         roomID = 1;
         exploreNoise = 0;
-        carefulEventArray = new Array<int>();
-        quickEventArray = new Array<int>();
 
         GD.Print($"[GameManager] 已恢复到第{dayCount}天早晨（剧本 {currentScriptID}）");
     }

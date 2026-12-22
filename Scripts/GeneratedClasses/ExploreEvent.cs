@@ -36,14 +36,14 @@ namespace MyProject
         /// <summary>原始字段: isRemove(int)</summary>
         public List<int> IsRemove { get; set; }
 
-        /// <summary>原始字段: nextEvent(int)</summary>
-        public List<int> NextEvent { get; set; }
+        /// <summary>原始字段: nextEvent(string)</summary>
+        public List<string> NextEvent { get; set; }
 
         /// <summary>原始字段: icon(string)</summary>
         public List<string> Icon { get; set; }
 
-        /// <summary>原始字段: itemID(int)</summary>
-        public List<int> ItemID { get; set; }
+        /// <summary>原始字段: itemID(string)</summary>
+        public List<string> ItemID { get; set; }
 
         /// <summary>原始字段: itemNum(int)</summary>
         public List<int> ItemNum { get; set; }

@@ -15,7 +15,10 @@ namespace MyProject
         /// <summary>原始字段: des(string)</summary>
         public string Des { get; set; }
 
-        /// <summary>原始字段: event(int)</summary>
-        public List<int> Event { get; set; }
+        /// <summary>原始字段: event(string)</summary>
+        public string Event { get; set; }
+
+        /// <summary>原始字段: weight(string)</summary>
+        public string Weight { get; set; }
     }
 }

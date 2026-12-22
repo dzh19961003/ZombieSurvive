@@ -17,10 +17,7 @@ public static class Consts
     // 选中快速探索后，普通探索事件落空的基础百分比。
     public const int QuickExploreMissChance = 30;
 
-    // 探索事件获得物品时，具体发现直接发对应物品，容器发现按类别抽取。仅预留，尚未接入。
-    public const int ExploreDirectItemChance = 50;
-    public const int ExploreContainerChance = 100 - ExploreDirectItemChance;
-
+    // 具体发现和容器发现由 nextEvent 的两个等概率结尾决定，此处只控制四档池。
     // 所有容器类别共用。键为建筑星级，四列依次对应物品稀有度 1～4。
     // 按各行权重之和计算概率，二星原始权重合计为 110。
     public static readonly IReadOnlyDictionary<int, (int Rarity1, int Rarity2, int Rarity3, int Rarity4)>

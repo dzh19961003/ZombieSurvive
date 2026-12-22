@@ -26,7 +26,6 @@ public partial class ExploreStrategyUI : Control
     private const string NoiseWarningPath = "res://UI/Explore/NoiseSpawnWarning.tscn";
     private const string FinishedTip = "这里已经没有什么可探索的了。";
     private const string WanderingDepartureTip = "游荡丧尸已离开";
-    private const int RewardPool = 5001;
     private const double SearchPlaybackSeconds = 2.0;
     private const double CardDissolveSeconds = 0.48;
     private const double SearchGainSeconds = 0.32;
@@ -263,13 +262,12 @@ public partial class ExploreStrategyUI : Control
             int rewardItem = 0;
             if (card.Kind == CardKind.Bag)
             {
-                if (!ConfigManager.Instance.itemPoolDic.TryGetValue(RewardPool, out var pool) ||
-                    pool.Item == null || pool.Item.Count == 0)
+                rewardItem = gm.Rolls.Item(ExploreRolls.BackpackPool);
+                if (rewardItem == 0)
                 {
                     ui.ShowCommonTips2("奖励池为空");
                     return;
                 }
-                rewardItem = Tools.GetRandomNumber(pool.Item);
             }
 
             var animation = DissolveCard(slot);
@@ -298,12 +296,18 @@ public partial class ExploreStrategyUI : Control
             DissolveCard(slot).TweenCallback(Callable.From(() => ContinueSearch(0, card.Id)));
             return;
         }
-        if (!deck.CanSearch(Left) || !PlayerManager.Instance.CostExploreStamina(card.Cost)) return;
+        if (!deck.CanSearch(Left)) return;
+        bool quick = card.Kind == CardKind.Quick;
+        if (!gm.Rolls.CanSearch(currentRoom, quick))
+        {
+            ui.ShowCommonTips2("这里暂时没有可用的探索事件。");
+            return;
+        }
+        if (!PlayerManager.Instance.CostExploreStamina(card.Cost)) return;
         var dissolve = DissolveCard(slot);
         gm.RecordExplorationCardFlip();
         gm.CostRoomExploreNum(currentRoom.ID);
         float targetNoise = gm.ChangeExplorationNoise(deck.Noise(card));
-        bool quick = card.Kind == CardKind.Quick;
         bool miss = quick && deck.Miss(GD.RandRange(0, 99));
         deck.AdvanceWandering();
         gm.RefreshDeck(currentRoom, slot, targetNoise >= Consts.ExploreNoiseCapacity, search: true, afterFlip: true);

@@ -30,7 +30,7 @@ public partial class ExploreChooseUI : Control
     private Room currentRoom;
     private ExploreEvent currentEvent;
     private int subTaskId;
-    private readonly List<int> eventPool = new List<int>();
+    private ExploreRolls Rolls => GameManager.Instance.Rolls;
 
     public override void _Ready()
     {
@@ -45,8 +45,6 @@ public partial class ExploreChooseUI : Control
 
     public override void _ExitTree()
     {
-        // TextTyper 的结束事件是全局静态的，界面销毁时一定要退订
-        TextTyper.OnTypeEnd -= OnDesTyped;
         if (GodotObject.IsInstanceValid(GameManager.Instance))
             GameManager.Instance.BagItemsChanged -= RefreshVisibleOptions;
     }
@@ -57,12 +55,7 @@ public partial class ExploreChooseUI : Control
         strategy = owner;
         RefreshAll();
 
-        int eventID = forcedSubTask;
-        if (eventID == 0)
-        {
-            BuildEventPool(searchType);
-            if (eventPool.Count > 0) eventID = Tools.GetRandomNumber(eventPool);
-        }
+        int eventID = forcedSubTask != 0 ? forcedSubTask : Rolls.Event(currentRoom, searchType == 1);
         if (eventID == 0)
         {
             GD.PrintErr("[ExploreChooseUI] 事件池为空，本次不出事件");
@@ -99,32 +92,8 @@ public partial class ExploreChooseUI : Control
     }
     #endregion
 
-    #region 事件池与支线
-    // 策划案 B/C：快速搜索读 room.EventPool，仔细搜索读 room.EventPool2
-    // 过滤沿用旧规则：只留 headType=1 且不是支线(102/103) 的事件当"起始事件"
-    private void BuildEventPool(int searchType)
-    {
-        eventPool.Clear();
-        var poolIDs = searchType == 1 ? currentRoom.EventPool : currentRoom.EventPool2;
-        if (poolIDs == null) return;
-
-        foreach (int poolID in poolIDs)
-        {
-            if (!ConfigManager.Instance.eventPoolDic.TryGetValue(poolID, out EventPool pool)) continue;
-            foreach (int id in pool.Event)
-            {
-                if (!ConfigManager.Instance.exploreEventDic.TryGetValue(id, out ExploreEvent ev)) continue;
-                if (ev.HeadType != 1) continue;
-                if (ev.EventType == 102 || ev.EventType == 103) continue;
-                if (!eventPool.Contains(id)) eventPool.Add(id);
-            }
-        }
-    }
-
-    #endregion
-
     #region 展示一个事件
-    private void ShowEvent(int eventID)
+    private async void ShowEvent(int eventID)
     {
         if (!ConfigManager.Instance.exploreEventDic.TryGetValue(eventID, out ExploreEvent ev))
         {
@@ -157,21 +126,9 @@ public partial class ExploreChooseUI : Control
         RefreshRoomProgress();
 
         // 描述逐字打印；打完才出选项和奖励
-        TextTyper.OnTypeEnd -= OnDesTyped;
-        if (string.IsNullOrWhiteSpace(ev.Des))
-        {
-            desLabel.Text = "";
-            OnDesTyped();
-            return;
-        }
-        TextTyper.OnTypeEnd += OnDesTyped;
-        TextTyper.TypeText(desLabel, ev.Des);
-    }
-
-    private void OnDesTyped()
-    {
-        TextTyper.OnTypeEnd -= OnDesTyped;
-        if (!GodotObject.IsInstanceValid(this)) return;
+        string description = (ev.Des ?? "").Replace("{roomName}", currentRoom.Name);
+        await TextTyper.TypeTextAsync(desLabel, description);
+        if (!GodotObject.IsInstanceValid(this) || IsQueuedForDeletion() || !IsInsideTree() || currentEvent != ev) return;
         GiveRewards();
         SpawnOptions();
     }
@@ -213,8 +170,7 @@ public partial class ExploreChooseUI : Control
         for (int i = 0; i < ev.Option.Count; i++)
         {
             int rank = i;   // 闭包里要固定住当前序号
-            int next = i < ev.NextEvent.Count ? ev.NextEvent[i] : 9999;
-            bool isExit = next == 9999 || next == 9998;
+            bool isExit = Rolls.IsExit(ev.ID, i);
 
             bool enough = true;
             Texture2D demandTex = null;
@@ -233,7 +189,7 @@ public partial class ExploreChooseUI : Control
         }
     }
 
-    // demand ≥ 10000 读属性，< 10000 读背包物品；返回是否达标，并给出右侧图标
+    // 关键工具查角色持有，其余物品仅查探索背包。
     private bool CheckDemand(int demand, int need, out Texture2D icon)
     {
         icon = null;
@@ -245,9 +201,11 @@ public partial class ExploreChooseUI : Control
             return GetProperty(demand) >= need;
         }
 
-        // 物品需求只看背包（探索中消耗统一从背包扣，不从仓库扣）
-        if (ConfigManager.Instance.itemDic.ContainsKey(demand) && UIManager.Instance != null)
-            icon = UIManager.Instance.GetItemIcon(demand);
+        if (ConfigManager.Instance.itemDic.TryGetValue(demand, out var item))
+        {
+            if (UIManager.Instance != null) icon = UIManager.Instance.GetItemIcon(demand);
+            if (item.IsImportant == 1) return PlayerManager.Instance.HasItem(demand, need);
+        }
         return gm.GetBagItemCount(demand) >= need;
     }
 
@@ -274,10 +232,13 @@ public partial class ExploreChooseUI : Control
         var gm = GameManager.Instance;
         var pm = PlayerManager.Instance;
         int order = 0;
+        int stars = ConfigManager.Instance.buildingDic[gm.currentBuildingID].Stars;
 
         for (int i = 0; i < ev.ItemID.Count; i++)
         {
-            int id = ev.ItemID[i];
+            // 每栏只定一次稀有度，同栏的多件物品从同一档按权重抽取。
+            int id = Rolls.Reward(ev.ID, i, stars);
+            if (id == 0) continue;
             int num = i < ev.ItemNum.Count ? ev.ItemNum[i] : 0;
 
             // 100000 是剧情标记（记下"蓉市生物研究所"），item 表里没有，别往背包塞脏数据
@@ -305,12 +266,11 @@ public partial class ExploreChooseUI : Control
             }
             else
             {
-                if (!ConfigManager.Instance.itemPoolDic.TryGetValue(id, out ItemPool pool)) continue;
                 // 同一个物品抽到多次就合并成一格显示
                 var drawn = new Dictionary<int, int>();
                 for (int j = 0; j < num; j++)
                 {
-                    int itemID = Tools.GetRandomNumber(pool.Item);
+                    int itemID = Rolls.Item(id);
                     drawn[itemID] = drawn.GetValueOrDefault(itemID) + 1;
                 }
                 foreach (var (itemID, count) in drawn)
@@ -320,10 +280,9 @@ public partial class ExploreChooseUI : Control
             }
         }
 
-        // stateID 按约定先空置，只打日志
         if (ev.StateID != null)
             foreach (int sid in ev.StateID)
-                GD.Print($"[ExploreChooseUI] 事件附带状态 {sid}（状态逻辑暂空置）");
+                if (sid > 0) pm.GetState(sid);
 
         RefreshNumbers();
     }
@@ -392,13 +351,15 @@ public partial class ExploreChooseUI : Control
 
         // isRemove=1 的物品需求，选中后从背包扣掉
         if (rank < ev.Demand.Count && rank < ev.DemandNum.Count && rank < ev.IsRemove.Count
-            && ev.IsRemove[rank] == 1 && ev.Demand[rank] < 10000)
+            && ev.IsRemove[rank] == 1 && ev.Demand[rank] < 10000
+            && ConfigManager.Instance.itemDic.TryGetValue(ev.Demand[rank], out var required)
+            && required.IsImportant != 1)
         {
             int removed = gm.RemoveBagItem(ev.Demand[rank], ev.DemandNum[rank]);
             GD.Print($"[ExploreChooseUI] 需求消耗物品 {ev.Demand[rank]} ×{removed}");
         }
 
-        int next = rank < ev.NextEvent.Count ? ev.NextEvent[rank] : 9999;
+        int next = Rolls.Next(ev.ID, rank);
         if (next == 9999 || next == 9998)
         {
             FinishEvent(next == 9998);
@@ -447,7 +408,6 @@ public partial class ExploreChooseUI : Control
 
     private void BackToStrategy()
     {
-        TextTyper.OnTypeEnd -= OnDesTyped;
         var ui = UIManager.Instance;
         Hide();
         ui.DeleteUI(this);

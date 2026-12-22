@@ -11,18 +11,11 @@
 	"roomLayer(int)": 1,
 	"exploreNum(int)": 8,
 	"eventPool(int)": [
-	  1001,
-	  1029,
-	  1105,
-	  1117,
-	  1137
+	  6601,
+	  6602
 	],
 	"eventPool2(int)": [
-	  1002,
-	  1030,
-	  1106,
-	  1118,
-	  1138
+	  6602
 	],
 	"enemyPool(int)": 1003,
 	"bossPool(int)": 1001,
@@ -45,18 +38,11 @@
 	"roomLayer(int)": 2,
 	"exploreNum(int)": 8,
 	"eventPool(int)": [
-	  1005,
-	  1009,
-	  1017,
-	  1113,
-	  1139
+	  6604,
+	  6612
 	],
 	"eventPool2(int)": [
-	  1006,
-	  1010,
-	  1018,
-	  1114,
-	  1140
+	  6612
 	],
 	"enemyPool(int)": 1003,
 	"bossPool(int)": 1001,
@@ -79,18 +65,11 @@
 	"roomLayer(int)": 2,
 	"exploreNum(int)": 9,
 	"eventPool(int)": [
-	  1053,
-	  1055,
-	  1057,
-	  1125,
-	  1141
+	  6605,
+	  6603
 	],
 	"eventPool2(int)": [
-	  1054,
-	  1056,
-	  1058,
-	  1126,
-	  1142
+	  6603
 	],
 	"enemyPool(int)": 1003,
 	"bossPool(int)": 1001,
@@ -109,16 +88,11 @@
 	"roomLayer(int)": 3,
 	"exploreNum(int)": 9,
 	"eventPool(int)": [
-	  1011,
-	  1059,
-	  1125,
-	  1143
+	  6606,
+	  6614
 	],
 	"eventPool2(int)": [
-	  1012,
-	  1060,
-	  1126,
-	  1144
+	  6614
 	],
 	"enemyPool(int)": 1003,
 	"bossPool(int)": 1001,
@@ -140,20 +114,8 @@
 	"material(int)": 1,
 	"roomLayer(int)": 1,
 	"exploreNum(int)": 8,
-	"eventPool(int)": [
-	  1001,
-	  1025,
-	  1105,
-	  1111,
-	  1145
-	],
-	"eventPool2(int)": [
-	  1002,
-	  1026,
-	  1106,
-	  1112,
-	  1146
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1004,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -170,18 +132,8 @@
 	"material(int)": 1,
 	"roomLayer(int)": 1,
 	"exploreNum(int)": 9,
-	"eventPool(int)": [
-	  1005,
-	  1009,
-	  1015,
-	  1147
-	],
-	"eventPool2(int)": [
-	  1006,
-	  1010,
-	  1016,
-	  1148
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1004,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -198,20 +150,8 @@
 	"material(int)": 2,
 	"roomLayer(int)": 2,
 	"exploreNum(int)": 10,
-	"eventPool(int)": [
-	  1005,
-	  1007,
-	  1013,
-	  1123,
-	  1149
-	],
-	"eventPool2(int)": [
-	  1006,
-	  1008,
-	  1014,
-	  1124,
-	  1150
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1004,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -228,20 +168,8 @@
 	"material(int)": 1,
 	"roomLayer(int)": 3,
 	"exploreNum(int)": 10,
-	"eventPool(int)": [
-	  1011,
-	  1013,
-	  1059,
-	  1055,
-	  1151
-	],
-	"eventPool2(int)": [
-	  1012,
-	  1014,
-	  1060,
-	  1056,
-	  1152
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1004,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -258,20 +186,8 @@
 	"material(int)": null,
 	"roomLayer(int)": 1,
 	"exploreNum(int)": 8,
-	"eventPool(int)": [
-	  1009,
-	  1015,
-	  1017,
-	  1019,
-	  1153
-	],
-	"eventPool2(int)": [
-	  1010,
-	  1016,
-	  1018,
-	  1020,
-	  1154
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1005,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -288,20 +204,8 @@
 	"material(int)": 1,
 	"roomLayer(int)": 1,
 	"exploreNum(int)": 9,
-	"eventPool(int)": [
-	  1067,
-	  1101,
-	  1115,
-	  1131,
-	  1155
-	],
-	"eventPool2(int)": [
-	  1068,
-	  1102,
-	  1116,
-	  1132,
-	  1156
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1005,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -318,20 +222,8 @@
 	"material(int)": 1,
 	"roomLayer(int)": 2,
 	"exploreNum(int)": 9,
-	"eventPool(int)": [
-	  1049,
-	  1101,
-	  1103,
-	  1131,
-	  1157
-	],
-	"eventPool2(int)": [
-	  1050,
-	  1102,
-	  1104,
-	  1132,
-	  1158
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1005,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -348,18 +240,8 @@
 	"material(int)": 3,
 	"roomLayer(int)": 2,
 	"exploreNum(int)": 11,
-	"eventPool(int)": [
-	  1069,
-	  1071,
-	  1125,
-	  1159
-	],
-	"eventPool2(int)": [
-	  1070,
-	  1072,
-	  1126,
-	  1160
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1005,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -376,20 +258,8 @@
 	"material(int)": 1,
 	"roomLayer(int)": 3,
 	"exploreNum(int)": 8,
-	"eventPool(int)": [
-	  1041,
-	  1047,
-	  1051,
-	  1129,
-	  1161
-	],
-	"eventPool2(int)": [
-	  1042,
-	  1048,
-	  1052,
-	  1130,
-	  1162
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1005,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -406,20 +276,8 @@
 	"material(int)": null,
 	"roomLayer(int)": 1,
 	"exploreNum(int)": 8,
-	"eventPool(int)": [
-	  1017,
-	  1019,
-	  1021,
-	  1081,
-	  1163
-	],
-	"eventPool2(int)": [
-	  1018,
-	  1020,
-	  1022,
-	  1082,
-	  1164
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1006,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -436,18 +294,8 @@
 	"material(int)": null,
 	"roomLayer(int)": 2,
 	"exploreNum(int)": 11,
-	"eventPool(int)": [
-	  1021,
-	  1081,
-	  1055,
-	  1165
-	],
-	"eventPool2(int)": [
-	  1022,
-	  1082,
-	  1056,
-	  1166
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1006,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -464,20 +312,8 @@
 	"material(int)": null,
 	"roomLayer(int)": 2,
 	"exploreNum(int)": 10,
-	"eventPool(int)": [
-	  1083,
-	  1085,
-	  1087,
-	  1089,
-	  1167
-	],
-	"eventPool2(int)": [
-	  1084,
-	  1086,
-	  1088,
-	  1090,
-	  1168
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1006,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -494,18 +330,8 @@
 	"material(int)": null,
 	"roomLayer(int)": 3,
 	"exploreNum(int)": 12,
-	"eventPool(int)": [
-	  1059,
-	  1081,
-	  1055,
-	  1169
-	],
-	"eventPool2(int)": [
-	  1060,
-	  1082,
-	  1056,
-	  1170
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1006,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -522,20 +348,8 @@
 	"material(int)": 1,
 	"roomLayer(int)": 3,
 	"exploreNum(int)": 8,
-	"eventPool(int)": [
-	  1031,
-	  1033,
-	  1035,
-	  1107,
-	  1171
-	],
-	"eventPool2(int)": [
-	  1032,
-	  1034,
-	  1036,
-	  1108,
-	  1172
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1006,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -552,20 +366,8 @@
 	"material(int)": null,
 	"roomLayer(int)": 1,
 	"exploreNum(int)": 8,
-	"eventPool(int)": [
-	  1019,
-	  1025,
-	  1027,
-	  1039,
-	  1173
-	],
-	"eventPool2(int)": [
-	  1020,
-	  1026,
-	  1028,
-	  1040,
-	  1174
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1007,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -582,20 +384,8 @@
 	"material(int)": 1,
 	"roomLayer(int)": 2,
 	"exploreNum(int)": 9,
-	"eventPool(int)": [
-	  1047,
-	  1051,
-	  1109,
-	  1123,
-	  1175
-	],
-	"eventPool2(int)": [
-	  1048,
-	  1052,
-	  1110,
-	  1124,
-	  1176
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1007,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -612,20 +402,8 @@
 	"material(int)": 1,
 	"roomLayer(int)": 2,
 	"exploreNum(int)": 11,
-	"eventPool(int)": [
-	  1045,
-	  1051,
-	  1103,
-	  1129,
-	  1177
-	],
-	"eventPool2(int)": [
-	  1046,
-	  1052,
-	  1104,
-	  1130,
-	  1178
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1007,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -642,20 +420,8 @@
 	"material(int)": 1,
 	"roomLayer(int)": 3,
 	"exploreNum(int)": 10,
-	"eventPool(int)": [
-	  1001,
-	  1097,
-	  1099,
-	  1029,
-	  1179
-	],
-	"eventPool2(int)": [
-	  1002,
-	  1098,
-	  1100,
-	  1030,
-	  1180
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1007,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -672,20 +438,8 @@
 	"material(int)": 2,
 	"roomLayer(int)": 3,
 	"exploreNum(int)": 12,
-	"eventPool(int)": [
-	  1005,
-	  1007,
-	  1013,
-	  1113,
-	  1181
-	],
-	"eventPool2(int)": [
-	  1006,
-	  1008,
-	  1014,
-	  1114,
-	  1182
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1007,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -702,20 +456,8 @@
 	"material(int)": 1,
 	"roomLayer(int)": 4,
 	"exploreNum(int)": 10,
-	"eventPool(int)": [
-	  1043,
-	  1045,
-	  1047,
-	  1051,
-	  1183
-	],
-	"eventPool2(int)": [
-	  1044,
-	  1046,
-	  1048,
-	  1052,
-	  1184
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1007,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -732,20 +474,8 @@
 	"material(int)": 3,
 	"roomLayer(int)": 4,
 	"exploreNum(int)": 10,
-	"eventPool(int)": [
-	  1069,
-	  1071,
-	  1073,
-	  1125,
-	  1185
-	],
-	"eventPool2(int)": [
-	  1070,
-	  1072,
-	  1074,
-	  1126,
-	  1186
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1007,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -762,20 +492,8 @@
 	"material(int)": 1,
 	"roomLayer(int)": 1,
 	"exploreNum(int)": 8,
-	"eventPool(int)": [
-	  1027,
-	  1031,
-	  1035,
-	  1107,
-	  1187
-	],
-	"eventPool2(int)": [
-	  1028,
-	  1032,
-	  1036,
-	  1108,
-	  1188
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1008,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -792,20 +510,8 @@
 	"material(int)": 4,
 	"roomLayer(int)": 2,
 	"exploreNum(int)": 12,
-	"eventPool(int)": [
-	  1053,
-	  1055,
-	  1073,
-	  1079,
-	  1189
-	],
-	"eventPool2(int)": [
-	  1054,
-	  1056,
-	  1074,
-	  1080,
-	  1190
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1008,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -822,18 +528,8 @@
 	"material(int)": 3,
 	"roomLayer(int)": 2,
 	"exploreNum(int)": 11,
-	"eventPool(int)": [
-	  1073,
-	  1075,
-	  1079,
-	  1191
-	],
-	"eventPool2(int)": [
-	  1074,
-	  1076,
-	  1080,
-	  1192
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1008,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -850,20 +546,8 @@
 	"material(int)": 2,
 	"roomLayer(int)": 3,
 	"exploreNum(int)": 12,
-	"eventPool(int)": [
-	  1055,
-	  1073,
-	  1075,
-	  1107,
-	  1193
-	],
-	"eventPool2(int)": [
-	  1056,
-	  1074,
-	  1076,
-	  1108,
-	  1194
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1008,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -880,20 +564,8 @@
 	"material(int)": 1,
 	"roomLayer(int)": 3,
 	"exploreNum(int)": 9,
-	"eventPool(int)": [
-	  1041,
-	  1049,
-	  1111,
-	  1129,
-	  1195
-	],
-	"eventPool2(int)": [
-	  1042,
-	  1050,
-	  1112,
-	  1130,
-	  1196
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1008,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -910,18 +582,8 @@
 	"material(int)": 4,
 	"roomLayer(int)": 4,
 	"exploreNum(int)": 12,
-	"eventPool(int)": [
-	  1065,
-	  1073,
-	  1079,
-	  1197
-	],
-	"eventPool2(int)": [
-	  1066,
-	  1074,
-	  1080,
-	  1198
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1008,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -938,18 +600,8 @@
 	"material(int)": 3,
 	"roomLayer(int)": 4,
 	"exploreNum(int)": 11,
-	"eventPool(int)": [
-	  1075,
-	  1123,
-	  1107,
-	  1199
-	],
-	"eventPool2(int)": [
-	  1076,
-	  1124,
-	  1108,
-	  1200
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1008,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -966,18 +618,8 @@
 	"material(int)": 1,
 	"roomLayer(int)": 1,
 	"exploreNum(int)": 8,
-	"eventPool(int)": [
-	  1031,
-	  1037,
-	  1039,
-	  1201
-	],
-	"eventPool2(int)": [
-	  1032,
-	  1038,
-	  1040,
-	  1202
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1009,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -994,20 +636,8 @@
 	"material(int)": 1,
 	"roomLayer(int)": 1,
 	"exploreNum(int)": 9,
-	"eventPool(int)": [
-	  1025,
-	  1093,
-	  1119,
-	  1127,
-	  1203
-	],
-	"eventPool2(int)": [
-	  1026,
-	  1094,
-	  1120,
-	  1128,
-	  1204
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1009,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -1024,20 +654,8 @@
 	"material(int)": 2,
 	"roomLayer(int)": 2,
 	"exploreNum(int)": 12,
-	"eventPool(int)": [
-	  1091,
-	  1093,
-	  1105,
-	  1131,
-	  1205
-	],
-	"eventPool2(int)": [
-	  1092,
-	  1094,
-	  1106,
-	  1132,
-	  1206
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1009,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -1054,20 +672,8 @@
 	"material(int)": 1,
 	"roomLayer(int)": 2,
 	"exploreNum(int)": 10,
-	"eventPool(int)": [
-	  1031,
-	  1035,
-	  1091,
-	  1107,
-	  1207
-	],
-	"eventPool2(int)": [
-	  1032,
-	  1036,
-	  1092,
-	  1108,
-	  1208
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1009,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -1084,20 +690,8 @@
 	"material(int)": null,
 	"roomLayer(int)": 2,
 	"exploreNum(int)": 11,
-	"eventPool(int)": [
-	  1081,
-	  1083,
-	  1089,
-	  1107,
-	  1209
-	],
-	"eventPool2(int)": [
-	  1082,
-	  1084,
-	  1090,
-	  1108,
-	  1210
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1009,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -1114,20 +708,8 @@
 	"material(int)": 2,
 	"roomLayer(int)": 3,
 	"exploreNum(int)": 10,
-	"eventPool(int)": [
-	  1055,
-	  1091,
-	  1093,
-	  1117,
-	  1211
-	],
-	"eventPool2(int)": [
-	  1056,
-	  1092,
-	  1094,
-	  1118,
-	  1212
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1009,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -1144,20 +726,8 @@
 	"material(int)": 2,
 	"roomLayer(int)": 3,
 	"exploreNum(int)": 13,
-	"eventPool(int)": [
-	  1001,
-	  1003,
-	  1009,
-	  1029,
-	  1213
-	],
-	"eventPool2(int)": [
-	  1002,
-	  1004,
-	  1010,
-	  1030,
-	  1214
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1009,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -1174,20 +744,8 @@
 	"material(int)": 2,
 	"roomLayer(int)": 3,
 	"exploreNum(int)": 9,
-	"eventPool(int)": [
-	  1029,
-	  1095,
-	  1097,
-	  1099,
-	  1215
-	],
-	"eventPool2(int)": [
-	  1030,
-	  1096,
-	  1098,
-	  1100,
-	  1216
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1009,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -1204,18 +762,8 @@
 	"material(int)": 2,
 	"roomLayer(int)": 4,
 	"exploreNum(int)": 11,
-	"eventPool(int)": [
-	  1095,
-	  1097,
-	  1093,
-	  1217
-	],
-	"eventPool2(int)": [
-	  1096,
-	  1098,
-	  1094,
-	  1218
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1009,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -1232,18 +780,8 @@
 	"material(int)": 2,
 	"roomLayer(int)": 4,
 	"exploreNum(int)": 12,
-	"eventPool(int)": [
-	  1055,
-	  1095,
-	  1053,
-	  1219
-	],
-	"eventPool2(int)": [
-	  1056,
-	  1096,
-	  1054,
-	  1220
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1009,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -1260,20 +798,8 @@
 	"material(int)": null,
 	"roomLayer(int)": 1,
 	"exploreNum(int)": 9,
-	"eventPool(int)": [
-	  1017,
-	  1119,
-	  1121,
-	  1127,
-	  1221
-	],
-	"eventPool2(int)": [
-	  1018,
-	  1120,
-	  1122,
-	  1128,
-	  1222
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1010,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -1290,18 +816,8 @@
 	"material(int)": 1,
 	"roomLayer(int)": 1,
 	"exploreNum(int)": 8,
-	"eventPool(int)": [
-	  1019,
-	  1107,
-	  1119,
-	  1223
-	],
-	"eventPool2(int)": [
-	  1020,
-	  1108,
-	  1120,
-	  1224
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1010,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -1318,20 +834,8 @@
 	"material(int)": 3,
 	"roomLayer(int)": 2,
 	"exploreNum(int)": 12,
-	"eventPool(int)": [
-	  1021,
-	  1023,
-	  1055,
-	  1135,
-	  1225
-	],
-	"eventPool2(int)": [
-	  1022,
-	  1024,
-	  1056,
-	  1136,
-	  1226
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1010,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -1348,20 +852,8 @@
 	"material(int)": 1,
 	"roomLayer(int)": 2,
 	"exploreNum(int)": 12,
-	"eventPool(int)": [
-	  1005,
-	  1015,
-	  1133,
-	  1135,
-	  1227
-	],
-	"eventPool2(int)": [
-	  1006,
-	  1016,
-	  1134,
-	  1136,
-	  1228
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1010,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -1378,20 +870,8 @@
 	"material(int)": 2,
 	"roomLayer(int)": 2,
 	"exploreNum(int)": 11,
-	"eventPool(int)": [
-	  1021,
-	  1023,
-	  1077,
-	  1115,
-	  1229
-	],
-	"eventPool2(int)": [
-	  1022,
-	  1024,
-	  1078,
-	  1116,
-	  1230
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1010,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -1408,20 +888,8 @@
 	"material(int)": 1,
 	"roomLayer(int)": 3,
 	"exploreNum(int)": 13,
-	"eventPool(int)": [
-	  1013,
-	  1021,
-	  1113,
-	  1133,
-	  1231
-	],
-	"eventPool2(int)": [
-	  1014,
-	  1022,
-	  1114,
-	  1134,
-	  1232
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1010,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -1438,20 +906,8 @@
 	"material(int)": 1,
 	"roomLayer(int)": 3,
 	"exploreNum(int)": 13,
-	"eventPool(int)": [
-	  1011,
-	  1013,
-	  1057,
-	  1059,
-	  1233
-	],
-	"eventPool2(int)": [
-	  1012,
-	  1014,
-	  1058,
-	  1060,
-	  1234
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1010,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -1468,20 +924,8 @@
 	"material(int)": 5,
 	"roomLayer(int)": 3,
 	"exploreNum(int)": 14,
-	"eventPool(int)": [
-	  1053,
-	  1057,
-	  1061,
-	  1135,
-	  1235
-	],
-	"eventPool2(int)": [
-	  1054,
-	  1058,
-	  1062,
-	  1136,
-	  1236
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1010,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -1498,20 +942,8 @@
 	"material(int)": 1,
 	"roomLayer(int)": 4,
 	"exploreNum(int)": 10,
-	"eventPool(int)": [
-	  1031,
-	  1033,
-	  1035,
-	  1111,
-	  1237
-	],
-	"eventPool2(int)": [
-	  1032,
-	  1034,
-	  1036,
-	  1112,
-	  1238
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1010,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -1528,20 +960,8 @@
 	"material(int)": 1,
 	"roomLayer(int)": 4,
 	"exploreNum(int)": 9,
-	"eventPool(int)": [
-	  1033,
-	  1037,
-	  1067,
-	  1069,
-	  1239
-	],
-	"eventPool2(int)": [
-	  1034,
-	  1038,
-	  1068,
-	  1070,
-	  1240
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1010,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -1558,20 +978,8 @@
 	"material(int)": null,
 	"roomLayer(int)": 1,
 	"exploreNum(int)": 10,
-	"eventPool(int)": [
-	  1025,
-	  1027,
-	  1121,
-	  1119,
-	  1241
-	],
-	"eventPool2(int)": [
-	  1026,
-	  1028,
-	  1122,
-	  1120,
-	  1242
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1011,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -1588,20 +996,8 @@
 	"material(int)": null,
 	"roomLayer(int)": 1,
 	"exploreNum(int)": 12,
-	"eventPool(int)": [
-	  1083,
-	  1085,
-	  1087,
-	  1127,
-	  1243
-	],
-	"eventPool2(int)": [
-	  1084,
-	  1086,
-	  1088,
-	  1128,
-	  1244
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1011,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -1618,20 +1014,8 @@
 	"material(int)": null,
 	"roomLayer(int)": 2,
 	"exploreNum(int)": 14,
-	"eventPool(int)": [
-	  1021,
-	  1055,
-	  1081,
-	  1107,
-	  1245
-	],
-	"eventPool2(int)": [
-	  1022,
-	  1056,
-	  1082,
-	  1108,
-	  1246
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1011,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -1648,18 +1032,8 @@
 	"material(int)": 1,
 	"roomLayer(int)": 2,
 	"exploreNum(int)": 11,
-	"eventPool(int)": [
-	  1087,
-	  1089,
-	  1123,
-	  1247
-	],
-	"eventPool2(int)": [
-	  1088,
-	  1090,
-	  1124,
-	  1248
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1011,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -1676,18 +1050,8 @@
 	"material(int)": 1,
 	"roomLayer(int)": 2,
 	"exploreNum(int)": 10,
-	"eventPool(int)": [
-	  1033,
-	  1087,
-	  1123,
-	  1249
-	],
-	"eventPool2(int)": [
-	  1034,
-	  1088,
-	  1124,
-	  1250
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1011,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -1704,20 +1068,8 @@
 	"material(int)": null,
 	"roomLayer(int)": 3,
 	"exploreNum(int)": 13,
-	"eventPool(int)": [
-	  1051,
-	  1083,
-	  1085,
-	  1089,
-	  1251
-	],
-	"eventPool2(int)": [
-	  1052,
-	  1084,
-	  1086,
-	  1090,
-	  1252
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1011,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -1734,20 +1086,8 @@
 	"material(int)": null,
 	"roomLayer(int)": 3,
 	"exploreNum(int)": 12,
-	"eventPool(int)": [
-	  1031,
-	  1039,
-	  1081,
-	  1089,
-	  1253
-	],
-	"eventPool2(int)": [
-	  1032,
-	  1040,
-	  1082,
-	  1090,
-	  1254
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1011,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -1764,20 +1104,8 @@
 	"material(int)": null,
 	"roomLayer(int)": 3,
 	"exploreNum(int)": 8,
-	"eventPool(int)": [
-	  1017,
-	  1031,
-	  1035,
-	  1107,
-	  1255
-	],
-	"eventPool2(int)": [
-	  1018,
-	  1032,
-	  1036,
-	  1108,
-	  1256
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1011,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -1794,18 +1122,8 @@
 	"material(int)": null,
 	"roomLayer(int)": 4,
 	"exploreNum(int)": 13,
-	"eventPool(int)": [
-	  1087,
-	  1089,
-	  1123,
-	  1257
-	],
-	"eventPool2(int)": [
-	  1088,
-	  1090,
-	  1124,
-	  1258
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1011,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -1822,18 +1140,8 @@
 	"material(int)": null,
 	"roomLayer(int)": 4,
 	"exploreNum(int)": 13,
-	"eventPool(int)": [
-	  1083,
-	  1087,
-	  1089,
-	  1259
-	],
-	"eventPool2(int)": [
-	  1084,
-	  1088,
-	  1090,
-	  1260
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1011,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -1850,18 +1158,8 @@
 	"material(int)": null,
 	"roomLayer(int)": 5,
 	"exploreNum(int)": 14,
-	"eventPool(int)": [
-	  1059,
-	  1087,
-	  1123,
-	  1261
-	],
-	"eventPool2(int)": [
-	  1060,
-	  1088,
-	  1124,
-	  1262
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1011,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -1878,20 +1176,8 @@
 	"material(int)": 2,
 	"roomLayer(int)": 5,
 	"exploreNum(int)": 15,
-	"eventPool(int)": [
-	  1053,
-	  1055,
-	  1057,
-	  1089,
-	  1263
-	],
-	"eventPool2(int)": [
-	  1054,
-	  1056,
-	  1058,
-	  1090,
-	  1264
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1011,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -1908,18 +1194,8 @@
 	"material(int)": 1,
 	"roomLayer(int)": 1,
 	"exploreNum(int)": 8,
-	"eventPool(int)": [
-	  1037,
-	  1039,
-	  1123,
-	  1265
-	],
-	"eventPool2(int)": [
-	  1038,
-	  1040,
-	  1124,
-	  1266
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1012,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -1936,20 +1212,8 @@
 	"material(int)": 3,
 	"roomLayer(int)": 1,
 	"exploreNum(int)": 11,
-	"eventPool(int)": [
-	  1057,
-	  1061,
-	  1063,
-	  1075,
-	  1267
-	],
-	"eventPool2(int)": [
-	  1058,
-	  1062,
-	  1064,
-	  1076,
-	  1268
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1012,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -1966,20 +1230,8 @@
 	"material(int)": 4,
 	"roomLayer(int)": 2,
 	"exploreNum(int)": 15,
-	"eventPool(int)": [
-	  1071,
-	  1073,
-	  1075,
-	  1077,
-	  1269
-	],
-	"eventPool2(int)": [
-	  1072,
-	  1074,
-	  1076,
-	  1078,
-	  1270
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1012,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -1996,18 +1248,8 @@
 	"material(int)": 2,
 	"roomLayer(int)": 2,
 	"exploreNum(int)": 11,
-	"eventPool(int)": [
-	  1075,
-	  1077,
-	  1107,
-	  1271
-	],
-	"eventPool2(int)": [
-	  1076,
-	  1078,
-	  1108,
-	  1272
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1012,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -2024,20 +1266,8 @@
 	"material(int)": 2,
 	"roomLayer(int)": 2,
 	"exploreNum(int)": 10,
-	"eventPool(int)": [
-	  1021,
-	  1023,
-	  1077,
-	  1115,
-	  1273
-	],
-	"eventPool2(int)": [
-	  1022,
-	  1024,
-	  1078,
-	  1116,
-	  1274
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1012,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -2054,20 +1284,8 @@
 	"material(int)": 5,
 	"roomLayer(int)": 3,
 	"exploreNum(int)": 16,
-	"eventPool(int)": [
-	  1053,
-	  1057,
-	  1061,
-	  1077,
-	  1275
-	],
-	"eventPool2(int)": [
-	  1054,
-	  1058,
-	  1062,
-	  1078,
-	  1276
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1012,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -2084,20 +1302,8 @@
 	"material(int)": 4,
 	"roomLayer(int)": 3,
 	"exploreNum(int)": 15,
-	"eventPool(int)": [
-	  1053,
-	  1057,
-	  1061,
-	  1135,
-	  1277
-	],
-	"eventPool2(int)": [
-	  1054,
-	  1058,
-	  1062,
-	  1136,
-	  1278
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1012,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -2114,18 +1320,8 @@
 	"material(int)": 2,
 	"roomLayer(int)": 3,
 	"exploreNum(int)": 11,
-	"eventPool(int)": [
-	  1061,
-	  1063,
-	  1079,
-	  1279
-	],
-	"eventPool2(int)": [
-	  1062,
-	  1064,
-	  1080,
-	  1280
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1012,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -2142,20 +1338,8 @@
 	"material(int)": 2,
 	"roomLayer(int)": 4,
 	"exploreNum(int)": 14,
-	"eventPool(int)": [
-	  1001,
-	  1003,
-	  1009,
-	  1029,
-	  1281
-	],
-	"eventPool2(int)": [
-	  1002,
-	  1004,
-	  1010,
-	  1030,
-	  1282
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1012,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -2172,20 +1356,8 @@
 	"material(int)": 1,
 	"roomLayer(int)": 4,
 	"exploreNum(int)": 13,
-	"eventPool(int)": [
-	  1043,
-	  1045,
-	  1047,
-	  1129,
-	  1283
-	],
-	"eventPool2(int)": [
-	  1044,
-	  1046,
-	  1048,
-	  1130,
-	  1284
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1012,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -2202,20 +1374,8 @@
 	"material(int)": 3,
 	"roomLayer(int)": 5,
 	"exploreNum(int)": 12,
-	"eventPool(int)": [
-	  1069,
-	  1071,
-	  1073,
-	  1125,
-	  1285
-	],
-	"eventPool2(int)": [
-	  1070,
-	  1072,
-	  1074,
-	  1126,
-	  1286
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1012,
 	"bossPool(int)": null,
 	"subTask(int)": [],
@@ -2232,20 +1392,8 @@
 	"material(int)": 1,
 	"roomLayer(int)": 5,
 	"exploreNum(int)": 10,
-	"eventPool(int)": [
-	  1031,
-	  1033,
-	  1035,
-	  1107,
-	  1287
-	],
-	"eventPool2(int)": [
-	  1032,
-	  1034,
-	  1036,
-	  1108,
-	  1288
-	],
+	"eventPool(int)": [],
+	"eventPool2(int)": [],
 	"enemyPool(int)": 1012,
 	"bossPool(int)": null,
 	"subTask(int)": [],

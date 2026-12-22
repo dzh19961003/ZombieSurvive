@@ -1,22 +1,762 @@
 [
   {
-	"ID(int)": 1001,
-	"item(int)": [
-	  1,
-	  2,
-	  3
-	]
+    "ID(int)": 7008,
+    "item(string)": "8",
+    "weight(string)": "100"
   },
   {
-	"ID(int)": 1002,
-	"item(int)": [
-	  7
-	]
+    "ID(int)": 7013,
+    "item(string)": "13",
+    "weight(string)": "100"
   },
   {
-	"ID(int)": 5001,
-	"item(int)": [
-	  8
-	]
+    "ID(int)": 7014,
+    "item(string)": "14",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 7015,
+    "item(string)": "15",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 7016,
+    "item(string)": "16",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 7102,
+    "item(string)": "102",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 7103,
+    "item(string)": "103",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 7204,
+    "item(string)": "204",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 7205,
+    "item(string)": "205",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 7207,
+    "item(string)": "207",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 7211,
+    "item(string)": "211",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 7234,
+    "item(string)": "234",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 7236,
+    "item(string)": "236",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 7237,
+    "item(string)": "237",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 7239,
+    "item(string)": "239",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 7240,
+    "item(string)": "240",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 7244,
+    "item(string)": "244",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 7245,
+    "item(string)": "245",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 7246,
+    "item(string)": "246",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 7301,
+    "item(string)": "301",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 7302,
+    "item(string)": "302",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 7303,
+    "item(string)": "303",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 7305,
+    "item(string)": "305",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 7309,
+    "item(string)": "309",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 7310,
+    "item(string)": "310",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 7313,
+    "item(string)": "313",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 7317,
+    "item(string)": "317",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 7319,
+    "item(string)": "319",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 7321,
+    "item(string)": "321",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 7322,
+    "item(string)": "322",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 7323,
+    "item(string)": "323",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 7327,
+    "item(string)": "327",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 7328,
+    "item(string)": "328",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 7329,
+    "item(string)": "329",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 7333,
+    "item(string)": "333",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 7503,
+    "item(string)": "503",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 7519,
+    "item(string)": "519",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 7526,
+    "item(string)": "526",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 7527,
+    "item(string)": "527",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 7528,
+    "item(string)": "528",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 7531,
+    "item(string)": "531",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 7535,
+    "item(string)": "535",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 7540,
+    "item(string)": "540",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 7547,
+    "item(string)": "547",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 8011,
+    "item(string)": "333,334",
+    "weight(string)": "100,100"
+  },
+  {
+    "ID(int)": 8012,
+    "item(string)": "233,236",
+    "weight(string)": "100,100"
+  },
+  {
+    "ID(int)": 8013,
+    "item(string)": "234,237",
+    "weight(string)": "100,100"
+  },
+  {
+    "ID(int)": 8014,
+    "item(string)": "235,238",
+    "weight(string)": "100,100"
+  },
+  {
+    "ID(int)": 8021,
+    "item(string)": "101,105",
+    "weight(string)": "100,100"
+  },
+  {
+    "ID(int)": 8022,
+    "item(string)": "2,102,106,113",
+    "weight(string)": "100,100,100,100"
+  },
+  {
+    "ID(int)": 8023,
+    "item(string)": "103,107,114",
+    "weight(string)": "100,100,100"
+  },
+  {
+    "ID(int)": 8024,
+    "item(string)": "104,108,115",
+    "weight(string)": "100,100,100"
+  },
+  {
+    "ID(int)": 8031,
+    "item(string)": "9,309,317",
+    "weight(string)": "100,100,100"
+  },
+  {
+    "ID(int)": 8032,
+    "item(string)": "310,318,327",
+    "weight(string)": "100,100,100"
+  },
+  {
+    "ID(int)": 8033,
+    "item(string)": "319",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 8034,
+    "item(string)": "320",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 8041,
+    "item(string)": "301,305,309",
+    "weight(string)": "100,100,100"
+  },
+  {
+    "ID(int)": 8042,
+    "item(string)": "302,310,321,330",
+    "weight(string)": "100,100,100,100"
+  },
+  {
+    "ID(int)": 8043,
+    "item(string)": "303,322",
+    "weight(string)": "100,100"
+  },
+  {
+    "ID(int)": 8044,
+    "item(string)": "323",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 8051,
+    "item(string)": "201,202,203,204,205,206,239,244",
+    "weight(string)": "100,100,100,100,100,100,100,100"
+  },
+  {
+    "ID(int)": 8052,
+    "item(string)": "209,233,236,240,245",
+    "weight(string)": "100,100,100,100,100"
+  },
+  {
+    "ID(int)": 8053,
+    "item(string)": "3,234,237,241,246",
+    "weight(string)": "100,100,100,100,100"
+  },
+  {
+    "ID(int)": 8054,
+    "item(string)": "235,238,242,243",
+    "weight(string)": "100,100,100,100"
+  },
+  {
+    "ID(int)": 8061,
+    "item(string)": "524,528,532",
+    "weight(string)": "100,100,100"
+  },
+  {
+    "ID(int)": 8062,
+    "item(string)": "527,535,551",
+    "weight(string)": "100,100,100"
+  },
+  {
+    "ID(int)": 8063,
+    "item(string)": "526,534",
+    "weight(string)": "100,100"
+  },
+  {
+    "ID(int)": 8064,
+    "item(string)": "525",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 8071,
+    "item(string)": "4,512,516,540,548",
+    "weight(string)": "100,100,100,100,100"
+  },
+  {
+    "ID(int)": 8072,
+    "item(string)": "10,511,515,539,543,547",
+    "weight(string)": "100,100,100,100,100,100"
+  },
+  {
+    "ID(int)": 8073,
+    "item(string)": "506,510,514,538",
+    "weight(string)": "100,100,100,100"
+  },
+  {
+    "ID(int)": 8074,
+    "item(string)": "505,509,513,521,537",
+    "weight(string)": "100,100,100,100,100"
+  },
+  {
+    "ID(int)": 8081,
+    "item(string)": "11,12,13",
+    "weight(string)": "100,100,100"
+  },
+  {
+    "ID(int)": 8082,
+    "item(string)": "207,211",
+    "weight(string)": "100,100"
+  },
+  {
+    "ID(int)": 8083,
+    "item(string)": "14,15",
+    "weight(string)": "100,100"
+  },
+  {
+    "ID(int)": 8084,
+    "item(string)": "16",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 8091,
+    "item(string)": "9,313,317",
+    "weight(string)": "100,100,100"
+  },
+  {
+    "ID(int)": 8092,
+    "item(string)": "314,318,327",
+    "weight(string)": "100,100,100"
+  },
+  {
+    "ID(int)": 8093,
+    "item(string)": "307,315,319,325,328,331",
+    "weight(string)": "100,100,100,100,100,100"
+  },
+  {
+    "ID(int)": 8094,
+    "item(string)": "316,320,326,329,332",
+    "weight(string)": "100,100,100,100,100"
+  },
+  {
+    "ID(int)": 8211,
+    "item(string)": "7,9,301,305,309,313,317",
+    "weight(string)": "100,100,100,100,100,100,100"
+  },
+  {
+    "ID(int)": 8212,
+    "item(string)": "302,306,310,314,318,321,324,327,330",
+    "weight(string)": "100,100,100,100,100,100,100,100,100"
+  },
+  {
+    "ID(int)": 8213,
+    "item(string)": "303,307,311,315,319,322,325,328,331",
+    "weight(string)": "100,100,100,100,100,100,100,100,100"
+  },
+  {
+    "ID(int)": 8214,
+    "item(string)": "304,308,312,316,320,323,326,329,332",
+    "weight(string)": "100,100,100,100,100,100,100,100,100"
+  },
+  {
+    "ID(int)": 8221,
+    "item(string)": "1,11,12,13,201,202,203,204,205,221,222,223,224,225,227,228,229,230,231,232,239",
+    "weight(string)": "100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100"
+  },
+  {
+    "ID(int)": 8222,
+    "item(string)": "17,207,208,209,210,211,212,240",
+    "weight(string)": "100,100,100,100,100,100,100,100"
+  },
+  {
+    "ID(int)": 8223,
+    "item(string)": "14,15,213,214,215,216,217,218,219,220,241",
+    "weight(string)": "100,100,100,100,100,100,100,100,100,100,100"
+  },
+  {
+    "ID(int)": 8224,
+    "item(string)": "16,242,243",
+    "weight(string)": "100,100,100"
+  },
+  {
+    "ID(int)": 8231,
+    "item(string)": "206,226,244",
+    "weight(string)": "100,100,100"
+  },
+  {
+    "ID(int)": 8232,
+    "item(string)": "233,236,245",
+    "weight(string)": "100,100,100"
+  },
+  {
+    "ID(int)": 8233,
+    "item(string)": "3,234,237,246",
+    "weight(string)": "100,100,100,100"
+  },
+  {
+    "ID(int)": 8234,
+    "item(string)": "235,238",
+    "weight(string)": "100,100"
+  },
+  {
+    "ID(int)": 8241,
+    "item(string)": "101,105,109",
+    "weight(string)": "100,100,100"
+  },
+  {
+    "ID(int)": 8242,
+    "item(string)": "2,102,106,110,113",
+    "weight(string)": "100,100,100,100,100"
+  },
+  {
+    "ID(int)": 8243,
+    "item(string)": "103,107,111,114",
+    "weight(string)": "100,100,100,100"
+  },
+  {
+    "ID(int)": 8244,
+    "item(string)": "104,108,112,115",
+    "weight(string)": "100,100,100,100"
+  },
+  {
+    "ID(int)": 8251,
+    "item(string)": "313,317",
+    "weight(string)": "100,100"
+  },
+  {
+    "ID(int)": 8252,
+    "item(string)": "314,318",
+    "weight(string)": "100,100"
+  },
+  {
+    "ID(int)": 8253,
+    "item(string)": "315,319",
+    "weight(string)": "100,100"
+  },
+  {
+    "ID(int)": 8254,
+    "item(string)": "316,320",
+    "weight(string)": "100,100"
+  },
+  {
+    "ID(int)": 8501,
+    "item(string)": "206,244",
+    "weight(string)": "100,100"
+  },
+  {
+    "ID(int)": 8502,
+    "item(string)": "233,236,245",
+    "weight(string)": "100,100,100"
+  },
+  {
+    "ID(int)": 8503,
+    "item(string)": "3,234,237,246",
+    "weight(string)": "100,100,100,100"
+  },
+  {
+    "ID(int)": 8504,
+    "item(string)": "235,238",
+    "weight(string)": "100,100"
+  },
+  {
+    "ID(int)": 8511,
+    "item(string)": "201,202,203,204,205,239",
+    "weight(string)": "100,100,100,100,100,100"
+  },
+  {
+    "ID(int)": 8512,
+    "item(string)": "209,240",
+    "weight(string)": "100,100"
+  },
+  {
+    "ID(int)": 8513,
+    "item(string)": "241",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 8514,
+    "item(string)": "242,243",
+    "weight(string)": "100,100"
+  },
+  {
+    "ID(int)": 8521,
+    "item(string)": "508,520",
+    "weight(string)": "100,100"
+  },
+  {
+    "ID(int)": 8522,
+    "item(string)": "519",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 8523,
+    "item(string)": "518",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 8524,
+    "item(string)": "517",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 8531,
+    "item(string)": "561,562,563",
+    "weight(string)": "100,100,100"
+  },
+  {
+    "ID(int)": 8532,
+    "item(string)": "564,565,566",
+    "weight(string)": "100,100,100"
+  },
+  {
+    "ID(int)": 8533,
+    "item(string)": "567,568",
+    "weight(string)": "100,100"
+  },
+  {
+    "ID(int)": 8534,
+    "item(string)": "8,569,570",
+    "weight(string)": "100,100,100"
+  },
+  {
+    "ID(int)": 8541,
+    "item(string)": "532,544",
+    "weight(string)": "100,100"
+  },
+  {
+    "ID(int)": 8542,
+    "item(string)": "503,507,531,559",
+    "weight(string)": "100,100,100,100"
+  },
+  {
+    "ID(int)": 8543,
+    "item(string)": "6,502,530,542,546",
+    "weight(string)": "100,100,100,100,100"
+  },
+  {
+    "ID(int)": 8544,
+    "item(string)": "501,529,557",
+    "weight(string)": "100,100,100"
+  },
+  {
+    "ID(int)": 8551,
+    "item(string)": "504,508,552",
+    "weight(string)": "100,100,100"
+  },
+  {
+    "ID(int)": 8552,
+    "item(string)": "503,555",
+    "weight(string)": "100,100"
+  },
+  {
+    "ID(int)": 8553,
+    "item(string)": "502,522,530,558",
+    "weight(string)": "100,100,100,100"
+  },
+  {
+    "ID(int)": 8554,
+    "item(string)": "501,517,529,533,541,545,549,553",
+    "weight(string)": "100,100,100,100,100,100,100,100"
+  },
+  {
+    "ID(int)": 8561,
+    "item(string)": "508,512,524,544,556,560",
+    "weight(string)": "100,100,100,100,100,100"
+  },
+  {
+    "ID(int)": 8562,
+    "item(string)": "5,503,507,511,531,555,559",
+    "weight(string)": "100,100,100,100,100,100,100"
+  },
+  {
+    "ID(int)": 8563,
+    "item(string)": "6,510,522,542,546,550,554,558",
+    "weight(string)": "100,100,100,100,100,100,100,100"
+  },
+  {
+    "ID(int)": 8564,
+    "item(string)": "509,521,541,549,553,557",
+    "weight(string)": "100,100,100,100,100,100"
+  },
+  {
+    "ID(int)": 8571,
+    "item(string)": "516,536,540,548,552",
+    "weight(string)": "100,100,100,100,100"
+  },
+  {
+    "ID(int)": 8572,
+    "item(string)": "10,515,523,539,543,547",
+    "weight(string)": "100,100,100,100,100,100"
+  },
+  {
+    "ID(int)": 8573,
+    "item(string)": "506,514,538",
+    "weight(string)": "100,100,100"
+  },
+  {
+    "ID(int)": 8574,
+    "item(string)": "505,513,537",
+    "weight(string)": "100,100,100"
+  },
+  {
+    "ID(int)": 8581,
+    "item(string)": "520,528,532,544,556,560",
+    "weight(string)": "100,100,100,100,100,100"
+  },
+  {
+    "ID(int)": 8582,
+    "item(string)": "5,519,527,543,555,559",
+    "weight(string)": "100,100,100,100,100,100"
+  },
+  {
+    "ID(int)": 8583,
+    "item(string)": "506,518,526",
+    "weight(string)": "100,100,100"
+  },
+  {
+    "ID(int)": 8584,
+    "item(string)": "505,525,545",
+    "weight(string)": "100,100,100"
+  },
+  {
+    "ID(int)": 8591,
+    "item(string)": "4,504,536",
+    "weight(string)": "100,100,100"
+  },
+  {
+    "ID(int)": 8592,
+    "item(string)": "523,535,551",
+    "weight(string)": "100,100,100"
+  },
+  {
+    "ID(int)": 8593,
+    "item(string)": "510,534,550,554,558",
+    "weight(string)": "100,100,100,100,100"
+  },
+  {
+    "ID(int)": 8594,
+    "item(string)": "533,541,545,553,557",
+    "weight(string)": "100,100,100,100,100"
+  },
+  {
+    "ID(int)": 8601,
+    "item(string)": "520,561,562,563",
+    "weight(string)": "100,100,100,100"
+  },
+  {
+    "ID(int)": 8602,
+    "item(string)": "519,564,565,566",
+    "weight(string)": "100,100,100,100"
+  },
+  {
+    "ID(int)": 8603,
+    "item(string)": "518,567,568",
+    "weight(string)": "100,100,100"
+  },
+  {
+    "ID(int)": 8604,
+    "item(string)": "8,517,569,570",
+    "weight(string)": "100,100,100,100"
+  },
+  {
+    "ID(int)": 8611,
+    "item(string)": "301",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 8612,
+    "item(string)": "302,321",
+    "weight(string)": "100,100"
+  },
+  {
+    "ID(int)": 8613,
+    "item(string)": "303",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 8614,
+    "item(string)": "323",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 8621,
+    "item(string)": "334",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 8622,
+    "item(string)": "236",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 8623,
+    "item(string)": "237",
+    "weight(string)": "100"
+  },
+  {
+    "ID(int)": 8624,
+    "item(string)": "238",
+    "weight(string)": "100"
   }
 ]

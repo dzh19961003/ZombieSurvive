@@ -12,7 +12,10 @@ namespace MyProject
         /// <summary>原始字段: ID(int)</summary>
         public int ID { get; set; }
 
-        /// <summary>原始字段: item(int)</summary>
-        public List<int> Item { get; set; }
+        /// <summary>原始字段: item(string)</summary>
+        public string Item { get; set; }
+
+        /// <summary>原始字段: weight(string)</summary>
+        public string Weight { get; set; }
     }
 }
