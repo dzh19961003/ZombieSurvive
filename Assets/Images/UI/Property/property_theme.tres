@@ -121,76 +121,94 @@ corner_radius_bottom_right = 5
 corner_radius_bottom_left = 5
 
 [sub_resource type="StyleBoxFlat" id="PositiveStyle"]
-bg_color = Color(0.047, 0.204, 0.169, 0.94)
+bg_color = Color(0.094, 0.235, 0.184, 0.98)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.314, 0.776, 0.553, 0.92)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
+border_color = Color(0.29, 0.59, 0.43, 0.95)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_color = Color(0.012, 0.047, 0.075, 0.72)
+shadow_size = 3
+shadow_offset = Vector2(0, 2)
 
 [sub_resource type="StyleBoxFlat" id="NegativeStyle"]
-bg_color = Color(0.235, 0.082, 0.098, 0.94)
+bg_color = Color(0.294, 0.129, 0.133, 0.98)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.878, 0.396, 0.38, 0.92)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
+border_color = Color(0.75, 0.33, 0.32, 0.95)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_color = Color(0.012, 0.047, 0.075, 0.72)
+shadow_size = 3
+shadow_offset = Vector2(0, 2)
 
 [sub_resource type="StyleBoxFlat" id="Rarity1Style"]
-bg_color = Color(0.051, 0.2, 0.18, 0.94)
+bg_color = Color(0.078, 0.196, 0.165, 0.98)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.345, 0.761, 0.58, 0.92)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
+border_color = Color(0.306, 0.573, 0.439, 0.95)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_color = Color(0.012, 0.047, 0.075, 0.72)
+shadow_size = 3
+shadow_offset = Vector2(0, 2)
 
 [sub_resource type="StyleBoxFlat" id="Rarity2Style"]
-bg_color = Color(0.047, 0.165, 0.267, 0.94)
+bg_color = Color(0.071, 0.173, 0.259, 0.98)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.333, 0.647, 0.878, 0.92)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
+border_color = Color(0.306, 0.58, 0.761, 0.95)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_color = Color(0.012, 0.047, 0.075, 0.72)
+shadow_size = 3
+shadow_offset = Vector2(0, 2)
 
 [sub_resource type="StyleBoxFlat" id="Rarity3Style"]
-bg_color = Color(0.145, 0.098, 0.255, 0.94)
+bg_color = Color(0.145, 0.11, 0.235, 0.98)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.639, 0.471, 0.878, 0.92)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
+border_color = Color(0.573, 0.439, 0.769, 0.95)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_color = Color(0.012, 0.047, 0.075, 0.72)
+shadow_size = 3
+shadow_offset = Vector2(0, 2)
 
 [sub_resource type="StyleBoxFlat" id="Rarity4Style"]
-bg_color = Color(0.239, 0.157, 0.059, 0.94)
+bg_color = Color(0.231, 0.157, 0.078, 0.98)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.922, 0.639, 0.271, 0.94)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
+border_color = Color(0.8, 0.549, 0.243, 0.96)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_color = Color(0.012, 0.047, 0.075, 0.72)
+shadow_size = 3
+shadow_offset = Vector2(0, 2)
 
 [sub_resource type="Gradient" id="Clear"]
 colors = PackedColorArray(0, 0, 0, 0, 0, 0, 0, 0)

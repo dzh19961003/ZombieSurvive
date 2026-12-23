@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ygy1qvy4ouwq"
-path="res://.godot/imported/rarity_4.png-8d8e058add9362f545be42da95fafae3.ctex"
+uid="uid://ca7iy4be41nix"
+path="res://.godot/imported/trait_emblem_3.png-5d4018fe580ff404eadfcc8da31beb46.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Images/UI/Property/rarity_4.png"
-dest_files=["res://.godot/imported/rarity_4.png-8d8e058add9362f545be42da95fafae3.ctex"]
+source_file="res://Assets/Images/UI/Property/trait_emblem_3.png"
+dest_files=["res://.godot/imported/trait_emblem_3.png-5d4018fe580ff404eadfcc8da31beb46.ctex"]
 
 [params]
 

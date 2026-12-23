@@ -3,6 +3,11 @@ using MyProject;
 
 public partial class States : Control
 {
+    private const int DefaultNameFontSize = 25;
+    private const int MinNameFontSize = 18;
+    private static readonly Color PositiveTopStripe = Color.FromHtml("#62c484");
+    private static readonly Color NegativeTopStripe = Color.FromHtml("#d95b55");
+
     public int ID;
 
     [Export] public Panel Background;
@@ -26,17 +31,33 @@ public partial class States : Control
         }
 
         Show();
+        bool positive = state.Positive == 1;
         StateName.Text = state.Name;
+        FitStateName(state.Name);
         HitArea.TooltipText = state.Name;
-        Background.ThemeTypeVariation = state.Positive == 1 ? "PropertyPositive" : "PropertyNegative";
+        Background.ThemeTypeVariation = positive ? "PropertyPositive" : "PropertyNegative";
         StateName.AddThemeColorOverride("font_color",
-            Color.FromHtml(state.Positive == 1 ? "#d5fae0" : "#ffd8d5"));
+            Color.FromHtml(positive ? "#e8f9ee" : "#ffeae8"));
+
+        var topAccent = Background.GetNodeOrNull<ColorRect>("TopAccent");
+        if (topAccent != null)
+            topAccent.Color = positive ? PositiveTopStripe : NegativeTopStripe;
 
         int remaining = PlayerManager.Instance != null ? PlayerManager.Instance.GetStateRemainingDays(ID) : state.Time;
         TimeLen.Text = $"{remaining} 天";
-        var durationColor = Color.FromHtml(state.Positive == 1 ? "#b1e4b7" : "#ffc3c0");
+        var durationColor = Color.FromHtml(positive ? "#a8e0b6" : "#f5b8b4");
         TimeLen.AddThemeColorOverride("font_color", durationColor);
         DurationIcon.Modulate = durationColor;
+    }
+
+    private void FitStateName(string text)
+    {
+        var font = StateName.GetThemeFont("font");
+        float availWidth = Mathf.Max(CustomMinimumSize.X, Size.X) - 18f;
+        int fontSize = DefaultNameFontSize;
+        while (fontSize > MinNameFontSize && font.GetStringSize(text, fontSize: fontSize).X > availWidth)
+            fontSize--;
+        StateName.AddThemeFontSizeOverride("font_size", fontSize);
     }
 
     private void OpenDetails()

@@ -2,12 +2,25 @@
 
 [ext_resource type="Script" path="res://Scripts/UI/Talents.cs" id="script"]
 [ext_resource type="Theme" path="res://Assets/Images/UI/Property/property_theme.tres" id="theme"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Property/trait_emblem_2.png" id="emblem_default"]
+
+[sub_resource type="StyleBoxFlat" id="EmblemWellInit"]
+bg_color = Color(0.02, 0.067, 0.11, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.306, 0.58, 0.761, 0.45)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
 
 [node name="Trait" type="Control" unique_id=103860773 node_paths=PackedStringArray("Background", "HitArea", "TalentName")]
-custom_minimum_size = Vector2(198, 68)
+custom_minimum_size = Vector2(196, 68)
 layout_mode = 3
 anchors_preset = 0
-offset_right = 198.0
+offset_right = 196.0
 offset_bottom = 68.0
 size_flags_horizontal = 3
 mouse_filter = 2
@@ -27,17 +40,53 @@ grow_vertical = 2
 mouse_filter = 2
 theme_type_variation = &"PropertyRarity2"
 
+[node name="EmblemWell" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 7.0
+offset_top = 8.0
+offset_right = 49.0
+offset_bottom = -8.0
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("EmblemWellInit")
+
+[node name="Emblem" type="TextureRect" parent="EmblemWell"]
+texture_filter = 2
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -14.0
+offset_top = -14.0
+offset_right = 14.0
+offset_bottom = 14.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("emblem_default")
+expand_mode = 1
+stretch_mode = 5
+
 [node name="TalentName" type="Label" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 10.0
-offset_right = -10.0
+offset_left = 53.0
+offset_top = 2.0
+offset_right = -7.0
+offset_bottom = -2.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 27
+theme_override_colors/font_shadow_color = Color(0.012, 0.047, 0.075, 0.85)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 25
 text = "特质名称"
 horizontal_alignment = 1
 vertical_alignment = 1
