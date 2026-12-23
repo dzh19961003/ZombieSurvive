@@ -349,7 +349,7 @@ internal sealed class BattleEncounter
         }
     }
 
-    public IEnumerable<EnemyAction> EnemyActionSteps(IReadOnlyList<EnemyActionSlot> displayOrder)
+    public IEnumerable<(EnemyActionSlot Slot, EnemyAction Action)> EnemyActionSteps(IReadOnlyList<EnemyActionSlot> displayOrder)
     {
         // 本回合到期的行动先标为 0，其余倒计时等到期行动结算完再扣减。
         foreach (var slot in displayOrder)
@@ -363,13 +363,13 @@ internal sealed class BattleEncounter
 
             if (preview.TurnsRemaining == 0)
             {
-                yield return preview.Definition;
+                yield return (slot, preview.Definition);
                 SetEnemyAction(slot, null);
             }
             else
             {
                 SetEnemyAction(slot, preview with { TurnsRemaining = preview.TurnsRemaining - 1 });
-                yield return null;
+                yield return (slot, null);
             }
         }
     }

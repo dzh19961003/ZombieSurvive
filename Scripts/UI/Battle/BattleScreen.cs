@@ -19,7 +19,10 @@ public partial class BattleScreen : Control
     private const double AttackHitFlashDuration = 0.25;
     private const double EnemyPoseDuration = 0.5;
     private const double PlayerHitDuration = 0.5;
+    private const double PlayerClawHold = 1.0;
+    private const double PlayerClawFade = 0.25;
     private const double EnemyAttackLeadIn = 0.2;
+    private const double EnemyContactDuration = 0.07;
     private const float EnemyAttackSoundStart = 0.12f;
     private const double EnemyActionInterval = 1.5;
     private const double EnemyDefeatFadeDuration = 0.6;
@@ -30,6 +33,8 @@ public partial class BattleScreen : Control
     private const double LimbShakeDuration = 0.5;
     private const double LimbBreakDuration = 0.75;
     private static readonly Vector2 DesignSize = new(1080, 1920);
+    private static readonly Vector2 PlayerClawCenter = new(540f, 852f);
+    private const float PlayerClawSize = 820f;
     private static readonly Vector2 ThighUpEnemyTextureSize = new(600, 638);
     private static readonly BattlePart[] Parts = Enum.GetValues<BattlePart>();
     private static readonly string[] PartNames = { "头部", "身体", "手臂" };
@@ -68,7 +73,11 @@ public partial class BattleScreen : Control
     private Control background;
     private Control backgroundTint;
     private ColorRect playerHitVignette;
+    private TextureRect playerClaw;
+    [Export] private Texture2D playerClawSingle;
+    [Export] private Texture2D playerClawCross;
     private double playerHitRemaining;
+    private double playerClawRemaining;
     private bool usingEnemyActionTiming;
     private Control partContainer;
     private Control track;
@@ -145,6 +154,7 @@ public partial class BattleScreen : Control
         background = GetNode<Control>("Background");
         backgroundTint = GetNode<Control>("BackgroundTint");
         playerHitVignette = GetNode<ColorRect>("PlayerHitVignette");
+        playerClaw = GetNode<TextureRect>("PlayerClaw");
         foreach (Control backdrop in new[] { background, backgroundTint })
         {
             backdrop.OffsetLeft -= BackgroundOverscan;
@@ -157,7 +167,7 @@ public partial class BattleScreen : Control
         AddChild(stage);
         foreach (Node child in scenery)
         {
-            if (child != background && child != backgroundTint && child != playerHitVignette)
+            if (child != background && child != backgroundTint && child != playerHitVignette && child != playerClaw)
                 child.Reparent(stage, false);
         }
         Resized += FitStage;
@@ -193,6 +203,8 @@ public partial class BattleScreen : Control
         ConfigureEnemyHeader(preview ? "外卖员感染者" :
             string.IsNullOrWhiteSpace(enemy.Des) ? "未知丧尸" : enemy.Des);
         ConfigureEnemyPresentation(preview);
+        // 以胸口为中心前扑，头顶不会蹿到行动条上方。
+        enemySprite.PivotOffset = enemySprite.Size * new Vector2(0.5f, 0.35f);
         var cardScene = GD.Load<PackedScene>("res://UI/Battle/Components/BattleLimbCard.tscn");
         int[] partCounts = [Math.Max(0, enemy.HeadNum), Math.Max(0, enemy.BodyNum), Math.Max(0, enemy.ArmNum)];
         int groupedRows = partCounts.Sum(count => (count + 1) / 2);
@@ -222,23 +234,25 @@ public partial class BattleScreen : Control
         if (phase is Phase.Victory or Phase.Closed)
             return;
         AdvancePlayerHit(delta);
+        AdvancePlayerClaw(delta);
         if (OverlayOpen)
             return;
 
         double elapsed = delta * speed;
-        AdvanceEnemyPresentation(usingEnemyActionTiming ? delta : elapsed);
+        double actionDelta = usingEnemyActionTiming ? delta : elapsed;
+        AdvanceEnemyPresentation(actionDelta);
         playerHealthBar.AdvanceTrail(elapsed);
         playerArmorBar.AdvanceTrail(elapsed);
         foreach (var limb in limbs)
             limb.Health.AdvanceTrail(elapsed);
-        if (resolutionEffectsTween != null && !resolutionEffectsTween.CustomStep(elapsed))
+        if (resolutionEffectsTween != null && !resolutionEffectsTween.CustomStep(actionDelta))
             resolutionEffectsTween = null;
 
         if (phase is Phase.Player or Phase.Targeting)
             return;
         if (phase == Phase.Resolving)
         {
-            stepDelay -= usingEnemyActionTiming ? delta : elapsed;
+            stepDelay -= actionDelta;
             if (pulsingRandomTarget != null)
             {
                 float progress = Mathf.Clamp((float)(1.0 - stepDelay / RandomTargetPulseDuration), 0f, 1f);
@@ -306,7 +320,7 @@ public partial class BattleScreen : Control
             yield return StepDelay;
         }
 
-        foreach (var action in encounter.EnemyActionSteps(statusDisplay.EnemyActionOrder()))
+        foreach (var (slot, action) in encounter.EnemyActionSteps(statusDisplay.EnemyActionOrder()))
         {
             if (action == null)
             {
@@ -318,28 +332,58 @@ public partial class BattleScreen : Control
             double timeAfterAction = EnemyActionInterval;
             if (BattleEncounter.IsDamagingEnemyAction(action))
             {
-                // 跳过音效开头的静音，让起手时就听见声音。
+                // 音效起头时先略微后撤。攻击图已是手伸到最前面的姿势，留到命中帧切换。
                 enemyAttackSound.Play(EnemyAttackSoundStart);
-                ShowEnemyPose(enemyAttackTexture);
+                GetResolutionEffectsTween().TweenProperty(enemySprite, "scale", Vector2.One * 0.96f, EnemyAttackLeadIn)
+                    .SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.Out);
                 yield return EnemyAttackLeadIn;
                 timeAfterAction -= EnemyAttackLeadIn;
+                ShowEnemyStrike();
             }
 
             if (encounter.ResolveEnemyAction(action))
-            {
-                playerHitRemaining = PlayerHitDuration;
-                playerHitVignette.Show();
-                ApplyPlayerHitFeedback(0f);
-            }
+                ShowPlayerHit(slot);
 
             // 从起手算起留足行动间隔，包含音效先于命中的时间。
-            yield return encounter.PlayerDefeated ? PlayerHitDuration : timeAfterAction;
+            yield return encounter.PlayerDefeated ? Math.Max(PlayerHitDuration, playerClawRemaining) : timeAfterAction;
             usingEnemyActionTiming = false;
         }
 
         encounter.FinishEnemyTurn();
         enemyProgress = 0;
         phase = Phase.Advancing;
+    }
+
+    private void ShowEnemyStrike()
+    {
+        // 切换动作时，蓄力 Tween 可能还差一帧才结束。收手动作和抓痕共用一段新的 Tween。
+        resolutionEffectsTween?.Kill();
+        resolutionEffectsTween = null;
+        ShowEnemyPose(enemyAttackTexture);
+        enemySprite.Scale = Vector2.One * 1.065f;
+        // 抓痕划开前，手保持在离玩家最近的位置。
+        GetResolutionEffectsTween().TweenProperty(enemySprite, "scale", Vector2.One, EnemyPoseDuration - EnemyContactDuration)
+            .SetDelay(EnemyContactDuration).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
+    }
+
+    private void ShowPlayerHit(BattleEncounter.EnemyActionSlot slot)
+    {
+        playerHitRemaining = PlayerHitDuration;
+        playerHitVignette.Show();
+        ApplyPlayerHitFeedback(0f);
+
+        bool crossed = slot != BattleEncounter.EnemyActionSlot.BasicAttack;
+        playerClaw.Texture = crossed ? playerClawCross : playerClawSingle;
+        // 外卖小哥从画面左侧伸手，单向抓痕也从左上方划出。
+        playerClaw.FlipH = !crossed && enemy.Image == "enemy_3";
+        var sweep = (ShaderMaterial)playerClaw.Material;
+        sweep.SetShaderParameter("crossed", crossed);
+        sweep.SetShaderParameter("progress", 0f);
+        GetResolutionEffectsTween().TweenProperty(sweep, "shader_parameter/progress", 1f, EnemyContactDuration)
+            .SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
+        playerClaw.SelfModulate = Colors.White;
+        playerClawRemaining = PlayerClawHold + PlayerClawFade;
+        playerClaw.Show();
     }
 
     private void BeginResolution(IEnumerator<double> steps)
@@ -384,6 +428,8 @@ public partial class BattleScreen : Control
             return;
         stage.Scale = Vector2.One * fit;
         stageRestPosition = (Size - DesignSize * fit) / 2;
+        playerClaw.Size = Vector2.One * PlayerClawSize * fit;
+        playerClaw.Position = stageRestPosition + PlayerClawCenter * fit - playerClaw.Size / 2;
         if (playerHitRemaining > 0)
             ApplyPlayerHitFeedback((float)(1 - playerHitRemaining / PlayerHitDuration));
         else
@@ -401,6 +447,21 @@ public partial class BattleScreen : Control
             playerHitVignette.Hide();
         }
         ApplyPlayerHitFeedback((float)(1 - playerHitRemaining / PlayerHitDuration));
+    }
+
+    private void AdvancePlayerClaw(double delta)
+    {
+        if (playerClawRemaining <= 0)
+            return;
+        playerClawRemaining -= delta;
+        if (playerClawRemaining <= 0 || Mathf.IsZeroApprox(playerClawRemaining))
+        {
+            playerClawRemaining = 0;
+            playerClaw.Hide();
+            return;
+        }
+        float opacity = (float)Math.Min(1.0, playerClawRemaining / PlayerClawFade);
+        playerClaw.SelfModulate = new Color(1f, 1f, 1f, opacity);
     }
 
     private void ApplyPlayerHitFeedback(float progress)

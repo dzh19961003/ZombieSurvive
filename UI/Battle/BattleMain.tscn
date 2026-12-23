@@ -18,6 +18,9 @@
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/Main/vital_track.png" id="track"]
 [ext_resource type="Shader" path="res://Assets/Images/UI/Battle/enemy_hit_slash.gdshader" id="hit_slash"]
 [ext_resource type="Shader" path="res://Assets/Images/UI/Battle/player_hit_vignette.gdshader" id="player_hit_vignette"]
+[ext_resource type="Shader" path="res://Assets/Images/UI/Battle/player_claw_sweep.gdshader" id="player_claw_sweep"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/player_claw_single.png" id="player_claw_single"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/player_claw_cross.png" id="player_claw_cross"]
 [ext_resource type="AudioStream" path="res://Assets/sound/battle_choose.mp3" id="battle_choose"]
 [ext_resource type="AudioStream" path="res://Assets/sound/zombie_appear.mp3" id="zombie_appear"]
 
@@ -38,6 +41,10 @@ shader = ExtResource("hit_slash")
 [sub_resource type="ShaderMaterial" id="player_hit_vignette_material"]
 shader = ExtResource("player_hit_vignette")
 
+[sub_resource type="ShaderMaterial" id="player_claw_material"]
+resource_local_to_scene = true
+shader = ExtResource("player_claw_sweep")
+
 [node name="BattleMain" type="Control" unique_id=421082799]
 texture_filter = 1
 layout_mode = 3
@@ -48,6 +55,8 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("theme")
 script = ExtResource("battle_script")
+playerClawSingle = ExtResource("player_claw_single")
+playerClawCross = ExtResource("player_claw_cross")
 
 [node name="RandomTargetSound" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("battle_choose")
@@ -68,6 +77,16 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+
+[node name="PlayerClaw" type="TextureRect" parent="."]
+visible = false
+z_index = 11
+material = SubResource("player_claw_material")
+layout_mode = 0
+texture_filter = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Background" type="TextureRect" parent="." unique_id=1307730410]
 layout_mode = 1
