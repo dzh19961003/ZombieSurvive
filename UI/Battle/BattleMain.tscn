@@ -25,6 +25,10 @@
 [ext_resource type="AudioStream" path="res://Assets/sound/zombie_appear.mp3" id="zombie_appear"]
 
 [ext_resource type="PackedScene" path="res://UI/Battle/Components/BattleAttackCard.tscn" id="attack_card"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/Main/battle_hand_left_back.png" id="hand_left_back"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/Main/battle_hand_left_thumb.png" id="hand_left_thumb"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/Main/battle_hand_right_back.png" id="hand_right_back"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/Main/battle_hand_right_thumb.png" id="hand_right_thumb"]
 
 [sub_resource type="Gradient" id="lower_fade"]
 offsets = PackedFloat32Array(0, 0.27, 1)
@@ -269,6 +273,32 @@ offset_right = 1080
 offset_bottom = 1150
 mouse_filter = 2
 
+[node name="LeftHandBack" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = -215.0
+offset_top = 1309.0
+offset_right = 271.0
+offset_bottom = 2069.0
+pivot_offset = Vector2(215, 420)
+mouse_filter = 2
+texture_filter = 2
+texture = ExtResource("hand_left_back")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="RightHandBack" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 809.0
+offset_top = 1309.0
+offset_right = 1295.0
+offset_bottom = 2069.0
+pivot_offset = Vector2(271, 420)
+mouse_filter = 2
+texture_filter = 2
+texture = ExtResource("hand_right_back")
+expand_mode = 1
+stretch_mode = 5
+
 [node name="StatusDisplay" parent="." unique_id=235889779 instance=ExtResource("status_display")]
 anchors_preset = 0
 
@@ -284,6 +314,32 @@ offset_top = 1148
 offset_right = 905
 offset_bottom = 1606
 precision = true
+
+[node name="LeftHandThumb" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = -215.0
+offset_top = 1309.0
+offset_right = 271.0
+offset_bottom = 2069.0
+pivot_offset = Vector2(215, 420)
+mouse_filter = 2
+texture_filter = 2
+texture = ExtResource("hand_left_thumb")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="RightHandThumb" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 809.0
+offset_top = 1309.0
+offset_right = 1295.0
+offset_bottom = 2069.0
+pivot_offset = Vector2(271, 420)
+mouse_filter = 2
+texture_filter = 2
+texture = ExtResource("hand_right_thumb")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="PlayerHUD" type="Panel" parent="." unique_id=1085240283]
 layout_mode = 0

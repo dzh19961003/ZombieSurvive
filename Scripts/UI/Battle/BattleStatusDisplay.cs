@@ -256,6 +256,7 @@ public partial class BattleStatusDisplay : Control
             string scene = status == encounter.BleedStatus ? BleedBadgeScene : StackBadgeScene;
             var badge = GD.Load<PackedScene>(scene).Instantiate<BaseButton>();
             badge.Name = $"Status{status.ID}";
+            badge.LayoutDirection = LayoutDirectionEnum.Ltr;
             if (status.ID == TinnitusStatusId)
                 badge.GetNode<TextureRect>("Glyph").Texture = GD.Load<Texture2D>(TinnitusGlyph);
             RegisterBadge(badge);
@@ -271,6 +272,7 @@ public partial class BattleStatusDisplay : Control
     {
         var button = GD.Load<PackedScene>(StackBadgeScene).Instantiate<TextureButton>();
         button.Name = name;
+        button.LayoutDirection = LayoutDirectionEnum.Ltr;
         button.TextureNormal = frame;
         button.GetNode<TextureRect>("Glyph").Texture = GD.Load<Texture2D>(glyphPath);
         RegisterBadge(button);

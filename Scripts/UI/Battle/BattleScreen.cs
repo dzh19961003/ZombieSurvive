@@ -266,10 +266,26 @@ public partial class BattleScreen : Control
     private BattleDamageBar playerArmorBar;
     private Node2D hitFlashLayer;
     private Texture2D hitFlashTexture;
+    private sealed class CardHandRig
+    {
+        public TextureRect Back;
+        public TextureRect Thumb;
+        public Vector2 RestPos;
+        public bool IsPrecision;
+        public float DragRelease;
+        public float AvailabilityBlend;
+        public float AttackFadeAlpha = 1f;
+        public float CardFadeAlpha = 1f;
+        public bool AttackHidden;
+        public Tween AttackFadeTween;
+    }
+
     private BattleAttackCard randomCard;
     private BattleAttackCard precisionCard;
     private Vector2 randomCardRestPos;
     private Vector2 precisionCardRestPos;
+    private CardHandRig leftHandRig;
+    private CardHandRig rightHandRig;
     private ColorRect dragMask;
     private DashedSlotControl slotPlaceholder;
     private TargetingArrowControl targetingArrow;
@@ -365,6 +381,8 @@ public partial class BattleScreen : Control
         precisionCard = stage.GetNode<BattleAttackCard>("PrecisionAttack");
         randomCardRestPos = randomCard.Position;
         precisionCardRestPos = precisionCard.Position;
+        leftHandRig = CreateHandRig("LeftHandBack", "LeftHandThumb", isPrecision: false);
+        rightHandRig = CreateHandRig("RightHandBack", "RightHandThumb", isPrecision: true);
         randomTargetSound = stage.GetNode<AudioStreamPlayer>("RandomTargetSound");
         enemyAttackSound = stage.GetNode<AudioStreamPlayer>("EnemyAttackSound");
         speedTwo = stage.GetNode<Button>("Speed1");
@@ -408,6 +426,7 @@ public partial class BattleScreen : Control
         RefreshPlayerData();
         RefreshTurnControls();
         UpdateMarkers();
+        AdvanceCardHands(0.0, snap: true);
     }
 
     public override void _Process(double delta)
@@ -418,6 +437,8 @@ public partial class BattleScreen : Control
         AdvancePlayerClaw(delta);
         if (OverlayOpen)
             return;
+
+        AdvanceCardHands(delta);
 
         double elapsed = delta * speed;
         double actionDelta = usingEnemyActionTiming ? delta : elapsed;
@@ -1083,15 +1104,22 @@ public partial class BattleScreen : Control
 
         if (dragState == DragKind.None)
         {
-            cardReturnTween?.Kill();
-            cardReturnTween = null;
-            randomCard.Position = randomCardRestPos + new Vector2(0, randomAvailable ? 0 : DisabledCardDrop);
-            randomCard.RotationDegrees = 0f;
-            randomCard.Modulate = Colors.White;
-            randomCard.ZIndex = 0;
-            precisionCard.Position = precisionCardRestPos + new Vector2(0, precisionAvailable ? 0 : DisabledCardDrop);
-            precisionCard.RotationDegrees = 0f;
-            precisionCard.ZIndex = 0;
+            if (leftHandRig == null || !leftHandRig.AttackHidden)
+            {
+                cardReturnTween?.Kill();
+                cardReturnTween = null;
+                randomCard.Position = randomCardRestPos + new Vector2(0, randomAvailable ? 0 : DisabledCardDrop);
+                randomCard.RotationDegrees = 0f;
+                randomCard.Modulate = new Color(1f, 1f, 1f, leftHandRig?.CardFadeAlpha ?? 1f);
+                randomCard.ZIndex = 0;
+            }
+            if (rightHandRig == null || !rightHandRig.AttackHidden)
+            {
+                precisionCard.Position = precisionCardRestPos + new Vector2(0, precisionAvailable ? 0 : DisabledCardDrop);
+                precisionCard.RotationDegrees = 0f;
+                precisionCard.Modulate = new Color(1f, 1f, 1f, rightHandRig?.CardFadeAlpha ?? 1f);
+                precisionCard.ZIndex = 0;
+            }
         }
 
         UpdateTurnHint();
@@ -1230,13 +1258,25 @@ public partial class BattleScreen : Control
             else if (dragState == DragKind.Random)
             {
                 bool confirmed = randomDragConfirmed;
-                EndDragVisuals(animateRandomReturn: !confirmed);
                 if (confirmed)
                 {
-                    randomCard.Position = randomCardRestPos;
+                    Vector2 releasePos = randomCard.Position;
+                    float releaseAlpha = randomCard.Modulate.A;
+                    EndDragVisuals(animateRandomReturn: false);
+                    randomCard.Position = releasePos;
                     randomCard.RotationDegrees = 0f;
+                    randomCard.Modulate = new Color(1f, 1f, 1f, releaseAlpha);
                     randomCard.ZIndex = 0;
                     RandomAttack();
+                    if (phase == Phase.Player)
+                    {
+                        randomCard.Position = randomCardRestPos;
+                        randomCard.Modulate = Colors.White;
+                    }
+                }
+                else
+                {
+                    EndDragVisuals(animateRandomReturn: true);
                 }
             }
             else if (dragState == DragKind.Precision)
@@ -1456,7 +1496,11 @@ public partial class BattleScreen : Control
                 .SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.Out);
             cardReturnTween.TweenProperty(randomCard, "modulate:a", 1f, 0.18)
                 .SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.Out);
-            cardReturnTween.Chain().TweenCallback(Callable.From(() => randomCard.ZIndex = 0));
+            cardReturnTween.Chain().TweenCallback(Callable.From(() =>
+            {
+                randomCard.ZIndex = 0;
+                cardReturnTween = null;
+            }));
         }
         else
         {
@@ -1465,6 +1509,160 @@ public partial class BattleScreen : Control
         }
 
         UpdateTurnHint();
+    }
+
+    private CardHandRig CreateHandRig(string backNode, string thumbNode, bool isPrecision)
+    {
+        var back = stage.GetNodeOrNull<TextureRect>(backNode);
+        var thumb = stage.GetNodeOrNull<TextureRect>(thumbNode);
+        if (back == null || thumb == null)
+            return null;
+
+        // 前景拇指层与底层完整手共用完全一致的尺寸、坐标和旋转枢轴，保证零缝隙严丝合缝。
+        thumb.Position = back.Position;
+        thumb.Size = back.Size;
+        thumb.PivotOffset = back.PivotOffset;
+        return new CardHandRig
+        {
+            Back = back,
+            Thumb = thumb,
+            RestPos = back.Position,
+            IsPrecision = isPrecision,
+        };
+    }
+
+    private void AdvanceCardHands(double delta, bool snap = false)
+    {
+        UpdateSingleHand(leftHandRig, randomCard, randomCardRestPos, delta, snap);
+        UpdateSingleHand(rightHandRig, precisionCard, precisionCardRestPos, delta, snap);
+    }
+
+    private void UpdateSingleHand(CardHandRig rig, BattleAttackCard card, Vector2 cardRestPos, double delta, bool snap)
+    {
+        if (rig == null || card == null)
+            return;
+
+        float dt = (float)delta;
+        float blend = snap ? 1f : Math.Min(1f, dt * 14f);
+        float inward = rig.IsPrecision ? -1f : 1f;
+
+        bool draggingRandom = !rig.IsPrecision && dragState == DragKind.Random;
+        bool draggingPrecision = rig.IsPrecision && dragState == DragKind.Precision;
+
+        float targetRelease = draggingRandom ? 1f : 0f;
+        rig.DragRelease = snap ? targetRelease : Mathf.Lerp(rig.DragRelease, targetRelease, Math.Min(1f, dt * 12f));
+
+        float targetAvail = card.IsAvailable ? 1f : 0f;
+        rig.AvailabilityBlend = snap ? targetAvail : Mathf.Lerp(rig.AvailabilityBlend, targetAvail, Math.Min(1f, dt * 10f));
+
+        // 无论可用还是双卡灰态，手部都紧随卡牌做呼吸般的轻柔同步移动；随机卡向上拖出时手稳稳留在原位略微放松。
+        float cardDropY = draggingRandom
+            ? 6f * rig.DragRelease
+            : Mathf.Clamp(card.Position.Y - cardRestPos.Y, -16f, DisabledCardDrop + 6f);
+        float bobY = draggingRandom ? 0f : card.VisualBobOffset.Y * 0.94f;
+        float swayDeg = draggingRandom || draggingPrecision ? 0f : card.VisualSwayDegrees;
+
+        float targetHandX = -swayDeg * 1.1f - inward * (card.HoverAmount * 4.5f) - inward * (rig.DragRelease * 4.0f);
+        float targetHandY = cardDropY + bobY + (draggingPrecision ? 2f : 0f);
+        float targetHandRot = swayDeg * 0.90f - inward * (rig.DragRelease * 2.0f);
+
+        Vector2 targetPos = rig.RestPos + new Vector2(targetHandX, targetHandY);
+        if (snap)
+        {
+            rig.Back.Position = targetPos;
+            rig.Back.RotationDegrees = targetHandRot;
+        }
+        else
+        {
+            rig.Back.Position = rig.Back.Position.Lerp(targetPos, blend);
+            rig.Back.RotationDegrees = Mathf.Lerp(rig.Back.RotationDegrees, targetHandRot, blend);
+        }
+
+        // 前景拇指覆层与完整手 1:1 严格锁死，彻底杜绝接缝与错位。
+        rig.Thumb.Position = rig.Back.Position;
+        rig.Thumb.RotationDegrees = rig.Back.RotationDegrees;
+
+        Color dimmed = new(0.80f, 0.84f, 0.90f, 1f);
+        Color handTint = dimmed.Lerp(Colors.White, rig.AvailabilityBlend);
+        handTint.A = rig.AttackFadeAlpha;
+        rig.Back.Modulate = handTint;
+        rig.Thumb.Modulate = handTint;
+
+        if (!draggingRandom && (rig.IsPrecision || cardReturnTween == null))
+            card.Modulate = new Color(1f, 1f, 1f, rig.CardFadeAlpha);
+    }
+
+    private void BeginAttackCardFadeOut(bool isPrecision)
+    {
+        CardHandRig rig = isPrecision ? rightHandRig : leftHandRig;
+        BattleAttackCard card = isPrecision ? precisionCard : randomCard;
+        Vector2 cardRestPos = isPrecision ? precisionCardRestPos : randomCardRestPos;
+        if (rig == null || card == null)
+            return;
+
+        if (!isPrecision)
+        {
+            cardReturnTween?.Kill();
+            cardReturnTween = null;
+        }
+
+        rig.AttackFadeTween?.Kill();
+        rig.AttackHidden = true;
+        card.MouseFilter = MouseFilterEnum.Ignore;
+
+        float startHandAlpha = rig.AttackFadeAlpha;
+        float startCardAlpha = card.Modulate.A;
+        rig.CardFadeAlpha = startCardAlpha;
+
+        var tween = CreateTween();
+        rig.AttackFadeTween = tween;
+        tween.TweenMethod(Callable.From<float>(t =>
+        {
+            rig.AttackFadeAlpha = Mathf.Lerp(startHandAlpha, 0f, t);
+            rig.CardFadeAlpha = Mathf.Lerp(startCardAlpha, 0f, t);
+        }), 0f, 1f, 0.18).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
+        tween.TweenCallback(Callable.From(() =>
+        {
+            rig.AttackFadeAlpha = 0f;
+            rig.CardFadeAlpha = 0f;
+            card.Position = cardRestPos + new Vector2(0, card.IsAvailable ? 0 : DisabledCardDrop);
+            card.RotationDegrees = 0f;
+            card.ZIndex = 0;
+            rig.AttackFadeTween = null;
+        }));
+    }
+
+    private void BeginAttackCardFadeIn(bool isPrecision)
+    {
+        CardHandRig rig = isPrecision ? rightHandRig : leftHandRig;
+        BattleAttackCard card = isPrecision ? precisionCard : randomCard;
+        Vector2 cardRestPos = isPrecision ? precisionCardRestPos : randomCardRestPos;
+        if (rig == null || card == null)
+            return;
+
+        rig.AttackFadeTween?.Kill();
+        rig.AttackHidden = false;
+        card.Position = cardRestPos + new Vector2(0, card.IsAvailable ? 0 : DisabledCardDrop);
+        card.RotationDegrees = 0f;
+        card.ZIndex = 0;
+        card.MouseFilter = MouseFilterEnum.Stop;
+
+        float startHandAlpha = rig.AttackFadeAlpha;
+        float startCardAlpha = rig.CardFadeAlpha;
+
+        var tween = CreateTween();
+        rig.AttackFadeTween = tween;
+        tween.TweenMethod(Callable.From<float>(t =>
+        {
+            rig.AttackFadeAlpha = Mathf.Lerp(startHandAlpha, 1f, t);
+            rig.CardFadeAlpha = Mathf.Lerp(startCardAlpha, 1f, t);
+        }), 0f, 1f, 0.30).SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.Out);
+        tween.TweenCallback(Callable.From(() =>
+        {
+            rig.AttackFadeAlpha = 1f;
+            rig.CardFadeAlpha = 1f;
+            rig.AttackFadeTween = null;
+        }));
     }
 
     private void CancelDrag(bool animateReturn)
@@ -1568,6 +1766,8 @@ public partial class BattleScreen : Control
 
     private IEnumerator<double> ResolvePlayerAttack(LimbCard limb, bool random)
     {
+        BeginAttackCardFadeOut(isPrecision: !random);
+
         if (random)
             foreach (double delay in PlayRandomTargetSelection(limb))
                 yield return delay;
@@ -1595,6 +1795,7 @@ public partial class BattleScreen : Control
         deferAttackVitals = false;
         yield return BattleDamageBar.TrailDuration;
 
+        BeginAttackCardFadeIn(isPrecision: !random);
         playerProgress = Math.Clamp(result.PlayerProgress, 0, 1);
         enemyProgress = Math.Max(0, enemyProgress - result.EnemyProgressLoss);
         phase = Phase.Advancing;
