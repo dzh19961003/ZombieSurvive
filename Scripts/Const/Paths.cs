@@ -33,6 +33,7 @@ public static class Paths
     public const string ItemPickupFeed = "res://UI/ItemPickupFeed.tscn";
     public const string DiaryUI = "res://UI/DiaryUI.tscn";
     public const string StartMenu = "res://UI/StartMenu.tscn";
+    public const string RooftopSpeechBubble = "res://UI/RooftopSpeechBubble.tscn";
 
     //场景路径：
     //public const string Main = "res://Scene/main.tscn";

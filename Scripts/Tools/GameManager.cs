@@ -296,6 +296,40 @@ public partial class GameManager : Node2D,ISaveable
         this.AddToGroup("Save");
         RollDailyWeather();
         RefreshHeroActivityForTime();
+        CallDeferred(nameof(BindPlayerEvents));
+    }
+
+    private PlayerManager _boundPlayer;
+
+    private void BindPlayerEvents()
+    {
+        var player = PlayerManager.Instance;
+        if (player == null || player == _boundPlayer) return;
+        if (IsInstanceValid(_boundPlayer))
+            _boundPlayer.HungerChanged -= OnPlayerHungerChanged;
+        _boundPlayer = player;
+        _boundPlayer.HungerChanged += OnPlayerHungerChanged;
+    }
+
+    public override void _ExitTree()
+    {
+        if (IsInstanceValid(_boundPlayer))
+            _boundPlayer.HungerChanged -= OnPlayerHungerChanged;
+        _boundPlayer = null;
+    }
+
+    private void OnPlayerHungerChanged(int before, int after)
+    {
+        if (CurrentTimePeriod == MaxTimePeriod) return;
+        if (after <= 1)
+        {
+            _morningHeroActivityPending = false;
+            SetHeroActivity(HeroActivity.Sick);
+        }
+        else if (CurrentHeroActivity == HeroActivity.Sick)
+        {
+            SetHeroActivity(HeroActivity.Resting);
+        }
     }
 
     public enum HeroActivity

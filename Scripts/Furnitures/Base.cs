@@ -1,5 +1,7 @@
 using Godot;
+using MyProject;
 using System.Collections.Generic;
+using System.Linq;
 using HeroActivity = GameManager.HeroActivity;
 
 public partial class Base : Node2D
@@ -29,6 +31,10 @@ public partial class Base : Node2D
     private Node2D _heroActivities;
     private readonly Dictionary<HeroActivity, (Node2D Node, Vector2 Position)> _heroAnimations = new();
     private Node2D _activeHeroAnimation;
+    private RooftopSpeechBubble _speechBubble;
+    private Timer _speechAutoTimer;
+    private int _unlockHintCursor;
+    private int _upgradeHintCursor;
     private bool _departing;
     private AudioStreamPlayer _dayAmbience;
     private AudioStream _sunnyAmbienceStream;
@@ -94,6 +100,12 @@ public partial class Base : Node2D
         _tentSprite = GetNode<Sprite2D>("Tent/Tent");
         _tentSprite.TextureChanged += RefreshHeroAnimation;
 
+        if (GD.Load<PackedScene>(Paths.RooftopSpeechBubble)?.Instantiate<RooftopSpeechBubble>() is { } bubble)
+        {
+            _speechBubble = bubble;
+            AddChild(_speechBubble);
+        }
+
         CallDeferred(nameof(DeferredInit));
     }
 
@@ -143,6 +155,16 @@ public partial class Base : Node2D
         if (_radio != null) _radio.MusicSelectedManually += OnRadioMusicSelected;
         GameManager.Instance.HeroActivityChanged += ShowHeroAnimation;
         ShowHeroAnimation(GameManager.Instance.CurrentHeroActivity);
+
+        _speechAutoTimer = new Timer
+        {
+            Name = "SpeechAutoTimer",
+            WaitTime = Consts.RooftopBubbleAutoTriggerIntervalSeconds,
+            OneShot = false
+        };
+        AddChild(_speechAutoTimer);
+        _speechAutoTimer.Timeout += OnSpeechAutoCheck;
+        _speechAutoTimer.Start();
     }
 
     public override void _ExitTree()
@@ -184,6 +206,7 @@ public partial class Base : Node2D
         {
             _guitarToday = false;
             _morningGuitar.Stop();
+            _speechBubble?.HideImmediately();
         }
         RefreshHeroAnimation();
     }
@@ -223,6 +246,147 @@ public partial class Base : Node2D
             _activeHeroAnimation.ProcessMode = ProcessModeEnum.Inherit;
             _activeHeroAnimation.Show();
         }
+        else
+        {
+            _speechBubble?.HideImmediately();
+        }
+    }
+
+    public void ShowHeroSpeech(string text)
+    {
+        if (_speechBubble == null || _activeHeroAnimation == null || !_activeHeroAnimation.IsVisibleInTree())
+            return;
+        _speechBubble.SpeakAbove(_activeHeroAnimation, text);
+    }
+
+    private void OnSpeechAutoCheck()
+    {
+        if (_speechBubble == null || _speechBubble.IsActive) return;
+        if (_activeHeroAnimation == null || !_activeHeroAnimation.IsVisibleInTree()) return;
+        if (!IsVisibleInTree() || _departing || _startMenu?.Visible == true) return;
+        if (GameManager.Instance is not { ExplorationBattle: null }) return;
+        if (UIManager.Instance?.IsSceneClickBlocked() == true) return;
+
+        string line = EvaluateAutoDialogue();
+        if (!string.IsNullOrEmpty(line))
+            _speechBubble.SpeakAbove(_activeHeroAnimation, line);
+    }
+
+    private string EvaluateAutoDialogue()
+    {
+        var player = PlayerManager.Instance;
+        var config = ConfigManager.Instance;
+        if (player == null || config == null) return null;
+
+        foreach (var rule in Consts.RooftopAutoDialogues.OrderBy(r => r.Priority))
+        {
+            switch (rule.Id)
+            {
+                case Consts.RooftopDialogueIdHungry:
+                    if (player.Hunger == 1)
+                        return rule.TextTemplate;
+                    break;
+
+                case Consts.RooftopDialogueIdFurnitureUnlock:
+                {
+                    var unlockable = GetUnlockableFurnitureNames(player, config);
+                    if (unlockable.Count > 0)
+                    {
+                        string target = unlockable[_unlockHintCursor++ % unlockable.Count];
+                        return string.Format(rule.TextTemplate, target);
+                    }
+                    break;
+                }
+
+                case Consts.RooftopDialogueIdFurnitureUpgrade:
+                {
+                    var upgradeable = GetUpgradeableFurnitureNames(player, config);
+                    if (upgradeable.Count > 0)
+                    {
+                        string target = upgradeable[_upgradeHintCursor++ % upgradeable.Count];
+                        return string.Format(rule.TextTemplate, target);
+                    }
+                    break;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private static List<string> GetUnlockableFurnitureNames(PlayerManager player, ConfigManager config)
+    {
+        var names = new List<string>();
+
+        if (PlantManager.Instance is { PlantLevel: 1, PlantUnlocked: false }
+            && config.roofPlantsDic != null && config.roofPlantsDic.TryGetValue(1, out var plantCfg)
+            && MeetsRequirements(player, plantCfg.ItemID, plantCfg.ItemNum))
+            names.Add("种植区");
+
+        if (player.TrainLevel == 1 && !player.TrainUnlocked
+            && config.roofTrainDic != null && config.roofTrainDic.TryGetValue(1, out var trainCfg)
+            && MeetsRequirements(player, trainCfg.ItemID, trainCfg.ItemNum))
+            names.Add("自律区");
+
+        if (player.WorkStationLevel == 1 && !player.WorkstationUnlocked
+            && config.roofWorkstationDic != null && config.roofWorkstationDic.TryGetValue(1, out var wsCfg)
+            && MeetsRequirements(player, wsCfg.ItemID, wsCfg.ItemNum))
+            names.Add("工作台");
+
+        return names;
+    }
+
+    private static List<string> GetUpgradeableFurnitureNames(PlayerManager player, ConfigManager config)
+    {
+        var names = new List<string>();
+
+        if (PlantManager.Instance is { PlantUnlocked: true } pm
+            && config.roofPlantsDic != null && config.roofPlantsDic.TryGetValue(pm.PlantLevel + 1, out var plantCfg)
+            && MeetsRequirements(player, plantCfg.ItemID, plantCfg.ItemNum))
+            names.Add("种植区");
+
+        if (player.TrainUnlocked
+            && config.roofTrainDic != null && config.roofTrainDic.TryGetValue(player.TrainLevel + 1, out var trainCfg)
+            && MeetsRequirements(player, trainCfg.ItemID, trainCfg.ItemNum))
+            names.Add("自律区");
+
+        if (player.WorkstationUnlocked
+            && config.roofWorkstationDic != null && config.roofWorkstationDic.TryGetValue(player.WorkStationLevel + 1, out var wsCfg)
+            && MeetsRequirements(player, wsCfg.ItemID, wsCfg.ItemNum))
+            names.Add("工作台");
+
+        var nextTent = config.roofTentList?.Find(t => t.Level == player.TentLevel + 1);
+        if (nextTent != null && MeetsRequirements(player, nextTent.ItemID, nextTent.ItemNum))
+            names.Add("帐篷");
+
+        return names;
+    }
+
+    private static bool MeetsRequirements(PlayerManager player, List<int> itemIds, List<int> itemNums)
+    {
+        if (itemIds == null || itemNums == null || itemIds.Count == 0) return false;
+        for (int i = 0; i < itemIds.Count; i++)
+        {
+            int id = itemIds[i];
+            int need = i < itemNums.Count ? itemNums[i] : 0;
+            if (id == 0 || need <= 0) continue;
+
+            int have = id < 10000
+                ? player.GetItemCount(id)
+                : id switch
+                {
+                    10001 => (int)player.Hp,
+                    10002 => (int)player.MaxHp,
+                    10003 => player.Strength,
+                    10004 => player.Agility,
+                    10005 => player.Intelligence,
+                    10015 => player.BaseStamina,
+                    10016 => player.ExploreStamina,
+                    _ => 0
+                };
+            if (have < need) return false;
+        }
+        return true;
     }
 
     private void OnTimeChanged(int period, int day)
@@ -315,6 +479,8 @@ public partial class Base : Node2D
         bool daytime = game?.CurrentTimePeriod < GameManager.MaxTimePeriod;
         bool audible = IsVisibleInTree() && _startMenu?.Visible != true
             && !exploring && (daytime || game?.IsRaining == true);
+        if (!IsVisibleInTree() || _startMenu?.Visible == true || exploring)
+            _speechBubble?.HideImmediately();
         bool playGuitar = audible && daytime && game?.IsRaining == false && _guitarToday && !_departing;
         if (playGuitar && !_morningGuitar.Playing) _morningGuitar.Play();
         if (!playGuitar && _morningGuitar.Playing) _morningGuitar.Stop();

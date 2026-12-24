@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/UI/RooftopSpeechBubble.cs" id="1_script"]
+[ext_resource type="FontVariation" uid="uid://c1sbqb3crvk3a" path="res://Assets/Fonts/font_bold.tres" id="2_font"]
+
+[sub_resource type="StyleBoxFlat" id="BubbleCardStyle"]
+bg_color = Color(0.953, 0.929, 0.875, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.365, 0.302, 0.235, 0.95)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0.02, 0.02, 0.02, 0.34)
+shadow_size = 8
+shadow_offset = Vector2(0, 3)
+
+[node name="RooftopSpeechBubble" type="Node2D" node_paths=PackedStringArray("_card", "_label", "_tailBorder", "_tailFill")]
+visible = false
+z_index = 20
+script = ExtResource("1_script")
+_card = NodePath("Card")
+_label = NodePath("Card/Text")
+_tailBorder = NodePath("TailBorder")
+_tailFill = NodePath("TailFill")
+
+[node name="Card" type="Panel" parent="."]
+offset_left = -120.0
+offset_top = -67.0
+offset_right = 120.0
+offset_bottom = -11.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("BubbleCardStyle")
+
+[node name="Text" type="Label" parent="Card"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = 12.0
+offset_right = -20.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.185, 0.149, 0.118, 1)
+theme_override_constants/line_spacing = 6
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 26
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="TailBorder" type="Polygon2D" parent="."]
+color = Color(0.365, 0.302, 0.235, 0.95)
+polygon = PackedVector2Array(-9, -12, 9, -12, 0, 0)
+
+[node name="TailFill" type="Polygon2D" parent="."]
+color = Color(0.953, 0.929, 0.875, 0.96)
+polygon = PackedVector2Array(-6.5, -14, 6.5, -14, 0, -2.8)

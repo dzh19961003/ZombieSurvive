@@ -198,18 +198,23 @@ public partial class RoomChooseUI : Control
         transitioning = true;
         bool leaving = previous != null;
         var stage = GetNode<Control>("Stage");
-        var foreground = new List<(CanvasItem Node, Color Color)>();
+        var foreground = new List<(CanvasItem Node, Color Color, bool Upper)>();
         foreach (var child in stage.GetChildren())
         {
-            if (child is CanvasItem item && item != bgImage)
-                foreground.Add((item, item.Modulate));
+            if (child == roomHeader)
+            {
+                foreach (var item in roomHeader.GetTransitionFadeItems())
+                    if (item != null) foreground.Add((item, item.Modulate, true));
+                continue;
+            }
+            if (child is CanvasItem item2 && item2 != bgImage)
+                foreground.Add((item2, item2.Modulate, item2 == layerDots));
         }
 
         var startPosition = bgImage.Position;
         var startScale = bgImage.Scale;
         var startPivot = bgImage.PivotOffset;
         bgImage.PivotOffset = bgImage.Size * 0.5f;
-        Vector2 pushDirection = stage.Size * 0.5f - (startPosition + bgImage.PivotOffset);
         void MoveBackdrop(float progress)
         {
             float camera = Mathf.SmoothStep(0f, 1f, progress);
@@ -217,10 +222,9 @@ public partial class RoomChooseUI : Control
             float lowerOpacity = leaving
                 ? 1f - Mathf.SmoothStep(0f, LowerUiFadeSeconds, progress * (float)PullbackSeconds)
                 : uiOpacity;
-            bgImage.Scale = startScale * Mathf.Lerp(1f, 1.65f, camera);
-            bgImage.Position = startPosition + pushDirection * camera;
-            foreach (var (item, color) in foreground)
-                item.Modulate = new Color(color, color.A * (item == roomHeader || item == layerDots ? uiOpacity : lowerOpacity));
+            bgImage.Scale = startScale * Mathf.Lerp(1f, 1.45f, camera);
+            foreach (var (item, color, upper) in foreground)
+                item.Modulate = new Color(color, color.A * (upper ? uiOpacity : lowerOpacity));
         }
 
         void RestoreFrame()
@@ -228,7 +232,7 @@ public partial class RoomChooseUI : Control
             bgImage.Scale = startScale;
             bgImage.Position = startPosition;
             bgImage.PivotOffset = startPivot;
-            foreach (var (item, color) in foreground)
+            foreach (var (item, color, _) in foreground)
                 item.Modulate = color;
         }
 

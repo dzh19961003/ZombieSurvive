@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" path="res://Scripts/UI/Explore/ExploreStrategyUI.cs" id="script_ExploreStrategyUI"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/backdrop.png" id="backdrop"]
-[ext_resource type="PackedScene" path="res://UI/Explore/ExploreBackdrop.tscn" id="ExploreBackdrop"]
 [ext_resource type="PackedScene" path="res://UI/Explore/ExploreRoomHeader.tscn" id="ExploreRoomHeader"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/divider.png" id="divider"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/done.png" id="done"]
@@ -21,11 +20,11 @@ grow_vertical = 2
 texture_filter = 1
 script = ExtResource("script_ExploreStrategyUI")
 roomHeader = NodePath("Stage/RoomHeader")
-desLabel = NodePath("Stage/RoomHeader/Description/Scroll/Text")
+desLabel = NodePath("Stage/RoomHeader/StageCard/Description/Scroll/Text")
 quickBtn = NodePath("Stage/Quick")
 carefulBtn = NodePath("Stage/Careful")
 leaveBtn = NodePath("Stage/LeaveBtn")
-bgImage = NodePath("Stage/BgImage")
+bgImage = NodePath("Stage/RoomHeader/StageCard/HeroClip/BgImage")
 stage = NodePath("Stage")
 heading = NodePath("Stage/Heading")
 done = NodePath("Stage/Done")
@@ -59,17 +58,11 @@ offset_right = 540
 offset_bottom = 960
 mouse_filter = 2
 
-[node name="BgImage" instance=ExtResource("ExploreBackdrop") parent="Stage"]
-offset_left = 0
-offset_top = 70
-offset_right = 1080
-offset_bottom = 840
-
-[node name="RoomHeader" instance=ExtResource("ExploreRoomHeader") parent="Stage"]
+[node name="RoomHeader" parent="Stage" instance=ExtResource("ExploreRoomHeader")]
 offset_left = 0
 offset_top = 0
 offset_right = 1080
-offset_bottom = 814
+offset_bottom = 824
 
 [node name="HeadingLeft" type="TextureRect" parent="Stage"]
 offset_left = 111
@@ -118,23 +111,23 @@ expand_mode = 1
 stretch_mode = 5
 visible = false
 
-[node name="Quick" instance=ExtResource("ExploreStrategyAction") parent="Stage"]
+[node name="Quick" parent="Stage" instance=ExtResource("ExploreStrategyAction")]
 offset_left = 31
 offset_top = 958
 offset_right = 531
 offset_bottom = 1654
 
-[node name="Careful" instance=ExtResource("ExploreStrategyAction") parent="Stage"]
+[node name="Careful" parent="Stage" instance=ExtResource("ExploreStrategyAction")]
 offset_left = 549
 offset_top = 958
 offset_right = 1049
 offset_bottom = 1654
 
-[node name="LeaveBtn" instance=ExtResource("ExploreLeaveButton") parent="Stage"]
+[node name="LeaveBtn" parent="Stage" instance=ExtResource("ExploreLeaveButton")]
 offset_left = 298
 offset_top = 1743
 offset_right = 782
 offset_bottom = 1860
 text = "离开区域"
 
-[node name="SearchPlayback" instance=ExtResource("ExploreSearchPlayback") parent="."]
+[node name="SearchPlayback" parent="." instance=ExtResource("ExploreSearchPlayback")]

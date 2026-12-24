@@ -29,7 +29,7 @@ public partial class PlayerManager : Node, ISaveable
     // 三项属性对应的经验值。满 ExpMax 时，对应属性 +1 并清零。
     public const int ExpMax = 100;
     public const int MaxHunger = 3;
-    private const int InitialHunger = 2;
+    private const int InitialHunger = 1;
    
     private static readonly int[] HungerStateIDs = new int[] { 5, 6, 7, 8 };
     //仓库

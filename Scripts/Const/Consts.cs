@@ -97,4 +97,50 @@ public static class Consts
         return property;
     }
 
+    // ========== 楼顶角色头顶对话框配置（方案 A · 暖米纸签风） ==========
+    // 1. 自动触发（每 10 秒按优先度从低到高判断，优先度数值越小越优先）：
+    //   （1）优先度 1：当角色饱食度为 1 时，文本：好饿...得找点吃的了
+    //   （2）优先度 2：当某个家具满足解锁条件时，文本：XX（家具名）应该能够修好了
+    //   （3）优先度 3：当某个家具满足升级条件时，文本：我应该可以把XX（家具名）改的更好用一些
+    public const double RooftopBubbleAutoTriggerIntervalSeconds = 10.0;
+    public const double RooftopBubbleTypeCharsPerSecond = 14.0;
+    public const double RooftopBubbleHoldSeconds = 3.5;
+
+    public readonly record struct RooftopDialogueRule(
+        string Id,
+        int Priority,
+        string TriggerDescription,
+        string TextTemplate
+    );
+
+    public const string RooftopDialogueIdHungry = "hungry";
+    public const string RooftopDialogueIdFurnitureUnlock = "furniture_unlock";
+    public const string RooftopDialogueIdFurnitureUpgrade = "furniture_upgrade";
+
+    public const string RooftopDialogueHungryText = "好饿...得找点吃的了";
+    public const string RooftopDialogueUnlockFurnitureTemplate = "{0}应该能够修好了";
+    public const string RooftopDialogueUpgradeFurnitureTemplate = "我应该可以把{0}改的更好用一些";
+
+    public static readonly IReadOnlyList<RooftopDialogueRule> RooftopAutoDialogues = new RooftopDialogueRule[]
+    {
+        new(
+            Id: RooftopDialogueIdHungry,
+            Priority: 1,
+            TriggerDescription: "1.自动触发（每10秒）：当角色饱食度为1时（优先度1，越低越优先）",
+            TextTemplate: RooftopDialogueHungryText
+        ),
+        new(
+            Id: RooftopDialogueIdFurnitureUnlock,
+            Priority: 2,
+            TriggerDescription: "1.自动触发（每10秒）：当某个家具满足解锁条件时（优先度2，{0}为家具名）",
+            TextTemplate: RooftopDialogueUnlockFurnitureTemplate
+        ),
+        new(
+            Id: RooftopDialogueIdFurnitureUpgrade,
+            Priority: 3,
+            TriggerDescription: "1.自动触发（每10秒）：当某个家具满足升级条件时（优先度3，{0}为家具名）",
+            TextTemplate: RooftopDialogueUpgradeFurnitureTemplate
+        ),
+    };
+
 }

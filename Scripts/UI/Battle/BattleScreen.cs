@@ -32,6 +32,10 @@ public partial class BattleScreen : Control
     private const double EnemyBreathPeriod = 3.2;
     private const double LimbShakeDuration = 0.5;
     private const double LimbBreakDuration = 0.75;
+    private const float DragStartThreshold = 18f;
+    private const float RandomConfirmThreshold = 145f;
+    private const float DisabledCardDrop = 10f;
+    private const float PrecisionHitPadding = 22f;
     private static readonly Vector2 DesignSize = new(1080, 1920);
     private static readonly Vector2 PlayerClawCenter = new(540f, 852f);
     private const float PlayerClawSize = 820f;
@@ -46,11 +50,175 @@ public partial class BattleScreen : Control
     private static readonly Color HitFlashTint = new("#fff1ce");
     private static readonly Color BleedFlashTint = new("#ce3446");
 
-    private enum Phase { Advancing, Player, Targeting, Resolving, Victory, Closed }
+    private enum Phase { Advancing, Player, Resolving, Victory, Closed }
+    private enum DragKind { None, Random, Precision }
+
+    private sealed partial class DashedSlotControl : Control
+    {
+        public override void _Draw()
+        {
+            const float r = 16f;
+            const float dash = 18f;
+            const float gap = 12f;
+            var color = new Color(0.45f, 0.72f, 0.88f, 0.38f);
+            DrawDashedLine(new Vector2(r, 2), new Vector2(Size.X - r, 2), color, 3f, dash, gap);
+            DrawDashedLine(new Vector2(r, Size.Y - 2), new Vector2(Size.X - r, Size.Y - 2), color, 3f, dash, gap);
+            DrawDashedLine(new Vector2(2, r), new Vector2(2, Size.Y - r), color, 3f, dash, gap);
+            DrawDashedLine(new Vector2(Size.X - 2, r), new Vector2(Size.X - 2, Size.Y - r), color, 3f, dash, gap);
+        }
+
+        private void DrawDashedLine(Vector2 a, Vector2 b, Color color, float width, float dash, float gap)
+        {
+            Vector2 dir = b - a;
+            float len = dir.Length();
+            if (len <= 0f) return;
+            dir /= len;
+            for (float d = 0f; d < len; d += dash + gap)
+            {
+                float end = Math.Min(len, d + dash);
+                DrawLine(a + dir * d, a + dir * end, color, width, true);
+            }
+        }
+    }
+
+    private sealed partial class TargetingArrowControl : Control
+    {
+        private static readonly Color ArrowColor = new("#ff9e44");
+        private Vector2 startPoint;
+        private Vector2 endPoint;
+        private bool locked;
+        private bool active;
+
+        public void SetPoints(Vector2 start, Vector2 end, bool isLocked)
+        {
+            startPoint = start;
+            endPoint = end;
+            locked = isLocked;
+            active = (end - start).Length() > 16f;
+            QueueRedraw();
+        }
+
+        public void ClearArrow()
+        {
+            active = false;
+            QueueRedraw();
+        }
+
+        public override void _Draw()
+        {
+            if (!active)
+                return;
+
+            Vector2 delta = endPoint - startPoint;
+            float dist = delta.Length();
+            if (dist < 24f)
+                return;
+
+            // 单弯平滑二次贝塞尔曲线：仅有一个自然拱起弧度，不产生 S 形折返。
+            Vector2 mid = (startPoint + endPoint) * 0.5f;
+            Vector2 control = delta.X >= -60f
+                ? mid + new Vector2(-Mathf.Clamp(dist * 0.22f, 42f, 140f), -dist * 0.05f)
+                : mid + new Vector2(Mathf.Clamp(dist * 0.14f, 30f, 105f), -Mathf.Clamp(dist * 0.16f, 36f, 120f));
+
+            const int samples = 48;
+            var pts = new Vector2[samples + 1];
+            var cumLen = new float[samples + 1];
+            for (int i = 0; i <= samples; i++)
+            {
+                float t = (float)i / samples;
+                float inv = 1f - t;
+                pts[i] = inv * inv * startPoint + 2f * inv * t * control + t * t * endPoint;
+                cumLen[i] = i == 0 ? 0f : cumLen[i - 1] + pts[i].DistanceTo(pts[i - 1]);
+            }
+
+            float totalLen = cumLen[samples];
+            float headLen = Mathf.Clamp(32f + dist * 0.018f, 34f, 44f);
+            float headHalfW = headLen * 0.58f;
+            float shaftEnd = Math.Max(4f, totalLen - headLen + 10f);
+
+            // 动态下粗上细（底部宽厚稳重，向上平滑收窄衔接箭头）
+            float baseHalfW = Mathf.Clamp(11f + dist * 0.012f, 12f, 18f);
+            float neckHalfW = Mathf.Clamp(4.5f + dist * 0.002f, 4.5f, 6.0f);
+
+            Vector2 SampleAt(float targetDist)
+            {
+                targetDist = Mathf.Clamp(targetDist, 0f, totalLen);
+                int idx = Array.BinarySearch(cumLen, targetDist);
+                if (idx >= 0) return pts[idx];
+                int next = ~idx;
+                if (next <= 0) return pts[0];
+                if (next >= pts.Length) return pts[^1];
+                float seg = cumLen[next] - cumLen[next - 1];
+                float f = seg > 0.001f ? (targetDist - cumLen[next - 1]) / seg : 0f;
+                return pts[next - 1].Lerp(pts[next], f);
+            }
+
+            const int ribbonSteps = 36;
+            var leftEdge = new Vector2[ribbonSteps + 1];
+            var rightEdge = new Vector2[ribbonSteps + 1];
+            for (int i = 0; i <= ribbonSteps; i++)
+            {
+                float u = (float)i / ribbonSteps;
+                float d = u * shaftEnd;
+                Vector2 p = SampleAt(d);
+                Vector2 pPrev = SampleAt(Math.Max(0f, d - 3f));
+                Vector2 pNext = SampleAt(Math.Min(totalLen, d + 3f));
+                Vector2 tan = (pNext - pPrev).Normalized();
+                if (tan.LengthSquared() < 0.001f)
+                    tan = delta.Normalized();
+                Vector2 normal = new(-tan.Y, tan.X);
+                float halfW = Mathf.Lerp(baseHalfW, neckHalfW, Mathf.Pow(u, 0.85f));
+                leftEdge[i] = p + normal * halfW;
+                rightEdge[i] = p - normal * halfW;
+            }
+
+            // 拼接成一整条无缝连续实心锥形弧带
+            var ribbonPoly = new Vector2[(ribbonSteps + 1) * 2];
+            for (int i = 0; i <= ribbonSteps; i++)
+                ribbonPoly[i] = leftEdge[i];
+            for (int i = 0; i <= ribbonSteps; i++)
+                ribbonPoly[ribbonSteps + 1 + i] = rightEdge[ribbonSteps - i];
+
+            Vector2 tipTangent = (endPoint - control).Normalized();
+            if (tipTangent.LengthSquared() < 0.001f)
+                tipTangent = delta.Normalized();
+            Vector2 tipPerp = new(-tipTangent.Y, tipTangent.X);
+            Vector2 baseCenter = endPoint - tipTangent * headLen;
+            Vector2[] headFill =
+            {
+                endPoint,
+                baseCenter + tipPerp * headHalfW,
+                baseCenter + tipTangent * 8f,
+                baseCenter - tipPerp * headHalfW,
+            };
+
+            Color fill = locked ? ArrowColor : new Color(ArrowColor.R, ArrowColor.G, ArrowColor.B, 0.94f);
+            Color shadowColor = new(0.02f, 0.01f, 0.01f, 0.50f);
+            var shadowOffset = new Vector2(0f, 4f);
+
+            var ribbonShadow = new Vector2[ribbonPoly.Length];
+            for (int i = 0; i < ribbonPoly.Length; i++)
+                ribbonShadow[i] = ribbonPoly[i] + shadowOffset;
+            var headShadow = new Vector2[headFill.Length];
+            for (int i = 0; i < headFill.Length; i++)
+                headShadow[i] = headFill[i] + shadowOffset;
+
+            DrawColoredPolygon(ribbonShadow, shadowColor);
+            DrawColoredPolygon(headShadow, shadowColor);
+            DrawColoredPolygon(ribbonPoly, fill);
+            DrawColoredPolygon(headFill, fill);
+
+            // 沿外轮廓补一条 1.5px 抗锯齿描边，消除实心多边形在无 MSAA 渲染下的边缘阶梯锯齿
+            DrawPolyline(leftEdge, fill, 1.5f, true);
+            DrawPolyline(rightEdge, fill, 1.5f, true);
+            DrawPolyline(new[] { headFill[0], headFill[1], headFill[2], headFill[3], headFill[0] }, fill, 1.5f, true);
+        }
+    }
 
     private sealed record LimbCard(BattleEncounter.Limb Target, string DisplayName, Button Card,
-        BattleDamageBar Health, BaseButton Bleed, BaseButton BrokenLimb, Control RandomTargetGlow);
-    private static bool randomSelectionAnimationEnabled = true;
+        BattleDamageBar Health, BaseButton Bleed, BaseButton BrokenLimb, Control RandomTargetGlow,
+        Control ProbBadge, Label ProbText, Control NoChargesOverlay);
+    // private static bool randomSelectionAnimationEnabled = true;
     private readonly List<LimbCard> limbs = new();
     private readonly Texture2D[] partIcons = new Texture2D[3];
     private Texture2D mirroredArmIcon;
@@ -100,11 +268,24 @@ public partial class BattleScreen : Control
     private Texture2D hitFlashTexture;
     private BattleAttackCard randomCard;
     private BattleAttackCard precisionCard;
+    private Vector2 randomCardRestPos;
+    private Vector2 precisionCardRestPos;
+    private ColorRect dragMask;
+    private DashedSlotControl slotPlaceholder;
+    private TargetingArrowControl targetingArrow;
+    private Label dragPrompt;
+    private Label turnHint;
+    private Tween turnHintTween;
+    private DragKind dragState;
+    private BattleAttackCard pressedCard;
+    private Vector2 pressStartStage;
+    private bool randomDragConfirmed;
+    private LimbCard hoveredPrecisionLimb;
+    private Tween cardReturnTween;
     private AudioStreamPlayer randomTargetSound;
     private AudioStreamPlayer enemyAttackSound;
     private Button speedTwo;
     private Button speedFour;
-    private Button detailsToggle;
     private BattleStatusDisplay statusDisplay;
     private Control debugLoadoutPanel;
     private BagUI bag;
@@ -116,7 +297,6 @@ public partial class BattleScreen : Control
     private Control pulsingRandomTarget;
     private Phase phase;
     private int speed = 1;
-    private bool details;
     private double playerProgress;
     private double enemyProgress;
     private double stepDelay;
@@ -183,20 +363,21 @@ public partial class BattleScreen : Control
         partContainer = stage.GetNode<Control>("EnemyParts");
         randomCard = stage.GetNode<BattleAttackCard>("RandomAttack");
         precisionCard = stage.GetNode<BattleAttackCard>("PrecisionAttack");
+        randomCardRestPos = randomCard.Position;
+        precisionCardRestPos = precisionCard.Position;
         randomTargetSound = stage.GetNode<AudioStreamPlayer>("RandomTargetSound");
         enemyAttackSound = stage.GetNode<AudioStreamPlayer>("EnemyAttackSound");
         speedTwo = stage.GetNode<Button>("Speed1");
         speedFour = stage.GetNode<Button>("Speed2");
-        detailsToggle = stage.GetNode<Button>("DetailsToggle");
         statusDisplay = stage.GetNode<BattleStatusDisplay>("StatusDisplay");
-        randomCard.ActionButton.Pressed += RandomAttack;
-        randomCard.AnimationToggle.SetPressedNoSignal(randomSelectionAnimationEnabled);
-        randomCard.AnimationToggle.Toggled += enabled => randomSelectionAnimationEnabled = enabled;
-        precisionCard.ActionButton.Pressed += ToggleTargeting;
+        randomCard.PressStarted += OnCardPressStarted;
+        precisionCard.PressStarted += OnCardPressStarted;
+        // randomCard.AnimationToggle.SetPressedNoSignal(randomSelectionAnimationEnabled);
+        // randomCard.AnimationToggle.Toggled += enabled => randomSelectionAnimationEnabled = enabled;
         speedTwo.Pressed += () => SelectSpeed(2);
         speedFour.Pressed += () => SelectSpeed(4);
-        detailsToggle.Pressed += ToggleDetails;
         stage.GetNode<Button>("PlayerHUD/Backpack").Pressed += OpenBag;
+        CreateDragOverlays();
 
         CreateReadouts();
         CreateDebugButtons();
@@ -248,7 +429,7 @@ public partial class BattleScreen : Control
         if (resolutionEffectsTween != null && !resolutionEffectsTween.CustomStep(actionDelta))
             resolutionEffectsTween = null;
 
-        if (phase is Phase.Player or Phase.Targeting)
+        if (phase == Phase.Player)
             return;
         if (phase == Phase.Resolving)
         {
@@ -731,9 +912,11 @@ public partial class BattleScreen : Control
             if (count > 1 && !(part == BattlePart.Arm && count == 2))
                 label.AddThemeFontSizeOverride("font_size", 34);
             var limb = new LimbCard(target, displayName, card, health, bleed, brokenLimb,
-                card.GetNode<Control>("RandomTargetGlow"));
+                card.GetNode<Control>("RandomTargetGlow"),
+                card.GetNode<Control>("ProbBadge"),
+                card.GetNode<Label>("ProbBadge/Text"),
+                card.GetNode<Control>("NoChargesOverlay"));
             limbs.Add(limb);
-            card.Pressed += () => PrecisionAttack(limb);
         }
     }
 
@@ -766,7 +949,7 @@ public partial class BattleScreen : Control
         {
             var weightColor = weights[index] < baseWeights[index] ? Red
                 : weights[index] > baseWeights[index] ? new Color("#9ce78e") : Pale;
-            randomCard.SetReadout(index, $"{shown[index]}%", $"权重 {(int)weights[index]}", weightColor);
+            randomCard.SetReadout(index, $"{shown[index]}%", $"权重{(int)weights[index]}", weightColor);
         }
         SetVital(playerHealthBar, player?.Hp ?? 100, player?.MaxHp ?? 100);
         SetVital(playerArmorBar, encounter.PlayerArmor, player?.MaxArmor ?? 100);
@@ -786,28 +969,143 @@ public partial class BattleScreen : Control
         bar.GetParent().GetNode<Label>("Value").Text = $"{current:0.#} / {maximum:0.#}";
     }
 
+    private void CreateDragOverlays()
+    {
+        dragMask = new ColorRect
+        {
+            Name = "DragMask",
+            Size = DesignSize,
+            Color = new Color(0f, 0f, 0f, 0.68f),
+            ZIndex = 20,
+            MouseFilter = MouseFilterEnum.Ignore,
+            Visible = false,
+        };
+        stage.AddChild(dragMask);
+
+        slotPlaceholder = new DashedSlotControl
+        {
+            Name = "CardSlotPlaceholder",
+            Position = randomCardRestPos,
+            Size = randomCard.Size,
+            ZIndex = 21,
+            MouseFilter = MouseFilterEnum.Ignore,
+            Visible = false,
+        };
+        stage.AddChild(slotPlaceholder);
+
+        targetingArrow = new TargetingArrowControl
+        {
+            Name = "TargetingArrow",
+            Size = DesignSize,
+            ZIndex = 30,
+            MouseFilter = MouseFilterEnum.Ignore,
+            Visible = false,
+        };
+        stage.AddChild(targetingArrow);
+
+        dragPrompt = new Label
+        {
+            Name = "DragPrompt",
+            Position = new Vector2(40f, 1020f),
+            Size = new Vector2(1000f, 64f),
+            ZIndex = 32,
+            MouseFilter = MouseFilterEnum.Ignore,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+            Visible = false,
+        };
+        dragPrompt.AddThemeFontSizeOverride("font_size", 40);
+        dragPrompt.AddThemeColorOverride("font_color", Ivory);
+        dragPrompt.AddThemeColorOverride("font_shadow_color", new Color(0.01f, 0.03f, 0.05f, 0.92f));
+        dragPrompt.AddThemeConstantOverride("shadow_offset_x", 2);
+        dragPrompt.AddThemeConstantOverride("shadow_offset_y", 3);
+        dragPrompt.AddThemeColorOverride("font_outline_color", new Color(0.01f, 0.04f, 0.07f, 0.9f));
+        dragPrompt.AddThemeConstantOverride("outline_size", 6);
+        stage.AddChild(dragPrompt);
+
+        turnHint = new Label
+        {
+            Name = "TurnHint",
+            Text = "选择攻击方式向上拖动",
+            Position = new Vector2(40f, 1084f),
+            Size = new Vector2(1000f, 52f),
+            ZIndex = 4,
+            MouseFilter = MouseFilterEnum.Ignore,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+            Visible = false,
+        };
+        turnHint.AddThemeFontSizeOverride("font_size", 30);
+        turnHint.AddThemeColorOverride("font_color", new Color("#e6f2fa"));
+        turnHint.AddThemeColorOverride("font_shadow_color", new Color(0.01f, 0.03f, 0.06f, 0.9f));
+        turnHint.AddThemeConstantOverride("shadow_offset_x", 2);
+        turnHint.AddThemeConstantOverride("shadow_offset_y", 2);
+        turnHint.AddThemeColorOverride("font_outline_color", new Color(0.01f, 0.04f, 0.07f, 0.85f));
+        turnHint.AddThemeConstantOverride("outline_size", 4);
+        stage.AddChild(turnHint);
+    }
+
+    private void UpdateTurnHint()
+    {
+        bool shouldShow = !OverlayOpen && phase == Phase.Player && dragState == DragKind.None
+            && (randomCard.IsAvailable || precisionCard.IsAvailable);
+        if (!shouldShow)
+        {
+            turnHintTween?.Kill();
+            turnHintTween = null;
+            turnHint.Hide();
+            return;
+        }
+        if (turnHint.Visible && turnHintTween != null)
+            return;
+
+        turnHint.Modulate = new Color(1f, 1f, 1f, 0.35f);
+        turnHint.Show();
+        turnHintTween?.Kill();
+        turnHintTween = CreateTween().SetLoops().SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
+        turnHintTween.TweenProperty(turnHint, "modulate:a", 0.96f, 0.95);
+        turnHintTween.TweenProperty(turnHint, "modulate:a", 0.24f, 0.95);
+    }
+
     private void RefreshTurnControls()
     {
+        if (OverlayOpen || phase != Phase.Player)
+            CancelDrag(animateReturn: false);
+
         targetingTween?.Kill();
         targetingTween = null;
-        bool picking = phase == Phase.Targeting;
-        bool canPick = picking && limbs.Any(CanTarget);
-        if (picking && !canPick)
-            phase = Phase.Player;
-        randomCard.SetAvailability(!OverlayOpen && phase == Phase.Player && weights.Sum() > 0);
-        randomCard.AnimationToggle.Disabled = OverlayOpen || phase is Phase.Resolving or Phase.Victory;
-        precisionCard.SetAvailability(!OverlayOpen && (canPick || (phase == Phase.Player && limbs.Any(CanTarget))), canPick);
+
+        bool randomAvailable = !OverlayOpen && phase == Phase.Player && weights.Sum() > 0;
+        bool precisionAvailable = !OverlayOpen && phase == Phase.Player && limbs.Any(CanTarget);
+        randomCard.SetAvailability(randomAvailable);
+        // randomCard.AnimationToggle.Disabled = OverlayOpen || phase is Phase.Resolving or Phase.Victory;
+        precisionCard.SetAvailability(precisionAvailable);
+
+        if (dragState == DragKind.None)
+        {
+            cardReturnTween?.Kill();
+            cardReturnTween = null;
+            randomCard.Position = randomCardRestPos + new Vector2(0, randomAvailable ? 0 : DisabledCardDrop);
+            randomCard.RotationDegrees = 0f;
+            randomCard.Modulate = Colors.White;
+            randomCard.ZIndex = 0;
+            precisionCard.Position = precisionCardRestPos + new Vector2(0, precisionAvailable ? 0 : DisabledCardDrop);
+            precisionCard.RotationDegrees = 0f;
+            precisionCard.ZIndex = 0;
+        }
+
+        UpdateTurnHint();
+
         foreach (var limb in limbs)
-            RenderLimb(limb, !OverlayOpen && canPick && CanTarget(limb));
-        if (canPick && !OverlayOpen)
-            AnimateTargets();
+            RenderLimb(limb, selectable: false);
 
         int capacity = BattleSession.Capacity(player);
         for (int index = 0; index < Parts.Length; index++)
         {
             int count = session.Charges(Parts[index]);
-            string cooldown = count >= capacity ? "已满" : $"{session.Remaining(Parts[index])} 回合";
+            string cooldown = count >= capacity ? "已满" : $"{session.Remaining(Parts[index])}回合";
             precisionCard.SetReadout(index, $"{count}/{capacity}", cooldown, Pale, count == 0 ? Red : null);
+            precisionCard.SetPrecisionChargeDots(index, count, capacity);
         }
     }
 
@@ -818,10 +1116,19 @@ public partial class BattleScreen : Control
         bool missing = !target.Alive;
         button.Disabled = !selectable;
         button.RotationDegrees = 0;
+        button.ZIndex = 0;
+        button.SelfModulate = Colors.White;
+        button.GetNode<Control>("Health").Modulate = Colors.White;
+        button.GetNode<Control>("Symbol").Modulate = Colors.White;
+        button.GetNode<Control>("PartName").Modulate = Colors.White;
         button.ThemeTypeVariation = selectable
             ? (missing ? "BattlePartInterrupt" : "BattlePartSelectable")
             : (missing ? "BattlePartMissing" : "BattlePartUnavailable");
         button.GetNode<Control>("TargetHighlight").Visible = selectable;
+        limb.ProbBadge.Hide();
+        limb.NoChargesOverlay.Hide();
+        if (phase != Phase.Resolving)
+            limb.RandomTargetGlow.Hide();
         statusDisplay.RefreshLimbStatuses(encounter, target, limb.Bleed, limb.BrokenLimb);
         var symbol = button.GetNode<TextureRect>("Symbol");
         if (missing && symbol.Material == null)
@@ -838,20 +1145,333 @@ public partial class BattleScreen : Control
     private bool CanTarget(LimbCard limb) => session.Charges(limb.Target.Part) > 0 &&
         (limb.Target.Alive || (limb.Target.MaxHp > 0 && encounter.CanInterrupt(limb.Target.Part)));
 
-    private void AnimateTargets()
+    private void SetLimbHoverHighlight(LimbCard limb, bool hovered)
     {
-        var targets = limbs.Where(limb => !limb.Card.Disabled).ToArray();
-        if (targets.Length == 0)
+        if (limb == null)
+            return;
+        bool missing = !limb.Target.Alive;
+        var button = limb.Card;
+        button.ThemeTypeVariation = hovered
+            ? (missing ? "BattlePartInterrupt" : "BattlePartSelectable")
+            : (missing ? "BattlePartMissing" : "BattlePartUnavailable");
+        button.GetNode<Control>("TargetHighlight").Visible = hovered;
+        button.RotationDegrees = 0f;
+    }
+
+    private void AnimateSingleTarget(LimbCard limb)
+    {
+        targetingTween?.Kill();
+        targetingTween = null;
+        if (limb == null)
             return;
 
         targetingTween = CreateTween().SetLoops();
         foreach (float angle in new[] { -5f, 5f, -5f, 5f, 0f })
-        {
-            targetingTween.TweenProperty(targets[0].Card, "rotation_degrees", angle, 0.12);
-            foreach (var limb in targets.Skip(1))
-                targetingTween.Parallel().TweenProperty(limb.Card, "rotation_degrees", angle, 0.12);
-        }
+            targetingTween.TweenProperty(limb.Card, "rotation_degrees", angle, 0.12);
         targetingTween.TweenInterval(0.19);
+    }
+
+    private Vector2 ToStagePoint(Vector2 globalPosition) =>
+        stage.GetGlobalTransformWithCanvas().AffineInverse() * globalPosition;
+
+    private Rect2 GetLimbStageRect(LimbCard limb)
+    {
+        float fit = (float)limb.Card.GetMeta("fit");
+        Vector2 visualSize = limb.Card.Size * fit;
+        Vector2 topLeft = limb.Card.Position + limb.Card.PivotOffset * (1f - fit);
+        return new Rect2(topLeft, visualSize);
+    }
+
+    private void OnCardPressStarted(BattleAttackCard card, Vector2 globalPosition)
+    {
+        if (OverlayOpen || phase is Phase.Victory or Phase.Closed || dragState != DragKind.None)
+            return;
+
+        statusDisplay.CloseDetails();
+        cardReturnTween?.Kill();
+        cardReturnTween = null;
+        pressedCard = card;
+        pressStartStage = ToStagePoint(globalPosition);
+    }
+
+    public override void _Input(InputEvent input)
+    {
+        if (pressedCard == null)
+            return;
+
+        if (input is InputEventMouseMotion motion)
+        {
+            Vector2 stagePos = ToStagePoint(motion.GlobalPosition);
+            if (dragState == DragKind.None)
+            {
+                if ((stagePos - pressStartStage).Length() >= DragStartThreshold && pressedCard.IsAvailable)
+                    BeginDrag(pressedCard, stagePos);
+            }
+            else if (dragState == DragKind.Random)
+            {
+                UpdateRandomDrag(stagePos);
+            }
+            else if (dragState == DragKind.Precision)
+            {
+                UpdatePrecisionDrag(stagePos);
+            }
+        }
+        else if (input is InputEventMouseButton { Pressed: false, ButtonIndex: MouseButton.Left } release)
+        {
+            Vector2 stagePos = ToStagePoint(release.GlobalPosition);
+            var card = pressedCard;
+            pressedCard = null;
+
+            if (dragState == DragKind.None)
+            {
+                if ((stagePos - pressStartStage).Length() < 36f)
+                    card.ToggleDetails();
+            }
+            else if (dragState == DragKind.Random)
+            {
+                bool confirmed = randomDragConfirmed;
+                EndDragVisuals(animateRandomReturn: !confirmed);
+                if (confirmed)
+                {
+                    randomCard.Position = randomCardRestPos;
+                    randomCard.RotationDegrees = 0f;
+                    randomCard.ZIndex = 0;
+                    RandomAttack();
+                }
+            }
+            else if (dragState == DragKind.Precision)
+            {
+                var target = hoveredPrecisionLimb;
+                EndDragVisuals(animateRandomReturn: false);
+                if (target != null)
+                    PrecisionAttack(target);
+            }
+        }
+    }
+
+    private void BeginDrag(BattleAttackCard card, Vector2 stagePos)
+    {
+        if (card.ShowingDetails)
+            card.SetDetailsVisible(false, animate: false);
+
+        dragMask.Show();
+        dragPrompt.Show();
+
+        if (!card.IsPrecision)
+        {
+            dragState = DragKind.Random;
+            UpdateTurnHint();
+            randomDragConfirmed = false;
+            slotPlaceholder.Position = randomCardRestPos;
+            slotPlaceholder.Show();
+            randomCard.ZIndex = 28;
+            randomCard.SetDraggingVisual(true);
+            randomCard.SetArmedGlow(true, strong: false);
+
+            UpdateLimbProbabilityBadges();
+            foreach (var limb in limbs)
+            {
+                if (limb.Target.Alive)
+                {
+                    // 适当压低肢体本体存在感，让金色大号命中概率徽章成为视觉重心。
+                    limb.Card.ZIndex = 24;
+                    limb.Card.SelfModulate = new Color(0.70f, 0.75f, 0.80f, 0.88f);
+                    limb.Card.GetNode<Control>("Symbol").Modulate = new Color(0.72f, 0.76f, 0.80f, 0.85f);
+                    limb.Card.GetNode<Control>("PartName").Modulate = new Color(0.78f, 0.84f, 0.90f, 0.90f);
+                    limb.Card.GetNode<Control>("Health").Modulate = new Color(0.55f, 0.58f, 0.62f, 0.35f);
+                    limb.ProbBadge.Show();
+                }
+                else
+                {
+                    limb.Card.ZIndex = 0;
+                    limb.ProbBadge.Hide();
+                }
+                limb.RandomTargetGlow.Hide();
+            }
+
+            UpdateRandomDrag(stagePos);
+        }
+        else
+        {
+            dragState = DragKind.Precision;
+            UpdateTurnHint();
+            hoveredPrecisionLimb = null;
+            precisionCard.ZIndex = 28;
+            precisionCard.Position = precisionCardRestPos + new Vector2(0, -12f);
+            precisionCard.SetDraggingVisual(true);
+            precisionCard.SetArmedGlow(true, strong: false);
+            targetingArrow.Show();
+
+            foreach (var limb in limbs)
+            {
+                if (CanTarget(limb))
+                {
+                    limb.Card.ZIndex = 25;
+                    limb.NoChargesOverlay.Hide();
+                    SetLimbHoverHighlight(limb, false);
+                }
+                else
+                {
+                    limb.Card.ZIndex = 0;
+                    limb.NoChargesOverlay.Visible = limb.Target.Alive;
+                }
+            }
+
+            UpdatePrecisionDrag(stagePos);
+        }
+    }
+
+    private void UpdateLimbProbabilityBadges()
+    {
+        double total = weights.Sum();
+        foreach (var limb in limbs)
+        {
+            if (!limb.Target.Alive)
+                continue;
+            int partIdx = (int)limb.Target.Part;
+            int aliveOfPart = limbs.Count(other => other.Target.Part == limb.Target.Part && other.Target.Alive);
+            double limbProb = total > 0 && aliveOfPart > 0
+                ? 100.0 * (weights[partIdx] / aliveOfPart) / total
+                : 0.0;
+            int shownPct = limbProb > 0 ? Math.Max(1, (int)Math.Floor(limbProb + 1e-6)) : 0;
+            limb.ProbText.Text = $"命中 {shownPct}%";
+        }
+    }
+
+    private void UpdateRandomDrag(Vector2 stagePos)
+    {
+        Vector2 delta = stagePos - pressStartStage;
+        // 锁定 X 轴仅向正上方移动，避免给玩家“可拖到特定肢体”的错觉。
+        float targetY = Math.Min(randomCardRestPos.Y + 24f, randomCardRestPos.Y + delta.Y);
+        randomCard.Position = new Vector2(randomCardRestPos.X, targetY);
+        randomCard.RotationDegrees = 0f;
+
+        float upDrag = Math.Max(0f, pressStartStage.Y - stagePos.Y);
+        float alpha = Mathf.Lerp(1.0f, 0.24f, Mathf.Clamp(upDrag / 260f, 0f, 1f));
+        randomCard.Modulate = new Color(1f, 1f, 1f, alpha);
+
+        bool confirmed = upDrag >= RandomConfirmThreshold;
+        if (confirmed != randomDragConfirmed)
+        {
+            randomDragConfirmed = confirmed;
+            randomCard.SetArmedGlow(true, strong: confirmed);
+            foreach (var limb in limbs)
+                if (limb.Target.Alive)
+                    limb.RandomTargetGlow.Visible = confirmed;
+        }
+
+        dragPrompt.Text = confirmed ? "松开后按概率随机攻击" : "▲ 向上拖动进行攻击";
+        dragPrompt.AddThemeColorOverride("font_color", confirmed ? Gold : Ivory);
+        dragPrompt.Position = new Vector2(40f, 296f);
+    }
+
+    private void UpdatePrecisionDrag(Vector2 stagePos)
+    {
+        LimbCard hit = null;
+        foreach (var limb in limbs)
+        {
+            if (!CanTarget(limb))
+                continue;
+            if (GetLimbStageRect(limb).Grow(PrecisionHitPadding).HasPoint(stagePos))
+            {
+                hit = limb;
+                break;
+            }
+        }
+
+        if (hit != hoveredPrecisionLimb)
+        {
+            if (hoveredPrecisionLimb != null)
+                SetLimbHoverHighlight(hoveredPrecisionLimb, false);
+            hoveredPrecisionLimb = hit;
+            if (hoveredPrecisionLimb != null)
+            {
+                SetLimbHoverHighlight(hoveredPrecisionLimb, true);
+                AnimateSingleTarget(hoveredPrecisionLimb);
+            }
+            else
+            {
+                targetingTween?.Kill();
+                targetingTween = null;
+            }
+        }
+
+        Vector2 arrowStart = precisionCard.Position + new Vector2(precisionCard.Size.X * 0.5f, 8f);
+        Vector2 arrowEnd = hoveredPrecisionLimb != null
+            ? ComputeLimbBorderAimPoint(GetLimbStageRect(hoveredPrecisionLimb), arrowStart)
+            : stagePos;
+        targetingArrow.SetPoints(arrowStart, arrowEnd, isLocked: hoveredPrecisionLimb != null);
+        precisionCard.SetArmedGlow(true, strong: hoveredPrecisionLimb != null);
+
+        dragPrompt.Position = new Vector2(40f, 296f);
+        dragPrompt.Text = hoveredPrecisionLimb != null ? "松手确认攻击" : "拖动箭头选择攻击部位";
+        dragPrompt.AddThemeColorOverride("font_color", hoveredPrecisionLimb != null ? Gold : Ivory);
+    }
+
+    private static Vector2 ComputeLimbBorderAimPoint(Rect2 rect, Vector2 from)
+    {
+        Vector2 center = rect.GetCenter();
+        Vector2 dir = from - center;
+        if (dir.LengthSquared() < 1f)
+            return center;
+        float halfW = rect.Size.X * 0.5f + 4f;
+        float halfH = rect.Size.Y * 0.5f + 4f;
+        float tx = Math.Abs(dir.X) > 0.001f ? halfW / Math.Abs(dir.X) : float.MaxValue;
+        float ty = Math.Abs(dir.Y) > 0.001f ? halfH / Math.Abs(dir.Y) : float.MaxValue;
+        return center + dir * Math.Min(tx, ty);
+    }
+
+    private void EndDragVisuals(bool animateRandomReturn)
+    {
+        dragState = DragKind.None;
+        randomDragConfirmed = false;
+        hoveredPrecisionLimb = null;
+        targetingTween?.Kill();
+        targetingTween = null;
+
+        dragMask.Hide();
+        slotPlaceholder.Hide();
+        targetingArrow.ClearArrow();
+        targetingArrow.Hide();
+        dragPrompt.Hide();
+
+        randomCard.SetDraggingVisual(false);
+        precisionCard.SetDraggingVisual(false);
+        randomCard.SetArmedGlow(false);
+        precisionCard.SetArmedGlow(false);
+        precisionCard.ZIndex = 0;
+        precisionCard.Position = precisionCardRestPos + new Vector2(0, precisionCard.IsAvailable ? 0 : DisabledCardDrop);
+
+        foreach (var limb in limbs)
+            RenderLimb(limb, selectable: false);
+
+        if (animateRandomReturn)
+        {
+            Vector2 dest = randomCardRestPos + new Vector2(0, randomCard.IsAvailable ? 0 : DisabledCardDrop);
+            cardReturnTween?.Kill();
+            cardReturnTween = CreateTween().SetParallel();
+            cardReturnTween.TweenProperty(randomCard, "position", dest, 0.18)
+                .SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.Out);
+            cardReturnTween.TweenProperty(randomCard, "rotation_degrees", 0f, 0.18)
+                .SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.Out);
+            cardReturnTween.TweenProperty(randomCard, "modulate:a", 1f, 0.18)
+                .SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.Out);
+            cardReturnTween.Chain().TweenCallback(Callable.From(() => randomCard.ZIndex = 0));
+        }
+        else
+        {
+            randomCard.Modulate = Colors.White;
+            randomCard.ZIndex = 0;
+        }
+
+        UpdateTurnHint();
+    }
+
+    private void CancelDrag(bool animateReturn)
+    {
+        pressedCard = null;
+        if (dragState != DragKind.None)
+            EndDragVisuals(animateReturn);
     }
 
     private void SelectSpeed(int requested)
@@ -859,22 +1479,6 @@ public partial class BattleScreen : Control
         speed = speed == requested ? 1 : requested;
         speedTwo.Modulate = speed == 2 ? Gold : Colors.White;
         speedFour.Modulate = speed == 4 ? Gold : Colors.White;
-    }
-
-    private void ToggleDetails()
-    {
-        details = !details;
-        detailsToggle.Text = details ? "攻击详情 ▲" : "攻击详情 ▼";
-        randomCard.ShowDetails(details);
-        precisionCard.ShowDetails(details);
-    }
-
-    private void ToggleTargeting()
-    {
-        if (OverlayOpen || phase is not (Phase.Player or Phase.Targeting) || (phase == Phase.Player && !limbs.Any(CanTarget)))
-            return;
-        phase = phase == Phase.Targeting ? Phase.Player : Phase.Targeting;
-        RefreshTurnControls();
     }
 
     public override void _UnhandledKeyInput(InputEvent input)
@@ -888,8 +1492,8 @@ public partial class BattleScreen : Control
             GetViewport().SetInputAsHandled();
             return;
         }
-        else if (phase == Phase.Targeting && !OverlayOpen)
-            ToggleTargeting();
+        else if (dragState != DragKind.None)
+            CancelDrag(animateReturn: true);
         else
             return;
         GetViewport().SetInputAsHandled();
@@ -914,12 +1518,13 @@ public partial class BattleScreen : Control
 
     private void PrecisionAttack(LimbCard limb)
     {
-        if (phase == Phase.Targeting && !OverlayOpen && CanTarget(limb) && session.TrySpend(limb.Target.Part))
+        if (phase == Phase.Player && !OverlayOpen && CanTarget(limb) && session.TrySpend(limb.Target.Part))
             BeginResolution(ResolvePlayerAttack(limb, random: false));
     }
 
     private IEnumerable<double> PlayRandomTargetSelection(LimbCard target)
     {
+        /* 白框在所有肢体上滚动轮转的老逻辑（保留注释以便后续随时恢复）：
         bool sweep = randomSelectionAnimationEnabled && limbs.Count > 1;
         if (sweep)
         {
@@ -941,12 +1546,13 @@ public partial class BattleScreen : Control
                 glow.Hide();
             }
         }
+        */
 
         var targetGlow = target.RandomTargetGlow;
         targetGlow.SelfModulate = Colors.White;
         ShowRandomTargetGlow(targetGlow);
-        if (sweep)
-            yield return RandomTargetHoldDuration;
+        // if (sweep)
+        //     yield return RandomTargetHoldDuration;
         pulsingRandomTarget = targetGlow;
         yield return RandomTargetPulseDuration;
         pulsingRandomTarget = null;

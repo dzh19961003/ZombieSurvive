@@ -22,7 +22,7 @@ anti_aliasing = false
 [node name="BattleStatusDisplay" type="Control"]
 layout_mode = 0
 offset_right = 1080.0
-offset_bottom = 1258.0
+offset_bottom = 1720.0
 mouse_filter = 2
 script = ExtResource("display")
 
@@ -36,9 +36,9 @@ theme_override_styles/panel = SubResource("status_plate")
 
 [node name="PlayerBar" type="Panel" parent="."]
 offset_left = 30
-offset_top = 1168
+offset_top = 1626
 offset_right = 1050
-offset_bottom = 1258
+offset_bottom = 1712
 mouse_filter = 2
 theme_override_styles/panel = SubResource("status_plate")
 
@@ -68,9 +68,9 @@ vertical_alignment = 1
 
 [node name="PlayerTitle" type="Label" parent="."]
 offset_left = 53
-offset_top = 1168
+offset_top = 1626
 offset_right = 198
-offset_bottom = 1258
+offset_bottom = 1712
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.682, 0.804, 0.871, 1)
 theme_override_font_sizes/font_size = 32
@@ -104,9 +104,9 @@ vertical_alignment = 1
 
 [node name="NoPlayerStatus" type="Label" parent="."]
 offset_left = 203
-offset_top = 1168
+offset_top = 1626
 offset_right = 271
-offset_bottom = 1258
+offset_bottom = 1712
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.49, 0.64, 0.74, 1)
 theme_override_font_sizes/font_size = 30
@@ -162,8 +162,8 @@ layout_mode = 2
 
 [node name="PlayerStatuses" type="HBoxContainer" parent="."]
 offset_left = 199
-offset_top = 1180
-offset_right = 807
-offset_bottom = 1246
+offset_top = 1636
+offset_right = 1030
+offset_bottom = 1702
 mouse_filter = 2
 theme_override_constants/separation = 9

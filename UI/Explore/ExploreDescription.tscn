@@ -1,70 +1,92 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/panel.png" id="panel"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Strategy/Refined/icon_map.png" id="map"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/rule.png" id="rule"]
+[sub_resource type="StyleBoxFlat" id="DescWellStyle"]
+bg_color = Color(0.012, 0.067, 0.114, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.165, 0.38, 0.518, 0.9)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
 
-[node name="Description" type="NinePatchRect"]
-offset_left = 40
-offset_top = 430
-offset_right = 1040
-offset_bottom = 660
-mouse_filter = 2
-texture = ExtResource("panel")
-patch_margin_left = 32
-patch_margin_top = 32
-patch_margin_right = 32
-patch_margin_bottom = 32
+[sub_resource type="StyleBoxFlat" id="LeftAccentStyle"]
+bg_color = Color(0.32, 0.68, 0.86, 0.85)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
 
-[node name="Map" type="TextureRect" parent="."]
-offset_left = 36
-offset_top = 25
-offset_right = 93
-offset_bottom = 82
-mouse_filter = 2
-texture = ExtResource("map")
-expand_mode = 1
-stretch_mode = 5
+[sub_resource type="Gradient" id="Clear"]
+colors = PackedColorArray(0, 0, 0, 0, 0, 0, 0, 0)
 
-[node name="Caption" type="Label" parent="."]
-offset_left = 111
-offset_top = 21
-offset_right = 271
-offset_bottom = 83
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.6824, 0.8039, 0.8706, 1)
-theme_override_font_sizes/font_size = 34
-text = "当前位置"
-horizontal_alignment = 0
-vertical_alignment = 1
+[sub_resource type="GradientTexture2D" id="NoArrow"]
+gradient = SubResource("Clear")
+width = 1
+height = 1
 
-[node name="Separator" type="TextureRect" parent="."]
-offset_left = 274
-offset_top = 34
-offset_right = 277
-offset_bottom = 73
-mouse_filter = 2
-texture = ExtResource("rule")
-expand_mode = 1
-stretch_mode = 0
+[sub_resource type="StyleBoxFlat" id="ScrollGrabber"]
+content_margin_top = 12.0
+content_margin_bottom = 12.0
+bg_color = Color(0.32, 0.58, 0.73, 0.85)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
 
-[node name="Place" type="Label" parent="."]
-offset_left = 304
-offset_top = 20
-offset_right = 959
-offset_bottom = 84
+[sub_resource type="StyleBoxFlat" id="ScrollTrack"]
+content_margin_left = 3.0
+content_margin_right = 3.0
+bg_color = Color(0.03, 0.11, 0.17, 0.7)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="Theme" id="ScrollTheme"]
+VScrollBar/icons/decrement = SubResource("NoArrow")
+VScrollBar/icons/decrement_highlight = SubResource("NoArrow")
+VScrollBar/icons/increment = SubResource("NoArrow")
+VScrollBar/icons/increment_highlight = SubResource("NoArrow")
+VScrollBar/styles/grabber = SubResource("ScrollGrabber")
+VScrollBar/styles/grabber_highlight = SubResource("ScrollGrabber")
+VScrollBar/styles/grabber_pressed = SubResource("ScrollGrabber")
+VScrollBar/styles/scroll = SubResource("ScrollTrack")
+
+[node name="Description" type="Panel"]
+offset_left = 22.0
+offset_top = 380.0
+offset_right = 1002.0
+offset_bottom = 528.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.7255, 0.4118, 1)
-theme_override_font_sizes/font_size = 39
-text = "大厅吧台"
-horizontal_alignment = 0
-vertical_alignment = 1
+theme_override_styles/panel = SubResource("DescWellStyle")
+
+[node name="Accent" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = 18.0
+offset_right = 21.0
+offset_bottom = -18.0
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("LeftAccentStyle")
 
 [node name="Scroll" type="ScrollContainer" parent="."]
-offset_left = 39
-offset_top = 104
-offset_right = 970
-offset_bottom = 211
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 36.0
+offset_top = 14.0
+offset_right = -24.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("ScrollTheme")
 follow_focus = true
 horizontal_scroll_mode = 0
 vertical_scroll_mode = 1
@@ -72,11 +94,11 @@ vertical_scroll_mode = 1
 [node name="Text" type="Label" parent="Scroll"]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 0
+size_flags_vertical = 3
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.851, 0.9137, 0.9529, 1)
-theme_override_font_sizes/font_size = 38
+theme_override_colors/font_color = Color(0.863, 0.918, 0.957, 1)
+theme_override_constants/line_spacing = 10
+theme_override_font_sizes/font_size = 32
 horizontal_alignment = 0
 vertical_alignment = 1
-theme_override_constants/line_spacing = 16
 autowrap_mode = 3

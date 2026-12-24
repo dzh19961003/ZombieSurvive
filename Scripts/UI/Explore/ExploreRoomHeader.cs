@@ -3,17 +3,38 @@ using Godot;
 public partial class ExploreRoomHeader : Control
 {
     [Export] private ExploreStatusBar statusBar;
+    [Export] private Control stageCard;
+    [Export] private Control heroClip;
+    [Export] private ExploreBackdrop bgImage;
     [Export] private Label titleLabel;
-    [Export] private Label roomNameLabel;
+    [Export] private Control titleDiamond;
     [Export] private Control floor;
-    [Export] private Control metrics;
+    [Export] private Control locationPill;
+    [Export] private Label roomNameLabel;
+    [Export] private Control description;
     [Export] private ScrollContainer descriptionScroll;
+    [Export] private Label descriptionText;
+    [Export] private Control metrics;
+    [Export] private Panel remainingCard;
+    [Export] private Panel noiseCard;
+    [Export] private Panel noiseIconWell;
+    [Export] private TextureRect noiseIcon;
     [Export] private Label roomProgressLabel;
     [Export] private ProgressBar roomProgressBar;
     [Export] private Label noiseLabel;
     [Export] private ProgressBar noiseBar;
-    private StyleBoxTexture noiseFill;
+    [Export] public bool TallDescription { get; set; }
 
+    private StyleBoxFlat noiseFill;
+    private StyleBoxFlat noiseCardStyle;
+    private StyleBoxFlat noiseWellStyle;
+    private bool hasMetrics = true;
+
+    private static readonly Color SafeBorder = new(0.19f, 0.44f, 0.58f, 0.92f);
+    private static readonly Color WarnBorder = new(0.58f, 0.42f, 0.22f, 0.92f);
+    private static readonly Color DangerBorder = new(0.70f, 0.28f, 0.29f, 0.95f);
+
+    internal ExploreBackdrop Backdrop => bgImage;
     internal bool InGame { get; private set; }
     internal event System.Action StatsRefreshed
     {
@@ -24,11 +45,26 @@ public partial class ExploreRoomHeader : Control
     public override void _Ready()
     {
         InGame = statusBar.BindToGame(GetParent().GetParent());
-        noiseFill = (StyleBoxTexture)noiseBar.GetThemeStylebox("fill").Duplicate();
-        noiseBar.AddThemeStyleboxOverride("fill", noiseFill);
+        if (noiseBar.GetThemeStylebox("fill") is StyleBoxFlat fill)
+        {
+            noiseFill = (StyleBoxFlat)fill.Duplicate();
+            noiseBar.AddThemeStyleboxOverride("fill", noiseFill);
+        }
+        if (noiseCard?.GetThemeStylebox("panel") is StyleBoxFlat cardStyle)
+        {
+            noiseCardStyle = (StyleBoxFlat)cardStyle.Duplicate();
+            noiseCard.AddThemeStyleboxOverride("panel", noiseCardStyle);
+        }
+        if (noiseIconWell?.GetThemeStylebox("panel") is StyleBoxFlat wellStyle)
+        {
+            noiseWellStyle = (StyleBoxFlat)wellStyle.Duplicate();
+            noiseIconWell.AddThemeStyleboxOverride("panel", noiseWellStyle);
+        }
+
         noiseBar.MaxValue = Consts.ExploreNoiseCapacity;
         SetNoise((float)noiseBar.Value);
         SetProgress(4, 8);
+        ApplyLayout();
     }
 
     public void RefreshStats() => statusBar.RefreshStats();
@@ -39,14 +75,105 @@ public partial class ExploreRoomHeader : Control
     {
         titleLabel.Text = buildingName;
         roomNameLabel.Text = place;
-        floor.Visible = metrics.Visible = layer > 0;
-        if (layer > 0) floor.GetNode<Label>("Number").Text = $"区域{layer}";
-        int size = 66;
+        hasMetrics = layer > 0;
+        floor.Visible = metrics.Visible = hasMetrics;
+        if (hasMetrics)
+            floor.GetNode<Label>("Row/Number").Text = $"区域 {layer}";
+
+        ApplyLayout();
+
+        int maxWidth = hasMetrics ? 760 : 410;
+        titleLabel.Size = new Vector2(maxWidth, 62);
+        int size = 46;
         var font = titleLabel.GetThemeFont("font");
-        while (size > 42 && font.GetStringSize(buildingName, fontSize: size).X > (layer > 0 ? 820 : 426))
+        while (size > 32 && font.GetStringSize(buildingName, fontSize: size).X > maxWidth)
             size -= 2;
         titleLabel.AddThemeFontSizeOverride("font_size", size);
     }
+
+    private void ApplyLayout()
+    {
+        int heroH;
+        int descH;
+        int metricsH;
+        int cardH;
+
+        if (!hasMetrics)
+        {
+            heroH = 356;
+            descH = 144;
+            metricsH = 0;
+            cardH = 528;
+        }
+        else if (TallDescription)
+        {
+            heroH = 252;
+            descH = 444;
+            metricsH = 116;
+            cardH = 856;
+        }
+        else
+        {
+            heroH = 374;
+            descH = 148;
+            metricsH = 120;
+            cardH = 688;
+        }
+
+        Size = new Vector2(1080, 136 + cardH);
+        stageCard.Position = new Vector2(28, 136);
+        stageCard.Size = new Vector2(1024, cardH);
+
+        heroClip.Position = new Vector2(3, 3);
+        heroClip.Size = new Vector2(1018, heroH);
+
+        if (bgImage != null)
+        {
+            bgImage.Position = new Vector2(0, TallDescription ? -44 : -34);
+            bgImage.Size = new Vector2(1018, heroH + (TallDescription ? 96 : 74));
+        }
+
+        locationPill.Position = new Vector2(24, heroH - 58);
+
+        int descY = heroH + 6;
+        description.Position = new Vector2(22, descY);
+        description.Size = new Vector2(980, descH);
+
+        if (descriptionText != null)
+        {
+            descriptionText.VerticalAlignment = TallDescription
+                ? VerticalAlignment.Top
+                : VerticalAlignment.Center;
+        }
+        if (descriptionScroll != null)
+        {
+            descriptionScroll.OffsetTop = TallDescription ? 20 : 14;
+            descriptionScroll.OffsetBottom = TallDescription ? -20 : -14;
+        }
+
+        if (hasMetrics)
+        {
+            int metricsY = descY + descH + 16;
+            metrics.Position = new Vector2(22, metricsY);
+            metrics.Size = new Vector2(980, metricsH);
+            remainingCard.Size = new Vector2(481, metricsH);
+            noiseCard.Size = new Vector2(481, metricsH);
+            float trackY = metricsH - 42;
+            remainingCard.GetNode<Control>("Track").Position = new Vector2(16, trackY);
+            noiseCard.GetNode<Control>("Track").Position = new Vector2(16, trackY);
+        }
+    }
+
+    internal CanvasItem[] GetTransitionFadeItems() => new CanvasItem[]
+    {
+        statusBar,
+        titleDiamond,
+        titleLabel,
+        floor,
+        locationPill,
+        description,
+        metrics
+    };
 
     public void SetProgress(int remaining, int total)
     {
@@ -61,8 +188,22 @@ public partial class ExploreRoomHeader : Control
     {
         noise = Mathf.Clamp(noise, 0, Consts.ExploreNoiseCapacity);
         float displayed = Mathf.Snapped(noise, 0.5f);
-        var color = new Color(displayed > 6 ? "#ff7775" : displayed > 3 ? "#ffae56" : "#76dbb0");
-        noiseFill.ModulateColor = color;
+        bool danger = displayed > 6f;
+        bool warn = displayed > 3f && !danger;
+
+        var color = new Color(danger ? "#ff706e" : warn ? "#ffae56" : "#76dbb0");
+        var hi = new Color(danger ? "#ffa8a6" : warn ? "#ffd296" : "#aaf0d0");
+        var border = danger ? DangerBorder : warn ? WarnBorder : SafeBorder;
+
+        if (noiseFill != null)
+        {
+            noiseFill.BgColor = color;
+            noiseFill.BorderColor = hi;
+        }
+        if (noiseCardStyle != null) noiseCardStyle.BorderColor = border;
+        if (noiseWellStyle != null) noiseWellStyle.BorderColor = border;
+        if (noiseIcon != null) noiseIcon.Modulate = danger ? color : Colors.White;
+
         noiseBar.Value = noise;
         noiseLabel.Text = $"{displayed:0.#} / {Consts.ExploreNoiseCapacity}";
         noiseLabel.AddThemeColorOverride("font_color", color);

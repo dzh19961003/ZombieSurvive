@@ -273,29 +273,17 @@ mouse_filter = 2
 anchors_preset = 0
 
 [node name="RandomAttack" parent="." instance=ExtResource("attack_card")]
-offset_left = 31
-offset_top = 1278
-offset_right = 531
-offset_bottom = 1710
+offset_left = 175
+offset_top = 1148
+offset_right = 527
+offset_bottom = 1606
 
 [node name="PrecisionAttack" parent="." instance=ExtResource("attack_card")]
-offset_left = 549
-offset_top = 1278
-offset_right = 1049
-offset_bottom = 1710
+offset_left = 553
+offset_top = 1148
+offset_right = 905
+offset_bottom = 1606
 precision = true
-
-[node name="DetailsToggle" type="Button" parent="." unique_id=2140213165]
-layout_mode = 0
-offset_left = 823
-offset_top = 1182
-offset_right = 1028
-offset_bottom = 1244
-focus_mode = 0
-mouse_default_cursor_shape = 2
-theme_type_variation = &"BattleSpeed"
-theme_override_font_sizes/font_size = 25
-text = "攻击详情 ▼"
 
 [node name="PlayerHUD" type="Panel" parent="." unique_id=1085240283]
 layout_mode = 0

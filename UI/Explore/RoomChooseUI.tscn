@@ -2,11 +2,8 @@
 
 [ext_resource type="Script" path="res://Scripts/UI/Explore/RoomChooseUI.cs" id="script_RoomChooseUI"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/backdrop.png" id="backdrop"]
-[ext_resource type="PackedScene" path="res://UI/Explore/ExploreBackdrop.tscn" id="ExploreBackdrop"]
 [ext_resource type="PackedScene" path="res://UI/Explore/ExploreRoomHeader.tscn" id="ExploreRoomHeader"]
 [ext_resource type="Script" path="res://Scripts/UI/Explore/ExploreLayerDots.cs" id="script_ExploreLayerDots"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/building/warehouse/tabSelectedl.png" id="selected"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/building/warehouse/tabNormal.png" id="normal"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/building/lock.png" id="lock"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/plan.png" id="plan"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/divider.png" id="divider"]
@@ -28,12 +25,12 @@ grow_vertical = 2
 texture_filter = 1
 script = ExtResource("script_RoomChooseUI")
 roomHeader = NodePath("Stage/RoomHeader")
-desLabel = NodePath("Stage/RoomHeader/Description/Scroll/Text")
+desLabel = NodePath("Stage/RoomHeader/StageCard/Description/Scroll/Text")
 route = NodePath("Stage/Route")
 layerDots = NodePath("Stage/LayerDots")
 roomRow = NodePath("Stage/RoomRow")
 leaveBtn = NodePath("Stage/LeaveBtn")
-bgImage = NodePath("Stage/BgImage")
+bgImage = NodePath("Stage/RoomHeader/StageCard/HeroClip/BgImage")
 directions = NodePath("Stage/Directions")
 complete = NodePath("Stage/Complete")
 nextFloor = NodePath("Stage/Complete/NextFloor")
@@ -60,27 +57,19 @@ offset_right = 540
 offset_bottom = 960
 mouse_filter = 2
 
-[node name="BgImage" instance=ExtResource("ExploreBackdrop") parent="Stage"]
-offset_left = 0
-offset_top = 70
-offset_right = 1080
-offset_bottom = 840
-
-[node name="RoomHeader" instance=ExtResource("ExploreRoomHeader") parent="Stage"]
+[node name="RoomHeader" parent="Stage" instance=ExtResource("ExploreRoomHeader")]
 offset_left = 0
 offset_top = 0
 offset_right = 1080
-offset_bottom = 814
+offset_bottom = 664
 
 [node name="LayerDots" type="Control" parent="Stage"]
-offset_left = 496
-offset_top = 209
-offset_right = 1040
-offset_bottom = 293
+offset_left = 460
+offset_top = 156
+offset_right = 1028
+offset_bottom = 206
 mouse_filter = 2
 script = ExtResource("script_ExploreLayerDots")
-selected = ExtResource("selected")
-normal = ExtResource("normal")
 lockIcon = ExtResource("lock")
 
 [node name="Plan" type="TextureRect" parent="Stage"]
@@ -239,7 +228,7 @@ mouse_filter = 2
 theme_override_constants/separation = 18
 alignment = 1
 
-[node name="LeaveBtn" instance=ExtResource("ExploreLeaveButton") parent="Stage"]
+[node name="LeaveBtn" parent="Stage" instance=ExtResource("ExploreLeaveButton")]
 offset_left = 298
 offset_top = 1743
 offset_right = 782

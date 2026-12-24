@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bavjlaki2d50u"
-path="res://.godot/imported/shade.png-feb5c7ffe5508102b2c25a615d8b4527.ctex"
+uid="uid://bt486flggtncb"
+path="res://.godot/imported/damage_swords.png-b3a884361dd2c9e0abe19cc41e7712ee.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Images/UI/Explore/Expedition/shade.png"
-dest_files=["res://.godot/imported/shade.png-feb5c7ffe5508102b2c25a615d8b4527.ctex"]
+source_file="res://Assets/Images/UI/Battle/Main/damage_swords.png"
+dest_files=["res://.godot/imported/damage_swords.png-b3a884361dd2c9e0abe19cc41e7712ee.ctex"]
 
 [params]
 

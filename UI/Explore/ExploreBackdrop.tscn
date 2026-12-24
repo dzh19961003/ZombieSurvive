@@ -2,13 +2,12 @@
 
 [ext_resource type="Texture2D" path="res://Assets/Images/RoomBg/room_9.png" id="default"]
 [ext_resource type="Script" path="res://Scripts/UI/Explore/ExploreBackdrop.cs" id="script_ExploreBackdrop"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/shade.png" id="shade"]
 
 [node name="BgImage" type="TextureRect"]
-offset_left = 0
-offset_top = 70
-offset_right = 1080
-offset_bottom = 840
+offset_left = 0.0
+offset_top = -34.0
+offset_right = 1018.0
+offset_bottom = 414.0
 mouse_filter = 2
 clip_contents = true
 texture_filter = 2
@@ -16,13 +15,3 @@ texture = ExtResource("default")
 expand_mode = 1
 stretch_mode = 6
 script = ExtResource("script_ExploreBackdrop")
-
-[node name="Shade" type="TextureRect" parent="."]
-offset_left = 0
-offset_top = 0
-offset_right = 1080
-offset_bottom = 770
-mouse_filter = 2
-texture = ExtResource("shade")
-expand_mode = 1
-stretch_mode = 0

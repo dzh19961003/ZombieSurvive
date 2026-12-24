@@ -2,13 +2,32 @@
 
 [ext_resource type="Script" path="res://Scripts/UI/Explore/ExploreChooseUI.cs" id="script_ExploreChooseUI"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/backdrop.png" id="backdrop"]
-[ext_resource type="PackedScene" path="res://UI/Explore/ExploreBackdrop.tscn" id="ExploreBackdrop"]
 [ext_resource type="PackedScene" path="res://UI/Explore/ExploreRoomHeader.tscn" id="ExploreRoomHeader"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/divider.png" id="divider"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/panel.png" id="panel"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/inset.png" id="inset"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/event_grid.png" id="event_grid"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/ExploreChoose/material_image.png" id="material"]
+
+[sub_resource type="StyleBoxFlat" id="EventFrameStyle"]
+bg_color = Color(0.0156863, 0.101961, 0.168627, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.298039, 0.639216, 0.811765, 0.95)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_color = Color(0, 0, 0, 0.52)
+shadow_size = 16
+shadow_offset = Vector2(0, 6)
+
+[sub_resource type="StyleBoxFlat" id="EventClipStyle"]
+bg_color = Color(0.012, 0.067, 0.114, 1)
+corner_radius_top_left = 15
+corner_radius_top_right = 15
+corner_radius_bottom_right = 15
+corner_radius_bottom_left = 15
 
 [node name="ExploreChooseUI" type="Control" node_paths=PackedStringArray("roomHeader", "desLabel", "eventFrame", "eventImage", "optionBox", "floatLayer", "bgImage", "eventTitle")]
 layout_mode = 3
@@ -19,12 +38,12 @@ grow_vertical = 2
 texture_filter = 1
 script = ExtResource("script_ExploreChooseUI")
 roomHeader = NodePath("Stage/RoomHeader")
-desLabel = NodePath("Stage/RoomHeader/Description/Scroll/Text")
+desLabel = NodePath("Stage/RoomHeader/StageCard/Description/Scroll/Text")
 eventFrame = NodePath("Stage/EventFrame")
 eventImage = NodePath("Stage/EventFrame/EventImage")
 optionBox = NodePath("Stage/OptionBox")
 floatLayer = NodePath("Stage/FloatLayer")
-bgImage = NodePath("Stage/BgImage")
+bgImage = NodePath("Stage/RoomHeader/StageCard/HeroClip/BgImage")
 eventTitle = NodePath("Stage/EventTitle")
 
 [node name="Base" type="TextureRect" parent="."]
@@ -48,23 +67,18 @@ offset_right = 540
 offset_bottom = 960
 mouse_filter = 2
 
-[node name="BgImage" instance=ExtResource("ExploreBackdrop") parent="Stage"]
-offset_left = 0
-offset_top = 70
-offset_right = 1080
-offset_bottom = 840
-
-[node name="RoomHeader" instance=ExtResource("ExploreRoomHeader") parent="Stage"]
+[node name="RoomHeader" parent="Stage" instance=ExtResource("ExploreRoomHeader")]
 offset_left = 0
 offset_top = 0
 offset_right = 1080
-offset_bottom = 814
+offset_bottom = 992
+TallDescription = true
 
 [node name="EventTitleLeft" type="TextureRect" parent="Stage"]
 offset_left = 111
-offset_top = 880
+offset_top = 1031
 offset_right = 395
-offset_bottom = 894
+offset_bottom = 1045
 mouse_filter = 2
 texture = ExtResource("divider")
 expand_mode = 1
@@ -72,9 +86,9 @@ stretch_mode = 0
 
 [node name="EventTitleRight" type="TextureRect" parent="Stage"]
 offset_left = 685
-offset_top = 880
+offset_top = 1031
 offset_right = 969
-offset_bottom = 894
+offset_bottom = 1045
 mouse_filter = 2
 texture = ExtResource("divider")
 expand_mode = 1
@@ -83,45 +97,45 @@ flip_h = true
 
 [node name="EventTitle" type="Label" parent="Stage"]
 offset_left = 405
-offset_top = 847
+offset_top = 1006
 offset_right = 675
-offset_bottom = 923
+offset_bottom = 1068
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.9882, 0.9686, 0.902, 1)
 theme_override_colors/font_shadow_color = Color(0.01, 0.04, 0.06, 0.8)
 theme_override_constants/shadow_offset_y = 4
 theme_override_constants/shadow_offset_x = 2
-theme_override_font_sizes/font_size = 46
+theme_override_font_sizes/font_size = 44
 text = "发现杂物"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="EventFrame" type="NinePatchRect" parent="Stage"]
+[node name="EventFrame" type="Panel" parent="Stage"]
 offset_left = 40
-offset_top = 958
+offset_top = 1082
 offset_right = 1040
-offset_bottom = 1334
+offset_bottom = 1362
 mouse_filter = 2
-texture = ExtResource("panel")
-patch_margin_left = 32
-patch_margin_top = 32
-patch_margin_right = 32
-patch_margin_bottom = 32
+theme_override_styles/panel = SubResource("EventFrameStyle")
 
-[node name="Clip" type="NinePatchRect" parent="Stage/EventFrame"]
-offset_left = 8
-offset_top = 8
-offset_right = 992
-offset_bottom = 368
-mouse_filter = 2
-texture = ExtResource("inset")
-patch_margin_left = 22
-patch_margin_top = 22
-patch_margin_right = 22
-patch_margin_bottom = 22
+[node name="Clip" type="Panel" parent="Stage/EventFrame"]
 clip_children = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 3.0
+offset_top = 3.0
+offset_right = -3.0
+offset_bottom = -3.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("EventClipStyle")
 
 [node name="Grid" type="TextureRect" parent="Stage/EventFrame/Clip"]
+layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
@@ -133,9 +147,9 @@ stretch_mode = 0
 
 [node name="EventImage" type="TextureRect" parent="Stage/EventFrame"]
 offset_left = 140
-offset_top = 37
+offset_top = 18
 offset_right = 860
-offset_bottom = 329
+offset_bottom = 262
 mouse_filter = 2
 texture = ExtResource("material")
 expand_mode = 1
@@ -143,18 +157,18 @@ stretch_mode = 5
 
 [node name="FloatLayer" type="Control" parent="Stage"]
 offset_left = 790
-offset_top = 842
+offset_top = 1010
 offset_right = 1080
-offset_bottom = 1055
+offset_bottom = 1220
 mouse_filter = 2
 
 [node name="ItemPickupAnchor" type="Marker2D" parent="Stage" groups=["item_pickup_anchor"]]
-position = Vector2(32, 1044)
+position = Vector2(32, 1140)
 
 [node name="OptionBox" type="VBoxContainer" parent="Stage"]
 offset_left = 40
-offset_top = 1378
+offset_top = 1386
 offset_right = 1040
-offset_bottom = 1856
+offset_bottom = 1862
 mouse_filter = 2
-theme_override_constants/separation = 26
+theme_override_constants/separation = 22
