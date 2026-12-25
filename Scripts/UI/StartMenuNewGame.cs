@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 
 /// <summary>
-/// 开始菜单 -> 新游戏初始天赋与难度选择弹窗：
+/// 开始菜单 -> 新游戏初始天赋与难度选择弹窗（家具 UI 原生像素边框与深海蓝配色风格）：
 /// - 展示两个来自 talent 表的随机初始天赋（采用与玩家属性界面一致的稀有度徽章风格，点击弹出 DetailsTalent 查看完整效果）
 /// - 刷新规则：前 2 次免费刷新，之后转为广告刷新（左侧带广告图示），最多广告刷新 3 次且必出稀有度 >= 3 的天赋，次数耗尽后变灰不可点
 /// - 难度选择：普通 / 真实（真实默认未解锁，点击弹出提示2「通关普通难度后开启」；解锁后二者互斥切换）
@@ -21,8 +21,12 @@ public partial class StartMenuNewGame : ColorRect
     public const int DifficultyNormal = 0;
     public const int DifficultyRealistic = 1;
 
-    private const int DefaultTalentNameSize = 34;
-    private const int MinTalentNameSize = 24;
+    private const int DefaultTalentNameSize = 32;
+    private const int MinTalentNameSize = 23;
+
+    private static readonly Texture2D SecondaryTex = GD.Load<Texture2D>("res://Assets/Images/UI/Explore/Expedition/secondary.png");
+    private static readonly Texture2D InsetTex = GD.Load<Texture2D>("res://Assets/Images/UI/Explore/Expedition/inset.png");
+    private static readonly Texture2D TabSelectedTex = GD.Load<Texture2D>("res://Assets/Images/UI/building/warehouse/tabSelectedl.png");
 
     private static readonly Texture2D[] RarityEmblems =
     {
@@ -53,10 +57,10 @@ public partial class StartMenuNewGame : ColorRect
 
     private static readonly Color[] RarityBorderColors =
     {
-        new Color(0.306f, 0.573f, 0.439f, 0.98f),
-        new Color(0.306f, 0.580f, 0.761f, 0.98f),
-        new Color(0.573f, 0.439f, 0.769f, 0.98f),
-        new Color(0.840f, 0.585f, 0.265f, 0.98f),
+        new Color(0.306f, 0.573f, 0.439f, 0.96f),
+        new Color(0.306f, 0.580f, 0.761f, 0.96f),
+        new Color(0.573f, 0.439f, 0.769f, 0.96f),
+        new Color(0.820f, 0.560f, 0.250f, 0.98f),
     };
 
     private static readonly Color[] RarityWellRims =
@@ -80,7 +84,7 @@ public partial class StartMenuNewGame : ColorRect
         Color.FromHtml("#8cd4a8"),
         Color.FromHtml("#8cc8ee"),
         Color.FromHtml("#c4a8f2"),
-        Color.FromHtml("#f0c278"),
+        Color.FromHtml("#f2c478"),
     };
 
     private sealed class TalentCardRefs
@@ -90,7 +94,6 @@ public partial class StartMenuNewGame : ColorRect
         public TextureRect Emblem;
         public Label NameLabel;
         public Label RarityLabel;
-        public Label DetailCue;
     }
 
     public event Action<int[], int> StartConfirmed;
@@ -110,33 +113,37 @@ public partial class StartMenuNewGame : ColorRect
     private Label refreshLabel;
     private Label refreshHint;
     private Button normalBtn;
-    private Label normalDot;
+    private Panel normalBar;
     private Label normalTitle;
     private Label normalSub;
+    private PanelContainer normalPill;
     private Label normalBadge;
     private Button realisticBtn;
-    private Label realisticDot;
+    private Panel realisticBar;
     private Label realisticTitle;
     private Label realisticSub;
+    private PanelContainer realisticPill;
     private Label realisticBadge;
     private Label lockTag;
     private Label expMultiplierLabel;
     private Button startBtn;
 
-    private StyleBoxFlat refreshFreeNormal;
-    private StyleBoxFlat refreshFreeHover;
-    private StyleBoxFlat refreshFreePressed;
-    private StyleBoxFlat refreshAdNormal;
-    private StyleBoxFlat refreshAdHover;
-    private StyleBoxFlat refreshAdPressed;
-    private StyleBoxFlat btnDisabledStyle;
-    private StyleBoxFlat diffSelectedNormal;
-    private StyleBoxFlat diffSelectedHover;
-    private StyleBoxFlat diffUnselectedNormal;
-    private StyleBoxFlat diffUnselectedHover;
-    private StyleBoxFlat startNormalStyle;
-    private StyleBoxFlat startHoverStyle;
-    private StyleBoxFlat startPressedStyle;
+    private StyleBoxTexture refreshFreeNormal;
+    private StyleBoxTexture refreshFreeHover;
+    private StyleBoxTexture refreshFreePressed;
+    private StyleBoxTexture refreshAdNormal;
+    private StyleBoxTexture refreshAdHover;
+    private StyleBoxTexture refreshAdPressed;
+    private StyleBoxTexture insetDisabledStyle;
+    private StyleBoxTexture diffSelectedNormal;
+    private StyleBoxTexture diffSelectedHover;
+    private StyleBoxTexture diffUnselectedNormal;
+    private StyleBoxTexture diffUnselectedHover;
+    private StyleBoxFlat barSelectedStyle;
+    private StyleBoxFlat barMutedStyle;
+    private StyleBoxFlat pillSelectedStyle;
+    private StyleBoxFlat pillUnselectedStyle;
+    private StyleBoxFlat pillLockedStyle;
 
     public override void _Ready()
     {
@@ -150,14 +157,16 @@ public partial class StartMenuNewGame : ColorRect
         refreshLabel = GetNode<Label>("%RefreshLabel");
         refreshHint = GetNode<Label>("%RefreshHint");
         normalBtn = GetNode<Button>("%NormalBtn");
-        normalDot = GetNode<Label>("%NormalDot");
+        normalBar = GetNode<Panel>("%NormalBar");
         normalTitle = GetNode<Label>("%NormalTitle");
         normalSub = GetNode<Label>("%NormalSub");
+        normalPill = GetNode<PanelContainer>("%NormalPill");
         normalBadge = GetNode<Label>("%NormalBadge");
         realisticBtn = GetNode<Button>("%RealisticBtn");
-        realisticDot = GetNode<Label>("%RealisticDot");
+        realisticBar = GetNode<Panel>("%RealisticBar");
         realisticTitle = GetNode<Label>("%RealisticTitle");
         realisticSub = GetNode<Label>("%RealisticSub");
+        realisticPill = GetNode<PanelContainer>("%RealisticPill");
         realisticBadge = GetNode<Label>("%RealisticBadge");
         lockTag = GetNode<Label>("%LockTag");
         expMultiplierLabel = GetNode<Label>("%ExpMultiplierLabel");
@@ -172,7 +181,6 @@ public partial class StartMenuNewGame : ColorRect
         realisticBtn.Pressed += OnRealisticPressed;
         startBtn.Pressed += OnStartPressed;
 
-        ApplyStartButtonStyle();
         VisibilityChanged += OnVisibilityChanged;
     }
 
@@ -239,10 +247,10 @@ public partial class StartMenuNewGame : ColorRect
             MouseFilter = MouseFilterEnum.Ignore,
         };
         pad.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        pad.AddThemeConstantOverride("margin_left", 16);
-        pad.AddThemeConstantOverride("margin_right", 18);
-        pad.AddThemeConstantOverride("margin_top", 14);
-        pad.AddThemeConstantOverride("margin_bottom", 14);
+        pad.AddThemeConstantOverride("margin_left", 14);
+        pad.AddThemeConstantOverride("margin_right", 16);
+        pad.AddThemeConstantOverride("margin_top", 12);
+        pad.AddThemeConstantOverride("margin_bottom", 12);
         slotBtn.AddChild(pad);
 
         var row = new HBoxContainer
@@ -250,7 +258,7 @@ public partial class StartMenuNewGame : ColorRect
             MouseFilter = MouseFilterEnum.Ignore,
             Alignment = BoxContainer.AlignmentMode.Center,
         };
-        row.AddThemeConstantOverride("separation", 18);
+        row.AddThemeConstantOverride("separation", 16);
         pad.AddChild(row);
 
         var iconWell = new Panel
@@ -282,7 +290,7 @@ public partial class StartMenuNewGame : ColorRect
             MouseFilter = MouseFilterEnum.Ignore,
             Alignment = BoxContainer.AlignmentMode.Center,
         };
-        textCol.AddThemeConstantOverride("separation", 8);
+        textCol.AddThemeConstantOverride("separation", 6);
         row.AddChild(textCol);
 
         var nameLabel = new Label
@@ -293,7 +301,7 @@ public partial class StartMenuNewGame : ColorRect
             MouseFilter = MouseFilterEnum.Ignore,
         };
         nameLabel.AddThemeFontSizeOverride("font_size", DefaultTalentNameSize);
-        nameLabel.AddThemeColorOverride("font_shadow_color", new Color(0.012f, 0.047f, 0.075f, 0.88f));
+        nameLabel.AddThemeColorOverride("font_shadow_color", new Color(0.012f, 0.047f, 0.075f, 0.85f));
         nameLabel.AddThemeConstantOverride("shadow_offset_x", 1);
         nameLabel.AddThemeConstantOverride("shadow_offset_y", 2);
         textCol.AddChild(nameLabel);
@@ -312,18 +320,18 @@ public partial class StartMenuNewGame : ColorRect
             VerticalAlignment = VerticalAlignment.Center,
             MouseFilter = MouseFilterEnum.Ignore,
         };
-        rarityLabel.AddThemeFontSizeOverride("font_size", 23);
+        rarityLabel.AddThemeFontSizeOverride("font_size", 22);
         metaRow.AddChild(rarityLabel);
 
         var detailCue = new Label
         {
-            Text = "详情 ›",
+            Text = "详情 »",
             HorizontalAlignment = HorizontalAlignment.Right,
             VerticalAlignment = VerticalAlignment.Center,
             MouseFilter = MouseFilterEnum.Ignore,
         };
-        detailCue.AddThemeFontSizeOverride("font_size", 22);
-        detailCue.AddThemeColorOverride("font_color", new Color(0.84f, 0.90f, 0.95f, 0.72f));
+        detailCue.AddThemeFontSizeOverride("font_size", 21);
+        detailCue.AddThemeColorOverride("font_color", new Color(0.58f, 0.84f, 0.96f, 0.78f));
         metaRow.AddChild(detailCue);
 
         slotBtn.Pressed += () => OpenTalentDetails(slotIndex);
@@ -335,7 +343,6 @@ public partial class StartMenuNewGame : ColorRect
             Emblem = emblem,
             NameLabel = nameLabel,
             RarityLabel = rarityLabel,
-            DetailCue = detailCue,
         };
     }
 
@@ -495,15 +502,15 @@ public partial class StartMenuNewGame : ColorRect
             int rarity = Mathf.Clamp(talent.Rarity, 1, 4);
             int idx = rarity - 1;
 
-            var normal = MakeCardBox(RarityBgColors[idx], RarityBorderColors[idx], 3, 14);
-            var hover = MakeCardBox(RarityHoverBgColors[idx], RarityBorderColors[idx].Lightened(0.18f), 3, 14);
+            var normal = MakeCardBox(RarityBgColors[idx], RarityBorderColors[idx], 2, 12);
+            var hover = MakeCardBox(RarityHoverBgColors[idx], RarityBorderColors[idx].Lightened(0.18f), 2, 12);
             card.Button.AddThemeStyleboxOverride("normal", normal);
             card.Button.AddThemeStyleboxOverride("hover", hover);
             card.Button.AddThemeStyleboxOverride("pressed", normal);
 
             var rim = RarityWellRims[idx];
             rim.A = 0.65f;
-            var wellStyle = MakeBox(new Color(0.018f, 0.062f, 0.105f, 0.94f), rim, 2, 11);
+            var wellStyle = MakeBox(new Color(0.018f, 0.062f, 0.105f, 0.95f), rim, 2, 10);
             card.IconWell.AddThemeStyleboxOverride("panel", wellStyle);
             card.Emblem.Texture = RarityEmblems[idx];
 
@@ -519,7 +526,7 @@ public partial class StartMenuNewGame : ColorRect
     private static void FitTalentName(Label label, string text)
     {
         var font = label.GetThemeFont("font");
-        const float maxWidth = 248f;
+        const float maxWidth = 256f;
         int fontSize = DefaultTalentNameSize;
         while (fontSize > MinTalentNameSize && font.GetStringSize(text, fontSize: fontSize).X > maxWidth)
             fontSize--;
@@ -537,11 +544,11 @@ public partial class StartMenuNewGame : ColorRect
             refreshBtn.MouseDefaultCursorShape = CursorShape.PointingHand;
             adIcon.Visible = false;
             refreshLabel.Text = $"刷新（{freeLeft}/{MaxFreeRefreshes}）";
-            refreshLabel.AddThemeColorOverride("font_color", new Color("#fff6e4"));
+            refreshLabel.AddThemeColorOverride("font_color", new Color(0.95f, 0.98f, 1.0f, 1f));
             refreshBtn.AddThemeStyleboxOverride("normal", refreshFreeNormal);
             refreshBtn.AddThemeStyleboxOverride("hover", refreshFreeHover);
             refreshBtn.AddThemeStyleboxOverride("pressed", refreshFreePressed);
-            refreshBtn.AddThemeStyleboxOverride("disabled", btnDisabledStyle);
+            refreshBtn.AddThemeStyleboxOverride("disabled", insetDisabledStyle);
 
             refreshHint.Visible = false;
             refreshHint.Text = "";
@@ -553,32 +560,32 @@ public partial class StartMenuNewGame : ColorRect
             adIcon.Visible = true;
             adIcon.Modulate = Colors.White;
             refreshLabel.Text = $"刷新（{adLeft}/{MaxAdRefreshes}）";
-            refreshLabel.AddThemeColorOverride("font_color", new Color("#fff8e8"));
+            refreshLabel.AddThemeColorOverride("font_color", new Color(1.0f, 0.95f, 0.84f, 1f));
             refreshBtn.AddThemeStyleboxOverride("normal", refreshAdNormal);
             refreshBtn.AddThemeStyleboxOverride("hover", refreshAdHover);
             refreshBtn.AddThemeStyleboxOverride("pressed", refreshAdPressed);
-            refreshBtn.AddThemeStyleboxOverride("disabled", btnDisabledStyle);
+            refreshBtn.AddThemeStyleboxOverride("disabled", insetDisabledStyle);
 
             refreshHint.Visible = true;
             refreshHint.Text = "★ 广告刷新必出「稀有」及以上天赋";
-            refreshHint.AddThemeColorOverride("font_color", new Color(0.98f, 0.80f, 0.45f, 0.98f));
+            refreshHint.AddThemeColorOverride("font_color", new Color(1.0f, 0.82f, 0.45f, 1f));
         }
         else
         {
             refreshBtn.Disabled = true;
             refreshBtn.MouseDefaultCursorShape = CursorShape.Arrow;
             adIcon.Visible = true;
-            adIcon.Modulate = new Color(0.55f, 0.52f, 0.54f, 0.75f);
+            adIcon.Modulate = new Color(0.52f, 0.60f, 0.68f, 0.72f);
             refreshLabel.Text = $"刷新（0/{MaxAdRefreshes}）";
-            refreshLabel.AddThemeColorOverride("font_color", new Color("#7f7276"));
-            refreshBtn.AddThemeStyleboxOverride("normal", btnDisabledStyle);
-            refreshBtn.AddThemeStyleboxOverride("hover", btnDisabledStyle);
-            refreshBtn.AddThemeStyleboxOverride("pressed", btnDisabledStyle);
-            refreshBtn.AddThemeStyleboxOverride("disabled", btnDisabledStyle);
+            refreshLabel.AddThemeColorOverride("font_color", new Color(0.50f, 0.62f, 0.72f, 0.85f));
+            refreshBtn.AddThemeStyleboxOverride("normal", insetDisabledStyle);
+            refreshBtn.AddThemeStyleboxOverride("hover", insetDisabledStyle);
+            refreshBtn.AddThemeStyleboxOverride("pressed", insetDisabledStyle);
+            refreshBtn.AddThemeStyleboxOverride("disabled", insetDisabledStyle);
 
             refreshHint.Visible = true;
             refreshHint.Text = "本局初始天赋刷新次数已用完";
-            refreshHint.AddThemeColorOverride("font_color", new Color(0.65f, 0.58f, 0.60f, 0.86f));
+            refreshHint.AddThemeColorOverride("font_color", new Color(0.52f, 0.66f, 0.76f, 0.88f));
         }
     }
 
@@ -586,20 +593,20 @@ public partial class StartMenuNewGame : ColorRect
     {
         bool normalSelected = selectedDifficulty == DifficultyNormal;
 
-        ApplyDifficultyCardStyle(normalBtn, normalDot, normalTitle, normalSub, normalBadge,
+        ApplyDifficultyCardStyle(normalBtn, normalBar, normalTitle, normalSub, normalPill, normalBadge,
             selected: normalSelected, locked: false, statusWhenUnselected: "点击切换");
 
         if (!realisticUnlocked)
         {
-            // 未解锁外观呈灰色不可点状态，但保持接收点击以便弹出提示2
-            ApplyDifficultyCardStyle(realisticBtn, realisticDot, realisticTitle, realisticSub, realisticBadge,
+            // 未解锁外观呈凹陷灰态，但保持接收点击以便弹出提示2
+            ApplyDifficultyCardStyle(realisticBtn, realisticBar, realisticTitle, realisticSub, realisticPill, realisticBadge,
                 selected: false, locked: true, statusWhenUnselected: "");
             realisticBadge.Visible = false;
             lockTag.Visible = true;
         }
         else
         {
-            ApplyDifficultyCardStyle(realisticBtn, realisticDot, realisticTitle, realisticSub, realisticBadge,
+            ApplyDifficultyCardStyle(realisticBtn, realisticBar, realisticTitle, realisticSub, realisticPill, realisticBadge,
                 selected: !normalSelected, locked: false, statusWhenUnselected: "点击切换");
             lockTag.Visible = false;
         }
@@ -609,9 +616,10 @@ public partial class StartMenuNewGame : ColorRect
 
     private void ApplyDifficultyCardStyle(
         Button btn,
-        Label dot,
+        Panel accentBar,
         Label title,
         Label sub,
+        PanelContainer pill,
         Label statusBadge,
         bool selected,
         bool locked,
@@ -620,15 +628,13 @@ public partial class StartMenuNewGame : ColorRect
         if (locked)
         {
             btn.MouseDefaultCursorShape = CursorShape.Arrow;
-            btn.AddThemeStyleboxOverride("normal", btnDisabledStyle);
-            btn.AddThemeStyleboxOverride("hover", btnDisabledStyle);
-            btn.AddThemeStyleboxOverride("pressed", btnDisabledStyle);
-            dot.Text = "◇";
-            dot.AddThemeColorOverride("font_color", new Color("#655a5d"));
-            title.AddThemeColorOverride("font_color", new Color("#7c7074"));
-            sub.AddThemeColorOverride("font_color", new Color("#605559"));
-            statusBadge.Text = "未解锁";
-            statusBadge.AddThemeColorOverride("font_color", new Color("#7a6b6e"));
+            btn.AddThemeStyleboxOverride("normal", insetDisabledStyle);
+            btn.AddThemeStyleboxOverride("hover", insetDisabledStyle);
+            btn.AddThemeStyleboxOverride("pressed", insetDisabledStyle);
+            accentBar.AddThemeStyleboxOverride("panel", barMutedStyle);
+            title.AddThemeColorOverride("font_color", new Color(0.50f, 0.65f, 0.76f, 0.85f));
+            sub.AddThemeColorOverride("font_color", new Color(0.42f, 0.56f, 0.66f, 0.78f));
+            pill.AddThemeStyleboxOverride("panel", pillLockedStyle);
             return;
         }
 
@@ -638,12 +644,12 @@ public partial class StartMenuNewGame : ColorRect
             btn.AddThemeStyleboxOverride("normal", diffSelectedNormal);
             btn.AddThemeStyleboxOverride("hover", diffSelectedHover);
             btn.AddThemeStyleboxOverride("pressed", diffSelectedNormal);
-            dot.Text = "◆";
-            dot.AddThemeColorOverride("font_color", new Color("#ffd470"));
-            title.AddThemeColorOverride("font_color", new Color("#fff8ea"));
-            sub.AddThemeColorOverride("font_color", new Color("#f0d4b0"));
-            statusBadge.Text = "已选择";
-            statusBadge.AddThemeColorOverride("font_color", new Color("#ffd980"));
+            accentBar.AddThemeStyleboxOverride("panel", barSelectedStyle);
+            title.AddThemeColorOverride("font_color", new Color(0.988f, 0.969f, 0.902f, 1f));
+            sub.AddThemeColorOverride("font_color", new Color(0.66f, 0.84f, 0.94f, 0.95f));
+            pill.AddThemeStyleboxOverride("panel", pillSelectedStyle);
+            statusBadge.Text = "当前选择";
+            statusBadge.AddThemeColorOverride("font_color", new Color(1.0f, 0.886f, 0.659f, 1f));
             statusBadge.Visible = true;
         }
         else
@@ -651,67 +657,69 @@ public partial class StartMenuNewGame : ColorRect
             btn.AddThemeStyleboxOverride("normal", diffUnselectedNormal);
             btn.AddThemeStyleboxOverride("hover", diffUnselectedHover);
             btn.AddThemeStyleboxOverride("pressed", diffUnselectedNormal);
-            dot.Text = "◇";
-            dot.AddThemeColorOverride("font_color", new Color("#7b6e72"));
-            title.AddThemeColorOverride("font_color", new Color("#918488"));
-            sub.AddThemeColorOverride("font_color", new Color("#6e6266"));
+            accentBar.AddThemeStyleboxOverride("panel", barMutedStyle);
+            title.AddThemeColorOverride("font_color", new Color(0.54f, 0.70f, 0.82f, 0.92f));
+            sub.AddThemeColorOverride("font_color", new Color(0.44f, 0.59f, 0.70f, 0.82f));
+            pill.AddThemeStyleboxOverride("panel", pillUnselectedStyle);
             statusBadge.Text = statusWhenUnselected;
-            statusBadge.AddThemeColorOverride("font_color", new Color("#7f7176"));
+            statusBadge.AddThemeColorOverride("font_color", new Color(0.62f, 0.86f, 0.96f, 0.92f));
             statusBadge.Visible = !string.IsNullOrEmpty(statusWhenUnselected);
         }
     }
 
-    private void ApplyStartButtonStyle()
-    {
-        startBtn.AddThemeStyleboxOverride("normal", startNormalStyle);
-        startBtn.AddThemeStyleboxOverride("hover", startHoverStyle);
-        startBtn.AddThemeStyleboxOverride("pressed", startPressedStyle);
-        startBtn.AddThemeStyleboxOverride("disabled", btnDisabledStyle);
-        startBtn.AddThemeColorOverride("font_color", new Color("#fff9ee"));
-        startBtn.AddThemeColorOverride("font_hover_color", Colors.White);
-        startBtn.AddThemeColorOverride("font_pressed_color", new Color("#f5d9a8"));
-    }
-
     private void BuildStyles()
     {
-        refreshFreeNormal = MakeActionBox(new Color(0.28f, 0.175f, 0.195f, 1f), new Color(0.86f, 0.62f, 0.38f, 0.96f), 2, 14, bottomLip: 4);
-        refreshFreeHover = MakeActionBox(new Color(0.38f, 0.24f, 0.24f, 1f), new Color(0.99f, 0.77f, 0.49f, 1f), 2, 14, bottomLip: 4);
-        refreshFreePressed = MakeActionBox(new Color(0.22f, 0.14f, 0.16f, 1f), new Color(0.74f, 0.52f, 0.32f, 0.96f), 2, 14, bottomLip: 2);
+        refreshFreeNormal = MakeTexBox(SecondaryTex, 32f, Colors.White);
+        refreshFreeHover = MakeTexBox(SecondaryTex, 32f, new Color(1.09f, 1.09f, 1.09f, 1f));
+        refreshFreePressed = MakeTexBox(SecondaryTex, 32f, new Color(0.80f, 0.83f, 0.86f, 1f));
 
-        refreshAdNormal = MakeActionBox(new Color(0.12f, 0.31f, 0.29f, 1f), new Color(0.46f, 0.86f, 0.74f, 0.98f), 3, 14, bottomLip: 5);
-        refreshAdHover = MakeActionBox(new Color(0.17f, 0.41f, 0.38f, 1f), new Color(0.62f, 0.96f, 0.86f, 1f), 3, 14, bottomLip: 5);
-        refreshAdPressed = MakeActionBox(new Color(0.09f, 0.24f, 0.23f, 1f), new Color(0.38f, 0.74f, 0.64f, 0.96f), 3, 14, bottomLip: 3);
+        refreshAdNormal = MakeTexBox(TabSelectedTex, 18f, new Color(1.06f, 1.08f, 1.12f, 1f));
+        refreshAdHover = MakeTexBox(TabSelectedTex, 18f, new Color(1.16f, 1.18f, 1.22f, 1f));
+        refreshAdPressed = MakeTexBox(TabSelectedTex, 18f, new Color(0.88f, 0.90f, 0.94f, 1f));
 
-        btnDisabledStyle = MakeBox(new Color(0.135f, 0.105f, 0.125f, 0.92f), new Color(0.32f, 0.26f, 0.28f, 0.85f), 2, 14);
+        insetDisabledStyle = MakeTexBox(InsetTex, 22f, new Color(0.84f, 0.86f, 0.90f, 1f));
 
-        diffSelectedNormal = MakeActionBox(new Color(0.39f, 0.23f, 0.14f, 1f), new Color(0.97f, 0.75f, 0.42f, 1f), 3, 14, bottomLip: 4);
-        diffSelectedHover = MakeActionBox(new Color(0.47f, 0.28f, 0.17f, 1f), new Color(1.0f, 0.83f, 0.53f, 1f), 3, 14, bottomLip: 4);
+        diffSelectedNormal = MakeTexBox(SecondaryTex, 32f, new Color(1.06f, 1.12f, 1.16f, 1f));
+        diffSelectedHover = MakeTexBox(SecondaryTex, 32f, new Color(1.14f, 1.19f, 1.24f, 1f));
 
-        diffUnselectedNormal = MakeBox(new Color(0.145f, 0.112f, 0.132f, 0.94f), new Color(0.36f, 0.30f, 0.32f, 0.88f), 2, 14);
-        diffUnselectedHover = MakeBox(new Color(0.21f, 0.16f, 0.18f, 0.96f), new Color(0.56f, 0.44f, 0.40f, 0.94f), 2, 14);
+        diffUnselectedNormal = MakeTexBox(InsetTex, 22f, new Color(0.95f, 1.0f, 1.04f, 1f));
+        diffUnselectedHover = MakeTexBox(InsetTex, 22f, new Color(1.10f, 1.16f, 1.22f, 1f));
 
-        startNormalStyle = MakeActionBox(new Color(0.56f, 0.31f, 0.13f, 1f), new Color(1.0f, 0.81f, 0.46f, 1f), 3, 16, bottomLip: 6);
-        startHoverStyle = MakeActionBox(new Color(0.68f, 0.39f, 0.17f, 1f), new Color(1.0f, 0.88f, 0.58f, 1f), 3, 16, bottomLip: 6);
-        startPressedStyle = MakeActionBox(new Color(0.42f, 0.23f, 0.10f, 1f), new Color(0.90f, 0.68f, 0.35f, 1f), 3, 16, bottomLip: 3);
+        barSelectedStyle = MakeBox(new Color(1.0f, 0.690196f, 0.341176f, 1f), Colors.Transparent, 0, 3);
+        barMutedStyle = MakeBox(new Color(0.24f, 0.42f, 0.54f, 0.65f), Colors.Transparent, 0, 3);
+
+        pillSelectedStyle = MakePillBox(new Color(0.055f, 0.243f, 0.365f, 0.82f), new Color(0.98f, 0.76f, 0.42f, 0.82f));
+        pillUnselectedStyle = MakePillBox(new Color(0.03f, 0.14f, 0.22f, 0.72f), new Color(0.32f, 0.62f, 0.78f, 0.68f));
+        pillLockedStyle = MakePillBox(new Color(0.02f, 0.08f, 0.13f, 0.72f), new Color(0.24f, 0.42f, 0.54f, 0.55f));
+    }
+
+    private static StyleBoxTexture MakeTexBox(Texture2D texture, float margin, Color modulate)
+    {
+        return new StyleBoxTexture
+        {
+            Texture = texture,
+            TextureMarginLeft = margin,
+            TextureMarginTop = margin,
+            TextureMarginRight = margin,
+            TextureMarginBottom = margin,
+            ModulateColor = modulate,
+        };
+    }
+
+    private static StyleBoxFlat MakePillBox(Color bg, Color border)
+    {
+        var style = MakeBox(bg, border, 1, 12);
+        style.ContentMarginLeft = 14;
+        style.ContentMarginRight = 14;
+        return style;
     }
 
     private static StyleBoxFlat MakeCardBox(Color bg, Color border, int borderWidth, int radius)
     {
         var style = MakeBox(bg, border, borderWidth, radius);
-        style.BorderWidthBottom = borderWidth + 2;
-        style.ShadowColor = new Color(0.015f, 0.01f, 0.025f, 0.52f);
-        style.ShadowSize = 8;
-        style.ShadowOffset = new Vector2(0, 4);
-        return style;
-    }
-
-    private static StyleBoxFlat MakeActionBox(Color bg, Color border, int borderWidth, int radius, int bottomLip = 4)
-    {
-        var style = MakeBox(bg, border, borderWidth, radius);
-        style.BorderWidthBottom = bottomLip;
-        style.ShadowColor = new Color(0.025f, 0.012f, 0.03f, 0.52f);
-        style.ShadowSize = 8;
-        style.ShadowOffset = new Vector2(0, 4);
+        style.ShadowColor = new Color(0.012f, 0.047f, 0.075f, 0.72f);
+        style.ShadowSize = 4;
+        style.ShadowOffset = new Vector2(0, 3);
         return style;
     }
 

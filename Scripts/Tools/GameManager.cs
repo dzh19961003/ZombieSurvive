@@ -68,10 +68,15 @@ public partial class GameManager : Node2D,ISaveable
     internal int RadioLastOpenedDay { get; set; }
     private int _lastClosedDiaryDay;
     internal bool HasClosedCurrentDiary => _lastClosedDiaryDay == dayCount;
+    internal event Action<int> DiaryClosed;
 
     internal void MarkCurrentDiaryClosed(string entryKey)
     {
-        if (entryKey == SummaryKey) _lastClosedDiaryDay = dayCount;
+        if (entryKey == SummaryKey)
+        {
+            _lastClosedDiaryDay = dayCount;
+            DiaryClosed?.Invoke(dayCount);
+        }
     }
 
     internal void BeginBuildingExploration()
@@ -294,6 +299,8 @@ public partial class GameManager : Node2D,ISaveable
         Rolls = new ExploreRolls(ConfigManager.Instance, message => GD.PrintErr(message));
 
         this.AddToGroup("Save");
+        if (GetNodeOrNull<TaskManager>("TaskManager") == null)
+            AddChild(new TaskManager { Name = "TaskManager" });
         RollDailyWeather();
         RefreshHeroActivityForTime();
         CallDeferred(nameof(BindPlayerEvents));
@@ -730,7 +737,9 @@ public partial class GameManager : Node2D,ISaveable
     /// 新游戏开始时调用：从 script 表随机一个剧本ID（当前为 1~4），
     /// 同时重置天数与探索进度，把GameManager还原到初始状态。
     /// </summary>
-    public void NewGameStart(System.Collections.Generic.IEnumerable<int> initialTalentIds = null)
+    public void NewGameStart() => NewGameStart(null);
+
+    public void NewGameStart(System.Collections.Generic.IEnumerable<int> initialTalentIds)
     {
         runId = Guid.NewGuid().ToString("N");
         SelectedRadioChannel = RadioChannel.Broadcast;
@@ -770,6 +779,7 @@ public partial class GameManager : Node2D,ISaveable
         roomExploreNum.Clear();
         decks.Clear();
         exploreNoise = 0;
+        TaskManager.Instance?.ResetForNewGame();
 
         GD.Print("[GameManager] 新游戏初始化完成");
     }

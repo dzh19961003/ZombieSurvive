@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://cr451u7s3ttth" path="res://UI/propertyBar.tscn" id="2_8cqdv"]
 [ext_resource type="Texture2D" uid="uid://qbdn6muxwbkj" path="res://Assets/Images/UI/sleep.png" id="10_e10a1"]
 [ext_resource type="PackedScene" uid="uid://b0jmqtny847q5" path="res://UI/sta_hunUI.tscn" id="12_i0lr5"]
+[ext_resource type="PackedScene" path="res://UI/MainTaskList.tscn" id="13_tasks"]
 [ext_resource type="Theme" uid="uid://ti650xftyxm1" path="res://Assets/Images/UI/building/warehouse/inventory_theme.tres" id="theme"]
 
 [sub_resource type="Gradient" id="top_shade_grad"]
@@ -189,4 +190,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Sta_Hun" parent="." unique_id=422341797 instance=ExtResource("12_i0lr5")]
+layout_mode = 1
+
+[node name="MainTaskList" parent="." instance=ExtResource("13_tasks")]
 layout_mode = 1
