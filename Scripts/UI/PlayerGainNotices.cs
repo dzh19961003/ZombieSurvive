@@ -6,11 +6,14 @@ using Attribute = PlayerManager.TrainStatType;
 
 public partial class PlayerGainNotices : Node
 {
-    // 已开始的提示播完后，按类型优先级和入队顺序取下一条。
-    private enum Kind { Hunger, Attribute, Status }
+    // 已开始的提示播完后，按类型优先级和入队顺序取下一条：
+    // 饱食度恢复 -> 属性经验提升 -> 属性等级提升 -> 获得状态（先展示经验涨满，再展示由此触发的属性升级）。
+    private enum Kind { Hunger, Experience, Attribute, Status }
 
     private readonly record struct Change(int Before, int After);
+    private readonly record struct ExpChange(int Before, int After, int Gained, int LevelUps);
 
+    private readonly List<(Attribute Type, ExpChange Values)> _expChanges = new(3);
     private readonly List<(Attribute Type, Change Values)> _attributeChanges = new(3);
     private readonly PriorityQueue<Func<Tween>, (Kind Kind, long Sequence)> _waiting = new();
     private readonly HashSet<int> _queuedStates = new();
@@ -20,6 +23,7 @@ public partial class PlayerGainNotices : Node
     private Tween _playing;
     private PlayerManager _player;
     private HungerGainNotice _hungerNotice;
+    private AttributeExpNotice _expNotice;
     private AttributeUpgradeNotice _attributeNotice;
     private StatusGainNotice _statusNotice;
 
@@ -30,6 +34,7 @@ public partial class PlayerGainNotices : Node
         _player = PlayerManager.Instance;
         if (!IsInstanceValid(_player)) return;
         _player.HungerChanged += RecordHunger;
+        _player.ExperienceGained += RecordExperience;
         _player.BaseAttributeChanged += RecordAttribute;
         _player.StateAcquired += RecordState;
     }
@@ -38,6 +43,7 @@ public partial class PlayerGainNotices : Node
     {
         if (!IsInstanceValid(_player)) return;
         _player.HungerChanged -= RecordHunger;
+        _player.ExperienceGained -= RecordExperience;
         _player.BaseAttributeChanged -= RecordAttribute;
         _player.StateAcquired -= RecordState;
     }
@@ -45,6 +51,22 @@ public partial class PlayerGainNotices : Node
     private void RecordHunger(int before, int after)
     {
         _hungerChange = new Change(_hungerChange?.Before ?? before, after);
+        ScheduleFlush();
+    }
+
+    private void RecordExperience(Attribute type, int before, int after, int gained, int levelUps)
+    {
+        if (gained <= 0) return;
+        int index = _expChanges.FindIndex(change => change.Type == type);
+        if (index >= 0)
+        {
+            var prev = _expChanges[index].Values;
+            _expChanges[index] = (type, new ExpChange(prev.Before, after, prev.Gained + gained, prev.LevelUps + levelUps));
+        }
+        else
+        {
+            _expChanges.Add((type, new ExpChange(before, after, gained, levelUps)));
+        }
         ScheduleFlush();
     }
 
@@ -84,6 +106,13 @@ public partial class PlayerGainNotices : Node
             Enqueue(Kind.Hunger, () => PlayHunger(hunger));
         _hungerChange = null;
 
+        foreach (var (type, values) in _expChanges)
+        {
+            if (values.Gained > 0)
+                Enqueue(Kind.Experience, () => PlayExperience(type, values));
+        }
+        _expChanges.Clear();
+
         foreach (var (type, values) in _attributeChanges)
         {
             if (values.After > values.Before)
@@ -121,6 +150,16 @@ public partial class PlayerGainNotices : Node
             AddChild(_hungerNotice);
         }
         return _hungerNotice.Play(change.Before, change.After);
+    }
+
+    private Tween PlayExperience(Attribute type, ExpChange change)
+    {
+        if (_expNotice == null)
+        {
+            _expNotice = GD.Load<PackedScene>(Paths.AttributeExpNotice).Instantiate<AttributeExpNotice>();
+            AddChild(_expNotice);
+        }
+        return _expNotice.Play(type, change.Before, change.After, change.Gained, change.LevelUps);
     }
 
     private Tween PlayAttribute(Attribute type, Change change)

@@ -23,6 +23,7 @@ public partial class PlayerManager : Node, ISaveable
     public event Action<Array<int>> GetTalent;
     public event Action EquipmentChanged;
     internal event Action<TrainStatType, int, int> BaseAttributeChanged;
+    internal event Action<TrainStatType, int, int, int, int> ExperienceGained;
     internal event Action<int, int> HungerChanged;
     internal event Action<int> StateAcquired;
 
@@ -517,6 +518,29 @@ public partial class PlayerManager : Node, ISaveable
         GetTalent?.Invoke(GetTalentID());
     }
 
+    /// <summary>
+    /// 新游戏开局重置并装配初始天赋（不计入当日探索收获列表）。
+    /// </summary>
+    public void ResetTalentsForNewGame(System.Collections.Generic.IEnumerable<int> initialTalentIds)
+    {
+        int previousBase = MaxBaseStamina;
+        int previousExplore = MaxexploreStamina;
+        talentID.Clear();
+        var dic = ConfigManager.Instance?.talentDic;
+        if (initialTalentIds != null && dic != null)
+        {
+            foreach (int id in initialTalentIds)
+            {
+                if (dic.ContainsKey(id) && !talentID.Contains(id))
+                    talentID.Add(id);
+            }
+        }
+        AdjustStaminaForLimits(Math.Max(0, MaxBaseStamina - previousBase),
+            Math.Max(0, MaxexploreStamina - previousExplore));
+        GetItem?.Invoke();
+        GetTalent?.Invoke(GetTalentID());
+    }
+
     
     public int GetItemCount(int id)
     {
@@ -789,12 +813,17 @@ public partial class PlayerManager : Node, ISaveable
 
     private void AddExperienceToAttribute(TrainStatType type, ref int experience, int amount)
     {
+        int before = GetDisplayedExperience(type, experience);
         experience += amount;
+        int levelUps = 0;
         while (experience >= ExpMax)
         {
             experience -= ExpMax;
+            levelUps++;
             LevelUpFromExperience(type);
         }
+        int after = GetDisplayedExperience(type, experience);
+        ExperienceGained?.Invoke(type, before, after, amount, levelUps);
     }
 
     //获取指定状态的剩余天数

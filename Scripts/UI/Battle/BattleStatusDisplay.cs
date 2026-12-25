@@ -33,6 +33,7 @@ public partial class BattleStatusDisplay : Control
     private Label noEnemyStatus;
     private Label noEnemyAction;
     private Label noPlayerStatus;
+    private Control actionBar;
     private Control enemyPreview;
     private BaseButton enemyAttack;
     private BaseButton enemyExtraAction;
@@ -72,6 +73,8 @@ public partial class BattleStatusDisplay : Control
         noEnemyStatus = GetNode<Label>("NoEnemyStatus");
         noEnemyAction = GetNode<Label>("NoEnemyAction");
         noPlayerStatus = GetNode<Label>("NoPlayerStatus");
+        actionBar = GetNode<Control>("ActionBar");
+        actionBar.Draw += DrawActionBar;
         enemyPreview = GetNode<Control>("EnemyActionPreview");
         enemyAttack = enemyPreview.GetNode<BaseButton>("BasicAttack");
         enemyExtraAction = enemyPreview.GetNode<BaseButton>("ExtraAction");
@@ -217,6 +220,67 @@ public partial class BattleStatusDisplay : Control
         SetAction(enemyExtraAction, encounter.NextExtraAction, encounter);
         enemyPreview.Visible = enemyAttack.Visible || enemyExtraAction.Visible;
         noEnemyAction.Visible = !enemyPreview.Visible;
+        actionBar?.QueueRedraw();
+    }
+
+    private void DrawActionBar()
+    {
+        float w = actionBar.Size.X;
+        float h = actionBar.Size.Y;
+        const float ch = 12f;
+        bool hasAction = enemyPreview.Visible;
+
+        Vector2[] poly =
+        [
+            new(ch, 0f),
+            new(w - ch, 0f),
+            new(w, ch),
+            new(w, h - ch),
+            new(w - ch, h),
+            new(ch, h),
+            new(0f, h - ch),
+            new(0f, ch),
+        ];
+        var closed = new Vector2[poly.Length + 1];
+        Array.Copy(poly, closed, poly.Length);
+        closed[poly.Length] = poly[0];
+
+        Color topFill = hasAction ? new Color(0.165f, 0.098f, 0.070f, 0.96f) : new Color(0.118f, 0.082f, 0.068f, 0.94f);
+        Color bottomFill = hasAction ? new Color(0.105f, 0.062f, 0.048f, 0.96f) : new Color(0.082f, 0.058f, 0.050f, 0.94f);
+        var fillColors = new Color[poly.Length];
+        for (int i = 0; i < poly.Length; i++)
+            fillColors[i] = topFill.Lerp(bottomFill, Mathf.Clamp(poly[i].Y / h, 0f, 1f));
+
+        // 柔和底阴影 + 切角底板渐变填充
+        var shadowPoly = new Vector2[poly.Length];
+        for (int i = 0; i < poly.Length; i++)
+            shadowPoly[i] = poly[i] + new Vector2(0f, 3f);
+        actionBar.DrawColoredPolygon(shadowPoly, new Color(0.01f, 0.02f, 0.03f, 0.50f));
+        actionBar.DrawPolygon(poly, fillColors);
+
+        // 深色外包边 + 暖橙战术主边框 + 顶部微亮高光棱线
+        Color borderColor = hasAction ? new Color("#f2903e") : new Color("#8e5b36");
+        actionBar.DrawPolyline(closed, new Color(0.02f, 0.04f, 0.06f, 0.90f), 5.0f, true);
+        actionBar.DrawPolyline(closed, borderColor, 3.0f, true);
+        actionBar.DrawPolyline(
+            [new(3f, ch), new(ch, 2.5f), new(w - ch, 2.5f), new(w - 3f, ch)],
+            new Color(1f, 0.78f, 0.50f, hasAction ? 0.45f : 0.18f),
+            1.5f,
+            true);
+
+        // 左侧暖金预警菱形标识（◆）
+        float dmX = 21f;
+        float dmY = h * 0.5f;
+        const float dmR = 6.5f;
+        Vector2[] diamond =
+        [
+            new(dmX, dmY - dmR),
+            new(dmX + dmR, dmY),
+            new(dmX, dmY + dmR),
+            new(dmX - dmR, dmY),
+        ];
+        Color diamondColor = hasAction ? new Color("#ffb24e") : new Color("#8a6648");
+        actionBar.DrawColoredPolygon(diamond, diamondColor);
     }
 
     private void SetAction(BaseButton button, BattleEncounter.EnemyActionPreview? scheduled, BattleEncounter encounter)

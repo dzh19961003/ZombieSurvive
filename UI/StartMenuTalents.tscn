@@ -1,0 +1,470 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/UI/StartMenuTalents.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Diary/experience_book.png" id="2_xp"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/strong.png" id="3_strong"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/speed.png" id="4_speed"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/brain.png" id="5_brain"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_buff_talent.png" id="6_talent"]
+
+[sub_resource type="StyleBoxFlat" id="WalletBox"]
+bg_color = Color(0.06, 0.16, 0.21, 0.98)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.35, 0.52, 0.55, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_color = Color(0.02, 0.04, 0.06, 0.5)
+shadow_size = 8
+
+[sub_resource type="StyleBoxFlat" id="MainPanel"]
+content_margin_left = 36.0
+content_margin_top = 30.0
+content_margin_right = 36.0
+content_margin_bottom = 32.0
+bg_color = Color(0.165, 0.106, 0.125, 0.98)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.85, 0.6, 0.34, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_color = Color(0.05, 0.02, 0.05, 0.65)
+shadow_size = 20
+shadow_offset = Vector2(0, 10)
+
+[sub_resource type="StyleBoxFlat" id="TreeWell"]
+bg_color = Color(0.098, 0.062, 0.078, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.45, 0.31, 0.25, 0.9)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="CloseNormal"]
+bg_color = Color(0.24, 0.15, 0.17, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.75, 0.52, 0.32, 0.9)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="CloseHover"]
+bg_color = Color(0.36, 0.22, 0.22, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.96, 0.72, 0.44, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="DetailCardStyle"]
+content_margin_left = 40.0
+content_margin_top = 40.0
+content_margin_right = 40.0
+content_margin_bottom = 36.0
+bg_color = Color(0.185, 0.122, 0.142, 0.99)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.9, 0.66, 0.38, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+shadow_color = Color(0.02, 0.01, 0.03, 0.72)
+shadow_size = 24
+shadow_offset = Vector2(0, 12)
+
+[sub_resource type="StyleBoxFlat" id="DetailIconBox"]
+bg_color = Color(0.11, 0.072, 0.09, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.84, 0.6, 0.36, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="ActivatedTagBg"]
+bg_color = Color(0.12, 0.36, 0.22, 0.95)
+border_width_top = 2
+border_color = Color(0.55, 0.92, 0.65, 0.9)
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
+
+[node name="SurvivalTalents" type="ColorRect"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.06, 0.038, 0.088, 0.74)
+script = ExtResource("1_script")
+placeholderTalentIcon = ExtResource("6_talent")
+
+[node name="Wallet" type="Panel" parent="."]
+z_index = 2
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -286.0
+offset_top = 34.0
+offset_right = -36.0
+offset_bottom = 104.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("WalletBox")
+
+[node name="Icon" type="TextureRect" parent="Wallet"]
+layout_mode = 0
+offset_left = -26.0
+offset_top = -12.0
+offset_right = 66.0
+offset_bottom = 80.0
+rotation = -0.15708
+pivot_offset = Vector2(46, 46)
+mouse_filter = 2
+texture_filter = 2
+texture = ExtResource("2_xp")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Balance" type="Label" parent="Wallet"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 68.0
+offset_top = 0.0
+offset_right = 234.0
+offset_bottom = 70.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.949, 0.78, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.09, 0.12, 0.95)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 38
+text = "0"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="PanelHost" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 50.0
+offset_top = 132.0
+offset_right = -50.0
+offset_bottom = -64.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="MainPanel" type="PanelContainer" parent="PanelHost"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("MainPanel")
+
+[node name="Layout" type="VBoxContainer" parent="PanelHost/MainPanel"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="HeaderRow" type="Control" parent="PanelHost/MainPanel/Layout"]
+custom_minimum_size = Vector2(0, 82)
+layout_mode = 2
+
+[node name="Title" type="Label" parent="PanelHost/MainPanel/Layout/HeaderRow"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.81, 0.53, 1)
+theme_override_colors/font_shadow_color = Color(0.05, 0.02, 0.03, 0.85)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 3
+theme_override_font_sizes/font_size = 54
+text = "生存天赋"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CloseBtn" type="Button" parent="PanelHost/MainPanel/Layout/HeaderRow"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -74.0
+offset_top = -37.0
+offset_right = 0.0
+offset_bottom = 37.0
+grow_horizontal = 0
+grow_vertical = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.72, 1)
+theme_override_font_sizes/font_size = 40
+theme_override_styles/normal = SubResource("CloseNormal")
+theme_override_styles/hover = SubResource("CloseHover")
+theme_override_styles/pressed = SubResource("CloseNormal")
+text = "×"
+
+[node name="TabRow" type="HBoxContainer" parent="PanelHost/MainPanel/Layout"]
+custom_minimum_size = Vector2(0, 88)
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="StrongTab" type="Button" parent="PanelHost/MainPanel/Layout/TabRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 38
+text = "强健"
+icon = ExtResource("3_strong")
+icon_alignment = 0
+expand_icon = true
+
+[node name="SpeedTab" type="Button" parent="PanelHost/MainPanel/Layout/TabRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 38
+text = "速度"
+icon = ExtResource("4_speed")
+icon_alignment = 0
+expand_icon = true
+
+[node name="BrainTab" type="Button" parent="PanelHost/MainPanel/Layout/TabRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 38
+text = "智力"
+icon = ExtResource("5_brain")
+icon_alignment = 0
+expand_icon = true
+
+[node name="TreeWell" type="PanelContainer" parent="PanelHost/MainPanel/Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("TreeWell")
+
+[node name="TreeScroll" type="ScrollContainer" parent="PanelHost/MainPanel/Layout/TreeWell"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="TreeCenter" type="CenterContainer" parent="PanelHost/MainPanel/Layout/TreeWell/TreeScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="TreeCanvas" type="Control" parent="PanelHost/MainPanel/Layout/TreeWell/TreeScroll/TreeCenter"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(820, 1060)
+layout_mode = 2
+mouse_filter = 1
+
+[node name="BackBtn" type="Button" parent="PanelHost/MainPanel/Layout"]
+unique_name_in_owner = true
+texture_filter = 4
+custom_minimum_size = Vector2(360, 92)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+mouse_default_cursor_shape = 2
+text = "返回"
+
+[node name="DetailOverlay" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.012, 0.035, 0.56)
+
+[node name="DetailCenter" type="CenterContainer" parent="DetailOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="DetailStack" type="VBoxContainer" parent="DetailOverlay/DetailCenter"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 26
+alignment = 1
+
+[node name="DetailCard" type="PanelContainer" parent="DetailOverlay/DetailCenter/DetailStack"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
+mouse_filter = 0
+theme_override_styles/panel = SubResource("DetailCardStyle")
+
+[node name="Content" type="VBoxContainer" parent="DetailOverlay/DetailCenter/DetailStack/DetailCard"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="IconFrame" type="Panel" parent="DetailOverlay/DetailCenter/DetailStack/DetailCard/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 160)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("DetailIconBox")
+
+[node name="DetailIcon" type="TextureRect" parent="DetailOverlay/DetailCenter/DetailStack/DetailCard/Content/IconFrame"]
+unique_name_in_owner = true
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 22.0
+offset_top = 18.0
+offset_right = -22.0
+offset_bottom = -26.0
+mouse_filter = 2
+texture = ExtResource("6_talent")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ActivatedRibbon" type="Panel" parent="DetailOverlay/DetailCenter/DetailStack/DetailCard/Content/IconFrame"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 3.0
+offset_top = -42.0
+offset_right = -3.0
+offset_bottom = -3.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("ActivatedTagBg")
+
+[node name="Label" type="Label" parent="DetailOverlay/DetailCenter/DetailStack/DetailCard/Content/IconFrame/ActivatedRibbon"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.92, 1, 0.94, 1)
+theme_override_font_sizes/font_size = 26
+text = "已激活"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="DetailDesc" type="Label" parent="DetailOverlay/DetailCenter/DetailStack/DetailCard/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.945, 0.85, 1)
+theme_override_font_sizes/font_size = 44
+text = "强健+1"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="DetailCondition" type="Label" parent="DetailOverlay/DetailCenter/DetailStack/DetailCard/Content"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.96, 0.54, 0.48, 1)
+theme_override_font_sizes/font_size = 24
+text = "需先激活前置天赋"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="CostRow" type="HBoxContainer" parent="DetailOverlay/DetailCenter/DetailStack/DetailCard/Content"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="ExpIcon" type="TextureRect" parent="DetailOverlay/DetailCenter/DetailStack/DetailCard/Content/CostRow"]
+custom_minimum_size = Vector2(62, 62)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture_filter = 2
+texture = ExtResource("2_xp")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="DetailCost" type="Label" parent="DetailOverlay/DetailCenter/DetailStack/DetailCard/Content/CostRow"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.91, 0.72, 1)
+theme_override_font_sizes/font_size = 44
+text = "200"
+vertical_alignment = 1
+
+[node name="DetailActionBtn" type="Button" parent="DetailOverlay/DetailCenter/DetailStack/DetailCard/Content"]
+unique_name_in_owner = true
+texture_filter = 4
+custom_minimum_size = Vector2(276, 82)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 38
+text = "激活"
+
+[node name="DetailCloseHint" type="Label" parent="DetailOverlay/DetailCenter/DetailStack"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.96, 0.89, 0.78, 1)
+theme_override_colors/font_shadow_color = Color(0.02, 0.01, 0.03, 0.92)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 28
+text = "点击任意地方关闭"
+horizontal_alignment = 1
+vertical_alignment = 1

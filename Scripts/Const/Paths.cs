@@ -28,6 +28,7 @@ public static class Paths
     public const string RadioUI = "res://UI/RadioUI.tscn";
     public const string FurnitureActivityPopup = "res://UI/FurnitureActivityPopup.tscn";
     public const string AttributeUpgradeNotice = "res://UI/AttributeUpgradeNotice.tscn";
+    public const string AttributeExpNotice = "res://UI/AttributeExpNotice.tscn";
     public const string HungerGainNotice = "res://UI/HungerGainNotice.tscn";
     public const string StatusGainNotice = "res://UI/StatusGainNotice.tscn";
     public const string ItemPickupFeed = "res://UI/ItemPickupFeed.tscn";

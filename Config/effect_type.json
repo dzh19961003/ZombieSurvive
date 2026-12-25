@@ -27,22 +27,22 @@
   {
 	"ID(int)": 10006,
 	"type(string)": "强健经验",
-	"imageIcon(string)": "strong.png"
+	"imageIcon(string)": "strong_exp.png"
   },
   {
 	"ID(int)": 10007,
 	"type(string)": "速度经验",
-	"imageIcon(string)": "speed.png"
+	"imageIcon(string)": "speed_exp.png"
   },
   {
 	"ID(int)": 10008,
 	"type(string)": "智力经验",
-	"imageIcon(string)": "brain.png"
+	"imageIcon(string)": "brain_exp.png"
   },
   {
 	"ID(int)": 10009,
 	"type(string)": "经验获取效率",
-	"imageIcon(string)": "heart_icon.png"
+	"imageIcon(string)": null
   },
   {
 	"ID(int)": 10010,
@@ -57,17 +57,17 @@
   {
 	"ID(int)": 10012,
 	"type(string)": "攻击四肢权重",
-	"imageIcon(string)": "heart_icon.png"
+	"imageIcon(string)": null
   },
   {
 	"ID(int)": 10013,
 	"type(string)": "攻击头部权重",
-	"imageIcon(string)": "heart_icon.png"
+	"imageIcon(string)": null
   },
   {
 	"ID(int)": 10014,
 	"type(string)": "攻击身体权重",
-	"imageIcon(string)": "heart_icon.png"
+	"imageIcon(string)": null
   },
   {
 	"ID(int)": 10015,
@@ -92,61 +92,61 @@
   {
 	"ID(int)": 10019,
 	"type(string)": "饱食度",
-	"imageIcon(string)": "heart_icon.png"
+	"imageIcon(string)": null
   },
   {
 	"ID(int)": 10020,
 	"type(string)": "制作等级",
-	"imageIcon(string)": "heart_icon.png"
+	"imageIcon(string)": null
   },
   {
 	"ID(int)": 10021,
 	"type(string)": "四肢伤害",
-	"imageIcon(string)": "heart_icon.png"
+	"imageIcon(string)": null
   },
   {
 	"ID(int)": 10022,
 	"type(string)": "身体伤害",
-	"imageIcon(string)": "heart_icon.png"
+	"imageIcon(string)": null
   },
   {
 	"ID(int)": 10023,
 	"type(string)": "头部伤害",
-	"imageIcon(string)": "heart_icon.png"
+	"imageIcon(string)": null
   },
   {
 	"ID(int)": 10024,
 	"type(string)": "手部冷却",
-	"imageIcon(string)": "heart_icon.png"
+	"imageIcon(string)": null
   },
   {
 	"ID(int)": 10025,
 	"type(string)": "身体冷却",
-	"imageIcon(string)": "heart_icon.png"
+	"imageIcon(string)": null
   },
   {
 	"ID(int)": 10026,
 	"type(string)": "头部冷却",
-	"imageIcon(string)": "heart_icon.png"
+	"imageIcon(string)": null
   },
   {
 	"ID(int)": 10027,
 	"type(string)": "玩家体力",
-	"imageIcon(string)": "heart_icon.png"
+	"imageIcon(string)": null
   },
   {
 	"ID(int)": 10028,
 	"type(string)": "强健经验获取效率",
-	"imageIcon(string)": "heart_icon.png"
+	"imageIcon(string)": null
   },
   {
 	"ID(int)": 10029,
 	"type(string)": "速度经验获取效率",
-	"imageIcon(string)": "heart_icon.png"
+	"imageIcon(string)": null
   },
   {
 	"ID(int)": 10030,
 	"type(string)": "智力经验获取效率",
-	"imageIcon(string)": "heart_icon.png"
+	"imageIcon(string)": null
   }
 ]

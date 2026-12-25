@@ -850,10 +850,26 @@ public partial class UIManager : Node
         return GetEffectIcon(ID, config?.effectTypeDic);
     }
 
-    internal static Texture2D GetEffectIcon(int id, IReadOnlyDictionary<int, EffectType> effects) =>
-        effects?.TryGetValue(id, out var effect) == true && !string.IsNullOrEmpty(effect.ImageIcon)
-            ? ResourceLoader.Load<Texture2D>($"res://Assets/Images/UI/{effect.ImageIcon}")
-            : null;
+    private static readonly string[] EffectIconRoots =
+    {
+        "res://Assets/Images/UI/",
+        "res://Assets/Images/UI/Battle/",
+        "res://Assets/Images/UI/Explore/Strategy/",
+    };
+
+    internal static Texture2D GetEffectIcon(int id, IReadOnlyDictionary<int, EffectType> effects)
+    {
+        if (effects?.TryGetValue(id, out var effect) != true || string.IsNullOrEmpty(effect.ImageIcon))
+            return null;
+
+        foreach (string root in EffectIconRoots)
+        {
+            string path = root + effect.ImageIcon;
+            if (ResourceLoader.Exists(path))
+                return ResourceLoader.Load<Texture2D>(path);
+        }
+        return null;
+    }
 
     internal static Texture2D GetMaterialIcon(int itemId) =>
         WarehouseItem.GetFittedIcon(Instance?.GetItemIcon(itemId));

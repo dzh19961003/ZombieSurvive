@@ -213,19 +213,19 @@ text = "x4"
 
 [node name="Timeline" type="TextureRect" parent="." unique_id=1545858764]
 layout_mode = 0
-offset_left = 227
-offset_top = 238
-offset_right = 910
-offset_bottom = 272
+offset_left = 100
+offset_top = 240
+offset_right = 670
+offset_bottom = 274
 texture = ExtResource("timeline")
 mouse_filter = 2
 expand_mode = 1
 
 [node name="Hourglass" type="TextureRect" parent="." unique_id=1021844135]
 layout_mode = 0
-offset_left = 148
-offset_top = 211
-offset_right = 236
+offset_left = 30
+offset_top = 213
+offset_right = 116
 offset_bottom = 299
 mouse_filter = 2
 texture = ExtResource("time")

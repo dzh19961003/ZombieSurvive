@@ -27,22 +27,7 @@ internal sealed class DailyResults
             EpicItems[id] = EpicItems.GetValueOrDefault(id) + count;
     }
 
-    // 局外余额独立于早晨存档。余额和领取标记一起写入，读回同一天不会再发奖。
-    private const string Profile = "user://experience.cfg";
-    public (long Balance, bool Awarded) Settle(string dayKey)
-    {
-        using var profile = new ConfigFile();
-        if (FileAccess.FileExists(Profile) && profile.Load(Profile) != Error.Ok)
-            throw new System.IO.IOException("无法读取局外经验");
-        long balance = profile.GetValue("experience", "balance", 0).AsInt64();
-        if (TotalXp == 0 || profile.GetValue("experience", "claimed", "").AsString() == dayKey)
-            return (balance, false);
-
-        profile.SetValue("experience", "balance", balance + TotalXp);
-        profile.SetValue("experience", "claimed", dayKey);
-        if (profile.Save(Profile + ".tmp") != Error.Ok ||
-            DirAccess.RenameAbsolute(Profile + ".tmp", Profile) != Error.Ok)
-            throw new System.IO.IOException("无法保存局外经验");
-        return (balance, true);
-    }
+    // 局外余额独立于早晨存档，统一交由 GlobalExperienceProfile 管理。
+    public (long Balance, bool Awarded) Settle(string dayKey) =>
+        GlobalExperienceProfile.SettleDailyReward(dayKey, TotalXp);
 }

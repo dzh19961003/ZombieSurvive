@@ -1,8 +1,11 @@
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 using Godot;
 
@@ -17,8 +20,36 @@ public static class JsonLoader
 {
 	private static readonly JsonSerializerOptions s_options = new()
 	{
-		PropertyNameCaseInsensitive = true
+		PropertyNameCaseInsensitive = true,
+		Converters = { new LenientStringJsonConverter() }
 	};
+
+	/// <summary>
+	/// 兼容导表把纯数字单元格导出为无引号 JSON 数值的 string 字段（如 "item(string)": 8）。
+	/// 原本带引号的字符串直接走 reader.GetString()，不影响已有字段。
+	/// </summary>
+	private sealed class LenientStringJsonConverter : JsonConverter<string>
+	{
+		public override string Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+		{
+			return reader.TokenType switch
+			{
+				JsonTokenType.String => reader.GetString(),
+				JsonTokenType.Null => null,
+				JsonTokenType.Number => reader.HasValueSequence
+					? Encoding.UTF8.GetString(reader.ValueSequence.ToArray())
+					: Encoding.UTF8.GetString(reader.ValueSpan),
+				JsonTokenType.True => "true",
+				JsonTokenType.False => "false",
+				_ => throw new JsonException($"无法将 JSON 类型 {reader.TokenType} 转换为 string")
+			};
+		}
+
+		public override void Write(Utf8JsonWriter writer, string value, JsonSerializerOptions options)
+		{
+			writer.WriteStringValue(value);
+		}
+	}
 
 	/// <summary>
 	/// 将 JSON 中值为 null 的字段替换为对应类型的默认值，避免反序列化报错。

@@ -213,31 +213,16 @@ public partial class BattleAttackCard : Control
         if (!isDraggingCard)
         {
             double phaseOffset = precision ? 0.9 : 0.0;
-            if (IsAvailable)
-            {
-                floatTime += delta;
-                // 舒缓沉稳的小丑牌式微漂浮与慢速摇曳
-                float bobY = (float)Math.Sin(floatTime * 1.15) * 5.0f - hoverAmount * 10.0f;
-                float swayDeg = (float)Math.Sin(floatTime * 0.78 + phaseOffset) * (1.25f - hoverAmount * 0.55f);
-                float hoverScale = 1f + hoverAmount * 0.032f;
+            floatTime += delta;
+            // 亮起与灰态保持完全一致的晃动节奏与幅度，仅可用态额外响应悬停抬升。
+            float bobY = (float)Math.Sin(floatTime * 1.15) * 5.0f - hoverAmount * 10.0f;
+            float swayDeg = (float)Math.Sin(floatTime * 0.78 + phaseOffset) * (1.25f - hoverAmount * 0.55f);
+            float hoverScale = 1f + hoverAmount * 0.032f;
 
-                cardVisual.Position = cardVisual.Position.Lerp(new Vector2(0f, bobY), Math.Min(1f, (float)delta * 14f));
-                cardVisual.RotationDegrees = Mathf.Lerp(cardVisual.RotationDegrees, swayDeg, Math.Min(1f, (float)delta * 14f));
-                if (flipTween == null)
-                    cardVisual.Scale = cardVisual.Scale.Lerp(Vector2.One * hoverScale, Math.Min(1f, (float)delta * 14f));
-            }
-            else
-            {
-                // 灰态/不可用时也保持如人物呼吸般的轻柔缓慢起伏，与双手自然联动
-                floatTime += delta * 0.72;
-                float breathY = (float)Math.Sin(floatTime * 1.05) * 3.2f;
-                float breathDeg = (float)Math.Sin(floatTime * 0.70 + phaseOffset) * 0.65f;
-
-                cardVisual.Position = cardVisual.Position.Lerp(new Vector2(0f, breathY), Math.Min(1f, (float)delta * 10f));
-                cardVisual.RotationDegrees = Mathf.Lerp(cardVisual.RotationDegrees, breathDeg, Math.Min(1f, (float)delta * 10f));
-                if (flipTween == null)
-                    cardVisual.Scale = cardVisual.Scale.Lerp(Vector2.One, Math.Min(1f, (float)delta * 12f));
-            }
+            cardVisual.Position = cardVisual.Position.Lerp(new Vector2(0f, bobY), Math.Min(1f, (float)delta * 14f));
+            cardVisual.RotationDegrees = Mathf.Lerp(cardVisual.RotationDegrees, swayDeg, Math.Min(1f, (float)delta * 14f));
+            if (flipTween == null)
+                cardVisual.Scale = cardVisual.Scale.Lerp(Vector2.One * hoverScale, Math.Min(1f, (float)delta * 14f));
         }
         else
         {

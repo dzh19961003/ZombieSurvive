@@ -29,11 +29,13 @@ public partial class BattleScreen : Control
     private const float BackgroundOverscan = 20f;
     private const double RandomTargetHoldDuration = 0.13;
     private const double RandomTargetPulseDuration = 0.72;
+    private const double PrecisionStrikeLeadIn = 0.28;
     private const double EnemyBreathPeriod = 3.2;
     private const double LimbShakeDuration = 0.5;
     private const double LimbBreakDuration = 0.75;
     private const float DragStartThreshold = 18f;
     private const float RandomConfirmThreshold = 145f;
+    private const float RandomZeroAlphaDistance = 220f;
     private const float DisabledCardDrop = 10f;
     private const float PrecisionHitPadding = 22f;
     private static readonly Vector2 DesignSize = new(1080, 1920);
@@ -276,6 +278,8 @@ public partial class BattleScreen : Control
         public float AvailabilityBlend;
         public float AttackFadeAlpha = 1f;
         public float CardFadeAlpha = 1f;
+        public Vector2 AttackMotionOffset;
+        public bool CardFollowsAttackOffset;
         public bool AttackHidden;
         public Tween AttackFadeTween;
     }
@@ -1104,7 +1108,7 @@ public partial class BattleScreen : Control
 
         if (dragState == DragKind.None)
         {
-            if (leftHandRig == null || !leftHandRig.AttackHidden)
+            if (leftHandRig == null || (!leftHandRig.AttackHidden && !leftHandRig.CardFollowsAttackOffset))
             {
                 cardReturnTween?.Kill();
                 cardReturnTween = null;
@@ -1113,7 +1117,7 @@ public partial class BattleScreen : Control
                 randomCard.Modulate = new Color(1f, 1f, 1f, leftHandRig?.CardFadeAlpha ?? 1f);
                 randomCard.ZIndex = 0;
             }
-            if (rightHandRig == null || !rightHandRig.AttackHidden)
+            if (rightHandRig == null || (!rightHandRig.AttackHidden && !rightHandRig.CardFollowsAttackOffset))
             {
                 precisionCard.Position = precisionCardRestPos + new Vector2(0, precisionAvailable ? 0 : DisabledCardDrop);
                 precisionCard.RotationDegrees = 0f;
@@ -1282,9 +1286,15 @@ public partial class BattleScreen : Control
             else if (dragState == DragKind.Precision)
             {
                 var target = hoveredPrecisionLimb;
+                Vector2 releasePos = precisionCard.Position;
                 EndDragVisuals(animateRandomReturn: false);
                 if (target != null)
+                {
+                    precisionCard.Position = releasePos;
                     PrecisionAttack(target);
+                    if (phase == Phase.Player)
+                        precisionCard.Position = precisionCardRestPos;
+                }
             }
         }
     }
@@ -1387,7 +1397,7 @@ public partial class BattleScreen : Control
         randomCard.RotationDegrees = 0f;
 
         float upDrag = Math.Max(0f, pressStartStage.Y - stagePos.Y);
-        float alpha = Mathf.Lerp(1.0f, 0.24f, Mathf.Clamp(upDrag / 260f, 0f, 1f));
+        float alpha = Mathf.Lerp(1.0f, 0.0f, Mathf.Clamp(upDrag / RandomZeroAlphaDistance, 0f, 1f));
         randomCard.Modulate = new Color(1f, 1f, 1f, alpha);
 
         bool confirmed = upDrag >= RandomConfirmThreshold;
@@ -1402,7 +1412,7 @@ public partial class BattleScreen : Control
 
         dragPrompt.Text = confirmed ? "松开后按概率随机攻击" : "▲ 向上拖动进行攻击";
         dragPrompt.AddThemeColorOverride("font_color", confirmed ? Gold : Ivory);
-        dragPrompt.Position = new Vector2(40f, 296f);
+        dragPrompt.Position = new Vector2(40f, 306f);
     }
 
     private void UpdatePrecisionDrag(Vector2 stagePos)
@@ -1443,7 +1453,7 @@ public partial class BattleScreen : Control
         targetingArrow.SetPoints(arrowStart, arrowEnd, isLocked: hoveredPrecisionLimb != null);
         precisionCard.SetArmedGlow(true, strong: hoveredPrecisionLimb != null);
 
-        dragPrompt.Position = new Vector2(40f, 296f);
+        dragPrompt.Position = new Vector2(40f, 306f);
         dragPrompt.Text = hoveredPrecisionLimb != null ? "松手确认攻击" : "拖动箭头选择攻击部位";
         dragPrompt.AddThemeColorOverride("font_color", hoveredPrecisionLimb != null ? Gold : Ivory);
     }
@@ -1555,10 +1565,11 @@ public partial class BattleScreen : Control
         float targetAvail = card.IsAvailable ? 1f : 0f;
         rig.AvailabilityBlend = snap ? targetAvail : Mathf.Lerp(rig.AvailabilityBlend, targetAvail, Math.Min(1f, dt * 10f));
 
-        // 无论可用还是双卡灰态，手部都紧随卡牌做呼吸般的轻柔同步移动；随机卡向上拖出时手稳稳留在原位略微放松。
+        // 无论可用还是双卡灰态，手部都紧随卡牌做完全一致的轻柔同步移动；随机卡向上拖出时手稳稳留在原位略微放松。
+        float baseDropY = rig.AttackHidden || card.IsAvailable ? 0f : DisabledCardDrop;
         float cardDropY = draggingRandom
             ? 6f * rig.DragRelease
-            : Mathf.Clamp(card.Position.Y - cardRestPos.Y, -16f, DisabledCardDrop + 6f);
+            : (rig.CardFollowsAttackOffset ? baseDropY : Mathf.Clamp(card.Position.Y - cardRestPos.Y, -16f, DisabledCardDrop + 6f));
         float bobY = draggingRandom ? 0f : card.VisualBobOffset.Y * 0.94f;
         float swayDeg = draggingRandom || draggingPrecision ? 0f : card.VisualSwayDegrees;
 
@@ -1566,8 +1577,8 @@ public partial class BattleScreen : Control
         float targetHandY = cardDropY + bobY + (draggingPrecision ? 2f : 0f);
         float targetHandRot = swayDeg * 0.90f - inward * (rig.DragRelease * 2.0f);
 
-        Vector2 targetPos = rig.RestPos + new Vector2(targetHandX, targetHandY);
-        if (snap)
+        Vector2 targetPos = rig.RestPos + new Vector2(targetHandX, targetHandY) + rig.AttackMotionOffset;
+        if (snap || rig.AttackFadeTween != null)
         {
             rig.Back.Position = targetPos;
             rig.Back.RotationDegrees = targetHandRot;
@@ -1587,6 +1598,9 @@ public partial class BattleScreen : Control
         handTint.A = rig.AttackFadeAlpha;
         rig.Back.Modulate = handTint;
         rig.Thumb.Modulate = handTint;
+
+        if (rig.CardFollowsAttackOffset && !draggingRandom && !draggingPrecision && (rig.IsPrecision || cardReturnTween == null))
+            card.Position = cardRestPos + new Vector2(0f, baseDropY) + rig.AttackMotionOffset;
 
         if (!draggingRandom && (rig.IsPrecision || cardReturnTween == null))
             card.Modulate = new Color(1f, 1f, 1f, rig.CardFadeAlpha);
@@ -1614,17 +1628,27 @@ public partial class BattleScreen : Control
         float startCardAlpha = card.Modulate.A;
         rig.CardFadeAlpha = startCardAlpha;
 
+        // 精准卡从举起位随右手一同向前上方挥出淡去；随机卡已上拖透明，仅由左手挥出淡去。
+        Vector2 startOffset = isPrecision ? card.Position - cardRestPos : Vector2.Zero;
+        Vector2 lungeOffset = isPrecision ? new Vector2(-26f, -86f) : new Vector2(22f, -64f);
+        rig.CardFollowsAttackOffset = isPrecision;
+        rig.AttackMotionOffset = startOffset;
+
+        double duration = (isPrecision ? 0.16 : 0.18) / Math.Max(1, speed);
         var tween = CreateTween();
         rig.AttackFadeTween = tween;
         tween.TweenMethod(Callable.From<float>(t =>
         {
             rig.AttackFadeAlpha = Mathf.Lerp(startHandAlpha, 0f, t);
             rig.CardFadeAlpha = Mathf.Lerp(startCardAlpha, 0f, t);
-        }), 0f, 1f, 0.18).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
+            rig.AttackMotionOffset = startOffset.Lerp(lungeOffset, t);
+        }), 0f, 1f, duration).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
         tween.TweenCallback(Callable.From(() =>
         {
             rig.AttackFadeAlpha = 0f;
             rig.CardFadeAlpha = 0f;
+            rig.AttackMotionOffset = lungeOffset;
+            rig.CardFollowsAttackOffset = false;
             card.Position = cardRestPos + new Vector2(0, card.IsAvailable ? 0 : DisabledCardDrop);
             card.RotationDegrees = 0f;
             card.ZIndex = 0;
@@ -1642,25 +1666,32 @@ public partial class BattleScreen : Control
 
         rig.AttackFadeTween?.Kill();
         rig.AttackHidden = false;
-        card.Position = cardRestPos + new Vector2(0, card.IsAvailable ? 0 : DisabledCardDrop);
+        rig.CardFollowsAttackOffset = true;
         card.RotationDegrees = 0f;
         card.ZIndex = 0;
         card.MouseFilter = MouseFilterEnum.Stop;
 
         float startHandAlpha = rig.AttackFadeAlpha;
         float startCardAlpha = rig.CardFadeAlpha;
+        Vector2 retractStart = isPrecision ? new Vector2(24f, 64f) : new Vector2(-24f, 64f);
+        rig.AttackMotionOffset = retractStart;
 
+        double duration = 0.30 / Math.Max(1, speed);
         var tween = CreateTween();
         rig.AttackFadeTween = tween;
         tween.TweenMethod(Callable.From<float>(t =>
         {
             rig.AttackFadeAlpha = Mathf.Lerp(startHandAlpha, 1f, t);
             rig.CardFadeAlpha = Mathf.Lerp(startCardAlpha, 1f, t);
-        }), 0f, 1f, 0.30).SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.Out);
+            rig.AttackMotionOffset = retractStart.Lerp(Vector2.Zero, t);
+        }), 0f, 1f, duration).SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.Out);
         tween.TweenCallback(Callable.From(() =>
         {
             rig.AttackFadeAlpha = 1f;
             rig.CardFadeAlpha = 1f;
+            rig.AttackMotionOffset = Vector2.Zero;
+            rig.CardFollowsAttackOffset = false;
+            card.Position = cardRestPos + new Vector2(0, card.IsAvailable ? 0 : DisabledCardDrop);
             rig.AttackFadeTween = null;
         }));
     }
@@ -1769,8 +1800,15 @@ public partial class BattleScreen : Control
         BeginAttackCardFadeOut(isPrecision: !random);
 
         if (random)
+        {
             foreach (double delay in PlayRandomTargetSelection(limb))
                 yield return delay;
+        }
+        else
+        {
+            // 右手出招前先留出清晰的“挥出消失”节拍，再落刀触发受击特效与扣血。
+            yield return PrecisionStrikeLeadIn;
+        }
 
         deferAttackVitals = true;
         var livingBeforeAttack = limbs.Where(card => card.Target.Alive).ToArray();

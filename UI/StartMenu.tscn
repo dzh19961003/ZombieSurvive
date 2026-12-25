@@ -2,9 +2,11 @@
 
 [ext_resource type="Script" uid="uid://hsr81bp4tl27" path="res://Scripts/UI/StartMenu.cs" id="1_start"]
 [ext_resource type="PackedScene" path="res://UI/StartMenuSunset.tscn" id="2_sunset"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/StartMenu/title_emblem.png" id="3_title"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/StartMenu/title_emblem_20.png" id="3_title"]
 [ext_resource type="Texture2D" uid="uid://6fc6c7jwwqny" path="res://Assets/Images/UI/StartMenu/menu_button.png" id="4_button"]
 [ext_resource type="PackedScene" path="res://UI/StartMenuSettings.tscn" id="5_settings"]
+[ext_resource type="PackedScene" path="res://UI/StartMenuTalents.tscn" id="6_talents"]
+[ext_resource type="PackedScene" path="res://UI/StartMenuNewGame.tscn" id="7_newgame"]
 
 [sub_resource type="StyleBoxTexture" id="Disabled"]
 content_margin_left = 0.0
@@ -109,7 +111,7 @@ offset_top = -150.0
 offset_right = 450.0
 offset_bottom = 150.0
 mouse_filter = 2
-accessibility_name = "楼顶生存30天"
+accessibility_name = "楼顶生存20天"
 texture = ExtResource("3_title")
 expand_mode = 1
 stretch_mode = 5
@@ -120,34 +122,47 @@ texture_filter = 4
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.5
-anchor_top = 0.858
+anchor_top = 0.842
 anchor_right = 0.5
-anchor_bottom = 0.858
+anchor_bottom = 0.842
 offset_left = -252.0
-offset_top = -174.0
+offset_top = -210.0
 offset_right = 252.0
-offset_bottom = 174.0
+offset_bottom = 210.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 theme_override_constants/separation = 12
 
 [node name="NewGameBtn" type="Button" parent="BtnBox" unique_id=1469912339]
-custom_minimum_size = Vector2(0, 108)
+custom_minimum_size = Vector2(0, 96)
 layout_mode = 2
 text = "新游戏"
 
 [node name="ContinueBtn" type="Button" parent="BtnBox" unique_id=1935509874]
-custom_minimum_size = Vector2(0, 108)
+custom_minimum_size = Vector2(0, 96)
 layout_mode = 2
 disabled = true
 text = "继续游戏"
 
+[node name="TalentsBtn" type="Button" parent="BtnBox"]
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+text = "生存天赋"
+
 [node name="SettingsBtn" type="Button" parent="BtnBox" unique_id=289131065]
-custom_minimum_size = Vector2(0, 108)
+custom_minimum_size = Vector2(0, 96)
 layout_mode = 2
 text = "游戏设置"
 
 [node name="Settings" parent="." unique_id=486979645 instance=ExtResource("5_settings")]
+visible = false
+layout_mode = 1
+
+[node name="SurvivalTalents" parent="." instance=ExtResource("6_talents")]
+visible = false
+layout_mode = 1
+
+[node name="NewGameSetup" parent="." instance=ExtResource("7_newgame")]
 visible = false
 layout_mode = 1

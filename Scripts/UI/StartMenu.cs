@@ -18,6 +18,8 @@ public partial class StartMenu : Control
     private Control _buttons;
     private Button continueBtn;
     private StartMenuSettings _settings;
+    private StartMenuTalents _talents;
+    private StartMenuNewGame _newGameSetup;
     private AudioStreamPlayer _theme;
     private Tween _themeFade;
     private Tween _intro;
@@ -36,12 +38,18 @@ public partial class StartMenu : Control
         _title = GetNode<TextureRect>("Title");
         _buttons = GetNode<Control>("BtnBox");
         _settings = GetNode<StartMenuSettings>("Settings");
+        _talents = GetNode<StartMenuTalents>("SurvivalTalents");
+        _newGameSetup = GetNode<StartMenuNewGame>("NewGameSetup");
         continueBtn = GetNode<Button>("BtnBox/ContinueBtn");
 
         GetNode<Button>("BtnBox/NewGameBtn").Pressed += OnNewGamePressed;
         continueBtn.Pressed += OnContinuePressed;
+        GetNode<Button>("BtnBox/TalentsBtn").Pressed += _talents.Show;
         GetNode<Button>("BtnBox/SettingsBtn").Pressed += _settings.Show;
-        _settings.VisibilityChanged += () => _buttons.Visible = !_settings.Visible;
+        _settings.VisibilityChanged += SyncButtonsVisibility;
+        _talents.VisibilityChanged += SyncButtonsVisibility;
+        _newGameSetup.VisibilityChanged += SyncButtonsVisibility;
+        _newGameSetup.StartConfirmed += StartNewGame;
 
         Resized += PositionMenu;
         VisibilityChanged += OnMenuVisibilityChanged;
@@ -56,8 +64,8 @@ public partial class StartMenu : Control
         // 在平板比例下人物的腿已经靠近底边，先把按钮移到人物右侧。
         float aspect = Size.X / Size.Y;
         float buttonX = Mathf.Lerp(0.5f, 0.75f, Mathf.SmoothStep(0.58f, 0.69f, aspect));
-        float bottom = Mathf.Lerp(0.858f, 0.88f, Mathf.SmoothStep(0.56f, 0.65f, aspect));
-        CenterAt(_buttons, buttonX, Mathf.Lerp(bottom, 0.7f, Mathf.SmoothStep(0.68f, 1.55f, aspect)));
+        float bottom = Mathf.Lerp(0.842f, 0.865f, Mathf.SmoothStep(0.56f, 0.65f, aspect));
+        CenterAt(_buttons, buttonX, Mathf.Lerp(bottom, 0.68f, Mathf.SmoothStep(0.68f, 1.55f, aspect)));
 
         // 横屏时天空变窄，标题收至右侧并让出太阳所在的中线。
         float landscape = Mathf.SmoothStep(1f, 1.3f, aspect);
@@ -85,6 +93,8 @@ public partial class StartMenu : Control
         if (!IsVisibleInTree())
         {
             _settings.Hide();
+            _talents.Hide();
+            _newGameSetup.Hide();
             return;
         }
 
@@ -100,6 +110,11 @@ public partial class StartMenu : Control
             _buttons.MouseBehaviorRecursive = MouseBehaviorRecursiveEnum.Inherited;
             _buttons.FocusBehaviorRecursive = FocusBehaviorRecursiveEnum.Inherited;
         }));
+    }
+
+    private void SyncButtonsVisibility()
+    {
+        _buttons.Visible = !_settings.Visible && !_talents.Visible && !_newGameSetup.Visible;
     }
 
     private void UpdateIntro(float progress)
@@ -141,29 +156,39 @@ public partial class StartMenu : Control
 
     private void OnNewGamePressed()
     {
-        // 有存档 → 弹确认；没存档 → 直接进
+        // 有存档 → 弹确认删档后再进入初始天赋选择弹窗；没存档 → 直接进弹窗
         if (SaveManager.Instance != null && SaveManager.Instance.HasSaveFile())
         {
             var tips = UIManager.Instance.ShowCommonTips("新游戏", "是否放弃当前游戏并开启新的游戏？");
-            tips.OnConfirm = StartNewGame;
+            tips.OnConfirm = OpenNewGameSetupAfterDeleteSave;
             // 取消：留在开始菜单（弹窗自己收起）
         }
         else
         {
-            StartNewGame();
+            _newGameSetup.Show();
         }
     }
 
-    private void StartNewGame()
+    private void OpenNewGameSetupAfterDeleteSave()
     {
         // 先删本地存档文件，避免下次"继续游戏"读到旧档
         if (SaveManager.Instance != null)
         {
             SaveManager.Instance.DeleteSaveFile();
+            SyncContinueBtn();
+        }
+        _newGameSetup.Show();
+    }
+
+    private void StartNewGame(int[] selectedTalents, int difficulty)
+    {
+        if (SaveManager.Instance != null && SaveManager.Instance.HasSaveFile())
+        {
+            SaveManager.Instance.DeleteSaveFile();
         }
 
-        // 随机一个剧本，并把天数/进度重置
-        GameManager.Instance.NewGameStart();
+        // 随机一个剧本，并把天数/进度重置，同时装配玩家选定的初始天赋
+        GameManager.Instance.NewGameStart(selectedTalents);
 
         // 关掉开始菜单，进入游戏主界面
         UIManager.Instance.HideUI(Paths.StartMenu);

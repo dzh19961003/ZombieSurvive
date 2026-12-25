@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bdjj216kpf6hh"
-path="res://.godot/imported/title_emblem.png-d1e4e368ee0b944a9f602b2b942c376c.ctex"
+uid="uid://c7vqhr2me132n"
+path="res://.godot/imported/ad_clapper.png-78687897378cf83c17128eb4a880b32f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Images/UI/StartMenu/title_emblem.png"
-dest_files=["res://.godot/imported/title_emblem.png-d1e4e368ee0b944a9f602b2b942c376c.ctex"]
+source_file="res://Assets/Images/UI/StartMenu/ad_clapper.png"
+dest_files=["res://.godot/imported/ad_clapper.png-78687897378cf83c17128eb4a880b32f.ctex"]
 
 [params]
 

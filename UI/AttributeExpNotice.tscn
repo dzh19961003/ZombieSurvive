@@ -1,0 +1,223 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/UI/AttributeExpNotice.cs" id="1_notice"]
+[ext_resource type="Theme" path="res://Assets/Images/UI/building/furniture_theme.tres" id="2_theme"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Property/gain_notice_shade.tres" id="3_shade"]
+
+[sub_resource type="Gradient" id="Gradient_icon"]
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(1, 1, 1, 0.52, 1, 1, 1, 0.18, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture_icon"]
+gradient = SubResource("Gradient_icon")
+width = 104
+height = 104
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_badge"]
+resource_local_to_scene = true
+bg_color = Color(0.25, 0.18, 0.08, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.62, 0.46, 0.19, 1)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_left = 9
+corner_radius_bottom_right = 9
+corner_detail = 1
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_bg"]
+resource_local_to_scene = true
+bg_color = Color(0.02, 0.055, 0.09, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.35, 0.25, 0.12, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+corner_detail = 1
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_fill"]
+resource_local_to_scene = true
+bg_color = Color(0.94, 0.68, 0.31, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_left = 3
+corner_radius_bottom_right = 3
+corner_detail = 1
+
+[node name="AttributeExpNotice" type="CanvasLayer"]
+process_mode = 3
+layer = 110
+script = ExtResource("1_notice")
+
+[node name="Overlay" type="Control" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme = ExtResource("2_theme")
+
+[node name="ScreenShade" type="TextureRect" parent="Overlay"]
+texture_filter = 2
+anchor_right = 1.0
+offset_bottom = 356.0
+mouse_filter = 2
+texture = ExtResource("3_shade")
+expand_mode = 1
+
+[node name="Card" type="Control" parent="Overlay"]
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -322.0
+offset_top = 28.0
+offset_right = 322.0
+offset_bottom = 184.0
+mouse_filter = 2
+
+[node name="Shadow" type="Polygon2D" parent="Overlay/Card"]
+position = Vector2(0, 9)
+color = Color(0.008, 0.016, 0.023, 0.68)
+polygon = PackedVector2Array(18, 0, 620, 0, 644, 24, 644, 138, 626, 156, 24, 156, 0, 132, 0, 18)
+
+[node name="Edge" type="Polygon2D" parent="Overlay/Card"]
+color = Color(0.36, 0.28, 0.14, 1)
+polygon = PackedVector2Array(18, 0, 620, 0, 644, 24, 644, 138, 626, 156, 24, 156, 0, 132, 0, 18)
+
+[node name="Face" type="Polygon2D" parent="Overlay/Card"]
+color = Color(0.035, 0.082, 0.125, 1)
+polygon = PackedVector2Array(19, 3, 619, 3, 641, 25, 641, 137, 625, 153, 25, 153, 3, 131, 3, 20)
+
+[node name="IconPanel" type="Polygon2D" parent="Overlay/Card"]
+polygon = PackedVector2Array(25, 9, 134, 9, 163, 30, 163, 131, 148, 146, 29, 146, 9, 126, 9, 26)
+
+[node name="Content" type="Polygon2D" parent="Overlay/Card"]
+color = Color(0.063, 0.11, 0.161, 1)
+polygon = PackedVector2Array(134, 9, 616, 9, 635, 28, 635, 133, 622, 146, 148, 146, 163, 131, 163, 30)
+
+[node name="ValueBackground" type="Polygon2D" parent="Overlay/Card"]
+color = Color(0.047, 0.09, 0.129, 1)
+polygon = PackedVector2Array(311, 44, 635, 44, 635, 133, 622, 146, 311, 146)
+
+[node name="IconEdge" type="Polygon2D" parent="Overlay/Card"]
+position = Vector2(27, 22)
+polygon = PackedVector2Array(19, 0, 95, 0, 114, 19, 114, 93, 95, 112, 19, 112, 0, 93, 0, 19)
+
+[node name="IconBack" type="Polygon2D" parent="Overlay/Card"]
+position = Vector2(27, 22)
+color = Color(0.063, 0.098, 0.133, 1)
+polygon = PackedVector2Array(20, 3, 94, 3, 111, 20, 111, 92, 94, 109, 20, 109, 3, 92, 3, 20)
+
+[node name="IconGlow" type="TextureRect" parent="Overlay/Card"]
+offset_left = 32.0
+offset_top = 26.0
+offset_right = 136.0
+offset_bottom = 130.0
+mouse_filter = 2
+texture = SubResource("GradientTexture_icon")
+expand_mode = 1
+
+[node name="IconMark" type="Polygon2D" parent="Overlay/Card"]
+position = Vector2(27, 22)
+polygon = PackedVector2Array(19, 0, 44, 0, 44, 2, 20, 2, 2, 20, 2, 40, 0, 40, 0, 19)
+
+[node name="Icon" type="TextureRect" parent="Overlay/Card"]
+texture_filter = 1
+offset_left = 41.0
+offset_top = 34.0
+offset_right = 127.0
+offset_bottom = 120.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Heading" type="Label" parent="Overlay/Card"]
+offset_left = 175.0
+offset_top = 18.0
+offset_right = 321.0
+offset_bottom = 56.0
+theme_override_font_sizes/font_size = 27
+text = "经验提升"
+vertical_alignment = 1
+
+[node name="Attribute" type="Label" parent="Overlay/Card"]
+offset_left = 173.0
+offset_top = 57.0
+offset_right = 300.0
+offset_bottom = 129.0
+theme_override_font_sizes/font_size = 52
+vertical_alignment = 1
+
+[node name="Divider" type="ColorRect" parent="Overlay/Card"]
+offset_left = 302.0
+offset_top = 58.0
+offset_right = 304.0
+offset_bottom = 120.0
+mouse_filter = 2
+color = Color(0.19, 0.255, 0.325, 1)
+
+[node name="ExpRow" type="HBoxContainer" parent="Overlay/Card"]
+offset_left = 324.0
+offset_top = 51.0
+offset_right = 512.0
+offset_bottom = 103.0
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="ExpCurrent" type="Label" parent="Overlay/Card/ExpRow"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 42
+text = "40"
+vertical_alignment = 1
+
+[node name="ExpTotal" type="Label" parent="Overlay/Card/ExpRow"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.565, 0.639, 0.714, 1)
+theme_override_font_sizes/font_size = 28
+text = "/ 100"
+vertical_alignment = 1
+
+[node name="Bars" type="Polygon2D" parent="Overlay/Card"]
+polygon = PackedVector2Array(587, 33, 587, 28, 591, 28, 591, 33, 596, 33, 596, 24, 600, 24, 600, 33, 605, 33, 605, 20, 609, 20, 609, 33)
+polygons = [PackedInt32Array(0, 1, 2, 3), PackedInt32Array(4, 5, 6, 7), PackedInt32Array(8, 9, 10, 11)]
+
+[node name="Badge" type="Panel" parent="Overlay/Card"]
+modulate = Color(1, 1, 1, 0)
+offset_left = 518.0
+offset_top = 51.0
+offset_right = 612.0
+offset_bottom = 103.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_badge")
+
+[node name="Gain" type="Label" parent="Overlay/Card/Badge"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 3.0
+offset_right = -3.0
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ExpBar" type="ProgressBar" parent="Overlay/Card"]
+offset_left = 324.0
+offset_top = 114.0
+offset_right = 612.0
+offset_bottom = 132.0
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_bar_fill")
+max_value = 100.0
+step = 0.01
+value = 40.0
+show_percentage = false

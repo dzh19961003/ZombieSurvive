@@ -730,7 +730,7 @@ public partial class GameManager : Node2D,ISaveable
     /// 新游戏开始时调用：从 script 表随机一个剧本ID（当前为 1~4），
     /// 同时重置天数与探索进度，把GameManager还原到初始状态。
     /// </summary>
-    public void NewGameStart()
+    public void NewGameStart(System.Collections.Generic.IEnumerable<int> initialTalentIds = null)
     {
         runId = Guid.NewGuid().ToString("N");
         SelectedRadioChannel = RadioChannel.Broadcast;
@@ -740,6 +740,7 @@ public partial class GameManager : Node2D,ISaveable
         var player = PlayerManager.Instance;
         player?.ResetHungerForNewGame();
         player?.ClearEquipment();
+        player?.ResetTalentsForNewGame(initialTalentIds);
         player?.InitializePreviewInventory();
         player?.TryEquipItem(4, EquipmentSlot.Weapon);
         player?.TryEquipItem(5, EquipmentSlot.Armor);

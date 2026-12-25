@@ -27,12 +27,20 @@ mouse_filter = 2
 script = ExtResource("display")
 
 [node name="EnemyBar" type="Panel" parent="."]
-offset_left = 30
+offset_left = 176
 offset_top = 119
-offset_right = 1050
+offset_right = 904
 offset_bottom = 205
 mouse_filter = 2
 theme_override_styles/panel = SubResource("status_plate")
+
+[node name="ActionBar" type="Control" parent="."]
+texture_filter = 2
+offset_left = 692
+offset_top = 212
+offset_right = 1050
+offset_bottom = 300
+mouse_filter = 2
 
 [node name="PlayerBar" type="Panel" parent="."]
 offset_left = 176
@@ -43,9 +51,9 @@ mouse_filter = 2
 theme_override_styles/panel = SubResource("status_plate")
 
 [node name="EnemyTitle" type="Label" parent="."]
-offset_left = 53
+offset_left = 196
 offset_top = 119
-offset_right = 198
+offset_right = 340
 offset_bottom = 205
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.682, 0.804, 0.871, 1)
@@ -55,13 +63,16 @@ horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="ActionTitle" type="Label" parent="."]
-offset_left = 731
-offset_top = 119
-offset_right = 869
-offset_bottom = 205
+offset_left = 728
+offset_top = 212
+offset_right = 858
+offset_bottom = 300
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.682, 0.804, 0.871, 1)
-theme_override_font_sizes/font_size = 32
+theme_override_colors/font_color = Color(1, 0.839, 0.565, 1)
+theme_override_colors/font_shadow_color = Color(0.03, 0.02, 0.015, 0.88)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 28
 text = "行动预告"
 horizontal_alignment = 0
 vertical_alignment = 1
@@ -79,9 +90,9 @@ horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="NoEnemyStatus" type="Label" parent="."]
-offset_left = 203
+offset_left = 346
 offset_top = 119
-offset_right = 271
+offset_right = 414
 offset_bottom = 205
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.49, 0.64, 0.74, 1)
@@ -92,14 +103,14 @@ vertical_alignment = 1
 
 [node name="NoEnemyAction" type="Label" parent="."]
 offset_left = 874
-offset_top = 119
-offset_right = 942
-offset_bottom = 205
+offset_top = 212
+offset_right = 1034
+offset_bottom = 300
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.49, 0.64, 0.74, 1)
-theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(0.64, 0.51, 0.42, 1)
+theme_override_font_sizes/font_size = 28
 text = "无"
-horizontal_alignment = 0
+horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="NoPlayerStatus" type="Label" parent="."]
@@ -115,12 +126,12 @@ horizontal_alignment = 2
 vertical_alignment = 1
 
 [node name="EnemyStatuses" type="HBoxContainer" parent="."]
-offset_left = 199
+offset_left = 346
 offset_top = 132
-offset_right = 708
+offset_right = 884
 offset_bottom = 192
 mouse_filter = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 6
 
 [node name="Stagger" parent="EnemyStatuses" instance=ExtResource("stack_badge")]
 layout_mode = 2
@@ -137,21 +148,14 @@ layout_mode = 2
 [node name="BrokenHeads" parent="EnemyStatuses" instance=ExtResource("stack_badge")]
 layout_mode = 2
 
-[node name="EnemyDivider" type="ColorRect" parent="."]
-offset_left = 714
-offset_top = 132
-offset_right = 716
-offset_bottom = 192
-mouse_filter = 2
-color = Color(0.31, 0.50, 0.62, 0.85)
-
 [node name="EnemyActionPreview" type="HBoxContainer" parent="."]
-offset_left = 873
-offset_top = 128
-offset_right = 1032
-offset_bottom = 196
+offset_left = 874
+offset_top = 222
+offset_right = 1034
+offset_bottom = 290
 mouse_filter = 2
 theme_override_constants/separation = 14
+alignment = 1
 visible = false
 
 [node name="BasicAttack" parent="EnemyActionPreview" instance=ExtResource("action_badge")]
