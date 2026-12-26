@@ -86,6 +86,33 @@ public partial class BattleScreen : Control
     private sealed partial class TargetingArrowControl : Control
     {
         private static readonly Color ArrowColor = new("#ff9e44");
+        private const int RibbonSteps = 36;
+        private const int HeadStart = (RibbonSteps + 1) * 2;
+        private static readonly int[] Triangles = BuildTriangles();
+        private readonly Vector2[] vertices = new Vector2[HeadStart + 4];
+        private readonly Vector2[] leftEdge = new Vector2[RibbonSteps + 1];
+        private readonly Vector2[] rightEdge = new Vector2[RibbonSteps + 1];
+
+        // 每对相邻截面组成两个三角形，箭尖沿凹口拆分。阴影与本体共用索引。
+        private static int[] BuildTriangles()
+        {
+            var indices = new int[(RibbonSteps + 1) * 6];
+            for (int i = 0; i < RibbonSteps; i++)
+            {
+                int j = i * 6;
+                int a = i * 2;
+                indices[j] = a;
+                indices[j + 1] = a + 1;
+                indices[j + 2] = a + 2;
+                indices[j + 3] = a + 2;
+                indices[j + 4] = a + 1;
+                indices[j + 5] = a + 3;
+            }
+            int h = HeadStart;
+            int[] head = [h, h + 1, h + 2, h, h + 2, h + 3];
+            head.CopyTo(indices, RibbonSteps * 6);
+            return indices;
+        }
         private Vector2 startPoint;
         private Vector2 endPoint;
         private bool locked;
@@ -113,14 +140,16 @@ public partial class BattleScreen : Control
 
             Vector2 delta = endPoint - startPoint;
             float dist = delta.Length();
-            if (dist < 24f)
+            if (!float.IsFinite(dist) || dist < 24f)
                 return;
 
             // 单弯平滑二次贝塞尔曲线：仅有一个自然拱起弧度，不产生 S 形折返。
             Vector2 mid = (startPoint + endPoint) * 0.5f;
-            Vector2 control = delta.X >= -60f
-                ? mid + new Vector2(-Mathf.Clamp(dist * 0.22f, 42f, 140f), -dist * 0.05f)
-                : mid + new Vector2(Mathf.Clamp(dist * 0.14f, 30f, 105f), -Mathf.Clamp(dist * 0.16f, 36f, 120f));
+            Vector2 bend = delta.X >= -60f
+                ? new Vector2(-Mathf.Clamp(dist * 0.22f, 42f, 140f), -dist * 0.05f)
+                : new Vector2(Mathf.Clamp(dist * 0.14f, 30f, 105f), -Mathf.Clamp(dist * 0.16f, 36f, 120f));
+            // 短拖动时逐渐拉直，防止固定偏移让曲线折返、内侧边缘交叉。
+            Vector2 control = mid + bend.LimitLength(dist * 0.24f) * Mathf.SmoothStep(40f, 100f, dist);
 
             const int samples = 48;
             var pts = new Vector2[samples + 1];
@@ -134,9 +163,10 @@ public partial class BattleScreen : Control
             }
 
             float totalLen = cumLen[samples];
-            float headLen = Mathf.Clamp(32f + dist * 0.018f, 34f, 44f);
+            float scale = Math.Min(1f, dist / 60f);
+            float headLen = Mathf.Clamp(32f + dist * 0.018f, 34f, 44f) * scale;
             float headHalfW = headLen * 0.58f;
-            float shaftEnd = Math.Max(4f, totalLen - headLen + 10f);
+            float shaftEnd = totalLen - headLen + 10f * scale;
 
             // 动态下粗上细（底部宽厚稳重，向上平滑收窄衔接箭头）
             float baseHalfW = Mathf.Clamp(11f + dist * 0.012f, 12f, 18f);
@@ -155,12 +185,9 @@ public partial class BattleScreen : Control
                 return pts[next - 1].Lerp(pts[next], f);
             }
 
-            const int ribbonSteps = 36;
-            var leftEdge = new Vector2[ribbonSteps + 1];
-            var rightEdge = new Vector2[ribbonSteps + 1];
-            for (int i = 0; i <= ribbonSteps; i++)
+            for (int i = 0; i <= RibbonSteps; i++)
             {
-                float u = (float)i / ribbonSteps;
+                float u = (float)i / RibbonSteps;
                 float d = u * shaftEnd;
                 Vector2 p = SampleAt(d);
                 Vector2 pPrev = SampleAt(Math.Max(0f, d - 3f));
@@ -169,51 +196,34 @@ public partial class BattleScreen : Control
                 if (tan.LengthSquared() < 0.001f)
                     tan = delta.Normalized();
                 Vector2 normal = new(-tan.Y, tan.X);
-                float halfW = Mathf.Lerp(baseHalfW, neckHalfW, Mathf.Pow(u, 0.85f));
-                leftEdge[i] = p + normal * halfW;
-                rightEdge[i] = p - normal * halfW;
+                float halfW = Mathf.Lerp(baseHalfW, neckHalfW, Mathf.Pow(u, 0.85f)) * scale;
+                vertices[2 * i] = leftEdge[i] = p + normal * halfW;
+                vertices[2 * i + 1] = rightEdge[i] = p - normal * halfW;
             }
-
-            // 拼接成一整条无缝连续实心锥形弧带
-            var ribbonPoly = new Vector2[(ribbonSteps + 1) * 2];
-            for (int i = 0; i <= ribbonSteps; i++)
-                ribbonPoly[i] = leftEdge[i];
-            for (int i = 0; i <= ribbonSteps; i++)
-                ribbonPoly[ribbonSteps + 1 + i] = rightEdge[ribbonSteps - i];
 
             Vector2 tipTangent = (endPoint - control).Normalized();
             if (tipTangent.LengthSquared() < 0.001f)
                 tipTangent = delta.Normalized();
             Vector2 tipPerp = new(-tipTangent.Y, tipTangent.X);
             Vector2 baseCenter = endPoint - tipTangent * headLen;
-            Vector2[] headFill =
-            {
-                endPoint,
-                baseCenter + tipPerp * headHalfW,
-                baseCenter + tipTangent * 8f,
-                baseCenter - tipPerp * headHalfW,
-            };
+            vertices[HeadStart] = endPoint;
+            vertices[HeadStart + 1] = baseCenter + tipPerp * headHalfW;
+            vertices[HeadStart + 2] = baseCenter + tipTangent * (8f * scale);
+            vertices[HeadStart + 3] = baseCenter - tipPerp * headHalfW;
 
             Color fill = locked ? ArrowColor : new Color(ArrowColor.R, ArrowColor.G, ArrowColor.B, 0.94f);
             Color shadowColor = new(0.02f, 0.01f, 0.01f, 0.50f);
             var shadowOffset = new Vector2(0f, 4f);
 
-            var ribbonShadow = new Vector2[ribbonPoly.Length];
-            for (int i = 0; i < ribbonPoly.Length; i++)
-                ribbonShadow[i] = ribbonPoly[i] + shadowOffset;
-            var headShadow = new Vector2[headFill.Length];
-            for (int i = 0; i < headFill.Length; i++)
-                headShadow[i] = headFill[i] + shadowOffset;
-
-            DrawColoredPolygon(ribbonShadow, shadowColor);
-            DrawColoredPolygon(headShadow, shadowColor);
-            DrawColoredPolygon(ribbonPoly, fill);
-            DrawColoredPolygon(headFill, fill);
+            DrawSetTransform(shadowOffset);
+            RenderingServer.CanvasItemAddTriangleArray(GetCanvasItem(), Triangles, vertices, new[] { shadowColor });
+            DrawSetTransform(Vector2.Zero);
+            RenderingServer.CanvasItemAddTriangleArray(GetCanvasItem(), Triangles, vertices, new[] { fill });
 
             // 沿外轮廓补一条 1.5px 抗锯齿描边，消除实心多边形在无 MSAA 渲染下的边缘阶梯锯齿
             DrawPolyline(leftEdge, fill, 1.5f, true);
             DrawPolyline(rightEdge, fill, 1.5f, true);
-            DrawPolyline(new[] { headFill[0], headFill[1], headFill[2], headFill[3], headFill[0] }, fill, 1.5f, true);
+            DrawPolyline(new[] { endPoint, vertices[^3], vertices[^2], vertices[^1], endPoint }, fill, 1.5f, true);
         }
     }
 

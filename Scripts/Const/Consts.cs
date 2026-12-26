@@ -12,18 +12,45 @@ public static class Consts
 
     // 普通探索牌二选一，调整仔细探索的百分比后，快速探索自动补足。
     public const int CarefulExploreChance = 40;
-    public const int QuickExploreChance = 100 - CarefulExploreChance;
+    // 快速搜索落空百分比，同房间连续落空达到上限后下次必出。
+    public const int QuickExploreMissChance = 50;
+    public const int QuickExploreMaxMisses = 2;
+    public const double QuickSearchSeconds = 0.8;
+    public const double CarefulSearchSeconds = 2.0;
 
-    // 选中快速探索后，普通探索事件落空的基础百分比。
-    public const int QuickExploreMissChance = 30;
+    // 快速搜索独立结算。房间四类物资的 0～5 档分别换算成下列权重，未标注也能抽到。
+    public static readonly int[] QuickSupplyWeights = [1, 3, 5, 9, 13, 17];
+    public const int QuickEquipmentMaterialChance = 70; // 百分比，剩余为家具材料
+    // 建筑星级 -> 绿、蓝、紫、橙。家具材料没有绿档，绿档也取蓝池。
+    public static readonly IReadOnlyDictionary<int, int[]> QuickRarityWeightsByStars = new Dictionary<int, int[]>
+    {
+        [1] = [70, 20, 7, 3],
+        [2] = [50, 35, 10, 5],
+        [3] = [30, 45, 15, 10],
+        [4] = [20, 40, 25, 15],
+        [5] = [10, 30, 35, 25],
+    };
 
-    // 具体发现和容器发现由 nextEvent 的两个等概率结尾决定，此处只控制四档池。
+    // 固定 item_pool ID 按绿、蓝、紫、橙排列。扩池只往表内对应行添加物品。
+    public static readonly int[] QuickFoodPools = [9101, 9102, 9103, 9104];
+    public static readonly int[] QuickMedicinePools = [9201, 9202, 9203, 9204];
+    public static readonly int[] QuickEquipmentPools = [9301, 9302, 9303, 9304];
+    public static readonly int[] QuickEquipmentMaterialPools = [9401, 9402, 9403, 9404];
+    public static readonly int[] QuickFurnitureMaterialPools = [9502, 9502, 9503, 9504];
+
+    // 数量权重从 1 件起依次排列。只抽一次物品，整批同种。
+    public static readonly int[] QuickMaterialCounts = [65, 20, 10, 5];
+    public static readonly int[] QuickFoodCounts = [80, 20];
+    public static readonly int[] QuickMedicineCounts = [90, 10];
+    public static readonly int[] QuickEquipmentCounts = [100];
+
+    // 仔细搜索和支线的事件奖励沿用原容器权重，独立于快速搜索。
     // 所有容器类别共用。键为建筑星级，四列依次对应物品稀有度 1～4。
     // 按各行权重之和计算概率，二星原始权重合计为 110。
     public static readonly IReadOnlyDictionary<int, (int Rarity1, int Rarity2, int Rarity3, int Rarity4)>
         ExploreContainerWeightsByStars = new Dictionary<int, (int, int, int, int)>
         {
-            [1] = (50, 35, 10, 5),
+            [1] = (60, 25, 10, 5),
             [2] = (40, 45, 15, 10),
             [3] = (25, 35, 25, 15),
             [4] = (15, 35, 30, 20),
@@ -45,58 +72,10 @@ public static class Consts
     public const int ExplorationNoiseEffectId = 10031;
     public const float ZombieExploreNoisePenalty = 1f;
 
-    public static readonly List<int> carefulExploreProgress = new List<int> { 7, 8 };
-    public static readonly List<int> quickExploreProgress = new List<int> { 15, 16, 17 };
-
-    //搜索方式的展示等级：1=低 2=中 3=高
-    //品质、进度是越高越好；噪音是越低越好（面板里按这个决定文字颜色）
-    public static readonly int carefulQualityLevel = 2;     //仔细搜索 品质 中
-    public static readonly int carefulProgressLevel = 1;    //         进度 低
-    public static readonly int carefulNoiseLevel = 3;       //         噪音 高
-    public static readonly int quickQualityLevel = 1;       //高效搜索 品质 低
-    public static readonly int quickProgressLevel = 2;      //         进度 中
-    public static readonly int quickNoiseLevel = 1;         //         噪音 低
-
-    //把等级转成显示文字
-    public static string GetLevelText(int level)
-    {
-        switch (level)
-        {
-            case 1: return "低";
-            case 2: return "中";
-            case 3: return "高";
-            default: return "?";
-        }
-    }
-
     //每次训练基础经验值
     public static readonly int trainExp = 50;
     //每点智力增加的百分比经验获取效率
     public static readonly int expPerIntellect = 2;
-    //建筑难度遇到丧尸概率
-    public static int GetPropertyByDifficult(int difficulty)
-    {
-        int property = 0;
-        switch (difficulty)
-        {
-            case 1:
-                property = 10;
-                break;
-            case 2:
-                property = 13;
-                break;
-            case 3:
-                property = 16;
-                break;
-            case 4:
-                property = 19;
-                break;
-            default:
-                break;
-        }
-        return property;
-    }
-
     // ========== 楼顶角色头顶对话框配置（方案 A · 暖米纸签风） ==========
     // 1. 自动触发（每 10 秒按优先度从低到高判断，优先度数值越小越优先）：
     //   （1）优先度 1：当角色饱食度为 1 时，文本：好饿...得找点吃的了

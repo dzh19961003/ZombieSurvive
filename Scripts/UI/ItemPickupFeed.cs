@@ -28,6 +28,7 @@ public partial class ItemPickupFeed : CanvasLayer
 
     internal float PlaybackSpeed { private get; set; } = 1f;
     internal bool IsStatusFeed { private get; set; }
+    internal bool HasPendingNotices => _pending.Count > 0 || _slots.Count > 0;
 
     public override void _Ready()
     {

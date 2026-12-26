@@ -27,6 +27,8 @@ public partial class PlayerGainNotices : Node
     private AttributeUpgradeNotice _attributeNotice;
     private StatusGainNotice _statusNotice;
 
+    internal bool HasPendingNotices => _flushScheduled || _waiting.Count > 0 || _playing != null;
+
     public override void _Ready() => CallDeferred(nameof(ConnectPlayer));
 
     private void ConnectPlayer()

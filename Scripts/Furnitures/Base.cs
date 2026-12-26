@@ -45,7 +45,7 @@ public partial class Base : Node2D
     private const double LightningLeadSeconds = 1.0;
     private AudioStreamPlayer _morningGuitar;
     private AudioStreamPlayer _previewTheme;
-    private bool _guitarToday;
+    private bool? _debugGuitar;
     private Control _startMenu;
     private Tween _ambienceFade;
     private bool _dayAudible;
@@ -151,9 +151,8 @@ public partial class Base : Node2D
         UpdateRooftopAudio();
         GameManager.Instance.TimeChanged += OnTimeChanged;
         GameManager.Instance.WeatherChanged += RefreshEnvironment;
-        GameManager.Instance.MorningGuitarStarted += StartMorningGuitar;
-        if (_radio != null) _radio.MusicSelectedManually += OnRadioMusicSelected;
-        GameManager.Instance.HeroActivityChanged += ShowHeroAnimation;
+        if (_radio != null) _radio.ChannelSelected += RefreshMusicPlayback;
+        GameManager.Instance.HeroActivityChanged += OnHeroActivityChanged;
         ShowHeroAnimation(GameManager.Instance.CurrentHeroActivity);
 
         _speechAutoTimer = new Timer
@@ -169,7 +168,7 @@ public partial class Base : Node2D
 
     public override void _ExitTree()
     {
-        if (IsInstanceValid(_radio)) _radio.MusicSelectedManually -= OnRadioMusicSelected;
+        if (IsInstanceValid(_radio)) _radio.ChannelSelected -= RefreshMusicPlayback;
         if (_dayAmbience != null)
         {
             VisibilityChanged -= UpdateRooftopAudio;
@@ -185,8 +184,7 @@ public partial class Base : Node2D
         {
             GameManager.Instance.TimeChanged -= OnTimeChanged;
             GameManager.Instance.WeatherChanged -= RefreshEnvironment;
-            GameManager.Instance.MorningGuitarStarted -= StartMorningGuitar;
-            GameManager.Instance.HeroActivityChanged -= ShowHeroAnimation;
+            GameManager.Instance.HeroActivityChanged -= OnHeroActivityChanged;
         }
     }
 
@@ -201,13 +199,12 @@ public partial class Base : Node2D
     internal void SetDeparting(bool departing)
     {
         _departing = departing;
-        RefreshRadioPlayback();
         if (departing)
         {
-            _guitarToday = false;
-            _morningGuitar.Stop();
+            _debugGuitar = null;
             _speechBubble?.HideImmediately();
         }
+        RefreshMusicPlayback();
         RefreshHeroAnimation();
     }
 
@@ -393,10 +390,10 @@ public partial class Base : Node2D
     {
         // 跨天和读档后，等起床结算完成再由 GameManager 判定当天是否弹琴。
         if (period == 0 || period == GameManager.MaxTimePeriod || GameManager.Instance.ExplorationBattle != null)
-            _guitarToday = false;
+            _debugGuitar = null;
         RefreshEnvironment();
         if (GameManager.Instance.IsMorningHeroActivityPending)
-            CallDeferred(nameof(RefreshRadioPlayback));
+            CallDeferred(nameof(RefreshMusicPlayback));
     }
 
     private void RefreshEnvironment()
@@ -406,19 +403,11 @@ public partial class Base : Node2D
         CallDeferred(nameof(RefreshAllTextures));
     }
 
-    private void StartMorningGuitar()
+    private void OnHeroActivityChanged(HeroActivity activity)
     {
-        // 当天曲目独立于当前动作，浇水、制作等只切换角色动画。
-        _guitarToday = true;
-        UpdateRooftopAudio();
-    }
-
-    private void OnRadioMusicSelected()
-    {
-        if (!_guitarToday) return;
-        _guitarToday = false;
-        _morningGuitar.Stop();
-        RefreshRadioPlayback();
+        _debugGuitar = null;
+        ShowHeroAnimation(activity);
+        RefreshMusicPlayback();
     }
 
     public override void _UnhandledKeyInput(InputEvent input)
@@ -439,7 +428,7 @@ public partial class Base : Node2D
         }
         else if (_dayAudible && !_departing)
         {
-            _guitarToday = !_guitarToday;
+            _debugGuitar = !_morningGuitar.Playing;
             UpdateRooftopAudio();
         }
         else return;
@@ -473,7 +462,7 @@ public partial class Base : Node2D
     private void UpdateRooftopAudio()
     {
         EndMenuPreview();
-        RefreshRadioPlayback();
+        RefreshMusicPlayback();
         var game = GameManager.Instance;
         bool exploring = game?.ExplorationBattle != null;
         bool daytime = game?.CurrentTimePeriod < GameManager.MaxTimePeriod;
@@ -481,9 +470,6 @@ public partial class Base : Node2D
             && !exploring && (daytime || game?.IsRaining == true);
         if (!IsVisibleInTree() || _startMenu?.Visible == true || exploring)
             _speechBubble?.HideImmediately();
-        bool playGuitar = audible && daytime && game?.IsRaining == false && _guitarToday && !_departing;
-        if (playGuitar && !_morningGuitar.Playing) _morningGuitar.Play();
-        if (!playGuitar && _morningGuitar.Playing) _morningGuitar.Stop();
 
         // 上午、下午切换时保留正在播放的雷声和剩余等待时间。
         if (!audible || !game.IsThunderstorm)
@@ -513,17 +499,25 @@ public partial class Base : Node2D
             _dayAmbience.Play(0f);
         }
         _ambienceFade = CreateTween();
-        float targetVolume = (desiredStream == _rainAmbienceStream) ? 0.65f : 0.55f;
+        float targetVolume = (desiredStream == _rainAmbienceStream) ? 0.65f : 0.1f;
         _ambienceFade.TweenProperty(_dayAmbience, "volume_linear", audible ? targetVolume : 0.001f, 1.2);
         if (!audible) _ambienceFade.TweenCallback(Callable.From(_dayAmbience.Stop));
     }
 
-    private void RefreshRadioPlayback()
+    private void RefreshMusicPlayback()
     {
-        bool allowed = !_departing && !_guitarToday && IsVisibleInTree() && _startMenu?.Visible != true
-            && GameManager.Instance is
-                { ExplorationBattle: null, CurrentTimePeriod: < GameManager.MaxTimePeriod, IsMorningHeroActivityPending: false };
-        _radio?.SetMusicAllowed(allowed);
+        var game = GameManager.Instance;
+        bool daytime = IsVisibleInTree() && _startMenu?.Visible != true
+            && game is { CurrentTimePeriod: < GameManager.MaxTimePeriod, IsMorningHeroActivityPending: false };
+        bool atBase = daytime && !_departing && game.ExplorationBattle == null;
+        bool allowDayMusic = daytime && !game.RadioOverridesDayMusic;
+        bool playGuitar = atBase && allowDayMusic && !game.IsRaining
+            && (_debugGuitar ?? game.CurrentHeroActivity == HeroActivity.Guitar);
+
+        if (!playGuitar && _previewTheme == null && _morningGuitar.Playing) _morningGuitar.Stop();
+        UIManager.Instance?.SetDayMusicAllowed(allowDayMusic, playGuitar);
+        _radio?.SetMusicAllowed(atBase && !playGuitar);
+        if (playGuitar && !_morningGuitar.Playing) _morningGuitar.Play();
     }
 
     private void RefreshAllTextures()

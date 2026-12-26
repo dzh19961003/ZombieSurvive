@@ -73,6 +73,10 @@ public partial class RoomDeckChecks : Node
                   !gm.IsRoomExplored(room), "elite overrides noise and blocks completion");
             var scene = GD.Load<PackedScene>("res://UI/Explore/ExploreStrategyUI.tscn").Instantiate<ExploreStrategyUI>();
             AddChild(scene);
+            var bossAppear = scene.GetNode<AudioStreamPlayer>("BossAppearSound");
+            var zombieAppear = scene.GetNode<AudioStreamPlayer>("ZombieAppearSound");
+            Check(bossAppear.Playing && !zombieAppear.Playing, "boss has a separate roar");
+            bossAppear.Stop();
             Check(scene.quickBtn.action.Disabled && !scene.carefulBtn.action.Disabled, "last battle playable");
             scene.leaveBtn.EmitSignal(Button.SignalName.Pressed);
             Check(!ui.GetChildren().OfType<RoomChooseUI>().Any(), "blocked retreat");
@@ -106,10 +110,24 @@ public partial class RoomDeckChecks : Node
             wandering.Deal(-1, 3, new(){5}, false, true, false, 80);
             Check(wandering.Slots[0].Kind == CardKind.Zombie && wandering.Slots[1].Kind == CardKind.Quest,
                 "mandatory card replaces wanderer before queueing");
+            void CheckAppearance(string node)
+            {
+                scene.RefreshAll();
+                var sound = scene.GetNode<AudioStreamPlayer>(node);
+                Check(sound.Playing && sound.Bus == "Effects", node + " plays on reveal");
+                sound.Stop();
+                scene.RefreshAll();
+                Check(!sound.Playing, node + " does not replay on refresh");
+            }
+            deck.Deal(1, 3, new(), false, false, false, 80, safeHouse: true);
+            CheckAppearance("SafeHouseAppearSound");
+            deck.Deal(1, 3, new(){5001}, false, false, false, 80);
+            CheckAppearance("QuestAppearSound");
+            deck.Deal(1, 3, new(), false, false, false, 80, wandering: true);
+            CheckAppearance("ZombieAppearSound");
             deck.Deal(1, 0, new(), false, false, true, 80);
             scene.RefreshAll();
             var bagAppear = scene.GetNode<AudioStreamPlayer>("BagAppearSound");
-            var zombieAppear = scene.GetNode<AudioStreamPlayer>("ZombieAppearSound");
             Check(bagAppear.Playing && bagAppear.Stream.ResourcePath.EndsWith("/bag_appear.mp3"),
                 "new bag plays appearance audio");
             bagAppear.Stop();
@@ -145,11 +163,12 @@ public partial class RoomDeckChecks : Node
                 deck.Slots[1].Kind == CardKind.Zombie && deck.Slots[0].Id == 1,
                 "quick search advances wandering countdown without adding noise");
             await ToSignal(GetTree().CreateTimer(4), SceneTreeTimer.SignalName.Timeout);
-            var choices = ui.GetChildren().OfType<ExploreChooseUI>().Single();
-            Check(choices.strategy == scene, "quick event pool opened");
-            ui.DeleteUI(choices);
-            scene.ReturnFromSearch();
-            Check(zombieAppear.Playing && zombieAppear.Stream.ResourcePath.EndsWith("/zombie_appear.mp3"),
+            Check(!ui.GetChildren().OfType<ExploreChooseUI>().Any(), "quick search skips event window");
+            var warning = scene.GetNode<NoiseSpawnWarning>("NoiseSpawnWarning");
+            Check(!zombieAppear.Playing, "no roar before noise warning is dismissed");
+            warning._Input(new InputEventMouseButton { ButtonIndex = MouseButton.Left, Pressed = true });
+            await ToSignal(GetTree().CreateTimer(0.25, ignoreTimeScale: true), SceneTreeTimer.SignalName.Timeout);
+            Check(zombieAppear.Playing && zombieAppear.Stream.ResourcePath.EndsWith("/explore_zombie_appear.mp3"),
                 "new zombie plays appearance audio after search");
             zombieAppear.Stop();
             await WaitForCardInput();
@@ -164,7 +183,7 @@ public partial class RoomDeckChecks : Node
             Check(gm.exploreNoise == 3.5f && PlayerManager.Instance.ExploreStamina == stamina-3,
                 "careful search with zombie");
             await ToSignal(GetTree().CreateTimer(4), SceneTreeTimer.SignalName.Timeout);
-            choices = ui.GetChildren().OfType<ExploreChooseUI>().Single();
+            var choices = ui.GetChildren().OfType<ExploreChooseUI>().Single();
             Check(choices.strategy == scene, "careful event pool opened");
             ui.DeleteUI(choices);
             scene.ReturnFromSearch();
@@ -172,9 +191,12 @@ public partial class RoomDeckChecks : Node
             await ToSignal(GetTree().CreateTimer(5), SceneTreeTimer.SignalName.Timeout);
             var roomChoose = ui.GetChildren().OfType<RoomChooseUI>().Single();
             Check(deck.Blocked, "test defeat returns to room selection");
-            var footsteps = roomChoose.Get("entryFootsteps").AsGodotObject() as AudioStream;
-            Check(footsteps?.ResourcePath == "res://Assets/sound/explore_room_footsteps.wav",
+            var (transition, _, _) = ExploreTransition.Create(roomChoose, "TestEntry", "");
+            var footsteps = transition.GetNode<AudioStreamPlayer>("Footsteps");
+            Check(footsteps.Playing && footsteps.Stream.ResourcePath == "res://Assets/sound/explore_room_footsteps.wav",
                 "room transition uses new footsteps");
+            footsteps.Stop();
+            transition.QueueFree();
             Engine.TimeScale = 1;
             var encounterSource = new Control();
             encounterSource.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);

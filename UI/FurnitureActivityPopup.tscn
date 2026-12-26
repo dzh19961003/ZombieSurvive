@@ -4,6 +4,14 @@
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/building/plant/panel.png" id="2_frame"]
 [ext_resource type="Theme" path="res://Assets/Images/UI/building/furniture_theme.tres" id="3_theme"]
 [ext_resource type="AudioStream" path="res://Assets/sound/furniture_repair_upgrade.wav" id="4_construction"]
+[ext_resource type="AudioStream" path="res://Assets/sound/workbench_make.wav" id="sfx_make"]
+[ext_resource type="AudioStream" path="res://Assets/sound/workbench_cook.wav" id="sfx_cook"]
+[ext_resource type="AudioStream" path="res://Assets/sound/workbench_decompose.wav" id="sfx_decompose"]
+[ext_resource type="AudioStream" path="res://Assets/sound/plant_watering.wav" id="sfx_watering"]
+[ext_resource type="AudioStream" path="res://Assets/sound/plant_harvest.wav" id="sfx_harvest"]
+[ext_resource type="AudioStream" path="res://Assets/sound/train_lifting.wav" id="sfx_lifting"]
+[ext_resource type="AudioStream" path="res://Assets/sound/train_running.wav" id="sfx_running"]
+[ext_resource type="AudioStream" path="res://Assets/sound/train_reading.wav" id="sfx_reading"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_shadow"]
 bg_color = Color(0, 0.02, 0.035, 0.42)
@@ -76,6 +84,46 @@ script = ExtResource("1_popup")
 
 [node name="ConstructionSound" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("4_construction")
+bus = &"Effects"
+
+[node name="MakeSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("sfx_make")
+volume_db = -4.0
+bus = &"Effects"
+
+[node name="CookSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("sfx_cook")
+volume_db = -4.0
+bus = &"Effects"
+
+[node name="DecomposeSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("sfx_decompose")
+volume_db = -4.0
+bus = &"Effects"
+
+[node name="WateringSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("sfx_watering")
+volume_db = -4.0
+bus = &"Effects"
+
+[node name="HarvestSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("sfx_harvest")
+volume_db = -4.0
+bus = &"Effects"
+
+[node name="DumbbellSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("sfx_lifting")
+volume_db = -4.0
+bus = &"Effects"
+
+[node name="RunningSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("sfx_running")
+volume_db = -4.0
+bus = &"Effects"
+
+[node name="ReadingSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("sfx_reading")
+volume_db = -4.0
 bus = &"Effects"
 
 [node name="Overlay" type="ColorRect" parent="."]

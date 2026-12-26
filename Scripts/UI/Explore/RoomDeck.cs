@@ -44,7 +44,7 @@ internal sealed class RoomDeck
 
     public bool Miss(int roll)
     {
-        bool miss = Misses < 2 && roll < Consts.QuickExploreMissChance;
+        bool miss = Misses < Consts.QuickExploreMaxMisses && roll < Consts.QuickExploreMissChance;
         Misses = miss ? Misses + 1 : 0;
         return miss;
     }
@@ -59,7 +59,9 @@ internal sealed class RoomDeck
         return Slots[index].Id == 0;
     }
 
-    internal bool ConsumeCardAppearance(int slot) => unannouncedSlots.Remove(slot);
+    internal bool HasPendingCardAppearance(int slot) => unannouncedSlots.Contains(slot);
+
+    internal void MarkCardPresented(int slot) => unannouncedSlots.Remove(slot);
 
     internal bool ConsumeWanderingDeparture()
     {

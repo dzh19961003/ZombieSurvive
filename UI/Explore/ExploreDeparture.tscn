@@ -162,7 +162,7 @@ texture_margin_right = 30.0
 texture_margin_bottom = 30.0
 modulate_color = Color(0.84, 0.85, 0.88, 1)
 
-[node name="ExploreDeparture" type="Control" node_paths=PackedStringArray("closeBtn", "confirmBtn", "cancelBtn", "titleLabel", "tipsLabel", "bagBtn")]
+[node name="ExploreDeparture" type="Control" node_paths=PackedStringArray("popupPanel", "closeBtn", "confirmBtn", "cancelBtn", "titleLabel", "tipsLabel", "bagBtn")]
 texture_filter = 1
 layout_mode = 3
 anchors_preset = 15
@@ -172,6 +172,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("10_theme")
 script = ExtResource("1_script")
+popupPanel = NodePath("Frame")
 closeBtn = NodePath("Frame/closeBtn")
 confirmBtn = NodePath("Frame/confirmButton")
 cancelBtn = NodePath("Frame/cancelButton")

@@ -21,16 +21,22 @@ public partial class UIManager : Node
     private OverflowSuppliesUI overflowSupplies;
     internal OverflowSuppliesUI ActiveOverflowSupplies =>
         IsInstanceValid(overflowSupplies) && !overflowSupplies.IsQueuedForDeletion() ? overflowSupplies : null;
-    private AudioStreamPlayer explorationMusic;
+    private const string DayMusicPath = "res://Assets/sound/daylight_after_rain.mp3";
+    private AudioStreamPlayer backgroundMusic;
     private AudioStreamPlayer backpackOpenSound;
     private AudioStreamPlayer foodChewSound;
     private Tween musicFade;
+    private bool dayMusicAllowed;
+    private bool dayMusicPaused;
     private bool insideExplorationBuilding;
     private ExploreEncounterWarning encounterWarning;
     private FurnitureActivityPopup _furnitureActivityPopup;
     private ItemPickupFeed _itemPickupFeed;
-    private ItemPickupFeed _workbenchPickupFeed;
+    private FirstItemPopup _firstItemPopup;
+    private readonly Queue<(int Id, int Count, bool First)> _pickups = new();
+    internal bool IsFirstItemVisible => IsInstanceValid(_firstItemPopup) && _firstItemPopup.Visible;
     private ItemPickupFeed _statusFeed;
+    private PlayerGainNotices _gainNotices;
     private PlayerManager statusPlayer;
     private double shownHealth;
     private double shownArmor;
@@ -41,8 +47,8 @@ public partial class UIManager : Node
     public override void _Ready()
     {
         Instance = this;
-        explorationMusic = new AudioStreamPlayer { Name = "ExplorationMusic", Bus = "Music" };
-        AddChild(explorationMusic);
+        backgroundMusic = new AudioStreamPlayer { Name = "BackgroundMusic", Bus = "Music" };
+        AddChild(backgroundMusic);
         backpackOpenSound = new AudioStreamPlayer
         {
             Name = "BackpackOpenSound",
@@ -60,7 +66,8 @@ public partial class UIManager : Node
         PrepareFacilitySounds();
         // 启动先显示开始菜单，点"新游戏"后再进主界面
         StartMenuPanel = ShowUI(Paths.StartMenu);
-        AddChild(new PlayerGainNotices { Name = "PlayerGainNotices" });
+        _gainNotices = new PlayerGainNotices { Name = "PlayerGainNotices" };
+        AddChild(_gainNotices);
         CallDeferred(nameof(ConnectVitalNotices));
     }
 
@@ -144,7 +151,7 @@ public partial class UIManager : Node
         insideExplorationBuilding = inside;
         if (_panels.TryGetValue(Paths.ExploreMap, out var panel) && panel is ExploreMap map)
             map.SetInsideBuilding(inside);
-        RefreshExplorationMusic();
+        RefreshBackgroundMusic();
     }
 
     internal void ReplayExploreMapEntrance()
@@ -157,57 +164,101 @@ public partial class UIManager : Node
         }
     }
 
-    private void RefreshExplorationMusic()
+    internal void SetDayMusicAllowed(bool allowed, bool pauseForGuitar)
     {
-        if (!IsInsideTree() || explorationMusic?.IsInsideTree() != true)
+        dayMusicAllowed = allowed;
+        dayMusicPaused = pauseForGuitar;
+        RefreshBackgroundMusic();
+    }
+
+    private void RefreshBackgroundMusic()
+    {
+        if (!IsInsideTree() || backgroundMusic?.IsInsideTree() != true)
             return;
 
+        // 基地和地图共用同一首曲子，出门、天气和白天时段变化都不重播。
         bool inBattle = activeBattle != null;
         string path = inBattle ? "res://Assets/sound/battle_bgm.ogg"
             : insideExplorationBuilding ? "res://Assets/sound/explore_bgm.ogg"
+            : dayMusicAllowed ? DayMusicPath
             : null;
-        if (explorationMusic.Stream?.ResourcePath == path)
+
+        // 弹琴时保留当前进度。若一早就在弹琴，等收琴后才开始播放。
+        if (path == DayMusicPath && dayMusicPaused && backgroundMusic.Stream?.ResourcePath != DayMusicPath)
+            path = null;
+        if (backgroundMusic.Stream?.ResourcePath == path)
+        {
+            if (path == DayMusicPath && backgroundMusic.StreamPaused != dayMusicPaused)
+                backgroundMusic.StreamPaused = dayMusicPaused;
             return;
+        }
 
         musicFade?.Kill();
         musicFade = null;
-        explorationMusic.Stop();
-        explorationMusic.Stream = path == null ? null : GD.Load<AudioStreamOggVorbis>(path);
-        if (explorationMusic.Stream == null)
+        backgroundMusic.Stop();
+        backgroundMusic.Stream = path == null ? null : GD.Load<AudioStream>(path);
+        if (backgroundMusic.Stream == null)
             return;
 
-        float targetVolume = inBattle ? 0.6f : 1f;
-        double fadeSeconds = inBattle ? 10.0 : 5.0;
-        explorationMusic.VolumeLinear = 0.0001f;
-        explorationMusic.Play(0f);
+        float targetVolume = inBattle ? 0.6f : insideExplorationBuilding ? 1f : 0.5f;
+        double fadeSeconds = inBattle ? 10.0 : insideExplorationBuilding ? 5.0 : 1.5;
+        backgroundMusic.VolumeLinear = 0.0001f;
+        backgroundMusic.Play(0f);
         musicFade = CreateTween().SetIgnoreTimeScale(true);
-        musicFade.TweenProperty(explorationMusic, "volume_linear", targetVolume, fadeSeconds);
+        musicFade.TweenProperty(backgroundMusic, "volume_linear", targetVolume, fadeSeconds);
     }
 
-    internal void ShowItemPickup(int itemId, int count) =>
-        EnqueueItemPickup(itemId, count, ref _itemPickupFeed);
+    internal void ShowItemPickup(int itemId, int count)
+    {
+        if (count <= 0 || itemId <= 0 || itemId >= 10000 ||
+            ConfigManager.Instance?.itemDic.ContainsKey(itemId) != true) return;
+        bool first = GameManager.Instance?.RecordPickup(itemId) == true;
+        _pickups.Enqueue((itemId, count, first));
+        // 等本次奖励全部发完、家具动画建立后再决定显示顺序。
+        if (_pickups.Count == 1) Callable.From(ShowPendingPickups).CallDeferred();
+    }
+
+    internal void ResetPickupNotices()
+    {
+        _pickups.Clear();
+        _firstItemPopup?.QueueFree();
+        _firstItemPopup = null;
+        _itemPickupFeed?.QueueFree();
+        _itemPickupFeed = null;
+    }
 
     internal OverflowSuppliesUI OpenOverflowSupplies() =>
         ActiveOverflowSupplies ?? (overflowSupplies = CreateUI(OverflowSuppliesUI.ScenePath) as OverflowSuppliesUI);
 
-    private void EnqueueItemPickup(int itemId, int count, ref ItemPickupFeed feed, bool workbench = false)
+    private void ShowPendingPickups()
     {
-        if (itemId <= 0 || itemId >= 10000 || count <= 0 ||
-            ConfigManager.Instance?.itemDic?.TryGetValue(itemId, out var item) != true)
-            return;
-
-        if (feed == null)
+        if (IsFirstItemVisible) return;
+        while (_pickups.TryPeek(out var next))
         {
-            feed = GD.Load<PackedScene>(Paths.ItemPickupFeed).Instantiate<ItemPickupFeed>();
-            if (workbench)
+            if (next.First)
             {
-                feed.Name = "WorkbenchPickupFeed";
-                feed.PlaybackSpeed = 2f;
+                // 家具动画会拦截所有输入，结束后才能确认新物品。
+                if (IsInstanceValid(_furnitureActivityPopup) && !_furnitureActivityPopup.IsQueuedForDeletion())
+                    return;
+                if (_firstItemPopup == null)
+                {
+                    _firstItemPopup = GD.Load<PackedScene>("res://UI/FirstItemPopup.tscn").Instantiate<FirstItemPopup>();
+                    AddChild(_firstItemPopup);
+                    _firstItemPopup.Confirmed += ShowPendingPickups;
+                }
+                _pickups.Dequeue();
+                _firstItemPopup.Present(next.Id, next.Count);
+                return;
             }
-            AddChild(feed);
+            _pickups.Dequeue();
+            if (_itemPickupFeed == null)
+            {
+                _itemPickupFeed = GD.Load<PackedScene>(Paths.ItemPickupFeed).Instantiate<ItemPickupFeed>();
+                _itemPickupFeed.PlaybackSpeed = 2f;
+                AddChild(_itemPickupFeed);
+            }
+            _itemPickupFeed.Enqueue(ConfigManager.Instance.itemDic[next.Id], next.Count);
         }
-
-        feed.Enqueue(item, count);
     }
 
     public override void _UnhandledKeyInput(InputEvent input)
@@ -321,12 +372,12 @@ public partial class UIManager : Node
                 if (activeBattle == screen)
                 {
                     activeBattle = null;
-                    RefreshExplorationMusic();
+                    RefreshBackgroundMusic();
                 }
             };
             source?.Hide();
             AddChild(screen);
-            RefreshExplorationMusic();
+            RefreshBackgroundMusic();
         }
 
         if (source == null)
@@ -393,13 +444,13 @@ public partial class UIManager : Node
     {
         var audio = new Node { Name = "FacilityAudio" };
         AddChild(audio);
-        CacheSound(Paths.WarehouseUI, "warehouse_door");
+        CacheSound(Paths.WarehouseUI, "warehouse_door", Paths.ExploreDeparture);
         CacheSound(Paths.TentUI, "tent_canvas");
         CacheSound(Paths.WorkstationUI, "workbench_hammer");
         CacheSound(Paths.PlantUI, "plant_shovel");
         CacheSound(Paths.TrainUI, "train_dumbbell");
 
-        void CacheSound(string scenePath, string file)
+        void CacheSound(string scenePath, string file, string sharedScenePath = null)
         {
             var stream = GD.Load<AudioStream>($"res://Assets/sound/{file}.wav");
             if (stream == null) return;
@@ -412,6 +463,8 @@ public partial class UIManager : Node
             };
             audio.AddChild(player);
             _facilitySounds.Add(scenePath, player);
+            if (sharedScenePath != null)
+                _facilitySounds.Add(sharedScenePath, player);
         }
     }
 
@@ -506,6 +559,7 @@ public partial class UIManager : Node
     // 场景里的建筑点击前调用：true = 现在有全屏面板挡着，这次点击要忽略
     public bool IsSceneClickBlocked()
     {
+        if (IsFirstItemVisible) return true;
         if (IsInstanceValid(_furnitureActivityPopup) && !_furnitureActivityPopup.IsQueuedForDeletion())
             return true;
 
@@ -527,6 +581,26 @@ public partial class UIManager : Node
         return false;
     }
 
+    internal bool HasExplorationPresentation(ExploreStrategyUI strategy)
+    {
+        if (IsFirstItemVisible || _pickups.Count > 0 ||
+            IsInstanceValid(activeBattle) || IsInstanceValid(encounterWarning) ||
+            IsInstanceValid(_furnitureActivityPopup) || _gainNotices?.HasPendingNotices == true ||
+            HasPickupNotices(_itemPickupFeed) || HasPickupNotices(_statusFeed))
+            return true;
+
+        // Ordinary panels are drawn in sibling order. Cached dialogs move to the top when shown.
+        for (int index = strategy.GetIndex() + 1; index < GetChildCount(); index++)
+        {
+            if (GetChild(index) is Control panel && panel.IsVisibleInTree())
+                return true;
+        }
+        return false;
+
+        static bool HasPickupNotices(ItemPickupFeed feed) =>
+            IsInstanceValid(feed) && feed.HasPendingNotices;
+    }
+
     // ─────────────────────────────────────────────────────────
     //  HideAll：关闭所有面板（切换场景前可以调用）
     // ─────────────────────────────────────────────────────────
@@ -544,17 +618,24 @@ public partial class UIManager : Node
     internal void ShowFurnitureActivity(GameManager.HeroActivity activity, string title, Action completed = null)
         => CreateFurnitureActivityPopup()?.Play(activity, title, completed);
 
-    internal void ShowWorkbenchActivity(string title, IReadOnlyList<(int ItemId, int Count)> pickups, bool revealHalfway)
+    internal void ShowHarvestActivity(Texture2D plant, int itemId, int count)
+    {
+        var popup = CreateFurnitureActivityPopup();
+        popup?.PlayHarvest(plant, PlantCropPicker.GetCropIcon(itemId), count);
+    }
+
+    internal void ShowWorkbenchActivity(FurnitureActivityPopup.WorkbenchAction action,
+        IReadOnlyList<(int ItemId, int Count)> pickups)
     {
         var popup = CreateFurnitureActivityPopup();
         void RevealPickups()
         {
             foreach (var (itemId, count) in pickups)
-                EnqueueItemPickup(itemId, count, ref _workbenchPickupFeed, workbench: true);
+                ShowItemPickup(itemId, count);
         }
 
-        popup?.Play(GameManager.HeroActivity.Workbench, title, completed: null,
-            revealPickups: revealHalfway && pickups.Count > 0 ? RevealPickups : null);
+        bool revealHalfway = action == FurnitureActivityPopup.WorkbenchAction.Make && pickups.Count > 0;
+        popup?.PlayWorkbench(action, revealHalfway ? RevealPickups : null);
         if (popup == null || !revealHalfway)
             RevealPickups();
     }
@@ -568,6 +649,7 @@ public partial class UIManager : Node
             return null;
 
         _furnitureActivityPopup = GD.Load<PackedScene>(Paths.FurnitureActivityPopup).Instantiate<FurnitureActivityPopup>();
+        _furnitureActivityPopup.TreeExited += ShowPendingPickups;
         AddChild(_furnitureActivityPopup);
         return _furnitureActivityPopup;
     }

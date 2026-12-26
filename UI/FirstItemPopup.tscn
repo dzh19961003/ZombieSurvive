@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/UI/FirstItemPopup.cs" id="script"]
+[ext_resource type="PackedScene" path="res://UI/CommonTips.tscn" id="dialog"]
+[ext_resource type="PackedScene" path="res://UI/WarehouseItem.tscn" id="slot"]
+[ext_resource type="PackedScene" path="res://UI/WarehouseDetails.tscn" id="details"]
+[ext_resource type="AudioStream" path="res://Assets/sound/first_item.wav" id="chime"]
+
+[node name="FirstItemPopup" type="CanvasLayer"]
+layer = 130
+visible = false
+script = ExtResource("script")
+
+[node name="DiscoveryChime" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("chime")
+bus = &"Effects"
+max_polyphony = 2
+
+[node name="Notice" parent="." instance=ExtResource("dialog")]
+
+[node name="ItemCenter" type="CenterContainer" parent="Notice"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -270.0
+offset_top = -162.0
+offset_right = 270.0
+offset_bottom = 120.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Content" type="VBoxContainer" parent="Notice/ItemCenter"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Item" parent="Notice/ItemCenter/Content" instance=ExtResource("slot")]
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="Name" type="Label" parent="Notice/ItemCenter/Content"]
+custom_minimum_size = Vector2(520, 52)
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+
+[node name="Details" parent="." instance=ExtResource("details")]
+visible = false

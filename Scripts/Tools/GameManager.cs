@@ -61,11 +61,30 @@ public partial class GameManager : Node2D,ISaveable
     internal int SafeHouseChance { get; private set; }
 
     private string runId = Guid.NewGuid().ToString("N");
+    // 按局记录实际获得的物品。开局预置库存、换装和仓库转移不算获得。
+    private readonly System.Collections.Generic.HashSet<int> obtainedItemIds = new();
+    internal bool RecordPickup(int itemId) => obtainedItemIds.Add(itemId);
+
+    private void ResetPickups()
+    {
+        obtainedItemIds.Clear();
+        UIManager.Instance?.ResetPickupNotices();
+    }
     internal string SummaryKey => $"{runId}-{dayCount}";
     internal int RadioPlaylistSeed => Guid.TryParse(runId, out var id) ? id.GetHashCode() : currentScriptID;
     internal DailyResults Today { get; private set; } = new();
-    internal RadioChannel SelectedRadioChannel { get; set; }
+    internal RadioChannel SelectedRadioChannel { get; private set; }
+    internal bool RadioOverridesDayMusic { get; private set; }
     internal int RadioLastOpenedDay { get; set; }
+
+    internal void SelectRadioChannel(RadioChannel channel)
+    {
+        SelectedRadioChannel = channel;
+        // 切回广播或次日自动调回广播时，仍需玩家拨到“关闭”才恢复背景乐。
+        if (channel != RadioChannel.Broadcast)
+            RadioOverridesDayMusic = channel == RadioChannel.Music;
+    }
+
     private int _lastClosedDiaryDay;
     internal bool HasClosedCurrentDiary => _lastClosedDiaryDay == dayCount;
     internal event Action<int> DiaryClosed;
@@ -208,8 +227,10 @@ public partial class GameManager : Node2D,ISaveable
         {
             { "dayCount", dayCount },
             { "runId", runId },
+            { "obtainedItemIds", new Godot.Collections.Array<int>(obtainedItemIds) },
             { "currentScriptID", currentScriptID },
             { "radioChannel", (int)SelectedRadioChannel },
+            { "radioOverridesDayMusic", RadioOverridesDayMusic },
             { "radioLastOpenedDay", RadioLastOpenedDay },
             { "isRainyDay", IsRainyDay },
             { "isThunderstorm", IsThunderstorm },
@@ -221,13 +242,19 @@ public partial class GameManager : Node2D,ISaveable
 
     public void LoadSaveData(Dictionary data)
     {
+        ResetPickups();
+        if (data.TryGetValue("obtainedItemIds", out var savedIds))
+            foreach (var id in savedIds.AsGodotArray())
+                obtainedItemIds.Add(id.AsInt32());
         _lastClosedDiaryDay = 0;
         dayCount = data.ContainsKey("dayCount") ? (int)data["dayCount"] : 1;
         currentScriptID = data.ContainsKey("currentScriptID") ? (int)data["currentScriptID"] : 0;
         runId = data.TryGetValue("runId", out var savedRun) ? savedRun.AsString() : $"legacy-{currentScriptID}";
-        SelectedRadioChannel = data.TryGetValue("radioChannel", out var savedChannel)
+        RadioOverridesDayMusic = data.TryGetValue("radioOverridesDayMusic", out var radioOverride)
+            && radioOverride.AsBool();
+        SelectRadioChannel(data.TryGetValue("radioChannel", out var savedChannel)
             && Enum.IsDefined(typeof(RadioChannel), savedChannel.AsInt32())
-            ? (RadioChannel)savedChannel.AsInt32() : RadioChannel.Broadcast;
+            ? (RadioChannel)savedChannel.AsInt32() : RadioChannel.Broadcast);
         RadioLastOpenedDay = data.TryGetValue("radioLastOpenedDay", out var lastOpenedDay)
             ? lastOpenedDay.AsInt32() : 0;
         if (data.TryGetValue("isRainyDay", out var savedRain))
@@ -346,7 +373,6 @@ public partial class GameManager : Node2D,ISaveable
 
     public HeroActivity CurrentHeroActivity { get; private set; }
     public event Action<HeroActivity> HeroActivityChanged;
-    public event Action MorningGuitarStarted;
     private bool _morningHeroActivityPending;
     internal bool IsMorningHeroActivityPending => _morningHeroActivityPending;
 
@@ -389,7 +415,6 @@ public partial class GameManager : Node2D,ISaveable
         if (DayCount >= 3 && hunger == 2 && !HasNegativeState(player))
         {
             SetHeroActivity(HeroActivity.Guitar);
-            MorningGuitarStarted?.Invoke();
             return;
         }
 
@@ -669,6 +694,7 @@ public partial class GameManager : Node2D,ISaveable
     // 往背包加物品。返回 true=成功；false=背包已满且不是已有物品类型
     public bool AddBagItem(int itemID, int amount) => AddBagItem(itemID, amount, showPickup: true);
 
+    // 溢出物资由整理界面确认后再统计。
     internal void CollectExplorationLoot(int itemID, int amount)
     {
         if (amount <= 0) return;
@@ -685,7 +711,12 @@ public partial class GameManager : Node2D,ISaveable
     {
         // 整理结束后只统计实际装入的新物品，避免丢弃或反复移动产生经验。
         foreach (var (id, count) in sortedBag)
-            Today.RecordItem(id, count - GetBagItemCount(id));
+        {
+            int gained = count - GetBagItemCount(id);
+            if (gained <= 0) continue;
+            Today.RecordItem(id, gained);
+            UIManager.Instance?.ShowItemPickup(id, gained);
+        }
         BagItemDic.Clear();
         foreach (var (id, count) in sortedBag)
             BagItemDic[id] = count;
@@ -742,7 +773,9 @@ public partial class GameManager : Node2D,ISaveable
     public void NewGameStart(System.Collections.Generic.IEnumerable<int> initialTalentIds)
     {
         runId = Guid.NewGuid().ToString("N");
+        ResetPickups();
         SelectedRadioChannel = RadioChannel.Broadcast;
+        RadioOverridesDayMusic = false;
         RadioLastOpenedDay = 0;
         _lastClosedDiaryDay = 0;
         Today = new();

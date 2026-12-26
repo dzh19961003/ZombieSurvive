@@ -19,7 +19,6 @@ public partial class DiaryUI : Control
     private const float ReviewStartScale = 0.4f;
     private const float PenFadeInSeconds = 0.18f;
     private const float PenPassSeconds = 0.75f;
-    private const float WritingTailSeconds = 0.3f;
     private const float PenFadeOutStart = PenPassSeconds - 0.15f;
     private const float PenReferencePageHeight = 1695.0f;
     private const float PenLowestTipRatio = 5.0f / 6.0f;
@@ -44,9 +43,7 @@ public partial class DiaryUI : Control
     private bool closeTapStarted;
     private Node2D _pen;
     private AudioStreamPlayer _openSound;
-    private AudioStreamPlayer _writingTemplate;
     private AudioStreamPlayer _writingSound;
-    private float _writingVolume;
     private Label _pendingParagraph;
     private Label _penParagraph;
     private int _penPasses;
@@ -65,8 +62,7 @@ public partial class DiaryUI : Control
         backdrop = GetNode<ColorRect>("ColorRect");
         _pen = GetNode<Node2D>("Panel/Pen");
         _openSound = GetNode<AudioStreamPlayer>("OpenSound");
-        _writingTemplate = GetNode<AudioStreamPlayer>("WritingSound");
-        _writingVolume = _writingTemplate.VolumeLinear;
+        _writingSound = GetNode<AudioStreamPlayer>("WritingSound");
         var debugClose = GetNode<Button>("DebugClose");
         debugClose.Visible = OS.IsDebugBuild();
         debugClose.Pressed += CloseDiary;
@@ -306,11 +302,12 @@ public partial class DiaryUI : Control
         _penPasses = paragraph.GetLineCount() <= 2 ? 1 : 2;
         // The sprite is authored at the reference page height, with its origin at the nib.
         _pen.Scale = Vector2.One * (panel.Size.Y / PenReferencePageHeight);
-        _writingSound = CreatePlayback(_writingTemplate);
         UpdatePen(0.0f, 0);
         _pen.Show();
-        float maxStart = Mathf.Max(0f, (float)_writingSound.Stream.GetLength() - PenPassSeconds * _penPasses - WritingTailSeconds - 0.1f);
-        _writingSound.Play(Random.Shared.NextSingle() * Mathf.Min(1.4f, maxStart));
+        // Each 0.75 s take includes a short lift before the next pass.
+        int takes = Mathf.RoundToInt((float)_writingSound.Stream.GetLength() / PenPassSeconds);
+        int firstTake = Random.Shared.Next(Math.Max(1, takes - _penPasses + 1));
+        _writingSound.Play(firstTake * PenPassSeconds);
     }
 
     private void AdvancePen()
@@ -322,7 +319,7 @@ public partial class DiaryUI : Control
         bool writingDate = _penParagraph == dateLabel;
         if (elapsed >= PenPassSeconds * _penPasses)
         {
-            StopPenAnimation(playTail: true);
+            StopPenAnimation();
             if (writingDate)
             {
                 dateLabel.Modulate = Colors.White;
@@ -363,28 +360,15 @@ public partial class DiaryUI : Control
         float fadeIn = Mathf.SmoothStep(0.0f, PenFadeInSeconds, elapsed);
         float fadeOut = 1.0f - Mathf.SmoothStep(PenFadeOutStart, PenPassSeconds, elapsed);
         _pen.Modulate = new Color(1.0f, 1.0f, 1.0f, fadeIn * fadeOut);
-        _writingSound.VolumeLinear = _writingVolume * Mathf.Lerp(0.001f, 1f, section == 0 ? fadeIn : 1f);
     }
 
-    private void StopPenAnimation(bool playTail = false)
+    private void StopPenAnimation()
     {
         _pendingParagraph = null;
         _penParagraph = null;
         _penStartedAt = null;
         _pen.Hide();
-        if (!IsInstanceValid(_writingSound)) return;
-        var sound = _writingSound;
-        _writingSound = null;
-        if (!playTail)
-        {
-            sound.QueueFree();
-            return;
-        }
-
-        var tail = sound.CreateTween();
-        tail.TweenInterval(WritingTailSeconds - 0.1f);
-        tail.TweenProperty(sound, "volume_linear", 0f, 0.1f);
-        tail.TweenCallback(Callable.From(sound.QueueFree));
+        if (IsInstanceValid(_writingSound)) _writingSound.Stop();
     }
 
     private void CloseDiary()

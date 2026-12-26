@@ -21,7 +21,7 @@ shadow_color = Color(0, 0, 0, 0.72)
 shadow_size = 28
 shadow_offset = Vector2(0, 14)
 
-[node name="CommonTips" type="Control" unique_id=1772226433 node_paths=PackedStringArray("closeBtn", "confirmBtn", "cancelBtn", "titleLabel", "tipsLabel", "bodyScroll", "actionRow", "bagBtn")]
+[node name="CommonTips" type="Control" unique_id=1772226433 node_paths=PackedStringArray("popupPanel", "closeBtn", "confirmBtn", "cancelBtn", "titleLabel", "tipsLabel", "bodyScroll", "actionRow", "bagBtn")]
 texture_filter = 1
 layout_mode = 3
 anchors_preset = 15
@@ -31,6 +31,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("3_theme")
 script = ExtResource("1_script")
+popupPanel = NodePath("Dialog")
 closeBtn = NodePath("Dialog/closeBtn")
 confirmBtn = NodePath("Dialog/ActionRow/confirmButton")
 cancelBtn = NodePath("Dialog/ActionRow/cancelButton")

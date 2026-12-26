@@ -4,6 +4,8 @@ using System;
 
 public partial class CommonTips : Control
 {
+    [Export] public Control popupPanel;
+    private readonly PopupEffect popupEffect = new();
 	[Export] public Button closeBtn;
     [Export] public BaseButton confirmBtn;
     [Export] public BaseButton cancelBtn;
@@ -79,6 +81,7 @@ public partial class CommonTips : Control
         }
         // 每次打开默认隐藏背包按钮（需要时由调用方显式开启）
         SetBagBtnVisible(false);
+        popupEffect.Play(popupPanel);
         confirmBtn.CallDeferred("grab_focus");
     }
 

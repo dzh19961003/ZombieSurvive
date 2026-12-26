@@ -18,9 +18,9 @@ public partial class NightLightSprite : Sprite2D
             new(90, 351, 57, 84), new(492, 353, 61, 86)),
         ["night_tent_3.png"] = new(new(292, 312, 59, 52), new(292, 382, 116, 113)),
         ["night_workspace_2.png"] = new(new(303, 75, 65, 63), new(235, 140, 133, 63)),
-        ["night_workspace_3.png"] = new(new(293, 76, 66, 76), new(235, 153, 150, 54)),
-        ["night_workspace_4.png"] = new(new(276, 56, 89, 108), new(227, 146, 108, 57)),
-        ["night_workspace_5.png"] = new(new(279, 52, 55, 65), new(278, 163, 60, 66)),
+        ["night_workspace_3.png"] = new(new(292, 68, 52, 42), new(255, 144, 94, 38), Right: new(289, 130, 29, 15)),
+        ["night_workspace_4.png"] = new(new(286, 63, 52, 42), new(255, 144, 94, 38), Right: new(286, 130, 29, 15)),
+        ["night_workspace_5.png"] = new(new(286, 63, 52, 42), new(255, 144, 94, 38), Right: new(286, 130, 29, 15)),
     };
 
     [Export(PropertyHint.Range, "0,1,0.01")] private float _strength = 1f;

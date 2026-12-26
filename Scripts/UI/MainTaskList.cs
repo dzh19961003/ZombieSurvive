@@ -9,9 +9,9 @@ using System.Collections.Generic;
 /// </summary>
 public partial class MainTaskList : Control
 {
-    private const float BackdropWidth = 376f;
-    private const float RowMinHeight = 28f;
-    private const float VerticalPadding = 8f;
+    private const float BoxSize = 30f;
+    private const float RowMinHeight = 46f;
+    private const float VerticalPadding = 11f;
     private const double CheckFadeInSeconds = 0.28;
     private const double CompletedHoldSeconds = 1.0;
     private const double RowFadeOutSeconds = 0.35;
@@ -25,11 +25,11 @@ public partial class MainTaskList : Control
         {
             Vector2[] points =
             [
-                new Vector2(3.5f, 10.5f),
-                new Vector2(8.2f, 15.2f),
-                new Vector2(16.5f, 5.0f),
+                new Vector2(5f, 15.5f),
+                new Vector2(12f, 22.5f),
+                new Vector2(25f, 7.5f),
             ];
-            DrawPolyline(points, CheckColor, 3.0f, true);
+            DrawPolyline(points, CheckColor, 4.0f, true);
         }
     }
 
@@ -173,7 +173,7 @@ public partial class MainTaskList : Control
         var rowClip = new Control
         {
             Name = $"TaskRow_{def.Id}",
-            CustomMinimumSize = new Vector2(354f, RowMinHeight),
+            CustomMinimumSize = new Vector2(0f, RowMinHeight),
             ClipContents = true,
             MouseFilter = MouseFilterEnum.Ignore,
         };
@@ -183,19 +183,19 @@ public partial class MainTaskList : Control
             MouseFilter = MouseFilterEnum.Ignore,
         };
         hbox.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-        hbox.AddThemeConstantOverride("separation", 10);
+        hbox.AddThemeConstantOverride("separation", 14);
         rowClip.AddChild(hbox);
 
         var boxWrap = new CenterContainer
         {
-            CustomMinimumSize = new Vector2(22f, RowMinHeight),
+            CustomMinimumSize = new Vector2(BoxSize + 2f, RowMinHeight),
             MouseFilter = MouseFilterEnum.Ignore,
         };
         hbox.AddChild(boxWrap);
 
         var checkbox = new Panel
         {
-            CustomMinimumSize = new Vector2(20f, 20f),
+            CustomMinimumSize = Vector2.One * BoxSize,
             MouseFilter = MouseFilterEnum.Ignore,
         };
         checkbox.AddThemeStyleboxOverride("panel", _boxPendingStyle);
@@ -204,8 +204,8 @@ public partial class MainTaskList : Control
         var checkmark = new CheckmarkDraw
         {
             Name = "Checkmark",
-            CustomMinimumSize = new Vector2(20f, 20f),
-            PivotOffset = new Vector2(10f, 10f),
+            CustomMinimumSize = Vector2.One * BoxSize,
+            PivotOffset = Vector2.One * (BoxSize / 2f),
             Modulate = new Color(1f, 1f, 1f, 0f),
             Scale = new Vector2(0.72f, 0.72f),
             MouseFilter = MouseFilterEnum.Ignore,
@@ -219,10 +219,10 @@ public partial class MainTaskList : Control
             VerticalAlignment = VerticalAlignment.Center,
             MouseFilter = MouseFilterEnum.Ignore,
         };
-        label.AddThemeFontSizeOverride("font_size", 23);
+        label.AddThemeFontSizeOverride("font_size", 34);
         label.AddThemeColorOverride("font_color", new Color(0.988f, 0.969f, 0.902f, 1f));
         label.AddThemeColorOverride("font_outline_color", new Color(0.012f, 0.055f, 0.095f, 0.88f));
-        label.AddThemeConstantOverride("outline_size", 3);
+        label.AddThemeConstantOverride("outline_size", 4);
         label.AddThemeColorOverride("font_shadow_color", new Color(0.008f, 0.032f, 0.056f, 0.80f));
         label.AddThemeConstantOverride("shadow_offset_x", 1);
         label.AddThemeConstantOverride("shadow_offset_y", 2);
@@ -364,7 +364,7 @@ public partial class MainTaskList : Control
             tween.TweenMethod(Callable.From<float>(h =>
             {
                 if (!IsInstanceValid(view.RowContainer)) return;
-                view.RowContainer.CustomMinimumSize = new Vector2(354f, h);
+                view.RowContainer.CustomMinimumSize = new Vector2(0f, h);
                 SyncBackdropHeight();
             }), RowMinHeight, 0f, CollapseSeconds)
                 .SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.InOut);
@@ -413,12 +413,12 @@ public partial class MainTaskList : Control
         }
 
         float totalHeight = contentHeight + VerticalPadding * 2f;
-        _rowsBox.Size = new Vector2(354f, contentHeight);
+        _rowsBox.Size = new Vector2(_rowsBox.Size.X, contentHeight);
         _backdrop.Position = new Vector2(0f, -VerticalPadding);
-        _backdrop.Size = new Vector2(BackdropWidth, totalHeight);
+        _backdrop.Size = new Vector2(_backdrop.Size.X, totalHeight);
         _accentBar.Position = new Vector2(0f, -VerticalPadding);
-        _accentBar.Size = new Vector2(4f, totalHeight);
-        Size = new Vector2(BackdropWidth, contentHeight);
+        _accentBar.Size = new Vector2(_accentBar.Size.X, totalHeight);
+        Size = new Vector2(_backdrop.Size.X, contentHeight);
     }
 
     private static StyleBoxFlat MakeBox(Color bg, Color border)
@@ -432,7 +432,7 @@ public partial class MainTaskList : Control
             CornerRadiusBottomRight = 5,
             CornerRadiusBottomLeft = 5,
         };
-        style.SetBorderWidthAll(2);
+        style.SetBorderWidthAll(3);
         return style;
     }
 }

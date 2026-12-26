@@ -20,7 +20,7 @@ public partial class Radio : Area2D
 
     internal bool IsTuning => _change.Playing;
     internal event Action TuningFinished;
-    internal event Action MusicSelectedManually;
+    internal event Action ChannelSelected;
 
     public override void _Ready()
     {
@@ -82,23 +82,19 @@ public partial class Radio : Area2D
         var game = GameManager.Instance;
         if (game == null) return;
         RadioChannel previous = game.SelectedRadioChannel;
-        if (previous == channel && withTuningSound)
-        {
-            if (channel == RadioChannel.Music) MusicSelectedManually?.Invoke();
-            return;
-        }
+        if (previous == channel && withTuningSound) return;
 
         _change.Stop();
-        game.SelectedRadioChannel = channel;
+        game.SelectRadioChannel(channel);
         if (withTuningSound && previous != channel && previous != RadioChannel.Off && channel != RadioChannel.Off)
             _change.Play();
-        if (withTuningSound && channel == RadioChannel.Music)
-            MusicSelectedManually?.Invoke();
+        ChannelSelected?.Invoke();
         RefreshMusic();
     }
 
     internal void SetMusicAllowed(bool allowed)
     {
+        if (_musicAllowed == allowed) return;
         _musicAllowed = allowed;
         RefreshMusic();
     }

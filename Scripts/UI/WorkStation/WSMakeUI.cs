@@ -2,6 +2,7 @@ using Godot;
 using System.Collections.Generic;
 using System.Linq;
 using MyProject;
+using TabType = FurnitureActivityPopup.WorkbenchAction;
 
 public partial class WSMakeUI : Control
 {
@@ -20,7 +21,6 @@ public partial class WSMakeUI : Control
     private static readonly Color ValueColor = new(0.988f, 0.969f, 0.902f, 1f);
     private static readonly Color InsufficientColor = new(1f, 0.478f, 0.412f, 1f);
 
-    private enum TabType { Make = 0, Cook = 1, Decompose = 2 }
     private TabType currentTab = TabType.Make;
 
     private StyleBoxTexture _subTabActiveStyle;
@@ -633,16 +633,9 @@ public partial class WSMakeUI : Control
             AddOutput(cfg.ItemID, 1);
         }
 
-        if (cookMode)
-        {
-            UIManager.Instance?.ShowFurnitureActivity(GameManager.HeroActivity.Workbench, "做饭中...");
-        }
-        else
-        {
+        if (!cookMode)
             GameManager.Instance?.RecordHeroActivity(GameManager.HeroActivity.Workbench);
-            UIManager.Instance?.ShowWorkbenchActivity(decompose ? "拆解中..." : "制作中...", pickups,
-                revealHalfway: !decompose);
-        }
+        UIManager.Instance?.ShowWorkbenchActivity(currentTab, pickups);
 
         GD.Print($"[WSMakeUI] {(decompose ? "拆解" : "制作")}：{GetItemName(cfg.ItemID)} 完成");
 

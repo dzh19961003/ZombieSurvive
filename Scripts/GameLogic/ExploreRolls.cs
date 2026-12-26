@@ -78,9 +78,9 @@ internal sealed class ExploreRolls
     }
 
     // 每次引用都贡献原始权重，不去重，也不将不同规模的池先等分。
-    private IEnumerable<Entry> Entries(Room room, bool quick)
+    private IEnumerable<Entry> CarefulEntries(Room room)
     {
-        var pools = quick ? room.EventPool : room.EventPool2;
+        var pools = room.EventPool2;
         if (pools == null) yield break;
         foreach (int id in pools)
         {
@@ -93,10 +93,42 @@ internal sealed class ExploreRolls
         }
     }
 
-    internal bool CanSearch(Room room, bool quick) => Entries(room, quick).Any();
-    internal int Event(Room room, bool quick) => Draw(Entries(room, quick).ToArray());
+    internal bool CanSearchCarefully(Room room) => CarefulEntries(room).Any();
+    internal int CarefulEvent(Room room) => Draw(CarefulEntries(room).ToArray());
     internal bool HasBackpack => items.ContainsKey(BackpackPool);
     internal int Item(int pool) => items.TryGetValue(pool, out var list) ? Draw(list) : 0;
+
+    // 快速搜索不依赖房间事件。缺少导表数据时在扣体力、次数和判定保底之前拦截。
+    internal bool CanSearchQuickly(int stars) =>
+        Consts.QuickRarityWeightsByStars.ContainsKey(stars)
+        && Consts.QuickFoodPools.All(items.ContainsKey)
+        && Consts.QuickMedicinePools.All(items.ContainsKey)
+        && Consts.QuickEquipmentPools.All(items.ContainsKey)
+        && Consts.QuickEquipmentMaterialPools.All(items.ContainsKey)
+        && Consts.QuickFurnitureMaterialPools.All(items.ContainsKey);
+
+    internal (int ItemId, int Count) QuickLoot(Room room, int stars)
+    {
+        static int Weight(int level) => Consts.QuickSupplyWeights[Math.Clamp(level, 0, Consts.QuickSupplyWeights.Length - 1)];
+        int category = DrawIndex([Weight(room.Food), Weight(room.Medic), Weight(room.Equip), Weight(room.Material)]);
+        var (pools, counts) = category switch
+        {
+            0 => (Consts.QuickFoodPools, Consts.QuickFoodCounts),
+            1 => (Consts.QuickMedicinePools, Consts.QuickMedicineCounts),
+            2 => (Consts.QuickEquipmentPools, Consts.QuickEquipmentCounts),
+            _ => (Random.Shared.Next(100) < Consts.QuickEquipmentMaterialChance
+                ? Consts.QuickEquipmentMaterialPools : Consts.QuickFurnitureMaterialPools, Consts.QuickMaterialCounts)
+        };
+        int rarity = DrawIndex(Consts.QuickRarityWeightsByStars[stars]);
+        return (Item(pools[rarity]), DrawIndex(counts) + 1);
+    }
+
+    private static int DrawIndex(ReadOnlySpan<int> weights)
+    {
+        Span<Entry> choices = stackalloc Entry[weights.Length];
+        for (int i = 0; i < weights.Length; i++) choices[i] = new(i, weights[i]);
+        return Draw(choices);
+    }
 
     private static int Draw(ReadOnlySpan<Entry> list)
     {

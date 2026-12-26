@@ -49,13 +49,13 @@ public partial class ExploreChooseUI : Control
             GameManager.Instance.BagItemsChanged -= RefreshVisibleOptions;
     }
 
-    // 由 ExploreStrategyUI 在 CreateUI 之后调用；searchType: 1=快速 2=仔细
-    public void Init(int searchType, ExploreStrategyUI owner, int forcedSubTask)
+    // 只有仔细搜索和支线打开事件界面。
+    public void Init(ExploreStrategyUI owner, int forcedSubTask)
     {
         strategy = owner;
         RefreshAll();
 
-        int eventID = forcedSubTask != 0 ? forcedSubTask : Rolls.Event(currentRoom, searchType == 1);
+        int eventID = forcedSubTask != 0 ? forcedSubTask : Rolls.CarefulEvent(currentRoom);
         if (eventID == 0)
         {
             GD.PrintErr("[ExploreChooseUI] 事件池为空，本次不出事件");

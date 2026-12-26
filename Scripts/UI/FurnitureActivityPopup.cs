@@ -14,7 +14,9 @@ public partial class FurnitureActivityPopup : CanvasLayer
     private Action _completed;
     private Action _revealPickups;
     private HeroRepairAnimation _repairHero;
+    private HarvestAnimation _harvest;
 
+    internal enum WorkbenchAction { Make, Cook, Decompose }
     internal enum UpgradeTarget { Workstation, Plant, Train, Tent }
 
     private sealed record Display(
@@ -24,6 +26,19 @@ public partial class FurnitureActivityPopup : CanvasLayer
     public override void _Input(InputEvent input) => GetViewport().SetInputAsHandled();
 
 
+    internal void PlayWorkbench(WorkbenchAction action, Action revealPickups)
+    {
+        var (title, sound) = action switch
+        {
+            WorkbenchAction.Make => ("制作中", "MakeSound"),
+            WorkbenchAction.Cook => ("做饭中", "CookSound"),
+            WorkbenchAction.Decompose => ("拆解中", "DecomposeSound"),
+            _ => throw new ArgumentOutOfRangeException(nameof(action)),
+        };
+        Play(HeroActivity.Workbench, title, completed: null, revealPickups: revealPickups);
+        GetNode<AudioStreamPlayer>(sound).Play();
+    }
+
     internal void Play(HeroActivity activity, string title, Action completed, Action revealPickups = null)
     {
         bool readingInRain = activity == HeroActivity.Reading && GameManager.Instance?.IsRainyDaytime == true;
@@ -31,7 +46,7 @@ public partial class FurnitureActivityPopup : CanvasLayer
         const float tentScale = 0.60f;
         var display = activity switch
         {
-            HeroActivity.Workbench => new Display("workstation", new(294, 158), 0.9953f,
+            HeroActivity.Workbench => new Display("workstation", new(294, 156), 1.02f,
                 "Workbench/hero_workbench", "Pose", new(356, 267), 1),
             HeroActivity.Watering => new Display("plant", new(274, 176), 0.90f,
                 "Watering/hero_watering", "Pose", new(479, 251), 1),
@@ -47,7 +62,13 @@ public partial class FurnitureActivityPopup : CanvasLayer
         };
 
         var stage = GetNode<Control>("Overlay/Frame/Stage");
-        AddEquipment(stage, display.Building, readingInRain ? Tent.TextureLevel : 2,
+        int level = activity switch
+        {
+            HeroActivity.Workbench => 3,
+            HeroActivity.Reading when readingInRain => Tent.TextureLevel,
+            _ => 2,
+        };
+        AddEquipment(stage, display.Building, level,
             display.EquipmentPosition, display.EquipmentScale, readingInRain);
 
         var hero = GD.Load<PackedScene>($"{HeroDirectory}{display.AnimationScene}.tscn").Instantiate<Node2D>();
@@ -60,6 +81,25 @@ public partial class FurnitureActivityPopup : CanvasLayer
 
         _revealPickups = revealPickups;
         Begin(title, completed);
+        var sound = activity switch
+        {
+            HeroActivity.Watering => "WateringSound",
+            HeroActivity.Dumbbell => "DumbbellSound",
+            HeroActivity.Running => "RunningSound",
+            HeroActivity.Reading => "ReadingSound",
+            _ => null,
+        };
+        if (sound != null)
+            GetNode<AudioStreamPlayer>(sound).Play();
+    }
+
+    internal void PlayHarvest(Texture2D plant, Texture2D produce, int count)
+    {
+        _harvest = new HarvestAnimation();
+        GetNode<Control>("Overlay/Frame/Stage").AddChild(_harvest);
+        _harvest.Setup(plant, produce, count);
+        Begin("收获中", completed: null);
+        GetNode<AudioStreamPlayer>("HarvestSound").Play();
     }
 
     internal void PlayUpgrade(UpgradeTarget target, Action completed, bool isRepair)
@@ -87,9 +127,12 @@ public partial class FurnitureActivityPopup : CanvasLayer
     private static void AddEquipment(Control stage, string building, int level, Vector2 position, float scale,
         bool rainyTent = false)
     {
-        string path = building == "tent"
-            ? $"res://Assets/Images/Base/{(rainyTent ? "Rain/" : "")}tent_{level}.png"
-            : $"{PreviewDirectory}{building}/preview_level_{level}.png";
+        string path = building switch
+        {
+            "workstation" when level == 3 => "res://Assets/Images/Base/Rain/workspace_3.png",
+            "tent" => $"res://Assets/Images/Base/{(rainyTent ? "Rain/" : "")}tent_{level}.png",
+            _ => $"{PreviewDirectory}{building}/preview_level_{level}.png",
+        };
         stage.AddChild(new Sprite2D
         {
             Name = "Train", // The treadmill character follows this sibling's belt anchor.
@@ -114,6 +157,7 @@ public partial class FurnitureActivityPopup : CanvasLayer
         double elapsed = Stopwatch.GetElapsedTime(_startedAt).TotalSeconds;
         float progress = (float)Math.Min(elapsed / Duration, 1.0);
         _repairHero?.SetProgress(progress);
+        _harvest?.SetProgress(progress);
         _fill.Size = new Vector2(MeterWidth * progress, _fill.Size.Y);
         if (progress >= 0.5f)
             RevealPickups();

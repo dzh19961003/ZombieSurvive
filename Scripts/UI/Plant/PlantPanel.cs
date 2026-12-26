@@ -289,9 +289,10 @@ public partial class PlantPanel : Control
             return;
         }
 
+        var ripePlant = _plots[slot].Crop.Texture;
         int count = manager.HarvestSlot(slot);
         if (count > 0)
-            UIManager.Instance?.ShowCommonTips2($"{PlantCropPicker.GetCropName(crop.ItemID)} ×{count} 已放入仓库", true);
+            UIManager.Instance?.ShowHarvestActivity(ripePlant, crop.ItemID, count);
     }
 
     private static StyleBoxFlat BarStyle(Color color, int radius = 10) => new()

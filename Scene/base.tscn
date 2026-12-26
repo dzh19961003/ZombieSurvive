@@ -170,8 +170,8 @@ texture = ExtResource("texture_rain_shadow_flat")
 
 [node name="WorkstationSecondary" type="Sprite2D" parent="RainShadows/Day" unique_id=1519211471]
 self_modulate = Color(1, 1, 1, 0.83)
-position = Vector2(822.00006, 1357)
-scale = Vector2(0.8400401, 1.0148743)
+position = Vector2(814.1188, 1356.262)
+scale = Vector2(0.7168948, 0.99181217)
 texture = ExtResource("texture_rain_shadow_flat")
 
 [node name="Plant" type="Sprite2D" parent="RainShadows/Day" unique_id=858078427]
@@ -219,8 +219,8 @@ texture = ExtResource("texture_rain_shadow_flat")
 
 [node name="WorkstationSecondary" type="Sprite2D" parent="RainShadows/Night" unique_id=1440691440]
 self_modulate = Color(1, 1, 1, 0.83)
-position = Vector2(822.00006, 1357)
-scale = Vector2(0.8400401, 1.0148743)
+position = Vector2(816.1187, 1357.762)
+scale = Vector2(0.74814427, 1.0386857)
 texture = ExtResource("texture_rain_shadow_flat")
 
 [node name="Plant" type="Sprite2D" parent="RainShadows/Night" unique_id=1710379240]
@@ -371,15 +371,15 @@ position = Vector2(845, 1256)
 script = ExtResource("6_p35hx")
 
 [node name="Workstation" type="Sprite2D" parent="Workstation" unique_id=1460951273]
-position = Vector2(2.2535334, 9.533086)
-scale = Vector2(0.82941717, 0.8294171)
+position = Vector2(-4.9884644, 2.033081)
+scale = Vector2(0.86856306, 0.868563)
 texture = ExtResource("10_fo3oa")
 script = ExtResource("21_night_light")
 _strength = 0.82
 _phase = 6.4
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Workstation" unique_id=241018785]
-position = Vector2(-1, 12)
+position = Vector2(1, 4)
 shape = SubResource("RectangleShape2D_ifow5")
 
 [node name="EntryAnchor" type="Marker2D" parent="Workstation" unique_id=1451284946]

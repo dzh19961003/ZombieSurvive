@@ -172,10 +172,6 @@ public partial class TExerciseUI : Control
         if (GetParent()?.GetParent() is TrainUI host)
             host.RefreshHeader();
 
-        UIManager.Instance?.ShowFurnitureActivity(activity, "自律中...", () =>
-        {
-            if (IsInstanceValid(this) && IsVisibleInTree())
-                UIManager.Instance?.ShowCommonTips2($"{f.ExpLabel}+{finalExp}");
-        });
+        UIManager.Instance?.ShowFurnitureActivity(activity, "自律中...");
     }
 }

@@ -1074,7 +1074,8 @@ public partial class PlayerManager : Node, ISaveable
     public override void _Process(double delta)
     {
         if (Input.IsActionJustPressed("ui_accept") && GetViewport().GuiGetFocusOwner() is not LineEdit
-            && UIManager.Instance?.IsNightSummaryVisible != true)
+            && UIManager.Instance?.IsNightSummaryVisible != true
+            && UIManager.Instance?.IsFirstItemVisible != true)
         {
             //测试
             AddItem(1,5);

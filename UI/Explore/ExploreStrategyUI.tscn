@@ -8,8 +8,12 @@
 [ext_resource type="PackedScene" path="res://UI/Explore/ExploreStrategyAction.tscn" id="ExploreStrategyAction"]
 [ext_resource type="PackedScene" path="res://UI/Explore/ExploreLeaveButton.tscn" id="ExploreLeaveButton"]
 [ext_resource type="PackedScene" path="res://UI/Explore/ExploreSearchPlayback.tscn" id="ExploreSearchPlayback"]
-[ext_resource type="AudioStream" path="res://Assets/sound/zombie_appear.mp3" id="zombie_appear"]
+[ext_resource type="AudioStream" path="res://Assets/sound/explore_zombie_appear.mp3" id="zombie_appear"]
+[ext_resource type="AudioStream" path="res://Assets/sound/explore_boss_appear.mp3" id="boss_appear"]
+[ext_resource type="AudioStream" path="res://Assets/sound/explore_safe_house_appear.mp3" id="safe_house_appear"]
+[ext_resource type="AudioStream" path="res://Assets/sound/explore_quest_appear.mp3" id="quest_appear"]
 [ext_resource type="AudioStream" path="res://Assets/sound/bag_appear.mp3" id="bag_appear"]
+[ext_resource type="AudioStream" path="res://Assets/sound/explore_card_draw.wav" id="search_card_appear"]
 
 [node name="ExploreStrategyUI" type="Control" node_paths=PackedStringArray("roomHeader", "desLabel", "quickBtn", "carefulBtn", "leaveBtn", "bgImage", "stage", "heading", "done")]
 layout_mode = 3
@@ -31,10 +35,29 @@ done = NodePath("Stage/Done")
 
 [node name="ZombieAppearSound" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("zombie_appear")
+max_polyphony = 2
+bus = &"Effects"
+
+[node name="SearchCardAppearSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("search_card_appear")
+volume_db = -7.0
+max_polyphony = 2
 bus = &"Effects"
 
 [node name="BagAppearSound" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("bag_appear")
+bus = &"Effects"
+
+[node name="BossAppearSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("boss_appear")
+bus = &"Effects"
+
+[node name="SafeHouseAppearSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("safe_house_appear")
+bus = &"Effects"
+
+[node name="QuestAppearSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("quest_appear")
 bus = &"Effects"
 
 [node name="Base" type="TextureRect" parent="."]

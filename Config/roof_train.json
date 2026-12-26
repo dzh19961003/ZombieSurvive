@@ -1,87 +1,87 @@
 [
   {
-	"ID(int)": 1,
-	"level(int)": 1,
-	"expAdd(int)": 0,
-	"maxTrainTimes(int)": 0,
-	"icon(string)": "preview_level_1",
-	"itemID(int)": [
-	  330,
-	  305,
-	  10015
-	],
-	"itemNum(int)": [
-	  1,
-	  2,
-	  2
-	]
+    "ID(int)": 1,
+    "level(int)": 1,
+    "expAdd(int)": 0,
+    "maxTrainTimes(int)": 0,
+    "icon(string)": "preview_level_1",
+    "itemID(int)": [
+      330,
+      305,
+      10015
+    ],
+    "itemNum(int)": [
+      1,
+      2,
+      2
+    ]
   },
   {
-	"ID(int)": 2,
-	"level(int)": 2,
-	"expAdd(int)": 25,
-	"maxTrainTimes(int)": 2,
-	"icon(string)": "preview_level_2",
-	"itemID(int)": [
-	  330,
-	  301,
-	  10015
-	],
-	"itemNum(int)": [
-	  2,
-	  2,
-	  3
-	]
+    "ID(int)": 2,
+    "level(int)": 2,
+    "expAdd(int)": 25,
+    "maxTrainTimes(int)": 2,
+    "icon(string)": "preview_level_2",
+    "itemID(int)": [
+      330,
+      301,
+      10015
+    ],
+    "itemNum(int)": [
+      2,
+      2,
+      3
+    ]
   },
   {
-	"ID(int)": 3,
-	"level(int)": 3,
-	"expAdd(int)": 50,
-	"maxTrainTimes(int)": 3,
-	"icon(string)": "preview_level_3",
-	"itemID(int)": [
-	  330,
-	  314,
-	  10015
-	],
-	"itemNum(int)": [
-	  2,
-	  3,
-	  4
-	]
+    "ID(int)": 3,
+    "level(int)": 3,
+    "expAdd(int)": 50,
+    "maxTrainTimes(int)": 3,
+    "icon(string)": "preview_level_3",
+    "itemID(int)": [
+      330,
+      314,
+      10015
+    ],
+    "itemNum(int)": [
+      2,
+      3,
+      4
+    ]
   },
   {
-	"ID(int)": 4,
-	"level(int)": 4,
-	"expAdd(int)": 75,
-	"maxTrainTimes(int)": 4,
-	"icon(string)": "preview_level_4",
-	"itemID(int)": [
-	  331,
-	  319,
-	  10015
-	],
-	"itemNum(int)": [
-	  2,
-	  4,
-	  5
-	]
+    "ID(int)": 4,
+    "level(int)": 4,
+    "expAdd(int)": 75,
+    "maxTrainTimes(int)": 4,
+    "icon(string)": "preview_level_4",
+    "itemID(int)": [
+      331,
+      319,
+      10015
+    ],
+    "itemNum(int)": [
+      2,
+      4,
+      5
+    ]
   },
   {
-	"ID(int)": 5,
-	"level(int)": 5,
-	"expAdd(int)": 100,
-	"maxTrainTimes(int)": 5,
-	"icon(string)": "preview_level_5",
-	"itemID(int)": [
-	  332,
-	  331,
-	  10015
-	],
-	"itemNum(int)": [
-	  3,
-	  4,
-	  6
-	]
+    "ID(int)": 5,
+    "level(int)": 5,
+    "expAdd(int)": 100,
+    "maxTrainTimes(int)": 5,
+    "icon(string)": "preview_level_5",
+    "itemID(int)": [
+      332,
+      331,
+      10015
+    ],
+    "itemNum(int)": [
+      3,
+      4,
+      6
+    ]
   }
 ]
