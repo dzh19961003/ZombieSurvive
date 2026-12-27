@@ -7,7 +7,7 @@ using System.Linq;
 public partial class BattleScreen : Control
 {
     public const string ScenePath = "res://UI/Battle/BattleMain.tscn";
-    private const string ArtPath = "res://Assets/Images/UI/Battle/";
+    private const string ArtPath = BattleEnemyArt.Directory;
     private const string DebugLoadoutPanelPath = "res://UI/Battle/Components/BattleDebugLoadoutPanel.tscn";
     private const string WaitForPlayerTurnTip = "还没到你出手的时候！";
     private const string CourierArt = "res://Assets/Images/UI/Explore/Expedition/encounter_courier.png";
@@ -54,6 +54,67 @@ public partial class BattleScreen : Control
 
     private enum Phase { Advancing, Player, Resolving, Victory, Closed }
     private enum DragKind { None, Random, Precision }
+
+    private sealed partial class DragPromptControl : Control
+    {
+        private bool precision;
+        private bool ready;
+
+        public void SetState(bool precisionAttack, bool confirmed)
+        {
+            if (precision == precisionAttack && ready == confirmed) return;
+            precision = precisionAttack;
+            ready = confirmed;
+            QueueRedraw();
+        }
+
+        public override void _Draw()
+        {
+            var amber = new Color("#ffcd49");
+            var edge = ready ? amber : new Color("#7fd5f3");
+            float w = Size.X, h = Size.Y;
+            Vector2[] frame = [new(16, 0), new(w-16, 0), new(w, 16), new(w, h-16),
+                new(w-16, h), new(16, h), new(0, h-16), new(0, 16), new(16, 0)];
+            DrawColoredPolygon(frame[..^1], new Color(ready ? "#1c160bf5" : "#03141df5"));
+            if (ready) DrawPolyline(frame, new Color("#ffbd3026"), 10);
+            DrawPolyline(frame, edge, 3);
+
+            string prefix = ready ? "" : precision ? "拖动箭头选择" : "向上拖动";
+            string accent = ready ? (precision ? "松手确认攻击" : "松手攻击") : precision ? "攻击部位" : "随机攻击";
+            string suffix = ready || precision ? "" : "一个肢体。";
+            var font = GetThemeDefaultFont();
+            int size = ready ? 42 : 38;
+            float Width(string text) => font.GetStringSize(text, fontSize: size).X;
+            float width = Width(prefix) + Width(accent) + Width(suffix);
+            float x = (w - width) / 2 + (ready ? 0 : 27);
+            float mid = h / 2;
+            void Chevron(float center, float direction)
+            {
+                DrawPolyline([new(center - direction * 7, mid - 11), new(center + direction * 4, mid),
+                    new(center - direction * 7, mid + 11)], amber, 5);
+            }
+            if (ready)
+            {
+                Chevron(x - 42, 1);
+                Chevron(x + width + 42, -1);
+            }
+            else
+            {
+                foreach (float y in new[] { mid - 13, mid + 2 })
+                    DrawPolyline([new(x-51, y+12), new(x-38, y), new(x-25, y+12)], Ivory, 5);
+            }
+            float baseline = mid + (font.GetAscent(size) - font.GetDescent(size)) / 2;
+            void Segment(string text, Color color)
+            {
+                if (text.Length == 0) return;
+                DrawString(font, new Vector2(x, baseline), text, fontSize: size, modulate: color);
+                x += Width(text);
+            }
+            Segment(prefix, Ivory);
+            Segment(accent, amber);
+            Segment(suffix, Ivory);
+        }
+    }
 
     private sealed partial class DashedSlotControl : Control
     {
@@ -229,7 +290,7 @@ public partial class BattleScreen : Control
 
     private sealed record LimbCard(BattleEncounter.Limb Target, string DisplayName, Button Card,
         BattleDamageBar Health, BaseButton Bleed, BaseButton BrokenLimb, Control RandomTargetGlow,
-        Control ProbBadge, Label ProbText, Control NoChargesOverlay);
+        Control ProbBadge, Label ProbText, ProgressBar Probability, Control NoChargesOverlay);
     // private static bool randomSelectionAnimationEnabled = true;
     private readonly List<LimbCard> limbs = new();
     private readonly Texture2D[] partIcons = new Texture2D[3];
@@ -251,7 +312,6 @@ public partial class BattleScreen : Control
     private Control stage;
     private Vector2 stageRestPosition;
     private Control background;
-    private Control backgroundTint;
     private ColorRect playerHitVignette;
     private TextureRect playerClaw;
     [Export] private Texture2D playerClawSingle;
@@ -303,7 +363,7 @@ public partial class BattleScreen : Control
     private ColorRect dragMask;
     private DashedSlotControl slotPlaceholder;
     private TargetingArrowControl targetingArrow;
-    private Label dragPrompt;
+    private DragPromptControl dragPrompt;
     private Label turnHint;
     private Tween turnHintTween;
     private DragKind dragState;
@@ -314,6 +374,8 @@ public partial class BattleScreen : Control
     private Tween cardReturnTween;
     private AudioStreamPlayer randomTargetSound;
     private AudioStreamPlayer enemyAttackSound;
+    private AudioStreamPlayer playerHitSound;
+    private AudioStreamPlayer boneBreakSound;
     private Button speedTwo;
     private Button speedFour;
     private BattleStatusDisplay statusDisplay;
@@ -362,22 +424,18 @@ public partial class BattleScreen : Control
         session.BattleStarted(player, encounter.OpeningHeadCharges, encounter.HeadCooldownReduction);
 
         background = GetNode<Control>("Background");
-        backgroundTint = GetNode<Control>("BackgroundTint");
         playerHitVignette = GetNode<ColorRect>("PlayerHitVignette");
         playerClaw = GetNode<TextureRect>("PlayerClaw");
-        foreach (Control backdrop in new[] { background, backgroundTint })
-        {
-            backdrop.OffsetLeft -= BackgroundOverscan;
-            backdrop.OffsetTop -= BackgroundOverscan;
-            backdrop.OffsetRight += BackgroundOverscan;
-            backdrop.OffsetBottom += BackgroundOverscan;
-        }
+        background.OffsetLeft -= BackgroundOverscan;
+        background.OffsetTop -= BackgroundOverscan;
+        background.OffsetRight += BackgroundOverscan;
+        background.OffsetBottom += BackgroundOverscan;
         stage = new Control { Name = "Stage", MouseFilter = MouseFilterEnum.Ignore, Size = DesignSize };
         var scenery = GetChildren();
         AddChild(stage);
         foreach (Node child in scenery)
         {
-            if (child != background && child != backgroundTint && child != playerHitVignette && child != playerClaw)
+            if (child != background && child != playerHitVignette && child != playerClaw)
                 child.Reparent(stage, false);
         }
         Resized += FitStage;
@@ -399,6 +457,8 @@ public partial class BattleScreen : Control
         rightHandRig = CreateHandRig("RightHandBack", "RightHandThumb", isPrecision: true);
         randomTargetSound = stage.GetNode<AudioStreamPlayer>("RandomTargetSound");
         enemyAttackSound = stage.GetNode<AudioStreamPlayer>("EnemyAttackSound");
+        playerHitSound = AddImpactSound("PlayerHitSound", "battle_hit_club");
+        boneBreakSound = AddImpactSound("BoneBreakSound", "battle_bone_break");
         speedTwo = stage.GetNode<Button>("Speed1");
         speedFour = stage.GetNode<Button>("Speed2");
         statusDisplay = stage.GetNode<BattleStatusDisplay>("StatusDisplay");
@@ -413,8 +473,7 @@ public partial class BattleScreen : Control
 
         CreateReadouts();
         CreateDebugButtons();
-        ConfigureEnemyHeader(preview ? "外卖员感染者" :
-            string.IsNullOrWhiteSpace(enemy.Des) ? "未知丧尸" : enemy.Des);
+        ConfigureEnemyHeader(preview ? "外卖员感染者" : BattleEnemyArt.DisplayName(enemy));
         ConfigureEnemyPresentation(preview);
         // 以胸口为中心前扑，头顶不会蹿到行动条上方。
         enemySprite.PivotOffset = enemySprite.Size * new Vector2(0.5f, 0.35f);
@@ -531,8 +590,14 @@ public partial class BattleScreen : Control
     {
         foreach (var status in statusDisplay.EnemyStatusOrder(encounter))
         {
+            bool limbBroken = false;
             foreach (var target in encounter.ResolveEnemyStatus(status))
+            {
+                limbBroken |= !target.Alive;
                 PlayHitFlash(limbs.Find(limb => limb.Target == target).Card, BleedFlashTint, 0.72f);
+            }
+            if (limbBroken && boneBreakSound.Stream != null)
+                boneBreakSound.Play();
             yield return StepDelay;
         }
 
@@ -690,7 +755,7 @@ public partial class BattleScreen : Control
         Vector2 displacement = new Vector2(14f * Mathf.Cos(angle), 9f * Mathf.Sin(angle * 1.15f + 0.75f))
             * (strength * Math.Min(1f, stage.Scale.X));
         stage.Position = stageRestPosition + displacement;
-        background.Position = backgroundTint.Position = Vector2.One * -BackgroundOverscan + displacement;
+        background.Position = Vector2.One * -BackgroundOverscan + displacement;
     }
 
     private void CreateReadouts()
@@ -787,7 +852,7 @@ public partial class BattleScreen : Control
         var header = stage.GetNode<Control>("EnemyHeader");
         var nameLabel = header.GetNode<Label>("EnemyName");
         nameLabel.Text = enemyName;
-        int level = Math.Clamp(enemy.Level, 0, 5);
+        int level = BattleEnemyArt.ThreatLevel(enemy);
         int fontSize = 45;
         var font = nameLabel.GetThemeFont("font");
         int badgesWidth = level > 0 ? 64 + 52 * level : 0;
@@ -802,17 +867,11 @@ public partial class BattleScreen : Control
         var divider = header.GetNode<Control>("Divider");
         divider.Visible = level > 0;
         divider.Position = new Vector2(left + nameWidth + 28, divider.Position.Y);
-        var skull = GD.Load<Texture2D>($"{ArtPath}battle_main_danger.tres");
         for (int index = 0; index < level; index++)
         {
-            var badge = new TextureRect
-            {
-                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, Texture = skull,
-                StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = MouseFilterEnum.Ignore
-            };
+            var badge = BattleEnemyArt.CreateSkull();
             header.AddChild(badge);
             badge.Position = new Vector2(left + nameWidth + 64 + index * 52, 19);
-            badge.Size = new Vector2(48, 51);
         }
     }
 
@@ -828,16 +887,12 @@ public partial class BattleScreen : Control
             enemySprite.Texture = GD.Load<Texture2D>(CourierArt);
             return;
         }
-        if (string.IsNullOrWhiteSpace(enemy.Image))
-            return;
-
-        string imagePath = ArtPath + enemy.Image;
-        enemyIdleTexture = LoadEnemyTexture(imagePath + ".png");
+        enemyIdleTexture = BattleEnemyArt.Pose(enemy);
         if (enemyIdleTexture == null)
             return;
 
-        enemyAttackTexture = LoadEnemyTexture(imagePath + "_attack.png");
-        enemyBeHitTexture = LoadEnemyTexture(imagePath + "_behit.png");
+        enemyAttackTexture = BattleEnemyArt.Pose(enemy, "_attack");
+        enemyBeHitTexture = BattleEnemyArt.Pose(enemy, "_behit");
         enemyBreathing = new ShaderMaterial
         {
             Shader = GD.Load<Shader>(ArtPath + "enemy_idle_breath.gdshader")
@@ -854,9 +909,6 @@ public partial class BattleScreen : Control
         enemySprite.Texture = enemyIdleTexture;
         enemySprite.Material = enemyBreathing;
     }
-
-    private static Texture2D LoadEnemyTexture(string path) =>
-        ResourceLoader.Exists(path) ? GD.Load<Texture2D>(path) : null;
 
     private void ShowEnemyPose(Texture2D texture, bool showSlash = false)
     {
@@ -909,7 +961,7 @@ public partial class BattleScreen : Control
     private void AddLimbs(PackedScene cardScene, BattlePart part, int count, List<double> hitPoints, bool preview,
         int firstRow, int firstPart, int rowCount, bool groupByPart, bool standardLayout)
     {
-        const float top = 338, bottom = 1123, cardHeight = 155, rowGap = 45;
+        const float top = 338, bottom = 968, cardHeight = 180, rowGap = 45;
         float fit = Math.Min(1f, (bottom - top) / (Math.Max(1, rowCount) * (cardHeight + rowGap) - rowGap));
         float step = (bottom - top - cardHeight * fit) / Math.Max(1, rowCount - 1);
         for (int index = 0; index < count; index++)
@@ -925,7 +977,7 @@ public partial class BattleScreen : Control
             int rowIndex = groupByPart ? firstRow + index / 2 : (firstPart + index) / 2;
             float y = standardLayout ? part switch
             {
-                BattlePart.Head => 358, BattlePart.Body => 528, _ => 805
+                BattlePart.Head => 366, BattlePart.Body => 496, _ => 760
             } : top + step * rowIndex;
             float margin = standardLayout ? 49 : 36;
             float x = right ? DesignSize.X - margin - card.Size.X * fit : margin;
@@ -949,7 +1001,8 @@ public partial class BattleScreen : Control
             var limb = new LimbCard(target, displayName, card, health, bleed, brokenLimb,
                 card.GetNode<Control>("RandomTargetGlow"),
                 card.GetNode<Control>("ProbBadge"),
-                card.GetNode<Label>("ProbBadge/Text"),
+                card.GetNode<Label>("ProbBadge/Caption/Text"),
+                card.GetNode<ProgressBar>("ProbBadge/Gauge"),
                 card.GetNode<Control>("NoChargesOverlay"));
             limbs.Add(limb);
         }
@@ -1038,24 +1091,15 @@ public partial class BattleScreen : Control
         };
         stage.AddChild(targetingArrow);
 
-        dragPrompt = new Label
+        dragPrompt = new DragPromptControl
         {
             Name = "DragPrompt",
-            Position = new Vector2(40f, 1020f),
-            Size = new Vector2(1000f, 64f),
+            Position = new Vector2(180, 1018),
+            Size = new Vector2(720, 70),
             ZIndex = 32,
             MouseFilter = MouseFilterEnum.Ignore,
-            HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Center,
             Visible = false,
         };
-        dragPrompt.AddThemeFontSizeOverride("font_size", 40);
-        dragPrompt.AddThemeColorOverride("font_color", Ivory);
-        dragPrompt.AddThemeColorOverride("font_shadow_color", new Color(0.01f, 0.03f, 0.05f, 0.92f));
-        dragPrompt.AddThemeConstantOverride("shadow_offset_x", 2);
-        dragPrompt.AddThemeConstantOverride("shadow_offset_y", 3);
-        dragPrompt.AddThemeColorOverride("font_outline_color", new Color(0.01f, 0.04f, 0.07f, 0.9f));
-        dragPrompt.AddThemeConstantOverride("outline_size", 6);
         stage.AddChild(dragPrompt);
 
         turnHint = new Label
@@ -1160,9 +1204,7 @@ public partial class BattleScreen : Control
         button.RotationDegrees = 0;
         button.ZIndex = 0;
         button.SelfModulate = Colors.White;
-        button.GetNode<Control>("Health").Modulate = Colors.White;
-        button.GetNode<Control>("Symbol").Modulate = Colors.White;
-        button.GetNode<Control>("PartName").Modulate = Colors.White;
+        button.GetNode<Control>("Health").Show();
         button.ThemeTypeVariation = selectable
             ? (missing ? "BattlePartInterrupt" : "BattlePartSelectable")
             : (missing ? "BattlePartMissing" : "BattlePartUnavailable");
@@ -1333,12 +1375,8 @@ public partial class BattleScreen : Control
             {
                 if (limb.Target.Alive)
                 {
-                    // 适当压低肢体本体存在感，让金色大号命中概率徽章成为视觉重心。
                     limb.Card.ZIndex = 24;
-                    limb.Card.SelfModulate = new Color(0.70f, 0.75f, 0.80f, 0.88f);
-                    limb.Card.GetNode<Control>("Symbol").Modulate = new Color(0.72f, 0.76f, 0.80f, 0.85f);
-                    limb.Card.GetNode<Control>("PartName").Modulate = new Color(0.78f, 0.84f, 0.90f, 0.90f);
-                    limb.Card.GetNode<Control>("Health").Modulate = new Color(0.55f, 0.58f, 0.62f, 0.35f);
+                    limb.Card.GetNode<Control>("Health").Hide();
                     limb.ProbBadge.Show();
                 }
                 else
@@ -1394,7 +1432,8 @@ public partial class BattleScreen : Control
                 ? 100.0 * (weights[partIdx] / aliveOfPart) / total
                 : 0.0;
             int shownPct = limbProb > 0 ? Math.Max(1, (int)Math.Floor(limbProb + 1e-6)) : 0;
-            limb.ProbText.Text = $"命中 {shownPct}%";
+            limb.ProbText.Text = $"{shownPct}%";
+            limb.Probability.Value = limbProb;
         }
     }
 
@@ -1420,9 +1459,7 @@ public partial class BattleScreen : Control
                     limb.RandomTargetGlow.Visible = confirmed;
         }
 
-        dragPrompt.Text = confirmed ? "松开后按概率随机攻击" : "▲ 向上拖动进行攻击";
-        dragPrompt.AddThemeColorOverride("font_color", confirmed ? Gold : Ivory);
-        dragPrompt.Position = new Vector2(40f, 306f);
+        dragPrompt.SetState(false, confirmed);
     }
 
     private void UpdatePrecisionDrag(Vector2 stagePos)
@@ -1463,9 +1500,7 @@ public partial class BattleScreen : Control
         targetingArrow.SetPoints(arrowStart, arrowEnd, isLocked: hoveredPrecisionLimb != null);
         precisionCard.SetArmedGlow(true, strong: hoveredPrecisionLimb != null);
 
-        dragPrompt.Position = new Vector2(40f, 306f);
-        dragPrompt.Text = hoveredPrecisionLimb != null ? "松手确认攻击" : "拖动箭头选择攻击部位";
-        dragPrompt.AddThemeColorOverride("font_color", hoveredPrecisionLimb != null ? Gold : Ivory);
+        dragPrompt.SetState(true, hoveredPrecisionLimb != null);
     }
 
     private static Vector2 ComputeLimbBorderAimPoint(Rect2 rect, Vector2 from)
@@ -1805,6 +1840,16 @@ public partial class BattleScreen : Control
         randomTargetSound.Play();
     }
 
+    private AudioStreamPlayer AddImpactSound(string nodeName, string clip)
+    {
+        var sound = new AudioStreamPlayer { Name = nodeName, Bus = "Effects" };
+        string path = $"res://Assets/sound/{clip}.wav";
+        if (ResourceLoader.Exists(path))
+            sound.Stream = GD.Load<AudioStream>(path);
+        stage.AddChild(sound);
+        return sound;
+    }
+
     private IEnumerator<double> ResolvePlayerAttack(LimbCard limb, bool random)
     {
         BeginAttackCardFadeOut(isPrecision: !random);
@@ -1825,11 +1870,18 @@ public partial class BattleScreen : Control
         double enemyHealthBefore = livingBeforeAttack.Sum(card => card.Target.Hp);
         var result = encounter.Attack(limb.Target);
         if (livingBeforeAttack.Sum(card => card.Target.Hp) < enemyHealthBefore)
+        {
+            if (playerHitSound.Stream != null)
+                playerHitSound.Play();
             ShowEnemyPose(enemyBeHitTexture, showSlash: true);
+        }
         GD.Print($"攻击：玩家/{(random ? "随机" : "精准")}/{limb.DisplayName}，主伤扣血 {result.MainDamageTaken:0.#}");
         PlayHitFlash(limb.Card, HitFlashTint, 1.8f, AttackHitFlashDuration);
 
         var brokenLimbs = livingBeforeAttack.Where(card => !card.Target.Alive).ToArray();
+        // 同一击可能同时打断多个部位，骨折声只叠加一次。
+        if (brokenLimbs.Length > 0 && boneBreakSound.Stream != null)
+            boneBreakSound.Play();
         foreach (var broken in brokenLimbs)
             PlayLimbBreak(broken.Card);
         if (!brokenLimbs.Contains(limb))

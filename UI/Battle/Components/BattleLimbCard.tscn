@@ -27,19 +27,26 @@ corner_radius_bottom_right = 12
 corner_detail = 2
 anti_aliasing = false
 
-[sub_resource type="StyleBoxFlat" id="prob_badge"]
-bg_color = Color(0.032, 0.114, 0.184, 0.96)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.996, 0.776, 0.345, 0.96)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_left = 14
-corner_radius_bottom_right = 14
-corner_detail = 2
-anti_aliasing = false
+[sub_resource type="StyleBoxFlat" id="chance_track"]
+bg_color = Color(0.1, 0.17, 0.22, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.37, 0.48, 0.52, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+corner_detail = 1
+
+[sub_resource type="StyleBoxFlat" id="chance_fill"]
+bg_color = Color(1, 0.72, 0.17, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+corner_detail = 1
 
 [sub_resource type="StyleBoxFlat" id="no_charges_ribbon"]
 bg_color = Color(0.03, 0.04, 0.06, 0.52)
@@ -55,7 +62,7 @@ layout_mode = 0
 offset_left = 0
 offset_top = 0
 offset_right = 266
-offset_bottom = 155
+offset_bottom = 180
 focus_mode = 0
 mouse_default_cursor_shape = 2
 theme = ExtResource("theme")
@@ -91,9 +98,9 @@ vertical_alignment = 1
 [node name="Health" type="NinePatchRect" parent="."]
 layout_mode = 0
 offset_left = 22
-offset_top = 84
+offset_top = 93
 offset_right = 244
-offset_bottom = 102
+offset_bottom = 111
 mouse_filter = 2
 texture = ExtResource("track")
 patch_margin_left = 9
@@ -128,9 +135,9 @@ script = ExtResource("damage_bar")
 [node name="Value" type="Label" parent="Health"]
 layout_mode = 0
 offset_left = -22
-offset_top = 19
+offset_top = 23
 offset_right = 244
-offset_bottom = 65
+offset_bottom = 77
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.9882, 0.9686, 0.902, 1)
 theme_override_font_sizes/font_size = 34
@@ -175,7 +182,7 @@ mouse_filter = 2
 theme_override_styles/panel = SubResource("target_keyline")
 
 [node name="TargetDiamond" type="Polygon2D" parent="TargetHighlight"]
-position = Vector2(247, 69)
+position = Vector2(247, 82)
 color = Color(1, 0.773, 0.506, 1)
 polygon = PackedVector2Array(0, -7, 7, 0, 0, 7, -7, 0)
 
@@ -205,34 +212,44 @@ offset_top = 0
 offset_right = 53
 offset_bottom = 53
 
-[node name="ProbBadge" type="Panel" parent="."]
+[node name="ProbBadge" type="Control" parent="."]
 visible = false
-z_index = 27
-z_as_relative = false
-layout_mode = 0
-offset_left = 8.0
-offset_top = 74.0
-offset_right = 258.0
-offset_bottom = 152.0
+offset_top = 70
+offset_right = 266
+offset_bottom = 166
 mouse_filter = 2
-theme_override_styles/panel = SubResource("prob_badge")
 
-[node name="Text" type="Label" parent="ProbBadge"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
+[node name="Caption" type="HBoxContainer" parent="ProbBadge"]
+offset_right = 266
+offset_bottom = 66
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.855, 0.44, 1)
-theme_override_colors/font_outline_color = Color(0.01, 0.04, 0.07, 0.96)
-theme_override_constants/outline_size = 6
-theme_override_colors/font_shadow_color = Color(0.01, 0.03, 0.06, 0.92)
-theme_override_constants/shadow_offset_x = 2
-theme_override_constants/shadow_offset_y = 3
-theme_override_font_sizes/font_size = 44
-text = "33%"
-horizontal_alignment = 1
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="Text" type="Label" parent="ProbBadge/Caption"]
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.802, 0.302, 1)
+theme_override_font_sizes/font_size = 52
+text = "32%"
 vertical_alignment = 1
+
+[node name="Suffix" type="Label" parent="ProbBadge/Caption"]
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.934, 0.77, 1)
+theme_override_font_sizes/font_size = 40
+text = "概率"
+vertical_alignment = 1
+
+[node name="Gauge" type="ProgressBar" parent="ProbBadge"]
+offset_left = 26
+offset_top = 73
+offset_right = 240
+offset_bottom = 89
+mouse_filter = 2
+theme_override_styles/background = SubResource("chance_track")
+theme_override_styles/fill = SubResource("chance_fill")
+step = 0.0
+show_percentage = false
 
 [node name="NoChargesOverlay" type="Panel" parent="."]
 visible = false
@@ -240,9 +257,9 @@ z_index = 22
 z_as_relative = false
 layout_mode = 0
 offset_left = 12.0
-offset_top = 58.0
+offset_top = 68.0
 offset_right = 254.0
-offset_bottom = 110.0
+offset_bottom = 120.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("no_charges_ribbon")
 

@@ -5,6 +5,7 @@ using System.Globalization;
 
 public partial class WarehouseDetails : Control
 {
+    [Export] private bool journalPreview;
     internal int ItemId => _item?.ID ?? 0;
 
     private static readonly Color RecoveryColor = Color.FromHtml("#A2E5B1");
@@ -26,6 +27,15 @@ public partial class WarehouseDetails : Control
         _close = GetNode<Button>("%Close");
         _action = GetNode<Button>("%ItemAction");
         _stock = GetNode<Label>("%Stock");
+        if (journalPreview)
+        {
+            var disabled = (StyleBoxFlat)_action.GetThemeStylebox("disabled").Duplicate();
+            disabled.BgColor = new Color("#343d46");
+            disabled.BorderColor = new Color("#646e78");
+            _action.AddThemeStyleboxOverride("disabled", disabled);
+            _action.AddThemeColorOverride("font_disabled_color", new Color("#aeb6bf"));
+            _action.Disabled = true;
+        }
         GetNode<Button>("Dismiss").Pressed += Hide;
         _close.Pressed += Hide;
         _action.Pressed += UseItem;
@@ -147,7 +157,7 @@ public partial class WarehouseDetails : Control
             3 => "装备",
             _ => ""
         };
-        _action.Visible = (equippedSlot.HasValue || actions != null) && _action.Text.Length > 0;
+        _action.Visible = (journalPreview || equippedSlot.HasValue || actions != null) && _action.Text.Length > 0;
 
         _scroll.ScrollVertical = 0;
         Show();
@@ -158,6 +168,12 @@ public partial class WarehouseDetails : Control
 
     internal void RefreshInventory()
     {
+        if (journalPreview)
+        {
+            _stock.Text = _item.IsImportant == 1 ? $"库存 {PlayerManager.Instance.GetItemCount(ItemId)}"
+                : $"背包 {GameManager.Instance.GetBagItemCount(ItemId)}";
+            return;
+        }
         if (_equippedSlot is EquipmentSlot slot)
         {
             if (PlayerManager.Instance?.GetEquippedItem(slot) != ItemId)
@@ -190,7 +206,7 @@ public partial class WarehouseDetails : Control
 
     private void UseItem()
     {
-        if (!IsVisibleInTree() || _item == null) return;
+        if (journalPreview || !IsVisibleInTree() || _item == null) return;
         bool changed = _equippedSlot is EquipmentSlot slot
             ? PlayerManager.Instance?.TryUnequipItem(slot, ItemId) == true
             : _actions.TryUse(_item);

@@ -27,15 +27,7 @@
 	"damage(double)": null,
 	"defence(double)": 29,
 	"strongAdd(double)": 0.2,
-	"speedAdd(double)": 0.3,
-	"brainAdd(double)": null,
-	"effectDes(string)": null,
-	"hasState(int)": null,
-	"stateID(int)": null,
-	"effectType(int)": null,
-	"effectNum(int)": null,
-	"battleType(int)": [],
-	"battleNum(int)": []
+	"speedAdd(double)": 0.3
   },
   {
 	"ID(int)": 3,
@@ -44,15 +36,7 @@
 	"damage(double)": null,
 	"defence(double)": 33.5,
 	"strongAdd(double)": null,
-	"speedAdd(double)": 0.45,
-	"brainAdd(double)": null,
-	"effectDes(string)": null,
-	"hasState(int)": null,
-	"stateID(int)": null,
-	"effectType(int)": null,
-	"effectNum(int)": null,
-	"battleType(int)": [],
-	"battleNum(int)": []
+	"speedAdd(double)": 0.45
   },
   {
 	"ID(int)": 4,
@@ -67,9 +51,7 @@
 	"hasState(int)": null,
 	"stateID(int)": null,
 	"effectType(int)": 10009,
-	"effectNum(int)": 20,
-	"battleType(int)": [],
-	"battleNum(int)": []
+	"effectNum(int)": 20
   },
   {
 	"ID(int)": 5,
@@ -77,16 +59,7 @@
 	"type(int)": 1,
 	"damage(double)": 12,
 	"defence(double)": null,
-	"strongAdd(double)": 0.6,
-	"speedAdd(double)": null,
-	"brainAdd(double)": null,
-	"effectDes(string)": null,
-	"hasState(int)": null,
-	"stateID(int)": null,
-	"effectType(int)": null,
-	"effectNum(int)": null,
-	"battleType(int)": [],
-	"battleNum(int)": []
+	"strongAdd(double)": 0.6
   },
   {
 	"ID(int)": 501,

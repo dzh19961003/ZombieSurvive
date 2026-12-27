@@ -16,6 +16,20 @@
 [ext_resource type="PackedScene" path="res://UI/Explore/ExploreActionButton.tscn" id="action"]
 [ext_resource type="PackedScene" path="res://UI/Explore/ExploreLeaveButton.tscn" id="ExploreLeaveButton"]
 
+[sub_resource type="StyleBoxFlat" id="SupplyTipStyle"]
+bg_color = Color(0.018, 0.085, 0.132, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.34, 0.72, 0.88, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_size = 6
+shadow_color = Color(0, 0, 0, 0.55)
+
 [node name="RoomChooseUI" type="Control" node_paths=PackedStringArray("roomHeader", "desLabel", "route", "layerDots", "roomRow", "leaveBtn", "bgImage", "directions", "complete", "nextFloor", "topFloor")]
 layout_mode = 3
 anchor_right = 1.0
@@ -233,3 +247,13 @@ offset_left = 298
 offset_top = 1743
 offset_right = 782
 offset_bottom = 1860
+
+[node name="SupplyTip" type="Label" parent="Stage"]
+visible = false
+offset_right = 104
+offset_bottom = 56
+mouse_filter = 2
+theme_override_font_sizes/font_size = 32
+theme_override_styles/normal = SubResource("SupplyTipStyle")
+horizontal_alignment = 1
+vertical_alignment = 1

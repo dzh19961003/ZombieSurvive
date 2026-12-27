@@ -13,7 +13,7 @@ public partial class EventOptionBar : Control
     public void Setup(string text, bool enough, Texture2D demandTex, int num, Action onClick)
     {
         bool hasDemand = demandTex != null || num > 0;
-        textLabel.Size = new Vector2(hasDemand ? 752 : 840, 124);
+        textLabel.OffsetRight = hasDemand ? 780 : 868;
         textLabel.Text = text;
         textLabel.AddThemeColorOverride("font_color", new Color(enough ? "#fcf7e6" : "#91a8b6"));
         requirement.Visible = hasDemand;

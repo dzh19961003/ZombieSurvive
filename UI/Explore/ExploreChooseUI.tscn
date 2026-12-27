@@ -3,33 +3,30 @@
 [ext_resource type="Script" path="res://Scripts/UI/Explore/ExploreChooseUI.cs" id="script_ExploreChooseUI"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/backdrop.png" id="backdrop"]
 [ext_resource type="PackedScene" path="res://UI/Explore/ExploreRoomHeader.tscn" id="ExploreRoomHeader"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/divider.png" id="divider"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/event_grid.png" id="event_grid"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/ExploreChoose/material_image.png" id="material"]
+[ext_resource type="PackedScene" path="res://UI/Explore/JournalCard.tscn" id="card"]
+[ext_resource type="PackedScene" path="res://UI/WarehouseDetails.tscn" id="details"]
 
-[sub_resource type="StyleBoxFlat" id="EventFrameStyle"]
-bg_color = Color(0.0156863, 0.101961, 0.168627, 1)
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/journal.png" id="book"]
+[ext_resource type="AudioStream" path="res://Assets/sound/diary_pencil.wav" id="pencil"]
+
+[sub_resource type="StyleBoxEmpty" id="Empty"]
+
+[sub_resource type="StyleBoxFlat" id="ChoicesWell"]
+bg_color = Color(0.012, 0.067, 0.114, 1)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.298039, 0.639216, 0.811765, 0.95)
-corner_radius_top_left = 18
-corner_radius_top_right = 18
-corner_radius_bottom_right = 18
-corner_radius_bottom_left = 18
-shadow_color = Color(0, 0, 0, 0.52)
-shadow_size = 16
-shadow_offset = Vector2(0, 6)
+border_color = Color(0.17, 0.4, 0.54, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_size = 12
+shadow_offset = Vector2(0, 5)
 
-[sub_resource type="StyleBoxFlat" id="EventClipStyle"]
-bg_color = Color(0.012, 0.067, 0.114, 1)
-corner_radius_top_left = 15
-corner_radius_top_right = 15
-corner_radius_bottom_right = 15
-corner_radius_bottom_left = 15
-
-[node name="ExploreChooseUI" type="Control" node_paths=PackedStringArray("roomHeader", "desLabel", "eventFrame", "eventImage", "optionBox", "floatLayer", "bgImage", "eventTitle")]
+[node name="ExploreChooseUI" type="Control" node_paths=PackedStringArray("roomHeader", "optionBox", "bgImage")]
 layout_mode = 3
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -37,14 +34,15 @@ grow_horizontal = 2
 grow_vertical = 2
 texture_filter = 1
 script = ExtResource("script_ExploreChooseUI")
+cardScene = ExtResource("card")
 roomHeader = NodePath("Stage/RoomHeader")
-desLabel = NodePath("Stage/RoomHeader/StageCard/Description/Scroll/Text")
-eventFrame = NodePath("Stage/EventFrame")
-eventImage = NodePath("Stage/EventFrame/EventImage")
 optionBox = NodePath("Stage/OptionBox")
-floatLayer = NodePath("Stage/FloatLayer")
 bgImage = NodePath("Stage/RoomHeader/StageCard/HeroClip/BgImage")
-eventTitle = NodePath("Stage/EventTitle")
+
+[node name="WritingSound" type="AudioStreamPlayer" parent="."]
+bus = &"Effects"
+stream = ExtResource("pencil")
+volume_db = -6.0
 
 [node name="Base" type="TextureRect" parent="."]
 anchor_right = 1.0
@@ -71,104 +69,69 @@ mouse_filter = 2
 offset_left = 0
 offset_top = 0
 offset_right = 1080
-offset_bottom = 992
+offset_bottom = 1532
 TallDescription = true
 
-[node name="EventTitleLeft" type="TextureRect" parent="Stage"]
-offset_left = 111
-offset_top = 1031
-offset_right = 395
-offset_bottom = 1045
+[node name="Journal" type="TextureRect" parent="Stage"]
+offset_left = 50
+offset_top = 529
+offset_right = 1030
+offset_bottom = 1509
+texture = ExtResource("book")
 mouse_filter = 2
-texture = ExtResource("divider")
-expand_mode = 1
-stretch_mode = 0
-
-[node name="EventTitleRight" type="TextureRect" parent="Stage"]
-offset_left = 685
-offset_top = 1031
-offset_right = 969
-offset_bottom = 1045
-mouse_filter = 2
-texture = ExtResource("divider")
-expand_mode = 1
-stretch_mode = 0
-flip_h = true
-
-[node name="EventTitle" type="Label" parent="Stage"]
-offset_left = 405
-offset_top = 1006
-offset_right = 675
-offset_bottom = 1068
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.9882, 0.9686, 0.902, 1)
-theme_override_colors/font_shadow_color = Color(0.01, 0.04, 0.06, 0.8)
-theme_override_constants/shadow_offset_y = 4
-theme_override_constants/shadow_offset_x = 2
-theme_override_font_sizes/font_size = 44
-text = "发现杂物"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="EventFrame" type="Panel" parent="Stage"]
-offset_left = 40
-offset_top = 1082
-offset_right = 1040
-offset_bottom = 1362
-mouse_filter = 2
-theme_override_styles/panel = SubResource("EventFrameStyle")
-
-[node name="Clip" type="Panel" parent="Stage/EventFrame"]
-clip_children = 1
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 3.0
-offset_top = 3.0
-offset_right = -3.0
-offset_bottom = -3.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("EventClipStyle")
-
-[node name="Grid" type="TextureRect" parent="Stage/EventFrame/Clip"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-texture = ExtResource("event_grid")
-expand_mode = 1
-stretch_mode = 0
-
-[node name="EventImage" type="TextureRect" parent="Stage/EventFrame"]
-offset_left = 140
-offset_top = 18
-offset_right = 860
-offset_bottom = 262
-mouse_filter = 2
-texture = ExtResource("material")
-expand_mode = 1
 stretch_mode = 5
 
-[node name="FloatLayer" type="Control" parent="Stage"]
-offset_left = 790
-offset_top = 1010
-offset_right = 1080
-offset_bottom = 1220
-mouse_filter = 2
+[node name="Advance" type="Button" parent="Stage"]
+visible = false
+offset_left = 144
+offset_top = 1392
+offset_right = 702
+offset_bottom = 1460
+mouse_default_cursor_shape = 2
+focus_mode = 0
+theme_override_styles/hover = SubResource("Empty")
+theme_override_styles/pressed = SubResource("Empty")
+theme_override_colors/font_hover_color = Color(0.58,0.24,0.07,1)
+theme_override_colors/font_pressed_color = Color(0.5,0.31,0.17,1)
+theme_override_colors/font_color = Color(0.5,0.31,0.17,1)
+theme_override_font_sizes/font_size = 30
+text = "点击推进进度"
+flat = true
 
-[node name="ItemPickupAnchor" type="Marker2D" parent="Stage" groups=["item_pickup_anchor"]]
-position = Vector2(32, 1140)
+[node name="AutoAdvance" type="Button" parent="Stage"]
+offset_left = 756
+offset_top = 1392
+offset_right = 930
+offset_bottom = 1460
+toggle_mode = true
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.412, 0.263, 0.157, 1)
+theme_override_colors/font_hover_color = Color(0.58,0.24,0.07,1)
+theme_override_colors/font_hover_pressed_color = Color(0.58,0.24,0.07,1)
+theme_override_colors/font_pressed_color = Color(0.53,0.25,0.11,1)
+theme_override_font_sizes/font_size = 30
+alignment = 2
+text = "自动推进"
+
+[node name="OptionBackground" type="Panel" parent="Stage"]
+offset_left = 28
+offset_top = 1546
+offset_right = 1052
+offset_bottom = 1902
+mouse_filter = 2
+theme_override_styles/panel = SubResource("ChoicesWell")
 
 [node name="OptionBox" type="VBoxContainer" parent="Stage"]
-offset_left = 40
-offset_top = 1386
-offset_right = 1040
-offset_bottom = 1862
+visible = false
+offset_left = 50
+offset_top = 1562
+offset_right = 1030
+offset_bottom = 1886
 mouse_filter = 2
-theme_override_constants/separation = 22
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="WarehouseDetails" parent="." instance=ExtResource("details")]
+visible = false
+journalPreview = true

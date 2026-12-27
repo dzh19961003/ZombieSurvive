@@ -106,10 +106,26 @@ public partial class UIManager : Node
         ShowStatusChange(ExplorationNoticeKind.ExploreStamina, staminaDelta);
     }
 
+    // 只在同步结算期间接管提示，不拦截背包操作、战斗或其他界面的通知。
+    private EventRewards eventRewards;
+    internal void WithEventRewards(EventRewards rewards, Action settle)
+    {
+        var previous = eventRewards;
+        eventRewards = rewards;
+        try { settle(); }
+        finally { eventRewards = previous; }
+    }
+
     internal void ShowStatusChange(ExplorationNoticeKind kind, double delta)
     {
         delta = Math.Round(delta, 1);
-        if (suppressSleepStatusNotices || delta == 0 || !IsInsideTree() || StartMenuPanel?.Visible == true) return;
+        if (suppressSleepStatusNotices || delta == 0 || !IsInsideTree()) return;
+        if (eventRewards != null)
+        {
+            eventRewards.AddStatus(kind, delta);
+            return;
+        }
+        if (StartMenuPanel?.Visible == true) return;
         if (_statusFeed == null)
         {
             _statusFeed = GD.Load<PackedScene>(Paths.ItemPickupFeed).Instantiate<ItemPickupFeed>();
@@ -213,6 +229,11 @@ public partial class UIManager : Node
         if (count <= 0 || itemId <= 0 || itemId >= 10000 ||
             ConfigManager.Instance?.itemDic.ContainsKey(itemId) != true) return;
         bool first = GameManager.Instance?.RecordPickup(itemId) == true;
+        if (eventRewards != null)
+        {
+            eventRewards.AddItem(itemId, count);
+            if (!first) return;
+        }
         _pickups.Enqueue((itemId, count, first));
         // 等本次奖励全部发完、家具动画建立后再决定显示顺序。
         if (_pickups.Count == 1) Callable.From(ShowPendingPickups).CallDeferred();
@@ -392,18 +413,23 @@ public partial class UIManager : Node
         var warning = warningScene.Instantiate<ExploreEncounterWarning>();
         encounterWarning = warning;
         source.AddChild(warning);
+        void ShowWarning()
+        {
+            warning.Show();
+            warning.Play(enemy, backdrop, StartBattle);
+            // 精英吼声比预警动画长，复用探索页的播放器，让切入战斗时尾音继续播放。
+            var strategy = source as ExploreStrategyUI ?? (source as ExploreChooseUI)?.strategy;
+            if (IsInstanceValid(strategy)) strategy.PlayEncounterSound(elite);
+        }
+
         if (warningDelay > 0)
         {
             warning.Hide();
             var transition = warning.CreateTween();
             transition.TweenInterval(warningDelay);
-            transition.TweenCallback(Callable.From(() =>
-            {
-                warning.Show();
-                warning.Play(backdrop, StartBattle);
-            }));
+            transition.TweenCallback(Callable.From(ShowWarning));
         }
-        else warning.Play(backdrop, StartBattle);
+        else ShowWarning();
         return true;
     }
 

@@ -10,8 +10,7 @@
     "effctNum(int)": [
       3
     ],
-    "time(int)": 1,
-    "removeState(int)": []
+    "time(int)": 1
   },
   {
     "ID(int)": 2,
@@ -24,8 +23,7 @@
     "effctNum(int)": [
       3
     ],
-    "time(int)": 2,
-    "removeState(int)": []
+    "time(int)": 2
   },
   {
     "ID(int)": 3,
@@ -38,8 +36,7 @@
     "effctNum(int)": [
       5
     ],
-    "time(int)": 1,
-    "removeState(int)": []
+    "time(int)": 1
   },
   {
     "ID(int)": 4,
@@ -52,8 +49,7 @@
     "effctNum(int)": [
       -5
     ],
-    "time(int)": 1,
-    "removeState(int)": []
+    "time(int)": 1
   },
   {
     "ID(int)": 5,
@@ -68,8 +64,7 @@
       -30,
       -5
     ],
-    "time(int)": 1,
-    "removeState(int)": []
+    "time(int)": 1
   },
   {
     "ID(int)": 6,
@@ -84,8 +79,7 @@
       -10,
       -1
     ],
-    "time(int)": 1,
-    "removeState(int)": []
+    "time(int)": 1
   },
   {
     "ID(int)": 7,
@@ -98,8 +92,7 @@
     "effctNum(int)": [
       10
     ],
-    "time(int)": 1,
-    "removeState(int)": []
+    "time(int)": 1
   },
   {
     "ID(int)": 8,
@@ -112,8 +105,7 @@
     "effctNum(int)": [
       30
     ],
-    "time(int)": 1,
-    "removeState(int)": []
+    "time(int)": 1
   },
   {
     "ID(int)": 9,
@@ -126,8 +118,7 @@
     "effctNum(int)": [
       1
     ],
-    "time(int)": 1,
-    "removeState(int)": []
+    "time(int)": 1
   },
   {
     "ID(int)": 10,
@@ -140,8 +131,7 @@
     "effctNum(int)": [
       20
     ],
-    "time(int)": 1,
-    "removeState(int)": []
+    "time(int)": 1
   },
   {
     "ID(int)": 11,
@@ -154,8 +144,7 @@
     "effctNum(int)": [
       1
     ],
-    "time(int)": 1,
-    "removeState(int)": []
+    "time(int)": 1
   },
   {
     "ID(int)": 12,
@@ -168,8 +157,7 @@
     "effctNum(int)": [
       20
     ],
-    "time(int)": 1,
-    "removeState(int)": []
+    "time(int)": 1
   },
   {
     "ID(int)": 13,
@@ -182,8 +170,7 @@
     "effctNum(int)": [
       1
     ],
-    "time(int)": 1,
-    "removeState(int)": []
+    "time(int)": 1
   },
   {
     "ID(int)": 14,
@@ -196,8 +183,7 @@
     "effctNum(int)": [
       20
     ],
-    "time(int)": 1,
-    "removeState(int)": []
+    "time(int)": 1
   },
   {
     "ID(int)": 15,
@@ -210,8 +196,7 @@
     "effctNum(int)": [
       3
     ],
-    "time(int)": 2,
-    "removeState(int)": []
+    "time(int)": 2
   },
   {
     "ID(int)": 16,
@@ -224,8 +209,7 @@
     "effctNum(int)": [
       40
     ],
-    "time(int)": 2,
-    "removeState(int)": []
+    "time(int)": 2
   },
   {
     "ID(int)": 17,
@@ -238,8 +222,7 @@
     "effctNum(int)": [
       3
     ],
-    "time(int)": 2,
-    "removeState(int)": []
+    "time(int)": 2
   },
   {
     "ID(int)": 18,
@@ -252,8 +235,7 @@
     "effctNum(int)": [
       40
     ],
-    "time(int)": 2,
-    "removeState(int)": []
+    "time(int)": 2
   },
   {
     "ID(int)": 19,
@@ -266,8 +248,7 @@
     "effctNum(int)": [
       3
     ],
-    "time(int)": 2,
-    "removeState(int)": []
+    "time(int)": 2
   },
   {
     "ID(int)": 20,
@@ -280,8 +261,7 @@
     "effctNum(int)": [
       40
     ],
-    "time(int)": 2,
-    "removeState(int)": []
+    "time(int)": 2
   },
   {
     "ID(int)": 21,
@@ -294,8 +274,7 @@
     "effctNum(int)": [
       6
     ],
-    "time(int)": 3,
-    "removeState(int)": []
+    "time(int)": 3
   },
   {
     "ID(int)": 22,
@@ -308,8 +287,7 @@
     "effctNum(int)": [
       60
     ],
-    "time(int)": 3,
-    "removeState(int)": []
+    "time(int)": 3
   },
   {
     "ID(int)": 23,
@@ -322,8 +300,7 @@
     "effctNum(int)": [
       6
     ],
-    "time(int)": 3,
-    "removeState(int)": []
+    "time(int)": 3
   },
   {
     "ID(int)": 24,
@@ -336,8 +313,7 @@
     "effctNum(int)": [
       60
     ],
-    "time(int)": 3,
-    "removeState(int)": []
+    "time(int)": 3
   },
   {
     "ID(int)": 25,
@@ -350,8 +326,7 @@
     "effctNum(int)": [
       6
     ],
-    "time(int)": 3,
-    "removeState(int)": []
+    "time(int)": 3
   },
   {
     "ID(int)": 26,
@@ -364,8 +339,7 @@
     "effctNum(int)": [
       60
     ],
-    "time(int)": 3,
-    "removeState(int)": []
+    "time(int)": 3
   },
   {
     "ID(int)": 27,
@@ -378,8 +352,7 @@
     "effctNum(int)": [
       60
     ],
-    "time(int)": 3,
-    "removeState(int)": []
+    "time(int)": 3
   },
   {
     "ID(int)": 28,
@@ -394,8 +367,7 @@
       10,
       10
     ],
-    "time(int)": 3,
-    "removeState(int)": []
+    "time(int)": 3
   },
   {
     "ID(int)": 101,
@@ -410,8 +382,7 @@
       -1,
       -1
     ],
-    "time(int)": 1,
-    "removeState(int)": []
+    "time(int)": 1
   },
   {
     "ID(int)": 102,
@@ -426,8 +397,7 @@
       -3,
       -3
     ],
-    "time(int)": 3,
-    "removeState(int)": []
+    "time(int)": 3
   },
   {
     "ID(int)": 103,
@@ -442,8 +412,7 @@
       -10,
       -10
     ],
-    "time(int)": 10,
-    "removeState(int)": []
+    "time(int)": 10
   },
   {
     "ID(int)": 104,
@@ -458,8 +427,7 @@
       -1,
       -1
     ],
-    "time(int)": 1,
-    "removeState(int)": []
+    "time(int)": 1
   },
   {
     "ID(int)": 105,
@@ -474,8 +442,7 @@
       -3,
       -3
     ],
-    "time(int)": 3,
-    "removeState(int)": []
+    "time(int)": 3
   },
   {
     "ID(int)": 106,
@@ -490,8 +457,7 @@
       -10,
       -10
     ],
-    "time(int)": 10,
-    "removeState(int)": []
+    "time(int)": 10
   },
   {
     "ID(int)": 201,
@@ -549,8 +515,7 @@
     "effctNum(int)": [
       3
     ],
-    "time(int)": 1,
-    "removeState(int)": []
+    "time(int)": 1
   },
   {
     "ID(int)": 30,
@@ -563,8 +528,7 @@
     "effctNum(int)": [
       5
     ],
-    "time(int)": 1,
-    "removeState(int)": []
+    "time(int)": 1
   },
   {
     "ID(int)": 31,
@@ -577,8 +541,7 @@
     "effctNum(int)": [
       8
     ],
-    "time(int)": 1,
-    "removeState(int)": []
+    "time(int)": 1
   },
   {
     "ID(int)": 32,
@@ -591,8 +554,7 @@
     "effctNum(int)": [
       3
     ],
-    "time(int)": 1,
-    "removeState(int)": []
+    "time(int)": 1
   },
   {
     "ID(int)": 33,
@@ -605,8 +567,7 @@
     "effctNum(int)": [
       5
     ],
-    "time(int)": 1,
-    "removeState(int)": []
+    "time(int)": 1
   },
   {
     "ID(int)": 34,
@@ -619,8 +580,7 @@
     "effctNum(int)": [
       8
     ],
-    "time(int)": 1,
-    "removeState(int)": []
+    "time(int)": 1
   },
   {
     "ID(int)": 35,
@@ -632,9 +592,7 @@
     ],
     "effctNum(int)": [
       100
-    ],
-    "time(int)": null,
-    "removeState(int)": []
+    ]
   },
   {
     "ID(int)": 36,
@@ -646,9 +604,7 @@
     ],
     "effctNum(int)": [
       100
-    ],
-    "time(int)": null,
-    "removeState(int)": []
+    ]
   },
   {
     "ID(int)": 37,
@@ -660,9 +616,7 @@
     ],
     "effctNum(int)": [
       10
-    ],
-    "time(int)": null,
-    "removeState(int)": []
+    ]
   },
   {
     "ID(int)": 38,
@@ -674,9 +628,7 @@
     ],
     "effctNum(int)": [
       60
-    ],
-    "time(int)": null,
-    "removeState(int)": []
+    ]
   },
   {
     "ID(int)": 39,
@@ -688,8 +640,6 @@
     ],
     "effctNum(int)": [
       30
-    ],
-    "time(int)": null,
-    "removeState(int)": []
+    ]
   }
 ]

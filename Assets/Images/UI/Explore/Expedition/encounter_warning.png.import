@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://duag5g0n3s07v"
-path="res://.godot/imported/event_grid.png-105c9436c668efbba62c5767a2b06c02.ctex"
+uid="uid://cdkgwbr0kwltf"
+path="res://.godot/imported/encounter_warning.png-f7cec6ab9cb0174e9fff5d86fc2ac111.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Images/UI/Explore/Expedition/event_grid.png"
-dest_files=["res://.godot/imported/event_grid.png-105c9436c668efbba62c5767a2b06c02.ctex"]
+source_file="res://Assets/Images/UI/Explore/Expedition/encounter_warning.png"
+dest_files=["res://.godot/imported/encounter_warning.png-f7cec6ab9cb0174e9fff5d86fc2ac111.ctex"]
 
 [params]
 

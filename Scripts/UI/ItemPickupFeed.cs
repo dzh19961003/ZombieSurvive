@@ -4,13 +4,11 @@ using System.Collections.Generic;
 
 public partial class ItemPickupFeed : CanvasLayer
 {
-    private const string AnchorGroup = "item_pickup_anchor";
     private const int VisibleRows = 4;
     private const int StatusVisibleRows = 2;
     private const float CardWidth = 288f;
     private const float CardHeight = 68f;
     private const float RowSpacing = CardHeight + 10f;
-    // 与探索事件的 Stage/ItemPickupAnchor 相对画面中心的位置一致。
     private static readonly Vector2 DefaultAnchorOffset = new(-508, 84);
     private const ulong StaggerMilliseconds = 300;
     private const double ShiftDuration = 0.14;
@@ -64,16 +62,6 @@ public partial class ItemPickupFeed : CanvasLayer
     {
         Rect2 viewport = GetViewport().GetVisibleRect();
         var anchor = viewport.GetCenter() + DefaultAnchorOffset;
-        var anchors = GetTree().GetNodesInGroup(AnchorGroup);
-        for (int i = anchors.Count - 1; i >= 0; i--)
-        {
-            if (anchors[i] is Marker2D marker && marker.IsVisibleInTree())
-            {
-                anchor = marker.GlobalPosition;
-                break;
-            }
-        }
-
         if (IsStatusFeed)
             anchor.X = 2 * viewport.GetCenter().X - anchor.X - CardWidth;
         return anchor;

@@ -7,9 +7,7 @@
 	"rarity(int)": 1,
 	"effectType(int)": 10019,
 	"num(int)": 1,
-	"buffID(int)": 1,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 1
   },
   {
 	"ID(int)": 2,
@@ -19,9 +17,7 @@
 	"rarity(int)": 2,
 	"effectType(int)": 10001,
 	"num(int)": 5,
-	"buffID(int)": 2,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 2
   },
   {
 	"ID(int)": 3,
@@ -30,10 +26,7 @@
 	"type(int)": 1,
 	"rarity(int)": 3,
 	"effectType(int)": 10019,
-	"num(int)": 1,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"num(int)": 1
   },
   {
 	"ID(int)": 4,
@@ -44,8 +37,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 1,
-	"isImportant(int)": null
+	"equipID(int)": 1
   },
   {
 	"ID(int)": 5,
@@ -56,8 +48,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 2,
-	"isImportant(int)": null
+	"equipID(int)": 2
   },
   {
 	"ID(int)": 6,
@@ -68,20 +59,14 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 3,
-	"isImportant(int)": null
+	"equipID(int)": 3
   },
   {
 	"ID(int)": 7,
 	"name(string)": "木板",
 	"icon(string)": "wood_icon",
 	"type(int)": 4,
-	"rarity(int)": 1,
-	"effectType(int)": null,
-	"num(int)": null,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"rarity(int)": 1
   },
   {
 	"ID(int)": 8,
@@ -92,20 +77,14 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 4,
-	"isImportant(int)": null
+	"equipID(int)": 4
   },
   {
 	"ID(int)": 9,
 	"name(string)": "零件",
 	"icon(string)": "tools_icon",
 	"type(int)": 4,
-	"rarity(int)": 1,
-	"effectType(int)": null,
-	"num(int)": null,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"rarity(int)": 1
   },
   {
 	"ID(int)": 10,
@@ -116,8 +95,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 5,
-	"isImportant(int)": null
+	"equipID(int)": 5
   },
   {
 	"ID(int)": 11,
@@ -126,10 +104,7 @@
 	"type(int)": 1,
 	"rarity(int)": 1,
 	"effectType(int)": 10019,
-	"num(int)": 1,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"num(int)": 1
   },
   {
 	"ID(int)": 12,
@@ -138,10 +113,7 @@
 	"type(int)": 1,
 	"rarity(int)": 1,
 	"effectType(int)": 10019,
-	"num(int)": 1,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"num(int)": 1
   },
   {
 	"ID(int)": 13,
@@ -150,10 +122,7 @@
 	"type(int)": 1,
 	"rarity(int)": 1,
 	"effectType(int)": 10019,
-	"num(int)": 1,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"num(int)": 1
   },
   {
 	"ID(int)": 14,
@@ -163,9 +132,7 @@
 	"rarity(int)": 3,
 	"effectType(int)": 10019,
 	"num(int)": 1,
-	"buffID(int)": 104,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 104
   },
   {
 	"ID(int)": 15,
@@ -175,9 +142,7 @@
 	"rarity(int)": 3,
 	"effectType(int)": 10019,
 	"num(int)": 1,
-	"buffID(int)": 104,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 104
   },
   {
 	"ID(int)": 16,
@@ -186,10 +151,7 @@
 	"type(int)": 1,
 	"rarity(int)": 4,
 	"effectType(int)": 10019,
-	"num(int)": 2,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"num(int)": 2
   },
   {
 	"ID(int)": 17,
@@ -199,9 +161,7 @@
 	"rarity(int)": 2,
 	"effectType(int)": 10019,
 	"num(int)": 1,
-	"buffID(int)": 104,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 104
   },
   {
 	"ID(int)": 101,
@@ -210,10 +170,7 @@
 	"type(int)": 2,
 	"rarity(int)": 1,
 	"effectType(int)": 10001,
-	"num(int)": 20,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"num(int)": 20
   },
   {
 	"ID(int)": 102,
@@ -222,10 +179,7 @@
 	"type(int)": 2,
 	"rarity(int)": 2,
 	"effectType(int)": 10001,
-	"num(int)": 50,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"num(int)": 50
   },
   {
 	"ID(int)": 103,
@@ -234,10 +188,7 @@
 	"type(int)": 2,
 	"rarity(int)": 3,
 	"effectType(int)": 10001,
-	"num(int)": 80,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"num(int)": 80
   },
   {
 	"ID(int)": 104,
@@ -246,10 +197,7 @@
 	"type(int)": 2,
 	"rarity(int)": 4,
 	"effectType(int)": 10001,
-	"num(int)": 200,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"num(int)": 200
   },
   {
 	"ID(int)": 105,
@@ -258,10 +206,7 @@
 	"type(int)": 2,
 	"rarity(int)": 1,
 	"effectType(int)": 10001,
-	"num(int)": 15,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"num(int)": 15
   },
   {
 	"ID(int)": 106,
@@ -270,10 +215,7 @@
 	"type(int)": 2,
 	"rarity(int)": 2,
 	"effectType(int)": 10001,
-	"num(int)": 40,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"num(int)": 40
   },
   {
 	"ID(int)": 107,
@@ -282,10 +224,7 @@
 	"type(int)": 2,
 	"rarity(int)": 3,
 	"effectType(int)": 10001,
-	"num(int)": 60,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"num(int)": 60
   },
   {
 	"ID(int)": 108,
@@ -294,10 +233,7 @@
 	"type(int)": 2,
 	"rarity(int)": 4,
 	"effectType(int)": 10001,
-	"num(int)": 160,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"num(int)": 160
   },
   {
 	"ID(int)": 109,
@@ -307,9 +243,7 @@
 	"rarity(int)": 1,
 	"effectType(int)": 10001,
 	"num(int)": 15,
-	"buffID(int)": 101,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 101
   },
   {
 	"ID(int)": 110,
@@ -319,9 +253,7 @@
 	"rarity(int)": 2,
 	"effectType(int)": 10001,
 	"num(int)": 40,
-	"buffID(int)": 101,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 101
   },
   {
 	"ID(int)": 111,
@@ -331,9 +263,7 @@
 	"rarity(int)": 3,
 	"effectType(int)": 10001,
 	"num(int)": 60,
-	"buffID(int)": 102,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 102
   },
   {
 	"ID(int)": 112,
@@ -343,9 +273,7 @@
 	"rarity(int)": 4,
 	"effectType(int)": 10001,
 	"num(int)": 160,
-	"buffID(int)": 102,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 102
   },
   {
 	"ID(int)": 113,
@@ -355,9 +283,7 @@
 	"rarity(int)": 2,
 	"effectType(int)": null,
 	"num(int)": null,
-	"buffID(int)": 201,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 201
   },
   {
 	"ID(int)": 114,
@@ -367,9 +293,7 @@
 	"rarity(int)": 3,
 	"effectType(int)": null,
 	"num(int)": null,
-	"buffID(int)": 202,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 202
   },
   {
 	"ID(int)": 115,
@@ -379,9 +303,7 @@
 	"rarity(int)": 4,
 	"effectType(int)": null,
 	"num(int)": null,
-	"buffID(int)": 203,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 203
   },
   {
 	"ID(int)": 201,
@@ -391,9 +313,7 @@
 	"rarity(int)": 1,
 	"effectType(int)": 10019,
 	"num(int)": 1,
-	"buffID(int)": 9,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 9
   },
   {
 	"ID(int)": 202,
@@ -403,9 +323,7 @@
 	"rarity(int)": 1,
 	"effectType(int)": 10019,
 	"num(int)": 1,
-	"buffID(int)": 10,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 10
   },
   {
 	"ID(int)": 203,
@@ -415,9 +333,7 @@
 	"rarity(int)": 1,
 	"effectType(int)": 10019,
 	"num(int)": 1,
-	"buffID(int)": 11,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 11
   },
   {
 	"ID(int)": 204,
@@ -427,9 +343,7 @@
 	"rarity(int)": 1,
 	"effectType(int)": 10019,
 	"num(int)": 1,
-	"buffID(int)": 12,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 12
   },
   {
 	"ID(int)": 205,
@@ -439,9 +353,7 @@
 	"rarity(int)": 1,
 	"effectType(int)": 10019,
 	"num(int)": 1,
-	"buffID(int)": 13,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 13
   },
   {
 	"ID(int)": 206,
@@ -451,9 +363,7 @@
 	"rarity(int)": 1,
 	"effectType(int)": 10019,
 	"num(int)": 1,
-	"buffID(int)": 14,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 14
   },
   {
 	"ID(int)": 207,
@@ -463,9 +373,7 @@
 	"rarity(int)": 2,
 	"effectType(int)": 10019,
 	"num(int)": 2,
-	"buffID(int)": 16,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 16
   },
   {
 	"ID(int)": 208,
@@ -475,9 +383,7 @@
 	"rarity(int)": 2,
 	"effectType(int)": 10019,
 	"num(int)": 2,
-	"buffID(int)": 15,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 15
   },
   {
 	"ID(int)": 209,
@@ -487,9 +393,7 @@
 	"rarity(int)": 2,
 	"effectType(int)": 10019,
 	"num(int)": 2,
-	"buffID(int)": 17,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 17
   },
   {
 	"ID(int)": 210,
@@ -499,9 +403,7 @@
 	"rarity(int)": 2,
 	"effectType(int)": 10019,
 	"num(int)": 2,
-	"buffID(int)": 18,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 18
   },
   {
 	"ID(int)": 211,
@@ -511,9 +413,7 @@
 	"rarity(int)": 2,
 	"effectType(int)": 10019,
 	"num(int)": 2,
-	"buffID(int)": 19,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 19
   },
   {
 	"ID(int)": 212,
@@ -523,9 +423,7 @@
 	"rarity(int)": 2,
 	"effectType(int)": 10019,
 	"num(int)": 2,
-	"buffID(int)": 20,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 20
   },
   {
 	"ID(int)": 213,
@@ -535,9 +433,7 @@
 	"rarity(int)": 3,
 	"effectType(int)": 10019,
 	"num(int)": 3,
-	"buffID(int)": 21,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 21
   },
   {
 	"ID(int)": 214,
@@ -547,9 +443,7 @@
 	"rarity(int)": 3,
 	"effectType(int)": 10019,
 	"num(int)": 3,
-	"buffID(int)": 22,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 22
   },
   {
 	"ID(int)": 215,
@@ -559,9 +453,7 @@
 	"rarity(int)": 3,
 	"effectType(int)": 10019,
 	"num(int)": 3,
-	"buffID(int)": 23,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 23
   },
   {
 	"ID(int)": 216,
@@ -571,9 +463,7 @@
 	"rarity(int)": 3,
 	"effectType(int)": 10019,
 	"num(int)": 3,
-	"buffID(int)": 24,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 24
   },
   {
 	"ID(int)": 217,
@@ -583,9 +473,7 @@
 	"rarity(int)": 3,
 	"effectType(int)": 10019,
 	"num(int)": 3,
-	"buffID(int)": 25,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 25
   },
   {
 	"ID(int)": 218,
@@ -595,9 +483,7 @@
 	"rarity(int)": 3,
 	"effectType(int)": 10019,
 	"num(int)": 3,
-	"buffID(int)": 26,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 26
   },
   {
 	"ID(int)": 219,
@@ -607,9 +493,7 @@
 	"rarity(int)": 3,
 	"effectType(int)": 10019,
 	"num(int)": 3,
-	"buffID(int)": 27,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 27
   },
   {
 	"ID(int)": 220,
@@ -619,9 +503,7 @@
 	"rarity(int)": 3,
 	"effectType(int)": 10019,
 	"num(int)": 3,
-	"buffID(int)": 28,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 28
   },
   {
 	"ID(int)": 221,
@@ -631,9 +513,7 @@
 	"rarity(int)": 1,
 	"effectType(int)": 10019,
 	"num(int)": 2,
-	"buffID(int)": 104,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 104
   },
   {
 	"ID(int)": 222,
@@ -643,9 +523,7 @@
 	"rarity(int)": 1,
 	"effectType(int)": 10019,
 	"num(int)": 2,
-	"buffID(int)": 104,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 104
   },
   {
 	"ID(int)": 223,
@@ -655,9 +533,7 @@
 	"rarity(int)": 1,
 	"effectType(int)": 10019,
 	"num(int)": 2,
-	"buffID(int)": 104,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 104
   },
   {
 	"ID(int)": 224,
@@ -667,9 +543,7 @@
 	"rarity(int)": 1,
 	"effectType(int)": 10019,
 	"num(int)": 2,
-	"buffID(int)": 104,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 104
   },
   {
 	"ID(int)": 225,
@@ -679,9 +553,7 @@
 	"rarity(int)": 1,
 	"effectType(int)": 10019,
 	"num(int)": 2,
-	"buffID(int)": 104,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 104
   },
   {
 	"ID(int)": 226,
@@ -691,9 +563,7 @@
 	"rarity(int)": 1,
 	"effectType(int)": 10019,
 	"num(int)": 2,
-	"buffID(int)": 104,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 104
   },
   {
 	"ID(int)": 227,
@@ -703,9 +573,7 @@
 	"rarity(int)": 1,
 	"effectType(int)": 10019,
 	"num(int)": 2,
-	"buffID(int)": 105,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 105
   },
   {
 	"ID(int)": 228,
@@ -715,9 +583,7 @@
 	"rarity(int)": 1,
 	"effectType(int)": 10019,
 	"num(int)": 2,
-	"buffID(int)": 105,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 105
   },
   {
 	"ID(int)": 229,
@@ -727,9 +593,7 @@
 	"rarity(int)": 1,
 	"effectType(int)": 10019,
 	"num(int)": 2,
-	"buffID(int)": 105,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 105
   },
   {
 	"ID(int)": 230,
@@ -739,9 +603,7 @@
 	"rarity(int)": 1,
 	"effectType(int)": 10019,
 	"num(int)": 2,
-	"buffID(int)": 105,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 105
   },
   {
 	"ID(int)": 231,
@@ -751,9 +613,7 @@
 	"rarity(int)": 1,
 	"effectType(int)": 10019,
 	"num(int)": 2,
-	"buffID(int)": 105,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 105
   },
   {
 	"ID(int)": 232,
@@ -763,249 +623,147 @@
 	"rarity(int)": 1,
 	"effectType(int)": 10019,
 	"num(int)": 2,
-	"buffID(int)": 105,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 105
   },
   {
 	"ID(int)": 301,
 	"name(string)": "棉布",
 	"icon(string)": "material_1_icon",
 	"type(int)": 4,
-	"rarity(int)": 1,
-	"effectType(int)": null,
-	"num(int)": null,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"rarity(int)": 1
   },
   {
 	"ID(int)": 302,
 	"name(string)": "帆布",
 	"icon(string)": "material_2_icon",
 	"type(int)": 4,
-	"rarity(int)": 2,
-	"effectType(int)": null,
-	"num(int)": null,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"rarity(int)": 2
   },
   {
 	"ID(int)": 303,
 	"name(string)": "尼龙布",
 	"icon(string)": "material_3_icon",
 	"type(int)": 4,
-	"rarity(int)": 3,
-	"effectType(int)": null,
-	"num(int)": null,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"rarity(int)": 3
   },
   {
 	"ID(int)": 304,
 	"name(string)": "防弹纤维",
 	"icon(string)": "material_4_icon",
 	"type(int)": 4,
-	"rarity(int)": 4,
-	"effectType(int)": null,
-	"num(int)": null,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"rarity(int)": 4
   },
   {
 	"ID(int)": 305,
 	"name(string)": "海绵",
 	"icon(string)": "material_5_icon",
 	"type(int)": 4,
-	"rarity(int)": 1,
-	"effectType(int)": null,
-	"num(int)": null,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"rarity(int)": 1
   },
   {
 	"ID(int)": 306,
 	"name(string)": "皮革",
 	"icon(string)": "material_6_icon",
 	"type(int)": 4,
-	"rarity(int)": 2,
-	"effectType(int)": null,
-	"num(int)": null,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"rarity(int)": 2
   },
   {
 	"ID(int)": 307,
 	"name(string)": "铝板",
 	"icon(string)": "material_7_icon",
 	"type(int)": 4,
-	"rarity(int)": 3,
-	"effectType(int)": null,
-	"num(int)": null,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"rarity(int)": 3
   },
   {
 	"ID(int)": 308,
 	"name(string)": "防弹插板",
 	"icon(string)": "material_8_icon",
 	"type(int)": 4,
-	"rarity(int)": 4,
-	"effectType(int)": null,
-	"num(int)": null,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"rarity(int)": 4
   },
   {
 	"ID(int)": 309,
 	"name(string)": "塑料",
 	"icon(string)": "material_9_icon",
 	"type(int)": 4,
-	"rarity(int)": 1,
-	"effectType(int)": null,
-	"num(int)": null,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"rarity(int)": 1
   },
   {
 	"ID(int)": 310,
 	"name(string)": "橡胶",
 	"icon(string)": "material_10_icon",
 	"type(int)": 4,
-	"rarity(int)": 2,
-	"effectType(int)": null,
-	"num(int)": null,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"rarity(int)": 2
   },
   {
 	"ID(int)": 311,
 	"name(string)": "玻璃纤维",
 	"icon(string)": "material_11_icon",
 	"type(int)": 4,
-	"rarity(int)": 3,
-	"effectType(int)": null,
-	"num(int)": null,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"rarity(int)": 3
   },
   {
 	"ID(int)": 312,
 	"name(string)": "碳纤维",
 	"icon(string)": "material_12_icon",
 	"type(int)": 4,
-	"rarity(int)": 4,
-	"effectType(int)": null,
-	"num(int)": null,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"rarity(int)": 4
   },
   {
 	"ID(int)": 313,
 	"name(string)": "废铁",
 	"icon(string)": "material_13_icon",
 	"type(int)": 4,
-	"rarity(int)": 1,
-	"effectType(int)": null,
-	"num(int)": null,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"rarity(int)": 1
   },
   {
 	"ID(int)": 314,
 	"name(string)": "铁块",
 	"icon(string)": "material_14_icon",
 	"type(int)": 4,
-	"rarity(int)": 2,
-	"effectType(int)": null,
-	"num(int)": null,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"rarity(int)": 2
   },
   {
 	"ID(int)": 315,
 	"name(string)": "钢材",
 	"icon(string)": "material_15_icon",
 	"type(int)": 4,
-	"rarity(int)": 3,
-	"effectType(int)": null,
-	"num(int)": null,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"rarity(int)": 3
   },
   {
 	"ID(int)": 316,
 	"name(string)": "钛合金",
 	"icon(string)": "material_16_icon",
 	"type(int)": 4,
-	"rarity(int)": 4,
-	"effectType(int)": null,
-	"num(int)": null,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"rarity(int)": 4
   },
   {
 	"ID(int)": 317,
 	"name(string)": "螺丝",
 	"icon(string)": "material_17_icon",
 	"type(int)": 4,
-	"rarity(int)": 1,
-	"effectType(int)": null,
-	"num(int)": null,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"rarity(int)": 1
   },
   {
 	"ID(int)": 318,
 	"name(string)": "螺栓",
 	"icon(string)": "material_18_icon",
 	"type(int)": 4,
-	"rarity(int)": 2,
-	"effectType(int)": null,
-	"num(int)": null,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"rarity(int)": 2
   },
   {
 	"ID(int)": 319,
 	"name(string)": "轴承",
 	"icon(string)": "material_19_icon",
 	"type(int)": 4,
-	"rarity(int)": 3,
-	"effectType(int)": null,
-	"num(int)": null,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"rarity(int)": 3
   },
   {
 	"ID(int)": 320,
 	"name(string)": "精密零件",
 	"icon(string)": "material_20_icon",
 	"type(int)": 4,
-	"rarity(int)": 4,
-	"effectType(int)": null,
-	"num(int)": null,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"rarity(int)": 4
   },
   {
 	"ID(int)": 501,
@@ -1016,8 +774,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 501,
-	"isImportant(int)": null
+	"equipID(int)": 501
   },
   {
 	"ID(int)": 502,
@@ -1028,8 +785,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 502,
-	"isImportant(int)": null
+	"equipID(int)": 502
   },
   {
 	"ID(int)": 503,
@@ -1040,8 +796,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 503,
-	"isImportant(int)": null
+	"equipID(int)": 503
   },
   {
 	"ID(int)": 504,
@@ -1052,8 +807,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 504,
-	"isImportant(int)": null
+	"equipID(int)": 504
   },
   {
 	"ID(int)": 505,
@@ -1064,8 +818,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 505,
-	"isImportant(int)": null
+	"equipID(int)": 505
   },
   {
 	"ID(int)": 506,
@@ -1076,8 +829,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 506,
-	"isImportant(int)": null
+	"equipID(int)": 506
   },
   {
 	"ID(int)": 507,
@@ -1088,8 +840,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 507,
-	"isImportant(int)": null
+	"equipID(int)": 507
   },
   {
 	"ID(int)": 508,
@@ -1100,8 +851,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 508,
-	"isImportant(int)": null
+	"equipID(int)": 508
   },
   {
 	"ID(int)": 509,
@@ -1112,8 +862,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 509,
-	"isImportant(int)": null
+	"equipID(int)": 509
   },
   {
 	"ID(int)": 510,
@@ -1124,8 +873,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 510,
-	"isImportant(int)": null
+	"equipID(int)": 510
   },
   {
 	"ID(int)": 511,
@@ -1136,8 +884,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 511,
-	"isImportant(int)": null
+	"equipID(int)": 511
   },
   {
 	"ID(int)": 512,
@@ -1148,8 +895,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 512,
-	"isImportant(int)": null
+	"equipID(int)": 512
   },
   {
 	"ID(int)": 513,
@@ -1160,8 +906,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 513,
-	"isImportant(int)": null
+	"equipID(int)": 513
   },
   {
 	"ID(int)": 514,
@@ -1172,8 +917,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 514,
-	"isImportant(int)": null
+	"equipID(int)": 514
   },
   {
 	"ID(int)": 515,
@@ -1184,8 +928,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 515,
-	"isImportant(int)": null
+	"equipID(int)": 515
   },
   {
 	"ID(int)": 516,
@@ -1196,8 +939,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 516,
-	"isImportant(int)": null
+	"equipID(int)": 516
   },
   {
 	"ID(int)": 517,
@@ -1208,8 +950,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 517,
-	"isImportant(int)": null
+	"equipID(int)": 517
   },
   {
 	"ID(int)": 518,
@@ -1220,8 +961,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 518,
-	"isImportant(int)": null
+	"equipID(int)": 518
   },
   {
 	"ID(int)": 519,
@@ -1232,8 +972,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 519,
-	"isImportant(int)": null
+	"equipID(int)": 519
   },
   {
 	"ID(int)": 520,
@@ -1244,8 +983,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 520,
-	"isImportant(int)": null
+	"equipID(int)": 520
   },
   {
 	"ID(int)": 521,
@@ -1256,8 +994,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 521,
-	"isImportant(int)": null
+	"equipID(int)": 521
   },
   {
 	"ID(int)": 522,
@@ -1268,8 +1005,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 522,
-	"isImportant(int)": null
+	"equipID(int)": 522
   },
   {
 	"ID(int)": 523,
@@ -1280,8 +1016,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 523,
-	"isImportant(int)": null
+	"equipID(int)": 523
   },
   {
 	"ID(int)": 524,
@@ -1292,8 +1027,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 524,
-	"isImportant(int)": null
+	"equipID(int)": 524
   },
   {
 	"ID(int)": 525,
@@ -1304,8 +1038,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 525,
-	"isImportant(int)": null
+	"equipID(int)": 525
   },
   {
 	"ID(int)": 526,
@@ -1316,8 +1049,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 526,
-	"isImportant(int)": null
+	"equipID(int)": 526
   },
   {
 	"ID(int)": 527,
@@ -1328,8 +1060,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 527,
-	"isImportant(int)": null
+	"equipID(int)": 527
   },
   {
 	"ID(int)": 528,
@@ -1340,8 +1071,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 528,
-	"isImportant(int)": null
+	"equipID(int)": 528
   },
   {
 	"ID(int)": 529,
@@ -1352,8 +1082,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 529,
-	"isImportant(int)": null
+	"equipID(int)": 529
   },
   {
 	"ID(int)": 530,
@@ -1364,8 +1093,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 530,
-	"isImportant(int)": null
+	"equipID(int)": 530
   },
   {
 	"ID(int)": 531,
@@ -1376,8 +1104,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 531,
-	"isImportant(int)": null
+	"equipID(int)": 531
   },
   {
 	"ID(int)": 532,
@@ -1388,8 +1115,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 532,
-	"isImportant(int)": null
+	"equipID(int)": 532
   },
   {
 	"ID(int)": 533,
@@ -1400,8 +1126,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 533,
-	"isImportant(int)": null
+	"equipID(int)": 533
   },
   {
 	"ID(int)": 534,
@@ -1412,8 +1137,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 534,
-	"isImportant(int)": null
+	"equipID(int)": 534
   },
   {
 	"ID(int)": 535,
@@ -1424,8 +1148,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 535,
-	"isImportant(int)": null
+	"equipID(int)": 535
   },
   {
 	"ID(int)": 536,
@@ -1436,8 +1159,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 536,
-	"isImportant(int)": null
+	"equipID(int)": 536
   },
   {
 	"ID(int)": 537,
@@ -1448,8 +1170,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 537,
-	"isImportant(int)": null
+	"equipID(int)": 537
   },
   {
 	"ID(int)": 538,
@@ -1460,8 +1181,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 538,
-	"isImportant(int)": null
+	"equipID(int)": 538
   },
   {
 	"ID(int)": 539,
@@ -1472,8 +1192,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 539,
-	"isImportant(int)": null
+	"equipID(int)": 539
   },
   {
 	"ID(int)": 540,
@@ -1484,8 +1203,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 540,
-	"isImportant(int)": null
+	"equipID(int)": 540
   },
   {
 	"ID(int)": 541,
@@ -1496,8 +1214,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 541,
-	"isImportant(int)": null
+	"equipID(int)": 541
   },
   {
 	"ID(int)": 542,
@@ -1508,8 +1225,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 542,
-	"isImportant(int)": null
+	"equipID(int)": 542
   },
   {
 	"ID(int)": 543,
@@ -1520,8 +1236,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 543,
-	"isImportant(int)": null
+	"equipID(int)": 543
   },
   {
 	"ID(int)": 544,
@@ -1532,8 +1247,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 544,
-	"isImportant(int)": null
+	"equipID(int)": 544
   },
   {
 	"ID(int)": 545,
@@ -1544,8 +1258,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 545,
-	"isImportant(int)": null
+	"equipID(int)": 545
   },
   {
 	"ID(int)": 546,
@@ -1556,8 +1269,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 546,
-	"isImportant(int)": null
+	"equipID(int)": 546
   },
   {
 	"ID(int)": 547,
@@ -1568,8 +1280,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 547,
-	"isImportant(int)": null
+	"equipID(int)": 547
   },
   {
 	"ID(int)": 548,
@@ -1580,8 +1291,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 548,
-	"isImportant(int)": null
+	"equipID(int)": 548
   },
   {
 	"ID(int)": 549,
@@ -1592,8 +1302,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 549,
-	"isImportant(int)": null
+	"equipID(int)": 549
   },
   {
 	"ID(int)": 550,
@@ -1604,8 +1313,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 550,
-	"isImportant(int)": null
+	"equipID(int)": 550
   },
   {
 	"ID(int)": 551,
@@ -1616,8 +1324,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 551,
-	"isImportant(int)": null
+	"equipID(int)": 551
   },
   {
 	"ID(int)": 552,
@@ -1628,8 +1335,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 552,
-	"isImportant(int)": null
+	"equipID(int)": 552
   },
   {
 	"ID(int)": 553,
@@ -1640,8 +1346,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 553,
-	"isImportant(int)": null
+	"equipID(int)": 553
   },
   {
 	"ID(int)": 554,
@@ -1652,8 +1357,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 554,
-	"isImportant(int)": null
+	"equipID(int)": 554
   },
   {
 	"ID(int)": 555,
@@ -1664,8 +1368,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 555,
-	"isImportant(int)": null
+	"equipID(int)": 555
   },
   {
 	"ID(int)": 556,
@@ -1676,8 +1379,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 556,
-	"isImportant(int)": null
+	"equipID(int)": 556
   },
   {
 	"ID(int)": 557,
@@ -1688,8 +1390,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 557,
-	"isImportant(int)": null
+	"equipID(int)": 557
   },
   {
 	"ID(int)": 558,
@@ -1700,8 +1401,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 558,
-	"isImportant(int)": null
+	"equipID(int)": 558
   },
   {
 	"ID(int)": 559,
@@ -1712,8 +1412,7 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 559,
-	"isImportant(int)": null
+	"equipID(int)": 559
   },
   {
 	"ID(int)": 560,
@@ -1724,164 +1423,98 @@
 	"effectType(int)": null,
 	"num(int)": null,
 	"buffID(int)": null,
-	"equipID(int)": 560,
-	"isImportant(int)": null
+	"equipID(int)": 560
   },
   {
 	"ID(int)": 5001,
 	"name(string)": "任务道具1",
 	"icon(string)": "quest_item_1_icon",
 	"type(int)": 5,
-	"rarity(int)": 3,
-	"effectType(int)": null,
-	"num(int)": null,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"rarity(int)": 3
   },
   {
 	"ID(int)": 321,
 	"name(string)": "防水布",
 	"icon(string)": "material_21_icon",
 	"type(int)": 4,
-	"rarity(int)": 2,
-	"effectType(int)": null,
-	"num(int)": null,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"rarity(int)": 2
   },
   {
 	"ID(int)": 322,
 	"name(string)": "保温棉",
 	"icon(string)": "material_22_icon",
 	"type(int)": 4,
-	"rarity(int)": 3,
-	"effectType(int)": null,
-	"num(int)": null,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"rarity(int)": 3
   },
   {
 	"ID(int)": 323,
 	"name(string)": "防火布",
 	"icon(string)": "material_23_icon",
 	"type(int)": 4,
-	"rarity(int)": 4,
-	"effectType(int)": null,
-	"num(int)": null,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"rarity(int)": 4
   },
   {
 	"ID(int)": 324,
 	"name(string)": "种植盆",
 	"icon(string)": "material_24_icon",
 	"type(int)": 4,
-	"rarity(int)": 2,
-	"effectType(int)": null,
-	"num(int)": null,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"rarity(int)": 2
   },
   {
 	"ID(int)": 325,
 	"name(string)": "灌溉水管",
 	"icon(string)": "material_25_icon",
 	"type(int)": 4,
-	"rarity(int)": 3,
-	"effectType(int)": null,
-	"num(int)": null,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"rarity(int)": 3
   },
   {
 	"ID(int)": 326,
 	"name(string)": "水泵",
 	"icon(string)": "material_26_icon",
 	"type(int)": 4,
-	"rarity(int)": 4,
-	"effectType(int)": null,
-	"num(int)": null,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"rarity(int)": 4
   },
   {
 	"ID(int)": 327,
 	"name(string)": "齿轮",
 	"icon(string)": "material_27_icon",
 	"type(int)": 4,
-	"rarity(int)": 2,
-	"effectType(int)": null,
-	"num(int)": null,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"rarity(int)": 2
   },
   {
 	"ID(int)": 328,
 	"name(string)": "传动轴",
 	"icon(string)": "material_28_icon",
 	"type(int)": 4,
-	"rarity(int)": 3,
-	"effectType(int)": null,
-	"num(int)": null,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"rarity(int)": 3
   },
   {
 	"ID(int)": 329,
 	"name(string)": "电动机",
 	"icon(string)": "material_29_icon",
 	"type(int)": 4,
-	"rarity(int)": 4,
-	"effectType(int)": null,
-	"num(int)": null,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"rarity(int)": 4
   },
   {
 	"ID(int)": 330,
 	"name(string)": "弹力带",
 	"icon(string)": "material_30_icon",
 	"type(int)": 4,
-	"rarity(int)": 2,
-	"effectType(int)": null,
-	"num(int)": null,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"rarity(int)": 2
   },
   {
 	"ID(int)": 331,
 	"name(string)": "配重片",
 	"icon(string)": "material_31_icon",
 	"type(int)": 4,
-	"rarity(int)": 3,
-	"effectType(int)": null,
-	"num(int)": null,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"rarity(int)": 3
   },
   {
 	"ID(int)": 332,
 	"name(string)": "液压杆",
 	"icon(string)": "material_32_icon",
 	"type(int)": 4,
-	"rarity(int)": 4,
-	"effectType(int)": null,
-	"num(int)": null,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"rarity(int)": 4
   },
   {
 	"ID(int)": 233,
@@ -1891,9 +1524,7 @@
 	"rarity(int)": 2,
 	"effectType(int)": null,
 	"num(int)": null,
-	"buffID(int)": 29,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 29
   },
   {
 	"ID(int)": 234,
@@ -1903,9 +1534,7 @@
 	"rarity(int)": 3,
 	"effectType(int)": null,
 	"num(int)": null,
-	"buffID(int)": 30,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 30
   },
   {
 	"ID(int)": 235,
@@ -1915,9 +1544,7 @@
 	"rarity(int)": 4,
 	"effectType(int)": null,
 	"num(int)": null,
-	"buffID(int)": 31,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 31
   },
   {
 	"ID(int)": 236,
@@ -1927,9 +1554,7 @@
 	"rarity(int)": 2,
 	"effectType(int)": null,
 	"num(int)": null,
-	"buffID(int)": 32,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 32
   },
   {
 	"ID(int)": 237,
@@ -1939,9 +1564,7 @@
 	"rarity(int)": 3,
 	"effectType(int)": null,
 	"num(int)": null,
-	"buffID(int)": 33,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 33
   },
   {
 	"ID(int)": 238,
@@ -1951,33 +1574,21 @@
 	"rarity(int)": 4,
 	"effectType(int)": null,
 	"num(int)": null,
-	"buffID(int)": 34,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 34
   },
   {
 	"ID(int)": 333,
 	"name(string)": "咖啡豆",
 	"icon(string)": "material_33_icon",
 	"type(int)": 4,
-	"rarity(int)": 1,
-	"effectType(int)": null,
-	"num(int)": null,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"rarity(int)": 1
   },
   {
 	"ID(int)": 334,
 	"name(string)": "茶叶",
 	"icon(string)": "material_34_icon",
 	"type(int)": 4,
-	"rarity(int)": 1,
-	"effectType(int)": null,
-	"num(int)": null,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"rarity(int)": 1
   },
   {
 	"ID(int)": 5011,
@@ -2058,10 +1669,7 @@
 	"type(int)": 1,
 	"rarity(int)": 1,
 	"effectType(int)": 10019,
-	"num(int)": 1,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"num(int)": 1
   },
   {
 	"ID(int)": 240,
@@ -2070,10 +1678,7 @@
 	"type(int)": 1,
 	"rarity(int)": 2,
 	"effectType(int)": 10019,
-	"num(int)": 2,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"num(int)": 2
   },
   {
 	"ID(int)": 241,
@@ -2083,9 +1688,7 @@
 	"rarity(int)": 3,
 	"effectType(int)": 10019,
 	"num(int)": 3,
-	"buffID(int)": 39,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 39
   },
   {
 	"ID(int)": 242,
@@ -2095,9 +1698,7 @@
 	"rarity(int)": 4,
 	"effectType(int)": 10019,
 	"num(int)": 3,
-	"buffID(int)": 38,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 38
   },
   {
 	"ID(int)": 243,
@@ -2106,10 +1707,7 @@
 	"type(int)": 1,
 	"rarity(int)": 4,
 	"effectType(int)": 10019,
-	"num(int)": 3,
-	"buffID(int)": null,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"num(int)": 3
   },
   {
 	"ID(int)": 244,
@@ -2119,9 +1717,7 @@
 	"rarity(int)": 1,
 	"effectType(int)": null,
 	"num(int)": null,
-	"buffID(int)": 37,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 37
   },
   {
 	"ID(int)": 245,
@@ -2131,9 +1727,7 @@
 	"rarity(int)": 2,
 	"effectType(int)": null,
 	"num(int)": null,
-	"buffID(int)": 35,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 35
   },
   {
 	"ID(int)": 246,
@@ -2143,8 +1737,6 @@
 	"rarity(int)": 3,
 	"effectType(int)": null,
 	"num(int)": null,
-	"buffID(int)": 36,
-	"equipID(int)": null,
-	"isImportant(int)": null
+	"buffID(int)": 36
   }
 ]

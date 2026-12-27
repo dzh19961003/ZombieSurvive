@@ -17,6 +17,7 @@ public partial class RoomCard : Control
     public int RoomID { get; private set; }
     public bool IsFinished { get; private set; }
     public Action<int> OnCardClicked;
+    public Action<Control, string> OnSupplyClicked;
 
     public override void _Ready() => clickBtn.Pressed += () => OnCardClicked?.Invoke(RoomID);
 
@@ -31,7 +32,7 @@ public partial class RoomCard : Control
             AddBadge("elite-mark", false);
         if (deck?.HasQuest == true) AddBadge("quest-mark", true);
         nameLabel.Text = room.Name;
-        progressLabel.Text = left.ToString();
+        progressLabel.Text = Mathf.Clamp(room.ExploreNum - left, 0, room.ExploreNum).ToString();
         totalLabel.Text = $"/ {room.ExploreNum}";
         photo.Texture = ExploreBackdrop.RoomTexture(room.Image);
         if (IsFinished)
@@ -40,19 +41,24 @@ public partial class RoomCard : Control
             clickBtn.SetState("进入", 46, true, false);
         }
 
-        int[] amounts = { room.Medic, room.Food, room.Equip, room.Material };
-        for (int i = 0; i < amounts.Length; i++)
+        (int amount, string name)[] supplies =
+            { (room.Medic, "药品"), (room.Food, "食物"), (room.Equip, "装备"), (room.Material, "材料") };
+        for (int i = 0; i < supplies.Length; i++)
         {
-            if (amounts[i] <= 0) continue;
-            supplyRow.AddChild(new TextureRect
+            var (amount, name) = supplies[i];
+            if (amount <= 0) continue;
+            var icon = new TextureButton
             {
-                Texture = new AtlasTexture { Atlas = supplyIcons, Region = new Rect2(i * 54, 0, 54, 54), FilterClip = true },
+                TextureNormal = new AtlasTexture { Atlas = supplyIcons, Region = new Rect2(i * 54, 0, 54, 54), FilterClip = true },
                 TextureFilter = TextureFilterEnum.Linear,
-                ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-                StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+                IgnoreTextureSize = true,
+                StretchMode = TextureButton.StretchModeEnum.KeepAspectCentered,
                 SizeFlagsVertical = SizeFlags.ShrinkCenter,
-                MouseFilter = MouseFilterEnum.Ignore
-            });
+                FocusMode = FocusModeEnum.None,
+                MouseDefaultCursorShape = CursorShape.PointingHand
+            };
+            icon.Pressed += () => OnSupplyClicked?.Invoke(icon, name);
+            supplyRow.AddChild(icon);
         }
     }
 
@@ -83,7 +89,7 @@ public partial class RoomCard : Control
         int count = supplyRow.GetChildCount();
         if (count == 0) return;
         int side = Math.Min(62, (width - 131 - 9 * (count - 1)) / count);
-        foreach (TextureRect icon in supplyRow.GetChildren())
+        foreach (TextureButton icon in supplyRow.GetChildren())
             icon.CustomMinimumSize = new Vector2(side, side);
     }
 }

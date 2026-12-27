@@ -7,10 +7,7 @@
     "rarity(int)": 2,
     "effectType1(int)": 10003,
     "effectType2(int)": null,
-    "effectNum1(int)": 3,
-    "effectNum2(int)": null,
-    "battleEffect(int)": null,
-    "battleEffectNum(int)": null
+    "effectNum1(int)": 3
   },
   {
     "ID(int)": 2,
@@ -20,10 +17,7 @@
     "rarity(int)": 2,
     "effectType1(int)": 10004,
     "effectType2(int)": null,
-    "effectNum1(int)": 3,
-    "effectNum2(int)": null,
-    "battleEffect(int)": null,
-    "battleEffectNum(int)": null
+    "effectNum1(int)": 3
   },
   {
     "ID(int)": 3,
@@ -34,9 +28,7 @@
     "effectType1(int)": 10003,
     "effectType2(int)": 10005,
     "effectNum1(int)": 5,
-    "effectNum2(int)": -3,
-    "battleEffect(int)": null,
-    "battleEffectNum(int)": null
+    "effectNum2(int)": -3
   },
   {
     "ID(int)": 4,
@@ -47,9 +39,7 @@
     "effectType1(int)": 10003,
     "effectType2(int)": 10002,
     "effectNum1(int)": 7,
-    "effectNum2(int)": -10,
-    "battleEffect(int)": null,
-    "battleEffectNum(int)": null
+    "effectNum2(int)": -10
   },
   {
     "ID(int)": 5,
@@ -59,10 +49,7 @@
     "rarity(int)": 2,
     "effectType1(int)": 10018,
     "effectType2(int)": null,
-    "effectNum1(int)": 1,
-    "effectNum2(int)": null,
-    "battleEffect(int)": null,
-    "battleEffectNum(int)": null
+    "effectNum1(int)": 1
   },
   {
     "ID(int)": 6,
@@ -73,9 +60,7 @@
     "effectType1(int)": 10020,
     "effectType2(int)": 10005,
     "effectNum1(int)": 1,
-    "effectNum2(int)": 1,
-    "battleEffect(int)": null,
-    "battleEffectNum(int)": null
+    "effectNum2(int)": 1
   },
   {
     "ID(int)": 7,
@@ -85,10 +70,7 @@
     "rarity(int)": 2,
     "effectType1(int)": 10012,
     "effectType2(int)": null,
-    "effectNum1(int)": 10,
-    "effectNum2(int)": null,
-    "battleEffect(int)": null,
-    "battleEffectNum(int)": null
+    "effectNum1(int)": 10
   },
   {
     "ID(int)": 8,
@@ -98,10 +80,7 @@
     "rarity(int)": 2,
     "effectType1(int)": 10014,
     "effectType2(int)": null,
-    "effectNum1(int)": 10,
-    "effectNum2(int)": null,
-    "battleEffect(int)": null,
-    "battleEffectNum(int)": null
+    "effectNum1(int)": 10
   },
   {
     "ID(int)": 9,
@@ -111,10 +90,7 @@
     "rarity(int)": 2,
     "effectType1(int)": 10013,
     "effectType2(int)": null,
-    "effectNum1(int)": 10,
-    "effectNum2(int)": null,
-    "battleEffect(int)": null,
-    "battleEffectNum(int)": null
+    "effectNum1(int)": 10
   },
   {
     "ID(int)": 10,
@@ -124,10 +100,7 @@
     "rarity(int)": 3,
     "effectType1(int)": 10003,
     "effectType2(int)": null,
-    "effectNum1(int)": 4,
-    "effectNum2(int)": null,
-    "battleEffect(int)": null,
-    "battleEffectNum(int)": null
+    "effectNum1(int)": 4
   },
   {
     "ID(int)": 11,

@@ -10,10 +10,7 @@
 	"material(int)": null,
 	"roomLayer(int)": 1,
 	"exploreNum(int)": 8,
-	"eventPool(int)": [
-	  6601,
-	  6602
-	],
+	"eventPool(int)": [],
 	"eventPool2(int)": [
 	  6602
 	],
@@ -37,10 +34,7 @@
 	"material(int)": 2,
 	"roomLayer(int)": 2,
 	"exploreNum(int)": 8,
-	"eventPool(int)": [
-	  6604,
-	  6612
-	],
+	"eventPool(int)": [],
 	"eventPool2(int)": [
 	  6612
 	],
@@ -64,17 +58,12 @@
 	"material(int)": 3,
 	"roomLayer(int)": 2,
 	"exploreNum(int)": 9,
-	"eventPool(int)": [
-	  6605,
-	  6603
-	],
+	"eventPool(int)": [],
 	"eventPool2(int)": [
 	  6603
 	],
 	"enemyPool(int)": 1003,
-	"bossPool(int)": 1001,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"bossPool(int)": 1001
   },
   {
 	"ID(int)": 4,
@@ -87,10 +76,7 @@
 	"material(int)": null,
 	"roomLayer(int)": 3,
 	"exploreNum(int)": 9,
-	"eventPool(int)": [
-	  6606,
-	  6614
-	],
+	"eventPool(int)": [],
 	"eventPool2(int)": [
 	  6614
 	],
@@ -116,10 +102,7 @@
 	"exploreNum(int)": 8,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1004,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1004
   },
   {
 	"ID(int)": 6,
@@ -134,10 +117,7 @@
 	"exploreNum(int)": 9,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1004,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1004
   },
   {
 	"ID(int)": 7,
@@ -152,10 +132,7 @@
 	"exploreNum(int)": 10,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1004,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1004
   },
   {
 	"ID(int)": 8,
@@ -170,10 +147,7 @@
 	"exploreNum(int)": 10,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1004,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1004
   },
   {
 	"ID(int)": 9,
@@ -188,10 +162,7 @@
 	"exploreNum(int)": 8,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1005,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1005
   },
   {
 	"ID(int)": 10,
@@ -206,10 +177,7 @@
 	"exploreNum(int)": 9,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1005,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1005
   },
   {
 	"ID(int)": 11,
@@ -224,10 +192,7 @@
 	"exploreNum(int)": 9,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1005,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1005
   },
   {
 	"ID(int)": 12,
@@ -242,10 +207,7 @@
 	"exploreNum(int)": 11,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1005,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1005
   },
   {
 	"ID(int)": 13,
@@ -260,10 +222,7 @@
 	"exploreNum(int)": 8,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1005,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1005
   },
   {
 	"ID(int)": 14,
@@ -278,10 +237,7 @@
 	"exploreNum(int)": 8,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1006,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1006
   },
   {
 	"ID(int)": 15,
@@ -296,10 +252,7 @@
 	"exploreNum(int)": 11,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1006,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1006
   },
   {
 	"ID(int)": 16,
@@ -314,10 +267,7 @@
 	"exploreNum(int)": 10,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1006,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1006
   },
   {
 	"ID(int)": 17,
@@ -332,10 +282,7 @@
 	"exploreNum(int)": 12,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1006,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1006
   },
   {
 	"ID(int)": 18,
@@ -350,10 +297,7 @@
 	"exploreNum(int)": 8,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1006,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1006
   },
   {
 	"ID(int)": 19,
@@ -368,10 +312,7 @@
 	"exploreNum(int)": 8,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1007,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1007
   },
   {
 	"ID(int)": 20,
@@ -386,10 +327,7 @@
 	"exploreNum(int)": 9,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1007,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1007
   },
   {
 	"ID(int)": 21,
@@ -404,10 +342,7 @@
 	"exploreNum(int)": 11,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1007,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1007
   },
   {
 	"ID(int)": 22,
@@ -422,10 +357,7 @@
 	"exploreNum(int)": 10,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1007,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1007
   },
   {
 	"ID(int)": 23,
@@ -440,10 +372,7 @@
 	"exploreNum(int)": 12,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1007,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1007
   },
   {
 	"ID(int)": 24,
@@ -458,10 +387,7 @@
 	"exploreNum(int)": 10,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1007,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1007
   },
   {
 	"ID(int)": 25,
@@ -476,10 +402,7 @@
 	"exploreNum(int)": 10,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1007,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1007
   },
   {
 	"ID(int)": 26,
@@ -494,10 +417,7 @@
 	"exploreNum(int)": 8,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1008,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1008
   },
   {
 	"ID(int)": 27,
@@ -512,10 +432,7 @@
 	"exploreNum(int)": 12,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1008,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1008
   },
   {
 	"ID(int)": 28,
@@ -530,10 +447,7 @@
 	"exploreNum(int)": 11,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1008,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1008
   },
   {
 	"ID(int)": 29,
@@ -548,10 +462,7 @@
 	"exploreNum(int)": 12,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1008,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1008
   },
   {
 	"ID(int)": 30,
@@ -566,10 +477,7 @@
 	"exploreNum(int)": 9,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1008,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1008
   },
   {
 	"ID(int)": 31,
@@ -584,10 +492,7 @@
 	"exploreNum(int)": 12,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1008,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1008
   },
   {
 	"ID(int)": 32,
@@ -602,10 +507,7 @@
 	"exploreNum(int)": 11,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1008,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1008
   },
   {
 	"ID(int)": 33,
@@ -620,10 +522,7 @@
 	"exploreNum(int)": 8,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1009,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1009
   },
   {
 	"ID(int)": 34,
@@ -638,10 +537,7 @@
 	"exploreNum(int)": 9,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1009,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1009
   },
   {
 	"ID(int)": 35,
@@ -656,10 +552,7 @@
 	"exploreNum(int)": 12,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1009,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1009
   },
   {
 	"ID(int)": 36,
@@ -674,10 +567,7 @@
 	"exploreNum(int)": 10,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1009,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1009
   },
   {
 	"ID(int)": 37,
@@ -692,10 +582,7 @@
 	"exploreNum(int)": 11,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1009,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1009
   },
   {
 	"ID(int)": 38,
@@ -710,10 +597,7 @@
 	"exploreNum(int)": 10,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1009,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1009
   },
   {
 	"ID(int)": 39,
@@ -728,10 +612,7 @@
 	"exploreNum(int)": 13,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1009,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1009
   },
   {
 	"ID(int)": 40,
@@ -746,10 +627,7 @@
 	"exploreNum(int)": 9,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1009,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1009
   },
   {
 	"ID(int)": 41,
@@ -764,10 +642,7 @@
 	"exploreNum(int)": 11,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1009,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1009
   },
   {
 	"ID(int)": 42,
@@ -782,10 +657,7 @@
 	"exploreNum(int)": 12,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1009,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1009
   },
   {
 	"ID(int)": 43,
@@ -800,10 +672,7 @@
 	"exploreNum(int)": 9,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1010,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1010
   },
   {
 	"ID(int)": 44,
@@ -818,10 +687,7 @@
 	"exploreNum(int)": 8,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1010,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1010
   },
   {
 	"ID(int)": 45,
@@ -836,10 +702,7 @@
 	"exploreNum(int)": 12,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1010,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1010
   },
   {
 	"ID(int)": 46,
@@ -854,10 +717,7 @@
 	"exploreNum(int)": 12,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1010,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1010
   },
   {
 	"ID(int)": 47,
@@ -872,10 +732,7 @@
 	"exploreNum(int)": 11,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1010,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1010
   },
   {
 	"ID(int)": 48,
@@ -890,10 +747,7 @@
 	"exploreNum(int)": 13,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1010,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1010
   },
   {
 	"ID(int)": 49,
@@ -908,10 +762,7 @@
 	"exploreNum(int)": 13,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1010,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1010
   },
   {
 	"ID(int)": 50,
@@ -926,10 +777,7 @@
 	"exploreNum(int)": 14,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1010,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1010
   },
   {
 	"ID(int)": 51,
@@ -944,10 +792,7 @@
 	"exploreNum(int)": 10,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1010,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1010
   },
   {
 	"ID(int)": 52,
@@ -962,10 +807,7 @@
 	"exploreNum(int)": 9,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1010,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1010
   },
   {
 	"ID(int)": 53,
@@ -980,10 +822,7 @@
 	"exploreNum(int)": 10,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1011,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1011
   },
   {
 	"ID(int)": 54,
@@ -998,10 +837,7 @@
 	"exploreNum(int)": 12,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1011,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1011
   },
   {
 	"ID(int)": 55,
@@ -1016,10 +852,7 @@
 	"exploreNum(int)": 14,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1011,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1011
   },
   {
 	"ID(int)": 56,
@@ -1034,10 +867,7 @@
 	"exploreNum(int)": 11,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1011,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1011
   },
   {
 	"ID(int)": 57,
@@ -1052,10 +882,7 @@
 	"exploreNum(int)": 10,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1011,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1011
   },
   {
 	"ID(int)": 58,
@@ -1070,10 +897,7 @@
 	"exploreNum(int)": 13,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1011,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1011
   },
   {
 	"ID(int)": 59,
@@ -1088,10 +912,7 @@
 	"exploreNum(int)": 12,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1011,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1011
   },
   {
 	"ID(int)": 60,
@@ -1106,10 +927,7 @@
 	"exploreNum(int)": 8,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1011,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1011
   },
   {
 	"ID(int)": 61,
@@ -1124,10 +942,7 @@
 	"exploreNum(int)": 13,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1011,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1011
   },
   {
 	"ID(int)": 62,
@@ -1142,10 +957,7 @@
 	"exploreNum(int)": 13,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1011,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1011
   },
   {
 	"ID(int)": 63,
@@ -1160,10 +972,7 @@
 	"exploreNum(int)": 14,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1011,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1011
   },
   {
 	"ID(int)": 64,
@@ -1178,10 +987,7 @@
 	"exploreNum(int)": 15,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1011,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1011
   },
   {
 	"ID(int)": 65,
@@ -1196,10 +1002,7 @@
 	"exploreNum(int)": 8,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1012,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1012
   },
   {
 	"ID(int)": 66,
@@ -1214,10 +1017,7 @@
 	"exploreNum(int)": 11,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1012,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1012
   },
   {
 	"ID(int)": 67,
@@ -1232,10 +1032,7 @@
 	"exploreNum(int)": 15,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1012,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1012
   },
   {
 	"ID(int)": 68,
@@ -1250,10 +1047,7 @@
 	"exploreNum(int)": 11,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1012,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1012
   },
   {
 	"ID(int)": 69,
@@ -1268,10 +1062,7 @@
 	"exploreNum(int)": 10,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1012,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1012
   },
   {
 	"ID(int)": 70,
@@ -1286,10 +1077,7 @@
 	"exploreNum(int)": 16,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1012,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1012
   },
   {
 	"ID(int)": 71,
@@ -1304,10 +1092,7 @@
 	"exploreNum(int)": 15,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1012,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1012
   },
   {
 	"ID(int)": 72,
@@ -1322,10 +1107,7 @@
 	"exploreNum(int)": 11,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1012,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1012
   },
   {
 	"ID(int)": 73,
@@ -1340,10 +1122,7 @@
 	"exploreNum(int)": 14,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1012,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1012
   },
   {
 	"ID(int)": 74,
@@ -1358,10 +1137,7 @@
 	"exploreNum(int)": 13,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1012,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1012
   },
   {
 	"ID(int)": 75,
@@ -1376,10 +1152,7 @@
 	"exploreNum(int)": 12,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1012,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1012
   },
   {
 	"ID(int)": 76,
@@ -1394,9 +1167,6 @@
 	"exploreNum(int)": 10,
 	"eventPool(int)": [],
 	"eventPool2(int)": [],
-	"enemyPool(int)": 1012,
-	"bossPool(int)": null,
-	"subTask(int)": [],
-	"triggerProgress(int)": []
+	"enemyPool(int)": 1012
   }
 ]

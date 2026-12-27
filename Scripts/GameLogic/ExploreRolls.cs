@@ -94,7 +94,24 @@ internal sealed class ExploreRolls
     }
 
     internal bool CanSearchCarefully(Room room) => CarefulEntries(room).Any();
-    internal int CarefulEvent(Room room) => Draw(CarefulEntries(room).ToArray());
+
+    internal int DrawCarefulEvent(Room room, HashSet<int> seenThemes)
+    {
+        // 先排除已见主题，再按剩余入口的原权重抽取。预检和空池都不改记录。
+        var pool = CarefulEntries(room).ToArray();
+        if (pool.Length == 0) return 0;
+        var candidates = pool.Where(e => !seenThemes.Contains(Consts.CarefulThemeId(e.Id))).ToArray();
+        if (candidates.Length == 0)
+        {
+            seenThemes.Clear();
+            candidates = pool;
+        }
+
+        int entryId = Draw(candidates);
+        seenThemes.Add(Consts.CarefulThemeId(entryId));
+        return entryId;
+    }
+
     internal bool HasBackpack => items.ContainsKey(BackpackPool);
     internal int Item(int pool) => items.TryGetValue(pool, out var list) ? Draw(list) : 0;
 

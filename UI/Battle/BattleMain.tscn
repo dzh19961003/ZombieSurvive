@@ -7,13 +7,12 @@
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_vital_health.tres" id="health"]
 [ext_resource type="Texture2D" uid="uid://d2o0gj7jcfb8n" path="res://Assets/Images/UI/Battle/battle_main_shadow.png" id="shadow"]
 [ext_resource type="PackedScene" path="res://UI/Battle/Components/BattleStatusDisplay.tscn" id="status_display"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_main_ruined_street.png" id="street"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_main_corridor.png" id="corridor"]
 [ext_resource type="Theme" uid="uid://dn8lwoij4qegf" path="res://Assets/Images/UI/Battle/battle_main_png_theme.tres" id="theme"]
 [ext_resource type="Texture2D" uid="uid://d3rrr3hkl5l06" path="res://Assets/Images/UI/Battle/time.png" id="time"]
 [ext_resource type="Texture2D" uid="uid://cux14y2loyv7r" path="res://Assets/Images/UI/Battle/battle_main_zombie_placeholder.png" id="zombie"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/Main/zombie_portrait.png" id="enemy_marker"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/Main/hero_portrait.png" id="player_marker"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/Main/street_shade.png" id="shade"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/Main/timeline.png" id="timeline"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/Main/vital_track.png" id="track"]
 [ext_resource type="Shader" path="res://Assets/Images/UI/Battle/enemy_hit_slash.gdshader" id="hit_slash"]
@@ -29,14 +28,6 @@
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/Main/battle_hand_left_thumb.png" id="hand_left_thumb"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/Main/battle_hand_right_back.png" id="hand_right_back"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/Main/battle_hand_right_thumb.png" id="hand_right_thumb"]
-
-[sub_resource type="Gradient" id="lower_fade"]
-offsets = PackedFloat32Array(0, 0.27, 1)
-colors = PackedColorArray(0.004, 0.110, 0.188, 0, 0.012, 0.118, 0.196, 1, 0.004, 0.102, 0.173, 1)
-
-[sub_resource type="GradientTexture2D" id="lower_backdrop"]
-gradient = SubResource("lower_fade")
-fill_to = Vector2(0, 1)
 
 [sub_resource type="ShaderMaterial" id="hit_slash_material"]
 resource_local_to_scene = true
@@ -100,21 +91,10 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("street")
+texture_filter = 2
+texture = ExtResource("corridor")
 expand_mode = 1
 stretch_mode = 6
-
-[node name="BackgroundTint" type="TextureRect" parent="." unique_id=936482527]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-texture_filter = 2
-texture = ExtResource("shade")
-expand_mode = 1
 
 [node name="EnemyPresentation" type="Control" parent="." unique_id=2049728936]
 anchors_preset = 0
@@ -255,15 +235,6 @@ texture = ExtResource("enemy_marker")
 texture_filter = 2
 expand_mode = 1
 stretch_mode = 5
-
-[node name="LowerBackdrop" type="TextureRect" parent="."]
-offset_left = 0
-offset_top = 992
-offset_right = 1080
-offset_bottom = 1920
-mouse_filter = 2
-expand_mode = 1
-texture = SubResource("lower_backdrop")
 
 [node name="EnemyParts" type="Control" parent="." unique_id=1549260194]
 anchors_preset = 0

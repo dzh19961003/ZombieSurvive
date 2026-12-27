@@ -6,6 +6,24 @@ using System.Collections.Generic;
 
 public static class Tools
 {
+    internal static void StyleCheckButton(Button button, bool journal = false)
+    {
+        var empty = new StyleBoxEmpty();
+        foreach (var state in new[] { "normal", "hover", "pressed", "hover_pressed", "disabled", "focus" })
+            button.AddThemeStyleboxOverride(state, empty);
+        button.Draw += () =>
+        {
+            var origin = new Vector2(6, (button.Size.Y - 36) / 2);
+            var box = new Rect2(origin, new Vector2(36, 36));
+            var active = new Color(journal ? "#86411c" : "#7ee3f2");
+            var idle = new Color(journal ? "#805e40" : "#79acc9");
+            button.DrawRect(box, button.ButtonPressed ? active : idle, false, 3);
+            if (button.ButtonPressed)
+                button.DrawPolyline(new[] { origin + new Vector2(6, 17), origin + new Vector2(15, 26),
+                    origin + new Vector2(30, 9) }, active, 5, true);
+        };
+    }
+
     //给出一个List或者Array返回一个随机数   
     public static int GetRandomNumber(Array<int> numArray)
     {

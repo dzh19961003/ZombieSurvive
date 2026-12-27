@@ -36,6 +36,7 @@ public partial class RoomChooseUI : Control
     private bool lastLayerCleared;
     private int highestUnlockedLayer;
     private bool transitioning;
+    private Tween supplyFade;
 
     public override void _Ready()
     {
@@ -120,6 +121,23 @@ public partial class RoomChooseUI : Control
         roomRow.AddChild(card);
         card.Setup(room, remaining);
         card.OnCardClicked = EnterRoom;
+        card.OnSupplyClicked = ShowSupplyTip;
+    }
+
+    private void ShowSupplyTip(Control icon, string category)
+    {
+        var tip = GetNode<Label>("Stage/SupplyTip");
+        supplyFade?.Kill();
+        tip.Text = category;
+        var anchor = icon.GetGlobalTransform() * new Vector2(icon.Size.X / 2, 0);
+        tip.Position = tip.GetParent<Control>().GetGlobalTransform().AffineInverse() * anchor
+            - new Vector2(tip.Size.X / 2, tip.Size.Y + 8);
+        tip.Modulate = Colors.White;
+        tip.Show();
+        supplyFade = tip.CreateTween().SetIgnoreTimeScale(true);
+        supplyFade.TweenInterval(1.5);
+        supplyFade.TweenProperty(tip, "modulate:a", 0f, 0.2);
+        supplyFade.TweenCallback(Callable.From(tip.Hide));
     }
 
     private void LayoutRoomCards()
@@ -134,6 +152,7 @@ public partial class RoomChooseUI : Control
 
     private void ClearRoomCards()
     {
+        GetNode<Label>("Stage/SupplyTip").Hide();
         foreach (Node child in roomRow.GetChildren())
         {
             roomRow.RemoveChild(child);

@@ -8,6 +8,40 @@
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/RoomChoose/Refined/categories.png" id="categories"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Strategy/Refined/icon_noise.png" id="noise"]
 
+[ext_resource type="Shader" path="res://Assets/Images/UI/Explore/Expedition/noise_warning.gdshader" id="warning_shader"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Strategy/Cards/zombie.png" id="zombie"]
+
+[sub_resource type="ShaderMaterial" id="Warning"]
+resource_local_to_scene = true
+shader = ExtResource("warning_shader")
+shader_parameter/sprite = ExtResource("zombie")
+
+[sub_resource type="Shader" id="WarningIconShader"]
+code = "shader_type canvas_item;
+varying vec4 tint;
+void vertex() { tint = COLOR; }
+void fragment() {
+    COLOR = vec4(tint.rgb, tint.a * texture(TEXTURE, UV).a);
+}"
+
+[sub_resource type="ShaderMaterial" id="WarningIcon"]
+shader = SubResource("WarningIconShader")
+
+[sub_resource type="StyleBoxFlat" id="NoiseTipStyle"]
+bg_color = Color(0.125, 0.059, 0.086, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.988, 0.443, 0.392, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_color = Color(0, 0, 0, 0.65)
+shadow_size = 12
+shadow_offset = Vector2(0, 5)
+
 [sub_resource type="StyleBoxFlat" id="StageCardStyle"]
 bg_color = Color(0.0156863, 0.101961, 0.168627, 1)
 border_width_left = 3
@@ -142,6 +176,7 @@ offset_right = 1080.0
 offset_bottom = 824.0
 mouse_filter = 2
 script = ExtResource("script_ExploreRoomHeader")
+warningIcon = SubResource("WarningIcon")
 statusBar = NodePath("StatusBar")
 stageCard = NodePath("StageCard")
 heroClip = NodePath("StageCard/HeroClip")
@@ -380,7 +415,7 @@ offset_bottom = 61.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.627, 0.769, 0.851, 1)
 theme_override_font_sizes/font_size = 29
-text = "剩余探索"
+text = "房间进度"
 vertical_alignment = 1
 
 [node name="Remaining" type="Label" parent="StageCard/Metrics/RemainingCard"]
@@ -433,6 +468,18 @@ offset_bottom = 120.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("MetricCardStyle")
 
+[node name="Warning" type="ColorRect" parent="StageCard/Metrics/NoiseCard"]
+visible = false
+texture_filter = 1
+material = SubResource("Warning")
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -24
+offset_top = -24
+offset_right = 24
+offset_bottom = 24
+mouse_filter = 2
+
 [node name="IconWell" type="Panel" parent="StageCard/Metrics/NoiseCard"]
 offset_left = 16.0
 offset_top = 15.0
@@ -442,6 +489,7 @@ mouse_filter = 2
 theme_override_styles/panel = SubResource("MetricIconWellStyle")
 
 [node name="Icon" type="TextureRect" parent="StageCard/Metrics/NoiseCard/IconWell"]
+pivot_offset = Vector2(14, 14)
 texture_filter = 2
 offset_left = 9.0
 offset_top = 9.0
@@ -520,3 +568,41 @@ offset_right = 271.0
 offset_bottom = 18.0
 mouse_filter = 2
 color = Color(0.01, 0.05, 0.09, 0.55)
+
+[node name="NoiseHit" type="Button" parent="StageCard/Metrics"]
+offset_left = 499
+offset_right = 980
+anchor_bottom = 1.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("Empty")
+theme_override_styles/hover = SubResource("Empty")
+theme_override_styles/pressed = SubResource("Empty")
+theme_override_styles/focus = SubResource("Empty")
+
+[node name="NoiseTip" type="Panel" parent="StageCard/Metrics"]
+visible = false
+offset_left = 538
+offset_top = -110
+offset_right = 980
+offset_bottom = -24
+mouse_filter = 2
+theme_override_styles/panel = SubResource("NoiseTipStyle")
+
+[node name="Pointer" type="Polygon2D" parent="StageCard/Metrics/NoiseTip"]
+color = Color(0.988, 0.443, 0.392, 1)
+polygon = PackedVector2Array(255, 84, 293, 84, 274, 103)
+
+[node name="Inside" type="Polygon2D" parent="StageCard/Metrics/NoiseTip"]
+color = Color(0.125, 0.059, 0.086, 1)
+polygon = PackedVector2Array(258, 83, 290, 83, 274, 99)
+
+[node name="Text" type="Label" parent="StageCard/Metrics/NoiseTip"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.886, 0.792, 1)
+theme_override_font_sizes/font_size = 34
+text = "噪音满后会引来丧尸"
+horizontal_alignment = 1
+vertical_alignment = 1

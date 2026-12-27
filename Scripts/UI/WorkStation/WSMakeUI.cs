@@ -94,25 +94,11 @@ public partial class WSMakeUI : Control
         _recipeScroll = GetNode<ScrollContainer>("ListShell/RecipeScroll");
         _recipeScroll.GuiInput += OnScrollGuiInput;
         _showAll = GetNode<Button>("HeadingWrap/ShowAll");
-        var empty = new StyleBoxEmpty();
-        foreach (var state in new[] { "normal", "hover", "pressed", "hover_pressed", "disabled", "focus" })
-            _showAll.AddThemeStyleboxOverride(state, empty);
-        _showAll.Draw += DrawShowAllCheck;
+        Tools.StyleCheckButton(_showAll);
         _showAll.Toggled += _ => ResetList();
 
         VisibilityChanged += OnVisibilityChanged;
         CallDeferred(nameof(DeferredInit));
-    }
-
-    private void DrawShowAllCheck()
-    {
-        var origin = new Vector2(6, (_showAll.Size.Y - 36) / 2);
-        var box = new Rect2(origin, new Vector2(36, 36));
-        var cyan = new Color("#7ee3f2");
-        _showAll.DrawRect(box, _showAll.ButtonPressed ? cyan : InactiveTabTextColor, false, 3);
-        if (_showAll.ButtonPressed)
-            _showAll.DrawPolyline(new[] { origin + new Vector2(6, 17), origin + new Vector2(15, 26),
-                origin + new Vector2(30, 9) }, cyan, 5, true);
     }
 
     public override void _ExitTree()

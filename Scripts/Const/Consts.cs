@@ -44,6 +44,16 @@ public static class Consts
     public static readonly int[] QuickMedicineCounts = [90, 10];
     public static readonly int[] QuickEquipmentCounts = [100];
 
+    // 同一主题的工具变体共用首个入口 ID。只用于去重，实际抽取仍用各入口的配置权重。
+    public static int CarefulThemeId(int entryId) => entryId switch
+    {
+        6384 => 6380, // 大厅：加厚保温配送箱
+        6474 => 6470, // 制作区：翻板上的两份外卖
+        6687 => 6680, // 物料仓库：红柜里的斧头
+        6634 => 6630, // 冷库：自己会跑的车
+        _ => entryId
+    };
+
     // 仔细搜索和支线的事件奖励沿用原容器权重，独立于快速搜索。
     // 所有容器类别共用。键为建筑星级，四列依次对应物品稀有度 1～4。
     // 按各行权重之和计算概率，二星原始权重合计为 110。

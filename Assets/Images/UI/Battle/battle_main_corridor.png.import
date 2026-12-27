@@ -2,22 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dui5v8t2a4fvo"
-path="res://.godot/imported/material_image.png-dd2f08f597552f776ee324feddc0d4de.ctex"
+uid="uid://c3i2a6ymwerlq"
+path="res://.godot/imported/battle_main_corridor.png-355af4e14d4ebb3503aac7f6df9dbfa4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Images/UI/Explore/ExploreChoose/material_image.png"
-dest_files=["res://.godot/imported/material_image.png-dd2f08f597552f776ee324feddc0d4de.ctex"]
+source_file="res://Assets/Images/UI/Battle/battle_main_corridor.png"
+dest_files=["res://.godot/imported/battle_main_corridor.png-355af4e14d4ebb3503aac7f6df9dbfa4.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.92
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1

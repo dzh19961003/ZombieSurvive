@@ -5,8 +5,7 @@
     "des(string)": "回合开始时，每有1层受到1点伤害。每回合层数-1",
     "maxStacks(int)": 0,
     "tickDamagePerStack(int)": 1,
-    "decayPerTick(int)": 1,
-    "damageTakenPctPerStack(int)": null
+    "decayPerTick(int)": 1
   },
   {
     "ID(int)": 102,
@@ -21,28 +20,17 @@
     "ID(int)": 103,
     "description(string)": "断肢（手臂）：每层表示断了一支手臂，普通攻击造成的伤害减少-x%",
     "des(string)": "每残缺一只手臂，造成的攻击伤害-{value=x}%",
-    "maxStacks(int)": 0,
-    "tickDamagePerStack(int)": null,
-    "decayPerTick(int)": null,
-    "damageTakenPctPerStack(int)": null
+    "maxStacks(int)": 0
   },
   {
     "ID(int)": 104,
     "description(string)": "断肢（身体）：每层表示缺失一个身躯，受到的伤害+x%",
-    "des(string)": "每残缺一个身躯，受到的攻击伤害+{value=x}%",
-    "maxStacks(int)": null,
-    "tickDamagePerStack(int)": null,
-    "decayPerTick(int)": null,
-    "damageTakenPctPerStack(int)": null
+    "des(string)": "每残缺一个身躯，受到的攻击伤害+{value=x}%"
   },
   {
     "ID(int)": 105,
     "description(string)": "断肢（头部）：每层表示缺失一个头部，速度-x%",
-    "des(string)": "每残缺一个头部，速度-{value=x}%",
-    "maxStacks(int)": null,
-    "tickDamagePerStack(int)": null,
-    "decayPerTick(int)": null,
-    "damageTakenPctPerStack(int)": null
+    "des(string)": "每残缺一个头部，速度-{value=x}%"
   },
   {
     "ID(int)": 106,
@@ -50,25 +38,14 @@
     "des(string)": "每拥有一层，速度-20%，最多-80%",
     "maxStacks(int)": 4,
     "tickDamagePerStack(int)": null,
-    "decayPerTick(int)": 1,
-    "damageTakenPctPerStack(int)": null
+    "decayPerTick(int)": 1
   },
   {
     "ID(int)": 107,
     "description(string)": "腐蚀：每拥有一层，回合开始时护甲-3（不会扣减生命用于替代）",
-    "des(string)": "每拥有一层，回合开始时护甲-5",
-    "maxStacks(int)": null,
-    "tickDamagePerStack(int)": null,
-    "decayPerTick(int)": null,
-    "damageTakenPctPerStack(int)": null
+    "des(string)": "每拥有一层，回合开始时护甲-5"
   },
   {
-    "ID(int)": 108,
-    "description(string)": null,
-    "des(string)": null,
-    "maxStacks(int)": null,
-    "tickDamagePerStack(int)": null,
-    "decayPerTick(int)": null,
-    "damageTakenPctPerStack(int)": null
+    "ID(int)": 108
   }
 ]

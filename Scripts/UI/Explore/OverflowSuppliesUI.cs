@@ -5,6 +5,7 @@ using System.Linq;
 public partial class OverflowSuppliesUI : Control
 {
     internal const string ScenePath = "res://UI/Explore/OverflowSuppliesUI.tscn";
+    internal EventRewards Rewards { get; set; }
     private const int OverflowRows = 4;
 
     [Export] private Button closeButton;
@@ -82,7 +83,8 @@ public partial class OverflowSuppliesUI : Control
         confirmDialog.OnConfirm = () =>
         {
             QueueFree();
-            GameManager.Instance?.CommitSortedExplorationBag(sortedBag);
+            UIManager.Instance.WithEventRewards(Rewards, () => GameManager.Instance?.CommitSortedExplorationBag(sortedBag));
+            Rewards?.RefreshItems?.Invoke();
         };
     }
 

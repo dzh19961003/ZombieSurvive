@@ -1,7 +1,7 @@
 shader_type canvas_item;
 render_mode unshaded;
 
-uniform vec2 card_size = vec2(266.0, 155.0);
+uniform vec2 card_size = vec2(266.0, 180.0);
 uniform float padding = 12.0;
 
 void fragment() {

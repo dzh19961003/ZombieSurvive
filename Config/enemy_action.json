@@ -6,8 +6,7 @@
     "des(string)": "造成{value=强健}点伤害",
     "statusID(int)": null,
     "statusNum(int)": null,
-    "time(int)": 1,
-    "break(string)": null
+    "time(int)": 1
   },
   {
     "ID(int)": 2,
@@ -16,8 +15,7 @@
     "des(string)": "造成{value=强健}点伤害，造成2层流血",
     "statusID(int)": 101,
     "statusNum(int)": 2,
-    "time(int)": 1,
-    "break(string)": null
+    "time(int)": 1
   },
   {
     "ID(int)": 3,
@@ -26,8 +24,7 @@
     "des(string)": "造成{value=速度}点伤害",
     "statusID(int)": null,
     "statusNum(int)": null,
-    "time(int)": 1,
-    "break(string)": null
+    "time(int)": 1
   },
   {
     "ID(int)": 101,
@@ -76,8 +73,7 @@
     "des(string)": "恢复随机一个肢体到满血",
     "statusID(int)": null,
     "statusNum(int)": null,
-    "time(int)": 3,
-    "break(string)": null
+    "time(int)": 3
   },
   {
     "ID(int)": 106,

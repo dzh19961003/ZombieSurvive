@@ -40,7 +40,26 @@ public partial class ExploreStrategyUI : Control
     private AudioStreamPlayer quickSearchSound;
     private AudioStreamPlayer carefulSearchSound;
     private int eventSlot = -1;
+    internal bool AutoAdvance { get; set; }
+    private int pendingEncounters;
     private int Left => GameManager.Instance.GetRoomExploreNum(currentRoom.ID, currentRoom.ExploreNum);
+
+    // 等正在探索的牌结算后再补敌人，避免中途噪音生成的敌人被补牌覆盖。
+    internal void AddCarefulNoise(int amount)
+    {
+        if (GameManager.Instance.ChangeExplorationNoise(amount) >= Consts.ExploreNoiseCapacity)
+            pendingEncounters++;
+    }
+
+    internal void CompleteCarefulSearch()
+    {
+        if (eventSlot < 0) return;
+        var gm = GameManager.Instance;
+        gm.AdvanceRoomProgress(currentRoom);
+        gm.RefreshDeck(currentRoom, eventSlot, pendingEncounters > 0, search: true, afterFlip: true);
+        if (pendingEncounters > 0) pendingEncounters--;
+        eventSlot = -1;
+    }
 
     public override void _Ready()
     {
@@ -59,11 +78,15 @@ public partial class ExploreStrategyUI : Control
             carefulBtn.Display(new(CardKind.Careful), 2, previewFinished, previewNoStamina, previewFinished ? 0 : 8);
             if (previewFinished)
             {
-                roomHeader.SetProgress(0, 8);
+                roomHeader.SetProgress(8, 8);
                 desLabel.Text = FinishedTip;
                 done.Visible = true;
             }
-            else desLabel.Text = "选择你的行动";
+            else
+            {
+                roomHeader.SetProgress(0, 8);
+                desLabel.Text = "选择你的行动";
+            }
             if (previewNoStamina) roomHeader.SetStamina(0);
             return;
         }
@@ -102,7 +125,7 @@ public partial class ExploreStrategyUI : Control
             card.Search && !PlayerManager.Instance.CanAffordExploreStamina(card.Cost), Left);
     }
 
-    private void PlayCardAppearanceSound(CardKind kind)
+    private AudioStreamPlayer CardAppearanceSound(CardKind kind)
     {
         string sound = kind switch
         {
@@ -113,7 +136,15 @@ public partial class ExploreStrategyUI : Control
             CardKind.Quest => "QuestAppearSound",
             _ => "SearchCardAppearSound"
         };
-        GetNode<AudioStreamPlayer>(sound).Play();
+        return GetNode<AudioStreamPlayer>(sound);
+    }
+
+    internal void PlayEncounterSound(bool elite)
+    {
+        // 快速选牌时先收掉尚未播完的出场音，避免同一声吼叫叠播。
+        var player = CardAppearanceSound(elite ? CardKind.Elite : CardKind.Zombie);
+        player.Stop();
+        player.Play();
     }
 
     public void RefreshAll()
@@ -144,6 +175,11 @@ public partial class ExploreStrategyUI : Control
             }
         }
         eventSlot = -1;
+        while (pendingEncounters > 0)
+        {
+            gm.RefreshDeck(currentRoom, -1, noisy: true);
+            pendingEncounters--;
+        }
         Show();
         if (revealCards)
             RevealCards();
@@ -235,7 +271,7 @@ public partial class ExploreStrategyUI : Control
             deck.MarkCardPresented(slot);
             presentedCards[slot] = true;
             card.SetDissolve(0f);
-            PlayCardAppearanceSound(deck.Slots[slot].Kind);
+            CardAppearanceSound(deck.Slots[slot].Kind).Play();
         }));
         PopupEffect.AppendScale(animation, card);
         return animation;
@@ -263,8 +299,7 @@ public partial class ExploreStrategyUI : Control
 
     private void RefreshRoomProgress()
     {
-        int remaining = GameManager.Instance.GetRoomExploreNum(currentRoom.ID, currentRoom.ExploreNum);
-        roomHeader.SetProgress(remaining, currentRoom.ExploreNum);
+        roomHeader.SetProgress(GameManager.Instance.GetRoomProgress(currentRoom), currentRoom.ExploreNum);
     }
 
     private void SelectCard(int slot)
@@ -353,23 +388,33 @@ public partial class ExploreStrategyUI : Control
             ui.ShowCommonTips2("这里暂时没有可用的探索事件。");
             return;
         }
-        if (!PlayerManager.Instance.CostExploreStamina(card.Cost)) return;
+        var costs = quick ? null : new EventRewards();
+        bool paid = false;
+        ui.WithEventRewards(costs, () => paid = PlayerManager.Instance.CostExploreStamina(card.Cost));
+        if (!paid) return;
         var dissolve = DissolveCard(slot);
         gm.RecordExplorationCardFlip();
-        gm.CostRoomExploreNum(currentRoom.ID);
-        float targetNoise = gm.ChangeExplorationNoise(deck.Noise(card));
+        if (quick) gm.AdvanceRoomProgress(currentRoom);
+        float targetNoise = 0;
+        ui.WithEventRewards(costs, () => targetNoise = gm.ChangeExplorationNoise(deck.Noise(card)));
         bool miss = quick && deck.Miss(GD.RandRange(0, 99));
         deck.AdvanceWandering();
-        gm.RefreshDeck(currentRoom, slot, targetNoise >= Consts.ExploreNoiseCapacity, search: true, afterFlip: true);
+        if (quick)
+            gm.RefreshDeck(currentRoom, slot, targetNoise >= Consts.ExploreNoiseCapacity, search: true, afterFlip: true);
+        else
+        {
+            eventSlot = slot;
+            pendingEncounters = targetNoise >= Consts.ExploreNoiseCapacity ? 1 : 0;
+        }
         RefreshNumbers();
-        roomHeader.AppendSearchGain(dissolve, Left, currentRoom.ExploreNum, targetNoise, SearchGainSeconds);
+        roomHeader.AppendSearchGain(dissolve, gm.GetRoomProgress(currentRoom), currentRoom.ExploreNum, targetNoise, SearchGainSeconds);
         PlaySearch(quick, FinishSearch);
 
         void FinishSearch()
         {
             if (!quick)
             {
-                OpenEvent();
+                OpenEvent(costs: costs);
                 return;
             }
 
@@ -418,7 +463,7 @@ public partial class ExploreStrategyUI : Control
         stage.FocusBehaviorRecursive = active ? FocusBehaviorRecursiveEnum.Disabled : FocusBehaviorRecursiveEnum.Inherited;
     }
 
-    private void OpenEvent(int forcedSubTask = 0)
+    private void OpenEvent(int forcedSubTask = 0, EventRewards costs = null)
     {
         SetSearchInProgress(true);
         RefreshNumbers();
@@ -428,7 +473,7 @@ public partial class ExploreStrategyUI : Control
         // 五、探索详情界面：抽事件、逐字打描述、发奖励、生成选项
         // 本界面不销毁，事件链走完删掉详情界面后直接露出来并 RefreshAll
         var ui = UIManager.Instance.CreateUI(ExploreChoosePath);
-        if (ui is ExploreChooseUI choose) choose.Init(this, forcedSubTask);
+        if (ui is ExploreChooseUI choose) choose.Init(this, forcedSubTask, costs);
         else ReturnFromSearch();
     }
 

@@ -5,6 +5,7 @@ using MyProject;
 using System.Linq;
 using System.Text.Json;
 using DeckMap = System.Collections.Generic.Dictionary<int, RoomDeck>;
+using CarefulHistory = System.Collections.Generic.Dictionary<int, System.Collections.Generic.HashSet<int>>;
 
 public partial class GameManager : Node2D,ISaveable
 {
@@ -58,6 +59,18 @@ public partial class GameManager : Node2D,ISaveable
         RefreshDeck(room, -1, noisy: true);
     }
     private DeckMap decks = new();
+    // 按房间保存本轮已经出现的仔细探索主题，跨天和重进建筑时保留。
+    private CarefulHistory seenCarefulThemes = new();
+
+    internal int DrawCarefulEvent(Room room)
+    {
+        seenCarefulThemes.TryGetValue(room.ID, out var seen);
+        seen ??= new();
+        int entryId = Rolls.DrawCarefulEvent(room, seen);
+        if (entryId != 0) seenCarefulThemes[room.ID] = seen;
+        return entryId;
+    }
+
     internal int SafeHouseChance { get; private set; }
 
     private string runId = Guid.NewGuid().ToString("N");
@@ -236,6 +249,7 @@ public partial class GameManager : Node2D,ISaveable
             { "isThunderstorm", IsThunderstorm },
             { "roomExploreNum", roomSave },
             { "roomDecks", JsonSerializer.Serialize(decks) },
+            { "seenCarefulThemes", JsonSerializer.Serialize(seenCarefulThemes) },
             { "completedKeySubTasks", keyTaskSave }
         };
     }
@@ -266,6 +280,9 @@ public partial class GameManager : Node2D,ISaveable
             RollDailyWeather();
         Today = new();
 
+        seenCarefulThemes = data.TryGetValue("seenCarefulThemes", out Variant history)
+            ? JsonSerializer.Deserialize<CarefulHistory>(history.AsString()) ?? new()
+            : new();
         decks = data.TryGetValue("roomDecks", out Variant hands)
             ? JsonSerializer.Deserialize<DeckMap>(hands.AsString()) ?? new()
             : new();
@@ -635,11 +652,14 @@ public partial class GameManager : Node2D,ISaveable
         FindDeck(room.ID)?.Blocked != true &&
         (roomExploreNum.TryGetValue(room.ID, out int remaining) ? remaining : room.ExploreNum) <= 0;
 
-    // 每完成一次探索，剩余次数减 1（最低到 0，不会变负）
-    public void CostRoomExploreNum(int roomID)
+    // 进度只在整张探索牌结算时增加，存档仍用剩余次数，兼容旧档和支线预留逻辑。
+    public int GetRoomProgress(Room room) =>
+        Mathf.Clamp(room.ExploreNum - GetRoomExploreNum(room.ID, room.ExploreNum), 0, room.ExploreNum);
+
+    public void AdvanceRoomProgress(Room room)
     {
-        if (!roomExploreNum.ContainsKey(roomID)) return;
-        roomExploreNum[roomID] = Mathf.Max(0, roomExploreNum[roomID] - 1);
+        int completed = Mathf.Min(room.ExploreNum, GetRoomProgress(room) + 1);
+        roomExploreNum[room.ID] = room.ExploreNum - completed;
     }
 
     // 直接设定剩余次数。
@@ -811,6 +831,7 @@ public partial class GameManager : Node2D,ISaveable
         finishedEvent.Clear();
         roomExploreNum.Clear();
         decks.Clear();
+        seenCarefulThemes.Clear();
         exploreNoise = 0;
         TaskManager.Instance?.ResetForNewGame();
 

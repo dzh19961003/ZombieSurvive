@@ -137,7 +137,7 @@ offset_bottom = 426
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.6824, 0.8039, 0.8706, 1)
 theme_override_font_sizes/font_size = 32
-text = "剩余探索"
+text = "房间进度"
 horizontal_alignment = 0
 vertical_alignment = 1
 

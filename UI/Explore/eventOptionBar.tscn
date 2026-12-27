@@ -8,10 +8,10 @@
 [node name="EventOptionBar" type="Control" node_paths=PackedStringArray("textLabel", "needIcon", "needNum", "requirement", "arrow", "button")]
 offset_left = 0
 offset_top = 0
-offset_right = 1000
-offset_bottom = 142
+offset_right = 980
+offset_bottom = 100
 mouse_filter = 2
-custom_minimum_size = Vector2(1000, 142)
+custom_minimum_size = Vector2(980, 100)
 script = ExtResource("script_EventOptionBar")
 textLabel = NodePath("Text")
 needIcon = NodePath("Requirement/Icon")
@@ -30,21 +30,22 @@ theme = ExtResource("theme")
 
 [node name="Text" type="Label" parent="."]
 offset_left = 41
-offset_top = 9
+anchor_bottom = 1.0
 offset_right = 792
-offset_bottom = 133
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.9882, 0.9686, 0.902, 1)
-theme_override_font_sizes/font_size = 41
+theme_override_font_sizes/font_size = 38
 horizontal_alignment = 0
 vertical_alignment = 1
 autowrap_mode = 3
 
 [node name="Requirement" type="NinePatchRect" parent="."]
-offset_left = 821
-offset_top = 32
-offset_right = 967
-offset_bottom = 110
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 801
+offset_top = -39
+offset_right = 947
+offset_bottom = 39
 mouse_filter = 2
 texture = ExtResource("inset")
 patch_margin_left = 22
@@ -74,10 +75,12 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Arrow" type="TextureRect" parent="."]
-offset_left = 914
-offset_top = 55
-offset_right = 954
-offset_bottom = 87
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 894
+offset_top = -16
+offset_right = 934
+offset_bottom = 16
 mouse_filter = 2
 texture = ExtResource("next")
 expand_mode = 1
