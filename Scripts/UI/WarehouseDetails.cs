@@ -48,6 +48,12 @@ public partial class WarehouseDetails : Control
         Hide();
     }
 
+    internal void EnableButtonFeedback()
+    {
+        ButtonPressScale.AttachButtonsWithClick(_close, _action);
+        ButtonPressScale.AttachWithClick(GetNode<Button>("Dismiss"), GetNode<Control>("Center"));
+    }
+
     internal bool Open(WarehouseItem cell, InventoryItemActions actions, Action onUsed = null) =>
         Open(cell.ID, actions, onUsed);
 

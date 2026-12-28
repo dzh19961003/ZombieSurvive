@@ -10,6 +10,10 @@ using System.Collections.Generic;
 public partial class TaskManager : Node, ISaveable
 {
     public const string TaskDay1EatAtWarehouse = "day1_eat_at_warehouse";
+    public const string TaskDay1CheckRadio = "day1_check_radio";
+
+    private const string HungryFacilityTip = "饿的没力气了，先去仓库找点吃的吧。";
+    private const string RadioDialogue = "收音机居然有动静？去看看什么情况";
 
     public sealed record TaskDefinition(string Id, string Title);
 
@@ -17,6 +21,7 @@ public partial class TaskManager : Node, ISaveable
     private static readonly System.Collections.Generic.Dictionary<string, TaskDefinition> Definitions = new(StringComparer.Ordinal)
     {
         [TaskDay1EatAtWarehouse] = new TaskDefinition(TaskDay1EatAtWarehouse, "去仓库吃点东西"),
+        [TaskDay1CheckRadio] = new TaskDefinition(TaskDay1CheckRadio, "去看看收音机"),
     };
 
     public static TaskManager Instance { get; private set; }
@@ -24,9 +29,11 @@ public partial class TaskManager : Node, ISaveable
     public event Action<TaskDefinition> TaskAdded;
     public event Action<string> TaskCompleted;
     public event Action TasksReset;
+    internal event Action RadioTutorialChanged;
 
     private readonly List<string> _activeIds = new();
     private readonly HashSet<string> _completedIds = new(StringComparer.Ordinal);
+    private bool _openingTutorial;
 
     private GameManager _boundGame;
     private PlayerManager _boundPlayer;
@@ -98,11 +105,18 @@ public partial class TaskManager : Node, ISaveable
     public bool IsTaskActive(string taskId) => _activeIds.Contains(taskId);
     public bool IsTaskCompleted(string taskId) => _completedIds.Contains(taskId);
 
+    private bool NeedsFirstMeal => _openingTutorial && !IsTaskCompleted(TaskDay1EatAtWarehouse);
+    internal string ActiveRadioDialogue => IsTaskActive(TaskDay1CheckRadio) ? RadioDialogue : null;
+    internal bool AllowsRadioReminder => !_openingTutorial
+        || IsTaskActive(TaskDay1CheckRadio) || IsTaskCompleted(TaskDay1CheckRadio);
+
     public void ResetForNewGame()
     {
+        _openingTutorial = true;
         _activeIds.Clear();
         _completedIds.Clear();
         TasksReset?.Invoke();
+        RadioTutorialChanged?.Invoke();
     }
 
     public bool TryActivateTask(string taskId)
@@ -114,6 +128,7 @@ public partial class TaskManager : Node, ISaveable
 
         _activeIds.Add(taskId);
         TaskAdded?.Invoke(def);
+        if (taskId == TaskDay1CheckRadio) RadioTutorialChanged?.Invoke();
         return true;
     }
 
@@ -124,6 +139,7 @@ public partial class TaskManager : Node, ISaveable
 
         _completedIds.Add(taskId);
         TaskCompleted?.Invoke(taskId);
+        if (taskId == TaskDay1CheckRadio) RadioTutorialChanged?.Invoke();
         return true;
     }
 
@@ -134,16 +150,33 @@ public partial class TaskManager : Node, ISaveable
     private void OnDiaryClosed(int day)
     {
         // 任务 1：新游戏第一天关闭日记后出现「去仓库吃点东西」
-        if (day == 1)
+        if (day == 1 || NeedsFirstMeal)
             TryActivateTask(TaskDay1EatAtWarehouse);
+        if (UIManager.Instance?.IsWarehouseOpen != true)
+            OnWarehouseClosed();
     }
 
     private void OnHungerChanged(int before, int after)
     {
         // 任务 1 完成条件：饱食度增长任意正值（0 不算）
-        if (after > before && IsTaskActive(TaskDay1EatAtWarehouse))
-            TryCompleteTask(TaskDay1EatAtWarehouse);
+        if (after > before && TryCompleteTask(TaskDay1EatAtWarehouse) && UIManager.Instance?.IsWarehouseOpen != true)
+            OnWarehouseClosed();
     }
+
+    internal bool BlockFacilityUntilFirstMeal()
+    {
+        if (!NeedsFirstMeal) return false;
+        UIManager.Instance?.ShowCommonTips2(HungryFacilityTip, allowClickThrough: true);
+        return true;
+    }
+
+    internal void OnWarehouseClosed()
+    {
+        if (_openingTutorial && IsTaskCompleted(TaskDay1EatAtWarehouse))
+            TryActivateTask(TaskDay1CheckRadio);
+    }
+
+    internal void OnRadioOpened() => TryCompleteTask(TaskDay1CheckRadio);
 
     // ─────────────────────────────────────────────────────────
     //  ISaveable 存档读写
@@ -161,11 +194,13 @@ public partial class TaskManager : Node, ISaveable
         {
             { "active", active },
             { "completed", completed },
+            { "openingTutorial", _openingTutorial },
         };
     }
 
     public void LoadSaveData(Dictionary data)
     {
+        _openingTutorial = data.TryGetValue("openingTutorial", out var tutorial) && tutorial.AsBool();
         _activeIds.Clear();
         _completedIds.Clear();
 
@@ -190,5 +225,6 @@ public partial class TaskManager : Node, ISaveable
         }
 
         TasksReset?.Invoke();
+        RadioTutorialChanged?.Invoke();
     }
 }

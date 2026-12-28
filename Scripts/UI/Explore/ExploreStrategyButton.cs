@@ -161,15 +161,16 @@ public partial class ExploreStrategyButton : Control
         costAmount.Position = new Vector2(421, staminaRow - 32);
         costAmount.Text = card.Cost.ToString();
         detail.Visible = card.BlocksRetreat;
-        detail.Text = elite ? "区域精英" : $"探索噪音 +{Consts.ZombieExploreNoisePenalty:0.#} 格";
+        detail.Text = elite ? "区域精英" : $"基础噪音 +{Consts.ZombieExploreNoisePenalty:0.#} 格";
         detail.AddThemeColorOverride("font_color", new Color("#ffb969"));
         remainingTime.Visible = hourglass.Visible = card.Wandering;
         remainingTime.Text = card.Wandering ? card.Id.ToString() : "";
-        noise.Visible = card.Enemy;
-        noise.Position = new Vector2(238, ThirdRowCenter - 32);
-        noise.Text = card.Wandering ? "可直接撤离" : elite ? "击败精英" : "击败丧尸";
-        noise.AddThemeColorOverride("font_color", new Color(card.Wandering ? "#a2e0cf" : "#ff8880"));
-        NoiseMarkers.Visible = card.Search;
+        bool silent = card.Search && amount == 0f;
+        noise.Visible = card.Enemy || silent;
+        noise.Position = new Vector2(238, (silent ? SecondRowCenter : ThirdRowCenter) - 32);
+        noise.Text = silent ? "无噪音" : card.Wandering ? "可直接撤离" : elite ? "击败精英" : "击败丧尸";
+        noise.AddThemeColorOverride("font_color", new Color(silent || card.Wandering ? "#a2e0cf" : "#ff8880"));
+        NoiseMarkers.Visible = card.Search && !silent;
         NoiseMarkers.Position = new Vector2(238, SecondRowCenter - 32);
         NoiseMarkers.Modulate = new Color(quick ? "#94d2fa" : "#d5acff");
         for (int i = 0; i < NoiseMarkers.GetChildCount(); i++)

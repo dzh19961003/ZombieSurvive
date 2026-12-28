@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/inset.png" id="inset"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/next.png" id="next"]
 
-[node name="EventOptionBar" type="Control" node_paths=PackedStringArray("textLabel", "needIcon", "needNum", "requirement", "arrow", "button")]
+[node name="EventOptionBar" type="Control" node_paths=PackedStringArray("content", "textLabel", "needIcon", "needNum", "requirement", "arrow", "button")]
 offset_left = 0
 offset_top = 0
 offset_right = 980
@@ -13,14 +13,20 @@ offset_bottom = 100
 mouse_filter = 2
 custom_minimum_size = Vector2(980, 100)
 script = ExtResource("script_EventOptionBar")
-textLabel = NodePath("Text")
-needIcon = NodePath("Requirement/Icon")
-needNum = NodePath("Requirement/Value")
-requirement = NodePath("Requirement")
-arrow = NodePath("Arrow")
-button = NodePath("Button")
+content = NodePath("Content")
+textLabel = NodePath("Content/Text")
+needIcon = NodePath("Content/Requirement/Icon")
+needNum = NodePath("Content/Requirement/Value")
+requirement = NodePath("Content/Requirement")
+arrow = NodePath("Content/Arrow")
+button = NodePath("Content/Button")
 
-[node name="Button" type="Button" parent="."]
+[node name="Content" type="Control" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Button" type="Button" parent="Content"]
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
@@ -28,7 +34,7 @@ grow_vertical = 2
 mouse_default_cursor_shape = 2
 theme = ExtResource("theme")
 
-[node name="Text" type="Label" parent="."]
+[node name="Text" type="Label" parent="Content"]
 offset_left = 41
 anchor_bottom = 1.0
 offset_right = 792
@@ -39,7 +45,7 @@ horizontal_alignment = 0
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="Requirement" type="NinePatchRect" parent="."]
+[node name="Requirement" type="NinePatchRect" parent="Content"]
 anchor_top = 0.5
 anchor_bottom = 0.5
 offset_left = 801
@@ -53,7 +59,7 @@ patch_margin_top = 22
 patch_margin_right = 22
 patch_margin_bottom = 22
 
-[node name="Icon" type="TextureRect" parent="Requirement"]
+[node name="Icon" type="TextureRect" parent="Content/Requirement"]
 offset_left = 14
 offset_top = 10
 offset_right = 71
@@ -62,7 +68,7 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Value" type="Label" parent="Requirement"]
+[node name="Value" type="Label" parent="Content/Requirement"]
 offset_left = 74
 offset_top = 5
 offset_right = 133
@@ -74,7 +80,7 @@ text = "10"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Arrow" type="TextureRect" parent="."]
+[node name="Arrow" type="TextureRect" parent="Content"]
 anchor_top = 0.5
 anchor_bottom = 0.5
 offset_left = 894

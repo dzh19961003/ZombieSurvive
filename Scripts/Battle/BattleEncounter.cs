@@ -89,6 +89,7 @@ internal sealed class BattleEncounter
     private readonly EnemyAction[] extraActions;
     private readonly double enemyStrength;
     private readonly double baseEnemySpeed;
+    private readonly int enemyStatScalePercent;
     private readonly List<Limb> limbs = new();
     private readonly int[] weightBonuses = new int[3];
     private readonly int debugStrengthAdjustment;
@@ -97,7 +98,8 @@ internal sealed class BattleEncounter
     private double debugArmor;
     private double enemySpeedBonus;
 
-    public BattleEncounter(PlayerManager player, Enemy enemy, BattleDebugLoadout debugLoadout = null)
+    public BattleEncounter(PlayerManager player, Enemy enemy, BattleDebugLoadout debugLoadout = null,
+        GameManager.Weather weather = GameManager.Weather.Sunny)
     {
         this.player = player;
         this.debugLoadout = debugLoadout;
@@ -108,6 +110,7 @@ internal sealed class BattleEncounter
         StaggerStatus = battleStatuses?.GetValueOrDefault(StaggerStatusId);
         enemyStrength = enemy?.Strong ?? 0;
         baseEnemySpeed = enemy?.Speed ?? 0;
+        enemyStatScalePercent = 100 + WeatherEffects.ZombieStatBonusPercent(weather);
         var actionTable = config?.enemyActionDic;
         int basicAttackId = enemy?.EnemyAttack ?? 0;
         basicAttack = actionTable?.GetValueOrDefault(basicAttackId is >= 1 and <= 99 ? basicAttackId : 1);
@@ -215,7 +218,7 @@ internal sealed class BattleEncounter
 
     public Limb AddLimb(BattlePart part, double maxHp, bool missing)
     {
-        var limb = new Limb(part, maxHp, missing);
+        var limb = new Limb(part, maxHp * enemyStatScalePercent / 100, missing);
         limbs.Add(limb);
         return limb;
     }
@@ -256,7 +259,7 @@ internal sealed class BattleEncounter
 
     public double EnemyAttackDamage(double baseDamage, bool isBasicAttack = true)
     {
-        double damage = baseDamage * (1 + LivingArmDamageBonus / 100);
+        double damage = baseDamage * enemyStatScalePercent / 100 * (1 + LivingArmDamageBonus / 100);
         return isBasicAttack
             ? damage * Math.Max(MinimumDamageWithBrokenArmsPercent, 100 - BrokenLimbPenalty(BattlePart.Arm)) / 100
             : damage;
@@ -396,7 +399,7 @@ internal sealed class BattleEncounter
         }
     }
 
-    public double? ResolveEnemyAttribute(string expression)
+    private double? ResolveEnemyAttribute(string expression)
     {
         string[] terms = expression.Split(['x', 'X', '×', '*'], StringSplitOptions.TrimEntries);
         double? stat = terms[0] switch { "强健" => enemyStrength, "速度" => EnemySpeed, _ => null };
@@ -410,6 +413,17 @@ internal sealed class BattleEncounter
 
     internal static bool IsDamagingEnemyAction(EnemyAction action) => action.ID < 100 || action.ID is 101 or 102;
 
+    private double? ResolveEnemyActionValue(EnemyAction action, string expression)
+    {
+        double? value = ResolveEnemyAttribute(expression);
+        return value is double damage && IsDamagingEnemyAction(action)
+            ? EnemyAttackDamage(damage, action.ID < 100)
+            : value;
+    }
+
+    internal string DescribeEnemyAction(EnemyAction action) =>
+        BattleDescription.Format(action.Des, expression => ResolveEnemyActionValue(action, expression));
+
     internal bool ResolveEnemyAction(EnemyAction action)
     {
         if (action == null)
@@ -420,8 +434,8 @@ internal sealed class BattleEncounter
         {
             double armorBefore = PlayerArmor;
             double healthBefore = player?.Hp ?? 0;
-            double damage = BattleDescription.FirstValue(action.Des, ResolveEnemyAttribute) ?? 0;
-            DamagePlayer(EnemyAttackDamage(damage, action.ID < 100));
+            double damage = BattleDescription.FirstValue(action.Des, expression => ResolveEnemyActionValue(action, expression)) ?? 0;
+            DamagePlayer(damage);
             hitPlayer = PlayerArmor < armorBefore || (player?.Hp ?? 0) < healthBefore;
         }
         else if (action.ID == 103)

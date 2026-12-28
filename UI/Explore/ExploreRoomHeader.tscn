@@ -4,17 +4,25 @@
 [ext_resource type="PackedScene" path="res://UI/Explore/ExploreRefinedStatusBar.tscn" id="ExploreRefinedStatusBar"]
 [ext_resource type="PackedScene" path="res://UI/Explore/ExploreBackdrop.tscn" id="ExploreBackdrop"]
 [ext_resource type="PackedScene" path="res://UI/Explore/ExploreDescription.tscn" id="ExploreDescription"]
+[ext_resource type="PackedScene" path="res://UI/Explore/MapWeatherEffects.tscn" id="WeatherEffects"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Strategy/Refined/icon_map.png" id="map"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/RoomChoose/Refined/categories.png" id="categories"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Strategy/Refined/icon_noise.png" id="noise"]
 
 [ext_resource type="Shader" path="res://Assets/Images/UI/Explore/Expedition/noise_warning.gdshader" id="warning_shader"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Strategy/Cards/zombie.png" id="zombie"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Strategy/Cards/elite-zombie.png" id="elite_zombie"]
 
 [sub_resource type="ShaderMaterial" id="Warning"]
 resource_local_to_scene = true
 shader = ExtResource("warning_shader")
 shader_parameter/sprite = ExtResource("zombie")
+
+[sub_resource type="ShaderMaterial" id="EliteWarning"]
+resource_local_to_scene = true
+shader = ExtResource("warning_shader")
+shader_parameter/sprite = ExtResource("elite_zombie")
+shader_parameter/sprite_aspect = 0.7962963
 
 [sub_resource type="Shader" id="WarningIconShader"]
 code = "shader_type canvas_item;
@@ -388,6 +396,18 @@ offset_bottom = 120.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("MetricCardStyle")
 
+[node name="Warning" type="ColorRect" parent="StageCard/Metrics/RemainingCard"]
+visible = false
+texture_filter = 1
+material = SubResource("EliteWarning")
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -24
+offset_top = -24
+offset_right = 24
+offset_bottom = 24
+mouse_filter = 2
+
 [node name="IconWell" type="Panel" parent="StageCard/Metrics/RemainingCard"]
 offset_left = 16.0
 offset_top = 15.0
@@ -580,6 +600,43 @@ theme_override_styles/hover = SubResource("Empty")
 theme_override_styles/pressed = SubResource("Empty")
 theme_override_styles/focus = SubResource("Empty")
 
+[node name="ProgressHit" type="Button" parent="StageCard/Metrics"]
+visible = false
+offset_right = 481
+anchor_bottom = 1.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("Empty")
+theme_override_styles/hover = SubResource("Empty")
+theme_override_styles/pressed = SubResource("Empty")
+theme_override_styles/focus = SubResource("Empty")
+
+[node name="ProgressTip" type="Panel" parent="StageCard/Metrics"]
+visible = false
+offset_top = -110
+offset_right = 481
+offset_bottom = -24
+mouse_filter = 2
+theme_override_styles/panel = SubResource("NoiseTipStyle")
+
+[node name="Pointer" type="Polygon2D" parent="StageCard/Metrics/ProgressTip"]
+color = Color(0.988, 0.443, 0.392, 1)
+polygon = PackedVector2Array(221, 84, 259, 84, 240, 103)
+
+[node name="Inside" type="Polygon2D" parent="StageCard/Metrics/ProgressTip"]
+color = Color(0.125, 0.059, 0.086, 1)
+polygon = PackedVector2Array(224, 83, 256, 83, 240, 99)
+
+[node name="Text" type="Label" parent="StageCard/Metrics/ProgressTip"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.886, 0.792, 1)
+theme_override_font_sizes/font_size = 34
+text = "你感觉到前方有股强大的气息"
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="NoiseTip" type="Panel" parent="StageCard/Metrics"]
 visible = false
 offset_left = 538
@@ -606,3 +663,10 @@ theme_override_font_sizes/font_size = 34
 text = "噪音满后会引来丧尸"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="WeatherEffects" parent="StageCard" instance=ExtResource("WeatherEffects")]
+offset_left = 256.0
+offset_top = 17.0
+offset_right = 256.0
+offset_bottom = 17.0
+scale = Vector2(0.88, 0.88)

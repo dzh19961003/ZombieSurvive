@@ -93,9 +93,15 @@ public partial class GameManager : Node2D,ISaveable
     internal void SelectRadioChannel(RadioChannel channel)
     {
         SelectedRadioChannel = channel;
-        // 切回广播或次日自动调回广播时，仍需玩家拨到“关闭”才恢复背景乐。
+        // 当天切回广播后，拨到“关闭”即可恢复背景乐。
         if (channel != RadioChannel.Broadcast)
             RadioOverridesDayMusic = channel == RadioChannel.Music;
+    }
+
+    private void ResetRadioForMorning()
+    {
+        SelectedRadioChannel = RadioChannel.Broadcast;
+        RadioOverridesDayMusic = false;
     }
 
     private int _lastClosedDiaryDay;
@@ -131,6 +137,9 @@ public partial class GameManager : Node2D,ISaveable
     }
 
     internal RoomDeck FindDeck(int id) => decks.TryGetValue(id, out var deck) ? deck : null;
+
+    internal bool HasUndefeatedRoomElite(Room room) =>
+        room.BossPool > 0 && FindDeck(room.ID)?.EliteDefeated != true && UIManager.HasBattleEnemies(room.BossPool);
 
     internal RoomDeck EnterDeck(Room room)
     {
@@ -171,7 +180,7 @@ public partial class GameManager : Node2D,ISaveable
                 (room.ExploreNum - left) * 100 >= room.ExploreNum * task.threshold))
                 due.Add(task.id);
         }
-        bool elite = left == 0 && room.BossPool > 0 && UIManager.HasBattleEnemies(room.BossPool);
+        bool elite = left == 0 && HasUndefeatedRoomElite(room);
         bool canSpawnEnemy = (noisy || search && left > 0) && room.EnemyPool > 0 &&
             UIManager.HasBattleEnemies(room.EnemyPool);
         bool zombie = noisy && canSpawnEnemy;
@@ -180,9 +189,10 @@ public partial class GameManager : Node2D,ISaveable
         bool wandering = search && left > 0 && canSpawnEnemy && deck.CanSpawnWandering
             && GD.RandRange(0, 99) < Consts.WanderingZombieChance;
         int expirationRoll = deck.Slots.Any(card => card.Wandering && card.Id <= 0) ? GD.RandRange(0, 99) : 0;
-        bool safeHouse = slot >= 0 && afterFlip && SafeHouseChance > 0 && GD.RandRange(0, 99) < SafeHouseChance;
-        deck.Deal(slot, left, due, elite, zombie, bag, roll, wandering, expirationRoll, safeHouse);
-        if (safeHouse && deck.Slots[slot].Kind == CardKind.SafeHouse)
+        bool safeHouse = slot >= 0 && afterFlip && SafeHouseChance > 0 &&
+            !deck.Waiting.Any(card => card.Kind == CardKind.SafeHouse) &&
+            GD.RandRange(0, 99) < SafeHouseChance;
+        if (deck.Deal(slot, left, due, elite, zombie, bag, roll, wandering, expirationRoll, safeHouse))
             SafeHouseChance = 0;
     }
 
@@ -247,6 +257,8 @@ public partial class GameManager : Node2D,ISaveable
             { "radioLastOpenedDay", RadioLastOpenedDay },
             { "isRainyDay", IsRainyDay },
             { "isThunderstorm", IsThunderstorm },
+            { "consecutiveSunnyDays", consecutiveSunnyDays },
+            { "rainsSinceThunderstorm", rainsSinceThunderstorm },
             { "roomExploreNum", roomSave },
             { "roomDecks", JsonSerializer.Serialize(decks) },
             { "seenCarefulThemes", JsonSerializer.Serialize(seenCarefulThemes) },
@@ -271,13 +283,22 @@ public partial class GameManager : Node2D,ISaveable
             ? (RadioChannel)savedChannel.AsInt32() : RadioChannel.Broadcast);
         RadioLastOpenedDay = data.TryGetValue("radioLastOpenedDay", out var lastOpenedDay)
             ? lastOpenedDay.AsInt32() : 0;
-        if (data.TryGetValue("isRainyDay", out var savedRain))
-        {
-            DailyWeather = !savedRain.AsBool() ? Weather.Sunny
-                : data.TryGetValue("isThunderstorm", out var storm) && storm.AsBool() ? Weather.Thunderstorm : Weather.Rain;
-        }
-        else
+        consecutiveSunnyDays = 0;
+        rainsSinceThunderstorm = 0;
+        if (!IsGuaranteedSunnyDay && !data.ContainsKey("isRainyDay"))
             RollDailyWeather();
+        else
+        {
+            DailyWeather = IsGuaranteedSunnyDay || !data["isRainyDay"].AsBool() ? Weather.Sunny
+                : data.TryGetValue("isThunderstorm", out var storm) && storm.AsBool() ? Weather.Thunderstorm : Weather.Rain;
+            // 旧存档只知道当天的天气，开局固定晴天也可以直接恢复。
+            consecutiveSunnyDays = data.TryGetValue("consecutiveSunnyDays", out var sunnyDays)
+                ? Mathf.Clamp(sunnyDays.AsInt32(), 0, SunnyDaysBeforeRain)
+                : IsGuaranteedSunnyDay ? dayCount : DailyWeather == Weather.Sunny ? 1 : 0;
+            rainsSinceThunderstorm = data.TryGetValue("rainsSinceThunderstorm", out var rains)
+                ? Mathf.Clamp(rains.AsInt32(), 0, RainsBeforeThunderstorm)
+                : DailyWeather == Weather.Rain ? 1 : 0;
+        }
         Today = new();
 
         seenCarefulThemes = data.TryGetValue("seenCarefulThemes", out Variant history)
@@ -288,8 +309,8 @@ public partial class GameManager : Node2D,ISaveable
             : new();
         foreach (var deck in decks.Values)
         {
-            // 旧档没有历史计数，但已经存入牌组的游荡丧尸至少出现过一次。
-            if (deck.WanderingAppearances == 0 && deck.All.Any(card => card.Wandering))
+            // 旧档没有历史计数，但已经在场的游荡丧尸至少出现过一次。
+            if (deck.WanderingAppearances == 0 && deck.Slots.Any(card => card.Wandering))
                 deck.WanderingAppearances = 1;
         }
         roomExploreNum.Clear();
@@ -468,6 +489,11 @@ public partial class GameManager : Node2D,ISaveable
     private static readonly string[] TimePeriodNames = { "早晨", "上午", "黄昏", "夜晚" };
     private int currentTimePeriod = 0;
     private int dayCount = 1;
+    private const int SunnyDaysBeforeRain = 3;
+    private const int RainsBeforeThunderstorm = 2;
+    private int consecutiveSunnyDays;
+    private int rainsSinceThunderstorm;
+    private bool IsGuaranteedSunnyDay => dayCount <= Consts.GuaranteedSunnyDays;
     public enum Weather { Sunny, Rain, Thunderstorm }
     public Weather DailyWeather { get; private set; }
     public bool IsRainyDay => DailyWeather != Weather.Sunny;
@@ -510,9 +536,10 @@ public partial class GameManager : Node2D,ISaveable
         bool nextDay = currentTimePeriod >= MaxTimePeriod;
         if (nextDay)
         {
-            // 跨天起床：重新随机当天天气
+            // 跨天起床：按天气历史和概率决定当天天气。
             currentTimePeriod = 0;
             dayCount++;
+            ResetRadioForMorning();
             Today = new();
             RollDailyWeather();
         }
@@ -546,10 +573,22 @@ public partial class GameManager : Node2D,ISaveable
         return TimePeriodNames[period];
     }
 
-    public void RollDailyWeather()
+    private void RollDailyWeather()
     {
-        DailyWeather = !RollChance(Consts.RainyDayChance) ? Weather.Sunny
-            : RollChance(Consts.ThunderstormChance) ? Weather.Thunderstorm : Weather.Rain;
+        bool rainy = !IsGuaranteedSunnyDay
+            && (consecutiveSunnyDays >= SunnyDaysBeforeRain || RollChance(Consts.RainyDayChance));
+        if (!rainy)
+        {
+            DailyWeather = Weather.Sunny;
+            consecutiveSunnyDays++;
+            return;
+        }
+
+        consecutiveSunnyDays = 0;
+        bool thunderstorm = rainsSinceThunderstorm >= RainsBeforeThunderstorm
+            || RollChance(Consts.ThunderstormChance);
+        DailyWeather = thunderstorm ? Weather.Thunderstorm : Weather.Rain;
+        rainsSinceThunderstorm = thunderstorm ? 0 : rainsSinceThunderstorm + 1;
     }
 
     private static bool RollChance(int percent) =>
@@ -792,10 +831,10 @@ public partial class GameManager : Node2D,ISaveable
 
     public void NewGameStart(System.Collections.Generic.IEnumerable<int> initialTalentIds)
     {
+        TaskManager.Instance?.ResetForNewGame();
         runId = Guid.NewGuid().ToString("N");
         ResetPickups();
-        SelectedRadioChannel = RadioChannel.Broadcast;
-        RadioOverridesDayMusic = false;
+        ResetRadioForMorning();
         RadioLastOpenedDay = 0;
         _lastClosedDiaryDay = 0;
         Today = new();
@@ -803,9 +842,7 @@ public partial class GameManager : Node2D,ISaveable
         player?.ResetHungerForNewGame();
         player?.ClearEquipment();
         player?.ResetTalentsForNewGame(initialTalentIds);
-        player?.InitializePreviewInventory();
-        player?.TryEquipItem(4, EquipmentSlot.Weapon);
-        player?.TryEquipItem(5, EquipmentSlot.Armor);
+        player?.InitializeStartingInventory();
         player?.InitializeExploreStaminaForNewGame();
 
         // 从 scriptList 里取一个随机ID
@@ -821,9 +858,12 @@ public partial class GameManager : Node2D,ISaveable
             GD.Print($"[GameManager] 新游戏 → 随机剧本ID = {currentScriptID}");
         }
 
-        // 重置时间到第1天早晨，并按概率随机首日天气
+        // 先重置天数，再按首日规则确定天气，最后通知时段变化。
+        dayCount = 1;
+        consecutiveSunnyDays = 0;
+        rainsSinceThunderstorm = 0;
         RollDailyWeather();
-        SetTimePeriod(0, 1);
+        SetTimePeriod(0);
 
         // 清空探索进度与支线（新游戏从零开始，房间探索次数也要重置）
         exploreProgress.Clear();
@@ -833,7 +873,6 @@ public partial class GameManager : Node2D,ISaveable
         decks.Clear();
         seenCarefulThemes.Clear();
         exploreNoise = 0;
-        TaskManager.Instance?.ResetForNewGame();
 
         GD.Print("[GameManager] 新游戏初始化完成");
     }
@@ -847,6 +886,7 @@ public partial class GameManager : Node2D,ISaveable
     public void RestoreToMorning()
     {
         // 时段固定回到早晨，天数保持 LoadSaveData 恢复的值
+        ResetRadioForMorning();
         SetTimePeriod(0, dayCount);
 
         // 探索流程不保存，醒来就清空重新来

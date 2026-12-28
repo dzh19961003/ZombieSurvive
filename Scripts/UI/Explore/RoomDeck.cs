@@ -12,6 +12,14 @@ internal readonly record struct RoomAction(CardKind Kind, int Id = 0, bool Noise
     [JsonIgnore] public bool BlocksRetreat => Kind is CardKind.Zombie or CardKind.Elite;
     [JsonIgnore] public bool Enemy => BlocksRetreat || Wandering;
     [JsonIgnore] public int Cost => Kind switch { CardKind.Quick => 1, CardKind.Careful => 2, _ => 0 };
+    [JsonIgnore] public int Priority => Kind switch
+    {
+        CardKind.Elite or CardKind.Quest => 1,
+        CardKind.Zombie => 2,
+        CardKind.Bag or CardKind.SafeHouse or CardKind.WanderingZombie => 3,
+        CardKind.Careful => 4,
+        _ => 5
+    };
 }
 
 // 房间手牌持久保存。黄金背包和游荡丧尸仍只在消耗体力搜索时抽取。
@@ -32,11 +40,12 @@ internal sealed class RoomDeck
     [JsonIgnore] public bool Empty => All.All(c => c.Search || c.Wandering);
     [JsonIgnore] public bool CanSpawnWandering =>
         WanderingAppearances < Consts.WanderingZombieMaxPerRoom && !All.Any(card => card.Wandering);
-    public float Noise(RoomAction card)
+    public float Noise(RoomAction card, GameManager.Weather weather = GameManager.Weather.Sunny)
     {
         if (!card.Search) return 0;
         int baseNoise = card.Kind == CardKind.Quick ? 1 : 2;
-        return baseNoise + Consts.ZombieExploreNoisePenalty * Slots.Count(c => c.Kind == CardKind.Zombie);
+        float noise = baseNoise + Consts.ZombieExploreNoisePenalty * Slots.Count(c => c.Kind == CardKind.Zombie);
+        return noise * WeatherEffects.SearchNoiseMultiplier(weather, card.Kind);
     }
 
     public static RoomAction Ordinary(int roll) =>
@@ -76,52 +85,58 @@ internal sealed class RoomDeck
         unannouncedSlots.Add(slot);
     }
 
-    // A quest uses one search opportunity. Reserve its last available turn even at a 100% trigger.
-    public void Deal(int slot, int left, List<int> due, bool elite, bool zombie, bool bag, int roll,
+    public bool Deal(int slot, int left, List<int> due, bool elite, bool zombie, bool bag, int roll,
         bool wandering = false, int expirationRoll = 0, bool safeHouse = false)
     {
         if (slot >= 0) SetSlot(slot, left <= 0 ? new(CardKind.Quick) : Ordinary(roll));
-        int first = slot < 0 ? 0 : slot;
+
         if (elite && !EliteDefeated && !All.Any(c => c.Kind == CardKind.Elite))
-            Waiting.Insert(0, new(CardKind.Elite));
-        if (zombie && !elite) Waiting.Add(new(CardKind.Zombie, NoiseWarningPending: true));
+            Waiting.Add(new(CardKind.Elite));
         foreach (int id in due)
             if (!Completed.Contains(id) && !All.Contains(new RoomAction(CardKind.Quest, id)))
                 Waiting.Add(new(CardKind.Quest, id));
+        if (zombie) Waiting.Add(new(CardKind.Zombie));
 
-        int wanderSlot = Array.FindIndex(Slots, card => card.Wandering);
-        if (Waiting.Count == 0 && slot >= 0)
+        if (left <= 0) Waiting.RemoveAll(card => card.Wandering);
+        bool canQueueWandering = left > 0 && CanSpawnWandering;
+        int expired = Array.FindIndex(Slots, card => card.Wandering && card.Id <= 0);
+        if (expired >= 0)
         {
-            if (safeHouse) SetSlot(slot, new(CardKind.SafeHouse));
-            else if (bag) SetSlot(slot, new(CardKind.Bag));
-            else if (wandering && left > 0 && CanSpawnWandering)
-            {
-                SetSlot(slot, new(CardKind.WanderingZombie, Consts.WanderingZombieTurns));
-                WanderingAppearances++;
-            }
+            wanderingDeparturePending = true;
+            SetSlot(expired, left <= 0 ? new(CardKind.Quick) : Ordinary(expirationRoll));
+        }
+        if (slot >= 0)
+        {
+            if (safeHouse && !Waiting.Any(card => card.Kind == CardKind.SafeHouse))
+                Waiting.Add(new(CardKind.SafeHouse));
+            if (bag) Waiting.Add(new(CardKind.Bag));
+            if (wandering && canQueueWandering)
+                Waiting.Add(new(CardKind.WanderingZombie, Consts.WanderingZombieTurns));
         }
 
-        // 依次覆盖两张探索牌，最后才覆盖游荡丧尸。
-        foreach (int index in new[] { first, 1 - first })
+        // OrderBy 保留同优先度的入队顺序，槽位同优先度时保留左侧。
+        Waiting = Waiting.OrderBy(card => card.Priority).ToList();
+        bool safeHousePlaced = false;
+        while (Waiting.Count > 0)
         {
-            if (Waiting.Count == 0 || !Slots[index].Search) continue;
-            SetSlot(index, Waiting[0]);
+            var incoming = Waiting[0];
+            int target = -1;
+            int targetPriority = incoming.Priority;
+            for (int i = 0; i < Slots.Length; i++)
+            {
+                if (Slots[i].Priority <= targetPriority) continue;
+                target = i;
+                targetPriority = Slots[i].Priority;
+            }
+            if (target < 0) break;
+
+            if (Slots[target].Wandering) wanderingDeparturePending = true;
+            if (incoming.Wandering) WanderingAppearances++;
+            if (incoming.Kind == CardKind.SafeHouse) safeHousePlaced = true;
+            SetSlot(target, incoming with { NoiseWarningPending = incoming.BlocksRetreat });
             Waiting.RemoveAt(0);
         }
-        if (wanderSlot >= 0)
-        {
-            if (Waiting.Count > 0)
-            {
-                wanderingDeparturePending = true;
-                SetSlot(wanderSlot, Waiting[0]);
-                Waiting.RemoveAt(0);
-            }
-            else if (Slots[wanderSlot].Id <= 0)
-            {
-                wanderingDeparturePending = true;
-                SetSlot(wanderSlot, left <= 0 ? new(CardKind.Quick) : Ordinary(expirationRoll));
-            }
-        }
+        return safeHousePlaced;
     }
 
     public bool CanSearch(int left) => left > All.Count(c => c.Kind == CardKind.Quest);

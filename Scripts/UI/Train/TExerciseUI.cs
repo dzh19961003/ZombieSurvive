@@ -7,43 +7,40 @@ public partial class TExerciseUI : Control
 
     private static readonly Color StaminaNormalColor = new(0.863f, 0.933f, 0.976f, 1f);
     private static readonly Color InsufficientColor = new(1f, 0.478f, 0.412f, 1f);
-    private static readonly Color ExpAmberColor = new(1f, 0.690f, 0.341f, 1f);
+    private static readonly Color ExpAmberColor = new(1f, 0.635f, 0.204f, 1f);
     private static readonly Color MutedColor = new(0.486f, 0.620f, 0.722f, 1f);
     private static readonly Color PillActiveTextColor = new(0.761f, 0.898f, 0.957f, 1f);
 
     private class Furniture
     {
         public string DisplayName;
-        public string ExpLabel;
         public string ActionText;
         public PlayerManager.TrainStatType StatType;
     }
 
     private readonly Furniture[] _furnitures =
     {
-        new() { DisplayName = "哑铃", ExpLabel = "强健经验", ActionText = "撸铁 »", StatType = PlayerManager.TrainStatType.Strength },
-        new() { DisplayName = "跑步机", ExpLabel = "速度经验", ActionText = "跑步 »", StatType = PlayerManager.TrainStatType.Agility },
-        new() { DisplayName = "书柜", ExpLabel = "智力经验", ActionText = "阅读 »", StatType = PlayerManager.TrainStatType.Intelligence },
+        new() { DisplayName = "哑铃", ActionText = "撸铁 »", StatType = PlayerManager.TrainStatType.Strength },
+        new() { DisplayName = "跑步机", ActionText = "跑步 »", StatType = PlayerManager.TrainStatType.Agility },
+        new() { DisplayName = "书柜", ActionText = "阅读 »", StatType = PlayerManager.TrainStatType.Intelligence },
     };
 
     private class RowUi
     {
-        public Label Name;
+        public Label StatValue;
         public Label Times;
-        public Label ExpLabel;
+        public Label ExpValue;
         public Label ExpGain;
+        public ProgressBar ExpProgress;
         public Label StaminaNum;
         public Button ActionBtn;
         public Label ActionLabel;
     }
 
     private readonly RowUi[] _rows = new RowUi[3];
-    private Label _bottomNote;
 
     public override void _Ready()
     {
-        _bottomNote = GetNode<Label>("BottomNote");
-
         for (int i = 0; i < _rows.Length; i++)
         {
             string row = $"Row{i + 1}";
@@ -51,14 +48,17 @@ public partial class TExerciseUI : Control
             var btn = GetNode<Button>($"{row}/ActionBtn");
             var ui = new RowUi
             {
-                Name = GetNode<Label>($"{row}/Name"),
+                StatValue = GetNode<Label>($"{row}/Title/StatValue"),
                 Times = GetNode<Label>($"{row}/TimesPill/Times"),
-                ExpLabel = GetNode<Label>($"{row}/ExpRow/ExpLabel"),
-                ExpGain = GetNode<Label>($"{row}/ExpRow/ExpGain"),
+                ExpValue = GetNode<Label>($"{row}/ExpRow/ExpValue"),
+                ExpGain = GetNode<Label>($"{row}/ExpGain"),
+                ExpProgress = GetNode<ProgressBar>($"{row}/ExpTrack/Progress"),
                 StaminaNum = GetNode<Label>($"{row}/StaminaNum"),
                 ActionBtn = btn,
                 ActionLabel = btn.GetNode<Label>("Label"),
             };
+            ui.ExpProgress.MaxValue = PlayerManager.ExpMax;
+            ButtonPressScale.AttachWithClick(btn);
             ui.ActionBtn.Pressed += () => OnTrainPressed(index);
             _rows[i] = ui;
         }
@@ -96,8 +96,6 @@ public partial class TExerciseUI : Control
     {
         if (PlayerManager.Instance is not { } player || ConfigManager.Instance == null) return;
 
-        double sharedBonus = player.GetSharedTrainingBonusPercent(player.TrainLevel);
-        _bottomNote.Text = $"当前经验效率 {TrainUI.FormatBonusPercent(sharedBonus)} · 次日早晨重置次数";
         RefreshRows(player);
     }
 
@@ -115,8 +113,15 @@ public partial class TExerciseUI : Control
             int used = player.GetTrainTimes(i);
             bool timesUp = used >= maxTimes;
 
-            row.Name.Text = f.DisplayName;
-            row.ExpLabel.Text = f.ExpLabel;
+            var (stat, experience) = f.StatType switch
+            {
+                PlayerManager.TrainStatType.Strength => (player.Strength, player.Strength_exp),
+                PlayerManager.TrainStatType.Agility => (player.Agility, player.Agility_exp),
+                _ => (player.Intelligence, player.Intelligence_exp),
+            };
+            row.StatValue.Text = stat.ToString();
+            row.ExpValue.Text = $"{experience} / {PlayerManager.ExpMax}";
+            row.ExpProgress.Value = experience;
             row.ExpGain.Text = $"+{player.PreviewTrainingExperience(f.StatType)}";
             row.ExpGain.AddThemeColorOverride("font_color", timesUp ? MutedColor : ExpAmberColor);
 

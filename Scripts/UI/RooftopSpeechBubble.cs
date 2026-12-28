@@ -41,6 +41,7 @@ public partial class RooftopSpeechBubble : Node2D
     private float _boxHeight = 56f;
 
     public bool IsActive => _state != BubbleState.Hidden;
+    internal bool IsRepeating { get; private set; }
 
     public override void _Ready()
     {
@@ -48,7 +49,7 @@ public partial class RooftopSpeechBubble : Node2D
         SetProcess(false);
     }
 
-    public void SpeakAbove(Node2D heroNode, string text)
+    public void SpeakAbove(Node2D heroNode, string text, bool repeat = false)
     {
         if (heroNode == null || !IsInstanceValid(heroNode) || !heroNode.IsVisibleInTree() || string.IsNullOrWhiteSpace(text))
         {
@@ -58,6 +59,7 @@ public partial class RooftopSpeechBubble : Node2D
 
         _targetHero = heroNode;
         _fullText = text.Trim();
+        IsRepeating = repeat;
         _shownChars = 1;
         _charAccum = 0.0;
         _stateTimer = 0.0;
@@ -74,6 +76,7 @@ public partial class RooftopSpeechBubble : Node2D
     public void HideImmediately()
     {
         _state = BubbleState.Hidden;
+        IsRepeating = false;
         _targetHero = null;
         _fullText = "";
         _shownChars = 0;
@@ -149,7 +152,8 @@ public partial class RooftopSpeechBubble : Node2D
                 Modulate = new Color(1f, 1f, 1f, a);
                 if (a <= 0.001f)
                 {
-                    HideImmediately();
+                    if (IsRepeating) SpeakAbove(_targetHero, _fullText, repeat: true);
+                    else HideImmediately();
                     return;
                 }
                 break;

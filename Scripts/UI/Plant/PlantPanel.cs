@@ -178,6 +178,7 @@ public partial class PlantPanel : Control
         hit.AddThemeStyleboxOverride("focus", new StyleBoxEmpty());
         hit.AddThemeStyleboxOverride("hover", BarStyle(new Color(1, 1, 1, 0.09f), 10));
         hit.AddThemeStyleboxOverride("pressed", BarStyle(new Color(1, 1, 1, 0.15f), 10));
+        ButtonPressScale.AttachWithClick(hit);
         hit.Pressed += () => OnPlotPressed(slot);
         _plotsRoot.AddChild(hit);
 

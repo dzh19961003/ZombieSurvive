@@ -71,6 +71,7 @@ public partial class WSMakeUI : Control
         _detailStats = _detailInfo.GetNode<Label>("Overview/DetailStats");
         _costs = _detailInfo.GetNode<HBoxContainer>("Costs");
         _itemHelp = identity.GetNode<Button>("DetailIconBox/ItemHelp");
+        ButtonPressScale.AttachWithClick(_itemHelp, identity.GetNode<Control>("DetailIconBox"));
         _itemHelp.Pressed += () =>
         {
             if (_selectedCfg != null) _preview.OpenPreview(_selectedCfg.ItemID);
@@ -94,6 +95,7 @@ public partial class WSMakeUI : Control
         _recipeScroll = GetNode<ScrollContainer>("ListShell/RecipeScroll");
         _recipeScroll.GuiInput += OnScrollGuiInput;
         _showAll = GetNode<Button>("HeadingWrap/ShowAll");
+        ButtonPressScale.AttachButtonsWithClick(make, cook, disassemb, _actionBtn, _showAll);
         Tools.StyleCheckButton(_showAll);
         _showAll.Toggled += _ => ResetList();
 
@@ -277,6 +279,7 @@ public partial class WSMakeUI : Control
             var row = (Button)_rowTemplate.Duplicate();
             _recipeList.AddChild(row);
             FillRow(row, cfg);
+            ButtonPressScale.AttachWithClick(row);
             row.Pressed += () => SelectRow(cfg);
             row.Show();
             _rows.Add(row);

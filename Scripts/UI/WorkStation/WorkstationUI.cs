@@ -46,6 +46,8 @@ public partial class WorkstationUI : Control
         _tabInactiveStyle = MakeNineStyle(tabUnselTex, 22);
 
         _levelHelp = GetNode<Button>("Frame/SummaryBar/LevelHelp");
+        ButtonPressScale.AttachButtonsWithClick(closeBtn, upgrade, make, _levelHelp);
+        GetNode<WarehouseDetails>("ItemPreview").EnableButtonFeedback();
         _levelHelp.Pressed += ShowLevelHelp;
         _levelOverlay = GetNode<Control>("LevelOverlay");
         _levelOverlay.GuiInput += OnLevelOverlayInput;

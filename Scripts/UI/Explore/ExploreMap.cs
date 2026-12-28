@@ -17,8 +17,15 @@ public partial class ExploreMap : Control
     private ShaderMaterial _paperMaterial;
     private AudioStreamPlayer _openSound;
     private Time _clock;
+    private TextureRect _clockWeatherIcon;
+    private Texture2D _sunIcon;
+    private MapWeatherEffects _weatherEffects;
+    private BackBufferCopy _lightingCopy;
     private ColorRect _lightingOverlay;
     private ShaderMaterial _lightingMaterial;
+    private BackBufferCopy _rainLightingCopy;
+    private ColorRect _rainLightingOverlay;
+    private ShaderMaterial _rainLightingMaterial;
     private ColorRect _rainOverlay;
     private AudioStreamPlayer _rainAmbience;
     private AudioStreamPlayer _thunder;
@@ -26,8 +33,6 @@ public partial class ExploreMap : Control
     private bool _insideBuilding;
 
     private Tween _lightingTween;
-    private float _rainAmount;
-    private float _stormAmount;
     private float _duskAmount;
     private float _nightAmount;
     private int _periodWhenEnteredBuilding = -1;
@@ -43,8 +48,15 @@ public partial class ExploreMap : Control
         _paperMaterial = (ShaderMaterial)_paper.Material;
         _openSound = GetNode<AudioStreamPlayer>("OpenSound");
         _clock = _stage.GetNodeOrNull<Time>("Clock");
+        _clockWeatherIcon = _stage.GetNode<TextureRect>("Clock/Weather");
+        _sunIcon = _clockWeatherIcon.Texture;
+        _weatherEffects = _stage.GetNode<MapWeatherEffects>("WeatherEffects");
+        _lightingCopy = _stage.GetNode<BackBufferCopy>("MapLightingCopy");
         _lightingOverlay = _stage.GetNode<ColorRect>("LightingOverlay");
         _lightingMaterial = (ShaderMaterial)_lightingOverlay.Material;
+        _rainLightingCopy = _stage.GetNode<BackBufferCopy>("RainLightingCopy");
+        _rainLightingOverlay = _stage.GetNode<ColorRect>("RainLightingOverlay");
+        _rainLightingMaterial = (ShaderMaterial)_rainLightingOverlay.Material;
         _rainOverlay = _stage.GetNode<ColorRect>("RainOverlay");
         _rainAmbience = GetNode<AudioStreamPlayer>("RainAmbience");
         _thunder = GetNode<AudioStreamPlayer>("MapThunder");
@@ -56,6 +68,7 @@ public partial class ExploreMap : Control
         if (GameManager.Instance is not { } game)
             return;
 
+        ButtonPressScale.AttachWithClick(backBtn);
         backBtn.Pressed += ConfirmReturnToBase;
         InitialMap(new Array<int> { 5, 4, 3, 2, 1 });
         VisibilityChanged += OnVisibilityChanged;
@@ -140,8 +153,11 @@ public partial class ExploreMap : Control
     private void RefreshWeather()
     {
         var game = GameManager.Instance;
-        bool rainy = IsVisibleInTree() && !_insideBuilding && game?.IsRaining == true;
-        bool storm = rainy && game.IsThunderstorm;
+        var weather = game?.CurrentWeather ?? GameManager.Weather.Sunny;
+        bool rainy = IsVisibleInTree() && !_insideBuilding && weather != GameManager.Weather.Sunny;
+        bool storm = rainy && weather == GameManager.Weather.Thunderstorm;
+        _weatherEffects.ShowWeather(rainy ? weather : GameManager.Weather.Sunny);
+        _clockWeatherIcon.Texture = _weatherEffects.GetWeatherIcon(weather) ?? _sunIcon;
         _rainOverlay.Visible = rainy;
         ((ShaderMaterial)_rainOverlay.Material).SetShaderParameter("storm", storm ? 1f : 0f);
         if (rainy && !_rainAmbience.Playing) _rainAmbience.Play();
@@ -166,19 +182,16 @@ public partial class ExploreMap : Control
 
     private void SetLightingValues(float rain, float storm, float dusk, float night)
     {
-        _rainAmount = rain;
-        _stormAmount = storm;
         _duskAmount = dusk;
         _nightAmount = night;
 
-        if (_lightingMaterial == null || _lightingOverlay == null)
-            return;
-
-        _lightingMaterial.SetShaderParameter("rain_amount", rain);
-        _lightingMaterial.SetShaderParameter("storm_amount", storm);
+        // 雨天只着色建筑下面的图层，黄昏和夜晚的过渡仍覆盖整张地图。
+        _rainLightingMaterial.SetShaderParameter("rain_amount", rain);
+        _rainLightingMaterial.SetShaderParameter("storm_amount", storm);
+        _rainLightingCopy.Visible = _rainLightingOverlay.Visible = rain > 0.001f;
         _lightingMaterial.SetShaderParameter("dusk_amount", dusk);
         _lightingMaterial.SetShaderParameter("night_amount", night);
-        _lightingOverlay.Visible = rain > 0.001f || dusk > 0.001f || night > 0.001f;
+        _lightingCopy.Visible = _lightingOverlay.Visible = dusk > 0.001f || night > 0.001f;
     }
 
     private void ApplyLightingImmediate()
@@ -342,6 +355,7 @@ public partial class ExploreMap : Control
             ? "已经晚上了，赶紧回基地吧"
             : "确定返回基地吗？（时间将切换到夜晚）";
         CommonTips tips = ui.ShowCommonTips("返回基地", message);
+        tips.EnableButtonFeedback();
         var rooftop = GetTree().GetFirstNodeInGroup("base_facility_anchors");
         tips.OnConfirm = rooftop.GetNode<Door>("Door").ReturnToBase;
     }

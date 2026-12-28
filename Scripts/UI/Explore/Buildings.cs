@@ -11,15 +11,18 @@ public partial class Buildings : Control
     [Export] private Texture2D undiscoveredImage;
     [Export] private bool discovered = true;
 
+    private Control _visuals;
     private Building _building;
 
     public int ID;
 
     public override void _Ready()
     {
+        _visuals = GetNode<Control>("Visuals");
         if (!discovered)
             RefreshPresentation();
 
+        ButtonPressScale.Attach(tipsButton, _visuals);
         tipsButton.Pressed += () =>
         {
             if (discovered && _building != null &&
@@ -80,12 +83,12 @@ public partial class Buildings : Control
         Vector2 textureSize = buildingImage.Texture.GetSize();
         float fit = Mathf.Min(maxWidth / textureSize.X, maxHeight / textureSize.Y);
         Vector2 artSize = textureSize * fit;
+        float width = Mathf.Max(artSize.X, namePlate.Size.X);
+        float height = artSize.Y + 81f;
+        _visuals.Position = tipsButton.Position = new Vector2(-width * 0.5f, -height);
+        _visuals.Size = tipsButton.Size = new Vector2(width, height);
         buildingImage.Size = artSize;
-        buildingImage.Position = new Vector2(-artSize.X * 0.5f, -artSize.Y);
-        namePlate.Position = new Vector2(-117f, -artSize.Y - 81f);
-
-        float clickWidth = Mathf.Max(artSize.X, namePlate.Size.X);
-        tipsButton.Size = new Vector2(clickWidth, -namePlate.Position.Y);
-        tipsButton.Position = new Vector2(-clickWidth * 0.5f, namePlate.Position.Y);
+        buildingImage.Position = new Vector2((width - artSize.X) * 0.5f, height - artSize.Y);
+        namePlate.Position = new Vector2((width - namePlate.Size.X) * 0.5f, 0f);
     }
 }

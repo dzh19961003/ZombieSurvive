@@ -33,6 +33,7 @@ public partial class Base : Node2D
     private Node2D _activeHeroAnimation;
     private RooftopSpeechBubble _speechBubble;
     private Timer _speechAutoTimer;
+    private TaskManager _taskManager;
     private int _unlockHintCursor;
     private int _upgradeHintCursor;
     private bool _departing;
@@ -164,10 +165,19 @@ public partial class Base : Node2D
         AddChild(_speechAutoTimer);
         _speechAutoTimer.Timeout += OnSpeechAutoCheck;
         _speechAutoTimer.Start();
+
+        _taskManager = TaskManager.Instance;
+        if (_taskManager != null)
+        {
+            _taskManager.RadioTutorialChanged += RefreshRadioTutorialSpeech;
+            RefreshRadioTutorialSpeech();
+        }
     }
 
     public override void _ExitTree()
     {
+        if (IsInstanceValid(_taskManager))
+            _taskManager.RadioTutorialChanged -= RefreshRadioTutorialSpeech;
         if (IsInstanceValid(_radio)) _radio.ChannelSelected -= RefreshMusicPlayback;
         if (_dayAmbience != null)
         {
@@ -242,6 +252,7 @@ public partial class Base : Node2D
         {
             _activeHeroAnimation.ProcessMode = ProcessModeEnum.Inherit;
             _activeHeroAnimation.Show();
+            RefreshRadioTutorialSpeech();
         }
         else
         {
@@ -258,15 +269,35 @@ public partial class Base : Node2D
 
     private void OnSpeechAutoCheck()
     {
-        if (_speechBubble == null || _speechBubble.IsActive) return;
-        if (_activeHeroAnimation == null || !_activeHeroAnimation.IsVisibleInTree()) return;
-        if (!IsVisibleInTree() || _departing || _startMenu?.Visible == true) return;
-        if (GameManager.Instance is not { ExplorationBattle: null }) return;
-        if (UIManager.Instance?.IsSceneClickBlocked() == true) return;
+        if (!CanAutoSpeak() || _speechBubble.IsActive) return;
+
+        if (_taskManager?.ActiveRadioDialogue != null)
+        {
+            RefreshRadioTutorialSpeech();
+            return;
+        }
 
         string line = EvaluateAutoDialogue();
         if (!string.IsNullOrEmpty(line))
             _speechBubble.SpeakAbove(_activeHeroAnimation, line);
+    }
+
+    private bool CanAutoSpeak() =>
+        _speechBubble != null && _activeHeroAnimation?.IsVisibleInTree() == true
+        && IsVisibleInTree() && !_departing && _startMenu?.Visible != true
+        && GameManager.Instance is { ExplorationBattle: null }
+        && UIManager.Instance?.IsSceneClickBlocked() != true;
+
+    private void RefreshRadioTutorialSpeech()
+    {
+        if (_taskManager?.ActiveRadioDialogue is { } line)
+        {
+            if (CanAutoSpeak()) _speechBubble.SpeakAbove(_activeHeroAnimation, line, repeat: true);
+        }
+        else if (_speechBubble?.IsRepeating == true)
+        {
+            _speechBubble.HideImmediately();
+        }
     }
 
     private string EvaluateAutoDialogue()

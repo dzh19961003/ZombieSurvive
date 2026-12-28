@@ -47,7 +47,9 @@ public partial class ExploreStrategyUI : Control
     // 等正在探索的牌结算后再补敌人，避免中途噪音生成的敌人被补牌覆盖。
     internal void AddCarefulNoise(int amount)
     {
-        if (GameManager.Instance.ChangeExplorationNoise(amount) >= Consts.ExploreNoiseCapacity)
+        var game = GameManager.Instance;
+        float noise = amount > 0 ? amount * WeatherEffects.SearchNoiseMultiplier(game.CurrentWeather, CardKind.Careful) : amount;
+        if (game.ChangeExplorationNoise(noise) >= Consts.ExploreNoiseCapacity)
             pendingEncounters++;
     }
 
@@ -97,10 +99,17 @@ public partial class ExploreStrategyUI : Control
             currentRoom.Name, currentRoom.RoomLayer);
         bgImage.ShowRoom(currentRoom.Image);
         roomHeader.StatsRefreshed += RefreshCards;
+        gm.WeatherChanged += RefreshCards;
         SetSearchInProgress(true);
         RefreshAll();
         quickBtn.SetDissolve(1f);
         carefulBtn.SetDissolve(1f);
+    }
+
+    public override void _ExitTree()
+    {
+        if (IsInstanceValid(GameManager.Instance))
+            GameManager.Instance.WeatherChanged -= RefreshCards;
     }
 
     private void RefreshCards()
@@ -121,7 +130,7 @@ public partial class ExploreStrategyUI : Control
     private void DisplayCard(int slot)
     {
         var card = deck.Slots[slot];
-        GetCardButton(slot).Display(card, deck.Noise(card), card.Search && !deck.CanSearch(Left),
+        GetCardButton(slot).Display(card, deck.Noise(card, GameManager.Instance.CurrentWeather), card.Search && !deck.CanSearch(Left),
             card.Search && !PlayerManager.Instance.CanAffordExploreStamina(card.Cost), Left);
     }
 
@@ -213,27 +222,29 @@ public partial class ExploreStrategyUI : Control
             return;
         }
 
-        revealPending = false;
         SetProcess(false);
-        RevealAfterWarnings();
+        RevealNextCard();
     }
 
-    private void RevealAfterWarnings()
+    private void RevealNextCard()
     {
-        bool leftWarning = deck.Slots[0].NoiseWarningPending;
-        bool rightWarning = deck.Slots[1].NoiseWarningPending;
-        if (!leftWarning && !rightWarning)
+        if (IsQueuedForDeletion()) return;
+        int slot = Enumerable.Range(0, presentedCards.Length)
+            .Where(index => deck.Slots[index].NoiseWarningPending)
+            .OrderBy(index => deck.Slots[index].Priority)
+            .FirstOrDefault(-1);
+        if (slot < 0)
         {
             RevealHand();
             return;
         }
+
         var warning = GD.Load<PackedScene>(NoiseWarningPath).Instantiate<NoiseSpawnWarning>();
         AddChild(warning);
-        warning.Play(() =>
+        warning.Play(deck.Slots[slot].Kind, () =>
         {
-            if (leftWarning) deck.Slots[0] = deck.Slots[0] with { NoiseWarningPending = false };
-            if (rightWarning) deck.Slots[1] = deck.Slots[1] with { NoiseWarningPending = false };
-            RevealCards();
+            deck.Slots[slot] = deck.Slots[slot] with { NoiseWarningPending = false };
+            PopCard(slot, 0).TweenCallback(Callable.From(RevealNextCard));
         });
     }
 
@@ -255,6 +266,7 @@ public partial class ExploreStrategyUI : Control
 
     private void FinishReveal()
     {
+        revealPending = false;
         SetSearchInProgress(false);
         RefreshCards();
     }
@@ -299,7 +311,8 @@ public partial class ExploreStrategyUI : Control
 
     private void RefreshRoomProgress()
     {
-        roomHeader.SetProgress(GameManager.Instance.GetRoomProgress(currentRoom), currentRoom.ExploreNum);
+        var gm = GameManager.Instance;
+        roomHeader.SetProgress(gm.GetRoomProgress(currentRoom), currentRoom.ExploreNum, gm.HasUndefeatedRoomElite(currentRoom));
     }
 
     private void SelectCard(int slot)
@@ -319,16 +332,15 @@ public partial class ExploreStrategyUI : Control
                 ReturnFromSearch();
             }, () =>
             {
-                if (card.Wandering && deck.Slots[slot].Id <= 0)
+                if (deck.Slots.Any(held => held.Wandering && held.Id <= 0))
                     gm.RefreshDeck(currentRoom, -1);
                 Defeat();
             }, warningDelay: CardDissolveSeconds, elite: card.Kind == CardKind.Elite))
             {
                 gm.RecordExplorationCardFlip();
                 DissolveCard(slot);
-                bool expired = deck.AdvanceWandering();
-                if (expired && !card.Wandering)
-                    gm.RefreshDeck(currentRoom, -1);
+                // 战斗结束再补牌，排队的高级牌才能保留到这次战斗结算之后。
+                deck.AdvanceWandering();
             }
             else
             {
@@ -396,7 +408,7 @@ public partial class ExploreStrategyUI : Control
         gm.RecordExplorationCardFlip();
         if (quick) gm.AdvanceRoomProgress(currentRoom);
         float targetNoise = 0;
-        ui.WithEventRewards(costs, () => targetNoise = gm.ChangeExplorationNoise(deck.Noise(card)));
+        ui.WithEventRewards(costs, () => targetNoise = gm.ChangeExplorationNoise(deck.Noise(card, gm.CurrentWeather)));
         bool miss = quick && deck.Miss(GD.RandRange(0, 99));
         deck.AdvanceWandering();
         if (quick)
@@ -407,7 +419,8 @@ public partial class ExploreStrategyUI : Control
             pendingEncounters = targetNoise >= Consts.ExploreNoiseCapacity ? 1 : 0;
         }
         RefreshNumbers();
-        roomHeader.AppendSearchGain(dissolve, gm.GetRoomProgress(currentRoom), currentRoom.ExploreNum, targetNoise, SearchGainSeconds);
+        roomHeader.AppendSearchGain(dissolve, gm.GetRoomProgress(currentRoom), currentRoom.ExploreNum,
+            gm.HasUndefeatedRoomElite(currentRoom), targetNoise, SearchGainSeconds);
         PlaySearch(quick, FinishSearch);
 
         void FinishSearch()

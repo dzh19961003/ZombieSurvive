@@ -13,6 +13,7 @@
 [ext_resource type="AudioStream" path="res://Assets/sound/rain_ambience.mp3" id="11_rain"]
 [ext_resource type="AudioStream" path="res://Assets/sound/thunder.mp3" id="12_thunder"]
 [ext_resource type="Shader" path="res://Assets/Images/UI/Explore/explore_map_lighting.gdshader" id="13_lighting_shader"]
+[ext_resource type="PackedScene" path="res://UI/Explore/MapWeatherEffects.tscn" id="14_weather"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_blur"]
 shader = ExtResource("2_blur")
@@ -28,10 +29,14 @@ shader = ExtResource("10_rain_shader")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_lighting"]
 resource_local_to_scene = true
 shader = ExtResource("13_lighting_shader")
-shader_parameter/rain_amount = 0.0
-shader_parameter/storm_amount = 0.0
 shader_parameter/dusk_amount = 0.0
 shader_parameter/night_amount = 0.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_rain_lighting"]
+resource_local_to_scene = true
+shader = ExtResource("13_lighting_shader")
+shader_parameter/rain_amount = 0.0
+shader_parameter/storm_amount = 0.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_paper_shadow"]
 bg_color = Color(0, 0, 0, 0)
@@ -120,6 +125,32 @@ mouse_filter = 2
 texture = ExtResource("3_paper")
 expand_mode = 1
 
+[node name="RainLightingCopy" type="BackBufferCopy" parent="Stage"]
+visible = false
+copy_mode = 2
+
+[node name="RainLightingOverlay" type="ColorRect" parent="Stage"]
+visible = false
+material = SubResource("ShaderMaterial_rain_lighting")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="RainOverlay" type="ColorRect" parent="Stage"]
+visible = false
+material = SubResource("ShaderMaterial_rain")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
 [node name="building1" parent="Stage" unique_id=746730931 instance=ExtResource("4_building")]
 layout_mode = 0
 offset_left = 795.64
@@ -165,22 +196,12 @@ scale = Vector2(0.943, 0.943)
 discovered = false
 
 [node name="MapLightingCopy" type="BackBufferCopy" parent="Stage"]
+visible = false
 copy_mode = 2
 
 [node name="LightingOverlay" type="ColorRect" parent="Stage"]
 visible = false
 material = SubResource("ShaderMaterial_lighting")
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-
-[node name="RainOverlay" type="ColorRect" parent="Stage"]
-visible = false
-material = SubResource("ShaderMaterial_rain")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -256,3 +277,10 @@ theme_override_font_sizes/font_size = 42
 text = "返回基地"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="WeatherEffects" parent="Stage" instance=ExtResource("14_weather")]
+layout_mode = 0
+offset_left = 64.0
+offset_top = 88.0
+offset_right = 64.0
+offset_bottom = 88.0

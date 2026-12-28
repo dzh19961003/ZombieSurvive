@@ -54,7 +54,9 @@ public partial class RadioUI : Control
             new Color(0.06f, 0.16f, 0.25f, 0.90f),
             new Color(0.45f, 0.75f, 0.92f, 0.90f));
 
-        GetNode<Button>("Frame/closeBtn").Pressed += () => UIManager.Instance?.HideUI(Paths.RadioUI);
+        var close = GetNode<Button>("Frame/closeBtn");
+        ButtonPressScale.AttachWithClick(close);
+        close.Pressed += () => UIManager.Instance?.HideUI(Paths.RadioUI);
         _knobSprite = GetNode<TextureRect>("Frame/RadioStageCard/KnobSprite");
         _knobTouchZone = GetNode<Control>("Frame/RadioStageCard/KnobTouchZone");
         _knobTouchZone.GuiInput += OnKnobGuiInput;
@@ -63,6 +65,7 @@ public partial class RadioUI : Control
         {
             int index = i;
             _scaleButtons[i] = GetNode<Button>($"Frame/RadioStageCard/ScaleTag{index}");
+            ButtonPressScale.AttachWithClick(_scaleButtons[i]);
             _scaleLabels[i] = _scaleButtons[i].GetNode<Label>("Label");
             _scaleButtons[i].Pressed += () => SelectChannel(index);
         }

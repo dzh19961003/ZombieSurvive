@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" path="res://UI/Explore/ExploreRoomHeader.tscn" id="ExploreRoomHeader"]
 [ext_resource type="Script" path="res://Scripts/UI/Explore/ExploreLayerDots.cs" id="script_ExploreLayerDots"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/building/lock.png" id="lock"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/plan.png" id="plan"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/survey_panel.png" id="survey_panel"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/divider.png" id="divider"]
 [ext_resource type="Script" path="res://Scripts/UI/Explore/RoomChooseRoute.cs" id="script_RoomChooseRoute"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/direction.png" id="direction"]
@@ -86,16 +86,16 @@ mouse_filter = 2
 script = ExtResource("script_ExploreLayerDots")
 lockIcon = ExtResource("lock")
 
-[node name="Plan" type="TextureRect" parent="Stage"]
-offset_left = 0
-offset_top = 681
-offset_right = 1080
-offset_bottom = 1151
+[node name="SurveyPanel" type="TextureRect" parent="Stage"]
+texture_filter = 2
+offset_left = 18
+offset_top = 795
+offset_right = 1062
+offset_bottom = 1886
 mouse_filter = 2
-texture = ExtResource("plan")
+texture = ExtResource("survey_panel")
 expand_mode = 1
 stretch_mode = 0
-texture_filter = 2
 
 [node name="Directions" type="Control" parent="Stage"]
 offset_left = 0

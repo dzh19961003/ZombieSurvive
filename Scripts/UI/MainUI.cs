@@ -10,10 +10,12 @@ namespace MyProject
         [Export] public TextureButton sleepBtn;
 
         private const string FacilityAssets = "res://Assets/Images/UI/Main/";
+        private const string SweepShaderPath = "res://Assets/Images/UI/Explore/weather_badge_sweep.gdshader";
         private static readonly Vector2I FacilityIconSize = new(52, 48);
         private static readonly Color LockedFacilityText = new(0.81f, 0.81f, 0.81f);
         private readonly List<(TextureButton Button, Marker2D Anchor)> _entries = new();
         private readonly List<Action> _refreshFacilityLocks = new();
+        private readonly List<(string TaskId, ColorRect Overlay)> _tutorialSweeps = new();
         private Control _entryLayer;
         private List<Control> _fixedHud;
         private ColorRect _lightningFlash;
@@ -32,6 +34,7 @@ namespace MyProject
                 _fixedHud.Add(menu.Toggle);
                 _fixedHud.Add(menu.Dropdown);
             }
+            ButtonPressScale.AttachButtonsWithClick(propertyBtn, sleepBtn);
             propertyBtn.Pressed += EnterPro;
             sleepBtn.Pressed += () =>
             {
@@ -44,6 +47,7 @@ namespace MyProject
                 {
                     tips = UIManager.Instance.ShowCommonTips("上床休息", "你非常饥饿！现在睡觉可能就见不到明天的太阳了，是否确定睡觉？");
                 }
+                tips.EnableButtonFeedback();
                 tips.OnConfirm = () =>
                     {
                         double tentHealing = UIManager.Instance.CompleteSleep();
@@ -102,7 +106,8 @@ namespace MyProject
             var workstation = rooftop.GetNode<Workstation>("Workstation");
             var plant = rooftop.GetNode<Plant>("Plant");
             var train = rooftop.GetNode<Train>("Train");
-            AddEntry(warehouse, "仓库", GetAtlasIcon(icons, 0), warehouse.OpenWarehouse);
+            var warehouseEntry = AddEntry(warehouse, "仓库", GetAtlasIcon(icons, 0), warehouse.OpenWarehouse);
+            AddTutorialSweep(warehouseEntry, TaskManager.TaskDay1EatAtWarehouse);
             AddEntry(tent, "帐篷", GetAtlasIcon(icons, 1), tent.OpenTentUI);
             AddLockableEntry(workstation, "工作台", 2, workstation.OpenWorkstation,
                 () => PlayerManager.Instance?.WorkstationUnlocked == true);
@@ -111,8 +116,9 @@ namespace MyProject
             AddLockableEntry(train, "自律区", 4, train.OpenTrainUI,
                 () => PlayerManager.Instance?.TrainUnlocked == true);
             var radio = rooftop.GetNode<global::Radio>("Radio");
-            AddEntry(radio, "收音机",
+            var radioEntry = AddEntry(radio, "收音机",
                 GD.Load<Texture2D>(FacilityAssets + "facility_radio.png"), radio.OpenRadioUI);
+            AddTutorialSweep(radioEntry, TaskManager.TaskDay1CheckRadio);
 
             var door = rooftop.GetNode<Door>("Door");
             var exploreEntry = AddEntry(door, "外出探索",
@@ -173,6 +179,7 @@ namespace MyProject
                 else
                 {
                     button.TextureClickMask = hitArea;
+                    ButtonPressScale.AttachWithClick(button);
                     button.Pressed += open;
                 }
                 _entryLayer.AddChild(button);
@@ -181,8 +188,42 @@ namespace MyProject
             }
         }
 
+        private void AddTutorialSweep(TextureButton button, string taskId)
+        {
+            var material = new ShaderMaterial { Shader = GD.Load<Shader>(SweepShaderPath) };
+            material.SetShaderParameter("use_plate_mask", true);
+            material.SetShaderParameter("plate_mask", button.TextureNormal);
+            var overlay = new ColorRect
+            {
+                Name = "TutorialSweep",
+                Material = material,
+                MouseFilter = MouseFilterEnum.Ignore,
+                Visible = false,
+            };
+            button.AddChild(overlay);
+            button.MoveChild(overlay, 0);
+            overlay.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+            _tutorialSweeps.Add((taskId, overlay));
+
+            Tween sweep = null;
+            overlay.VisibilityChanged += () =>
+            {
+                sweep?.Kill();
+                sweep = null;
+                if (!overlay.IsVisibleInTree()) return;
+
+                material.SetShaderParameter("progress", 0f);
+                sweep = overlay.CreateTween().SetLoops();
+                sweep.TweenProperty(material, "shader_parameter/progress", 1f, 0.85).From(0f);
+                sweep.TweenInterval(2.0);
+            };
+        }
+
         public override void _Process(double delta)
         {
+            foreach (var (taskId, overlay) in _tutorialSweeps)
+                overlay.Visible = TaskManager.Instance?.IsTaskActive(taskId) == true;
+
             if (_entries.Count == 0 || !IsVisibleInTree()) return;
 
             _entryLayer.Visible = !UIManager.Instance.IsSceneClickBlocked();

@@ -102,12 +102,14 @@ public partial class StartMenuNewGame : ColorRect
 
     private readonly TalentCardRefs[] talentCards = new TalentCardRefs[InitialTalentCount];
     private readonly int[] currentTalentIds = new int[InitialTalentCount];
+    private readonly PopupEffect popupEffect = new();
 
     private int freeRefreshesUsed;
     private int adRefreshesUsed;
     private int selectedDifficulty = DifficultyNormal;
     private bool realisticUnlocked;
 
+    private Control popupContent;
     private Button refreshBtn;
     private TextureRect adIcon;
     private Label refreshLabel;
@@ -147,6 +149,8 @@ public partial class StartMenuNewGame : ColorRect
 
     public override void _Ready()
     {
+        // 缩放居中容器，避免容器重新排版时重置内部面板的缩放。
+        popupContent = GetNode<Control>("Center");
         BuildStyles();
 
         talentCards[0] = BuildTalentCard(GetNode<Button>("%TalentSlot0"), 0);
@@ -197,6 +201,7 @@ public partial class StartMenuNewGame : ColorRect
         if (!IsVisibleInTree())
             return;
         SyncOrInitializeDraft();
+        popupEffect.Play(popupContent);
     }
 
     public void SyncOrInitializeDraft()

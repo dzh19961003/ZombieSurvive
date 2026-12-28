@@ -306,7 +306,7 @@ public partial class BattleStatusDisplay : Control
 
         button.GetNode<TextureRect>("Glyph").Texture = texture;
         button.GetNode<Label>("Text").Text = preview.TurnsRemaining.ToString();
-        SetBuff(button, new Buff(definition.Name, [BattleDescription.Format(definition.Des, encounter.ResolveEnemyAttribute)],
+        SetBuff(button, new Buff(definition.Name, [encounter.DescribeEnemyAction(definition)],
             preview.TurnsRemaining));
     }
 

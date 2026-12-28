@@ -5,7 +5,8 @@ public static class Consts
 {
     public const double UnarmedDamageMultiplier = 0.6;
 
-    // 每天早晨起床判定当天白天是否为雨天的百分比概率（0~100，调试期先填 100）。
+    public const int GuaranteedSunnyDays = 2;
+    // 每天早晨起床判定当天白天是否为雨天的百分比概率（0~100）。
     public const int RainyDayChance = 20;
     // 已判定为雨天时，出现雷雨的百分比概率（0~100）。
     public const int ThunderstormChance = 30;
@@ -73,7 +74,7 @@ public static class Consts
     public const int SafeHouseExploreStaminaRecovery = 5;
     public const double SafeHouseHealthRecovery = 0.20;
 
-    // 有普通敌人池的房间，消耗体力探索后判定，低于强制卡和背包的优先级。
+    // 有普通敌人池的房间，消耗体力探索后判定，与背包和安全屋同优先度。
     public const int WanderingZombieChance = 20;
     public const int WanderingZombieTurns = 2;
     public const int WanderingZombieMaxPerRoom = 2;

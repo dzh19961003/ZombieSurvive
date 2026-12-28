@@ -106,6 +106,7 @@ namespace MyProject
             if (!Visible || UIManager.Instance == null) return;
             var details = (DetailsTalent)UIManager.Instance.ShowUI("res://UI/DetailsTag/DetailsTalent.tscn");
             details.InitialTips(TalentID);
+        details.EnableButtonFeedback();
         }
     }
 }

@@ -89,6 +89,7 @@ internal partial class RadioReminder : Node2D
 
         if (_reminderDay != game.DayCount)
         {
+            if (TaskManager.Instance?.ActiveRadioDialogue != null && ui.IsSceneClickBlocked()) return;
             ResetReminder();
             _reminderDay = game.DayCount;
             PlayBurst();
@@ -117,6 +118,7 @@ internal partial class RadioReminder : Node2D
 
     private bool CanRemind(GameManager game, UIManager ui) =>
         game != null && game.HasClosedCurrentDiary && game.RadioLastOpenedDay != game.DayCount
+        && TaskManager.Instance?.AllowsRadioReminder != false
         && game.CurrentTimePeriod < GameManager.MaxTimePeriod && game.ExplorationBattle == null
         && IsVisibleInTree() && ui?.MainHud?.IsVisibleInTree() == true;
 

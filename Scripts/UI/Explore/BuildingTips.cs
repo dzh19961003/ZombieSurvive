@@ -30,11 +30,15 @@ public partial class BuildingTips : Control
     [Export] private ScrollContainer descriptionScroll;
     [Export(PropertyHint.Range, "0,100,1")] public int previewProgress = 10;
 
+    private readonly PopupEffect popupEffect = new();
+    private Control popupFrame;
     private int buildingID;
     private bool enteringBuilding;
 
     public override void _Ready()
     {
+        popupFrame = GetNode<Control>("Frame");
+        ButtonPressScale.AttachButtonsWithClick(cancelBtn, confirmBtn);
         cancelBtn.Pressed += Close;
         confirmBtn.Pressed += Confirm;
         VisibilityChanged += () =>
@@ -70,6 +74,7 @@ public partial class BuildingTips : Control
         SetSupply(equipStars, building.Equip);
         SetSupply(materialStars, building.Material);
         RefreshProgress();
+        popupEffect.Play(popupFrame);
     }
 
     public void RefreshProgress()

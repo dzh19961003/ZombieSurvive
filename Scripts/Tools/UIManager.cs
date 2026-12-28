@@ -15,6 +15,7 @@ public partial class UIManager : Node
     // key = 面板场景的路径，value = 面板节点本身
     private Dictionary<string, Control> _panels = new();
     internal MainUI MainHud => _panels.GetValueOrDefault(Paths.MainUI) as MainUI;
+    internal bool IsWarehouseOpen => _panels.GetValueOrDefault(Paths.WarehouseUI)?.IsVisibleInTree() == true;
     private readonly Dictionary<string, AudioStreamPlayer> _facilitySounds = new();
 
     private BattleScreen activeBattle;
@@ -25,6 +26,7 @@ public partial class UIManager : Node
     private AudioStreamPlayer backgroundMusic;
     private AudioStreamPlayer backpackOpenSound;
     private AudioStreamPlayer foodChewSound;
+    private AudioStreamPlayer buttonClickSound;
     private Tween musicFade;
     private bool dayMusicAllowed;
     private bool dayMusicPaused;
@@ -63,6 +65,15 @@ public partial class UIManager : Node
             Stream = GD.Load<AudioStream>("res://Assets/sound/food_chew.mp3")
         };
         AddChild(foodChewSound);
+        buttonClickSound = new AudioStreamPlayer
+        {
+            Name = "ButtonClickSound",
+            Bus = "Effects",
+            VolumeDb = -7f,
+            MaxPolyphony = 3,
+            Stream = GD.Load<AudioStream>("res://Assets/sound/ui_button_click.wav")
+        };
+        AddChild(buttonClickSound);
         PrepareFacilitySounds();
         // 启动先显示开始菜单，点"新游戏"后再进主界面
         StartMenuPanel = ShowUI(Paths.StartMenu);
@@ -73,6 +84,7 @@ public partial class UIManager : Node
 
     internal void PlayBackpackOpenSound() => backpackOpenSound.Play();
     internal void PlayFoodChewSound() => foodChewSound.Play();
+    internal void PlayButtonClickSound() => buttonClickSound.Play();
 
     private void ConnectVitalNotices()
     {
@@ -341,9 +353,12 @@ public partial class UIManager : Node
             {
                 ticket -= candidate.Weight;
                 if (ticket < 0)
-                    return OpenBattle(candidate.Enemy, GameManager.Instance.ExplorationBattle ?? new BattleSession(PlayerManager.Instance),
+                {
+                    var game = GameManager.Instance;
+                    return OpenBattle(candidate.Enemy, game.ExplorationBattle ?? new BattleSession(PlayerManager.Instance),
                         resume, onDefeat: onDefeat, source: source, backdrop: backdrop, warningDelay: warningDelay,
-                        elite: elite);
+                        elite: elite, weather: game.CurrentWeather);
+                }
             }
         }
 
@@ -371,7 +386,7 @@ public partial class UIManager : Node
 
     private bool OpenBattle(Enemy enemy, BattleSession session, System.Action resume, BattleDebugLoadout debugLoadout = null,
         System.Action onDefeat = null, Control source = null, Texture2D backdrop = null, double warningDelay = 0,
-        bool elite = false)
+        bool elite = false, GameManager.Weather weather = GameManager.Weather.Sunny)
     {
         if (GodotObject.IsInstanceValid(activeBattle) && !activeBattle.IsQueuedForDeletion())
             return false;
@@ -384,7 +399,7 @@ public partial class UIManager : Node
         void StartBattle()
         {
             var screen = scene.Instantiate<BattleScreen>();
-            screen.Initialize(enemy, session, resume, debugLoadout, onDefeat);
+            screen.Initialize(enemy, session, resume, debugLoadout, onDefeat, weather);
             if (source != null)
                 screen.OnVictory = () => GameManager.Instance.RecordExplorationVictory(elite);
             activeBattle = screen;
@@ -850,6 +865,7 @@ public partial class UIManager : Node
     internal CommonTips2 ShowCommonTips2(string tips, bool allowClickThrough)
     {
         CommonTips2 commonTips2 = (CommonTips2)ShowUI("res://UI/CommonTips2.tscn");
+        commonTips2.MouseFilter = allowClickThrough ? Control.MouseFilterEnum.Ignore : Control.MouseFilterEnum.Stop;
         commonTips2.MouseBehaviorRecursive = allowClickThrough
             ? Control.MouseBehaviorRecursiveEnum.Disabled
             : Control.MouseBehaviorRecursiveEnum.Inherited;

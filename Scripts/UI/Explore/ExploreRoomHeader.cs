@@ -24,7 +24,7 @@ public partial class ExploreRoomHeader : Control
     [Export] private ProgressBar roomProgressBar;
     [Export] private Label noiseLabel;
     [Export] private ProgressBar noiseBar;
-    [Export] public bool TallDescription { get; set; }
+    [Export] public bool EventHeader { get; set; }
 
     private StyleBoxFlat noiseFill;
     private StyleBoxFlat noiseCardStyle;
@@ -38,7 +38,19 @@ public partial class ExploreRoomHeader : Control
     private float phase;
     private float period;
     private Color normalWell;
+    private ColorRect progressWarning;
+    private ShaderMaterial progressWarningMaterial;
+    private Label progressCaption;
+    private Color normalProgressCaption;
+    private Color normalProgressValue;
+    private Button progressHit;
+    private Panel progressTip;
+    private Tween progressTipTween;
+    private bool hasRoomElite;
+    private float progressPhase;
+    private MapWeatherEffects weatherEffects;
 
+    private const float ProgressWarningPeriod = 1.62f;
     private static readonly Color SafeBorder = new(0.19f, 0.44f, 0.58f, 0.92f);
     private static readonly Color WarnBorder = new(0.58f, 0.42f, 0.22f, 0.92f);
     private static readonly Color DangerBorder = new("#d74949");
@@ -54,6 +66,7 @@ public partial class ExploreRoomHeader : Control
     public override void _Ready()
     {
         InGame = statusBar.BindToGame(GetParent().GetParent());
+        weatherEffects = stageCard.GetNode<MapWeatherEffects>("WeatherEffects");
         if (noiseBar.GetThemeStylebox("fill") is StyleBoxFlat fill)
         {
             noiseFill = (StyleBoxFlat)fill.Duplicate();
@@ -75,16 +88,50 @@ public partial class ExploreRoomHeader : Control
         warningMaterial = (ShaderMaterial)warning.Material;
         noiseCaption = noiseCard.GetNode<Label>("Caption");
         noiseTip = metrics.GetNode<Panel>("NoiseTip");
-        metrics.GetNode<Button>("NoiseHit").Pressed += ToggleNoiseTip;
+        metrics.GetNode<Button>("NoiseHit").Pressed += () => ToggleTip(noiseTip, ref tipTween);
         noiseTip.VisibilityChanged += () =>
         {
             if (!noiseTip.IsVisibleInTree()) noiseTip.Hide();
         };
+        progressWarning = remainingCard.GetNode<ColorRect>("Warning");
+        progressWarningMaterial = (ShaderMaterial)progressWarning.Material;
+        progressCaption = remainingCard.GetNode<Label>("Caption");
+        normalProgressCaption = progressCaption.GetThemeColor("font_color");
+        normalProgressValue = roomProgressLabel.GetThemeColor("font_color");
+        progressHit = metrics.GetNode<Button>("ProgressHit");
+        progressTip = metrics.GetNode<Panel>("ProgressTip");
+        progressHit.Pressed += () => ToggleTip(progressTip, ref progressTipTween);
+        progressTip.VisibilityChanged += () =>
+        {
+            if (!progressTip.IsVisibleInTree()) progressTip.Hide();
+        };
+        roomProgressBar.ValueChanged += _ => UpdateProgressWarning();
         SetProcess(false);
         noiseBar.MaxValue = Consts.ExploreNoiseCapacity;
         SetNoise((float)noiseBar.Value);
         SetProgress(4, 8);
         ApplyLayout();
+        if (InGame && GameManager.Instance is { } game)
+        {
+            game.WeatherChanged += RefreshWeather;
+            game.TimeChanged += OnTimeChanged;
+            RefreshWeather();
+        }
+    }
+
+    public override void _ExitTree()
+    {
+        if (!InGame || !IsInstanceValid(GameManager.Instance)) return;
+        GameManager.Instance.WeatherChanged -= RefreshWeather;
+        GameManager.Instance.TimeChanged -= OnTimeChanged;
+    }
+
+    private void OnTimeChanged(int period, int day) => RefreshWeather();
+
+    private void RefreshWeather()
+    {
+        weatherEffects.ShowWeather(GameManager.Instance.CurrentWeather);
+        LayoutTitle();
     }
 
     public void RefreshStats() => statusBar.RefreshStats();
@@ -101,18 +148,37 @@ public partial class ExploreRoomHeader : Control
             floor.GetNode<Label>("Row/Number").Text = $"区域 {layer}";
 
         ApplyLayout();
-
-        int maxWidth = hasMetrics ? 760 : 410;
-        titleLabel.Size = new Vector2(maxWidth, 62);
-        int size = 46;
-        var font = titleLabel.GetThemeFont("font");
-        while (size > 32 && font.GetStringSize(buildingName, fontSize: size).X > maxWidth)
-            size -= 2;
-        titleLabel.AddThemeFontSizeOverride("font_size", size);
+        LayoutTitle();
     }
 
-    internal ScrollContainer EventScroll => descriptionScroll;
-    internal Label EventText => descriptionText;
+    private void LayoutTitle()
+    {
+        const float badgeGap = 16f;
+        const float rightInset = 24f;
+        const float titleRowWidth = 760f;
+        float maxWidth = hasMetrics ? titleRowWidth : 410f;
+        Vector2 badgeSize = weatherEffects.BadgeSize * weatherEffects.Scale;
+        if (weatherEffects.Visible)
+        {
+            float popupWidth = weatherEffects.DetailsWidth * weatherEffects.Scale.X;
+            float maxBadgeX = Mathf.Min(titleLabel.Position.X + titleRowWidth - badgeSize.X,
+                stageCard.Size.X - rightInset - popupWidth);
+            maxWidth = Mathf.Min(maxWidth, maxBadgeX - titleLabel.Position.X - badgeGap);
+        }
+
+        titleLabel.Size = new Vector2(maxWidth, titleLabel.Size.Y);
+        int size = 46;
+        var font = titleLabel.GetThemeFont("font");
+        float width = font.GetStringSize(titleLabel.Text, fontSize: size).X;
+        while (size > 32 && width > maxWidth)
+        {
+            size -= 2;
+            width = font.GetStringSize(titleLabel.Text, fontSize: size).X;
+        }
+        titleLabel.AddThemeFontSizeOverride("font_size", size);
+        weatherEffects.Position = titleLabel.Position + new Vector2(Mathf.Min(width, maxWidth) + badgeGap,
+            (titleLabel.Size.Y - badgeSize.Y) * 0.5f);
+    }
 
     private void ApplyLayout()
     {
@@ -121,19 +187,19 @@ public partial class ExploreRoomHeader : Control
         int metricsH;
         int cardH;
 
-        if (!hasMetrics)
+        if (EventHeader)
+        {
+            heroH = hasMetrics ? 252 : 356;
+            descH = 0;
+            metricsH = hasMetrics ? 116 : 0;
+            cardH = heroH + 6 + metricsH + 16;
+        }
+        else if (!hasMetrics)
         {
             heroH = 356;
             descH = 144;
             metricsH = 0;
             cardH = 528;
-        }
-        else if (TallDescription)
-        {
-            heroH = 252;
-            metricsH = 116;
-            cardH = 1532 - 136;
-            descH = cardH - (heroH + 6 + metricsH + 16) - 20;
         }
         else
         {
@@ -152,38 +218,38 @@ public partial class ExploreRoomHeader : Control
 
         if (bgImage != null)
         {
-            bgImage.Position = new Vector2(0, TallDescription ? -44 : -34);
-            bgImage.Size = new Vector2(1018, heroH + (TallDescription ? 96 : 74));
+            bgImage.Position = new Vector2(0, EventHeader ? -44 : -34);
+            bgImage.Size = new Vector2(1018, heroH + (EventHeader ? 96 : 74));
         }
 
         locationPill.Position = new Vector2(24, heroH - 58);
 
         int descY = heroH + 6;
-        if (TallDescription && hasMetrics) descY += metricsH + 16;
+        description.Visible = !EventHeader;
         description.Position = new Vector2(22, descY);
         description.Size = new Vector2(980, descH);
 
         if (descriptionText != null)
         {
-            descriptionText.VerticalAlignment = TallDescription
-                ? VerticalAlignment.Top
-                : VerticalAlignment.Center;
+            descriptionText.VerticalAlignment = VerticalAlignment.Center;
         }
         if (descriptionScroll != null)
         {
-            descriptionScroll.OffsetTop = TallDescription ? 43 : 14;
-            descriptionScroll.OffsetBottom = TallDescription ? -129 : -14;
+            descriptionScroll.OffsetTop = 14;
+            descriptionScroll.OffsetBottom = -14;
         }
 
         if (hasMetrics)
         {
-            int metricsY = TallDescription ? heroH + 6 : descY + descH + 16;
+            int metricsY = EventHeader ? heroH + 6 : descY + descH + 16;
             metrics.Position = new Vector2(22, metricsY);
             metrics.Size = new Vector2(980, metricsH);
             remainingCard.Size = new Vector2(481, metricsH);
             noiseCard.Size = new Vector2(481, metricsH);
+            remainingCard.PivotOffset = remainingCard.Size / 2;
             noiseCard.PivotOffset = noiseCard.Size / 2;
             warningMaterial.SetShaderParameter("height_px", (float)metricsH);
+            progressWarningMaterial.SetShaderParameter("height_px", (float)metricsH);
             float trackY = metricsH - 42;
             remainingCard.GetNode<Control>("Track").Position = new Vector2(16, trackY);
             noiseCard.GetNode<Control>("Track").Position = new Vector2(16, trackY);
@@ -195,35 +261,65 @@ public partial class ExploreRoomHeader : Control
         statusBar,
         titleDiamond,
         titleLabel,
+        weatherEffects,
         floor,
         locationPill,
         description,
         metrics
     };
 
-    public void SetProgress(int completed, int total)
+    public void SetProgress(int completed, int total, bool undefeatedElite = false)
     {
         total = Mathf.Max(0, total);
         completed = Mathf.Clamp(completed, 0, total);
-        roomProgressLabel.Text = $"{completed} / {total}";
-        roomProgressBar.MaxValue = Mathf.Max(1, total);
+        SetProgressTarget(completed, total, undefeatedElite);
         roomProgressBar.Value = completed;
+        UpdateProgressWarning();
     }
 
-    private void ToggleNoiseTip()
+    private void SetProgressTarget(int completed, int total, bool undefeatedElite)
     {
-        tipTween?.Kill();
-        if (noiseTip.Visible)
+        hasRoomElite = undefeatedElite;
+        roomProgressLabel.Text = $"{completed} / {total}";
+        roomProgressBar.MaxValue = Mathf.Max(1, total);
+    }
+
+    private static void ToggleTip(Panel tip, ref Tween animation)
+    {
+        animation?.Kill();
+        if (tip.Visible)
         {
-            noiseTip.Hide();
+            tip.Hide();
             return;
         }
-        noiseTip.Modulate = Colors.White;
-        noiseTip.Show();
-        tipTween = noiseTip.CreateTween().SetIgnoreTimeScale(true);
-        tipTween.TweenInterval(2.4);
-        tipTween.TweenProperty(noiseTip, "modulate:a", 0f, 0.2);
-        tipTween.TweenCallback(Callable.From(noiseTip.Hide));
+        tip.Modulate = Colors.White;
+        tip.Show();
+        animation = tip.CreateTween().SetIgnoreTimeScale(true);
+        animation.TweenInterval(2.4);
+        animation.TweenProperty(tip, "modulate:a", 0f, 0.2);
+        animation.TweenCallback(Callable.From(tip.Hide));
+    }
+
+    private void UpdateProgressWarning()
+    {
+        bool active = hasRoomElite && roomProgressBar.Value * 5 >= roomProgressBar.MaxValue * 4;
+        if (active)
+            progressWarningMaterial.SetShaderParameter("fill_ratio", (float)roomProgressBar.Ratio);
+        if (progressWarning.Visible == active) return;
+
+        progressWarning.Visible = progressHit.Visible = active;
+        roomProgressBar.GetParent<Control>().Visible = !active;
+        remainingCard.SelfModulate = active ? Colors.Transparent : Colors.White;
+        progressCaption.AddThemeColorOverride("font_color", active ? new Color("#ffded4") : normalProgressCaption);
+        roomProgressLabel.AddThemeColorOverride("font_color", active ? new Color("#ffb0a0") : normalProgressValue);
+        if (!active)
+        {
+            progressTipTween?.Kill();
+            progressTip.Hide();
+        }
+        progressPhase = 0;
+        remainingCard.Scale = Vector2.One;
+        SetProcess(active || warning.Visible);
     }
 
     private void SetWarning(bool active)
@@ -239,19 +335,27 @@ public partial class ExploreRoomHeader : Control
         else noiseCaption.RemoveThemeColorOverride("font_color");
         phase = 0;
         noiseCard.Scale = Vector2.One;
-        SetProcess(active);
+        SetProcess(active || progressWarning.Visible);
     }
 
     public override void _Process(double delta)
     {
         if (!metrics.IsVisibleInTree()) return;
-        phase = (phase + (float)delta / period) % 1f;
+        if (warning.Visible)
+            AnimateWarning(noiseCard, warningMaterial, ref phase, period, (float)delta);
+        if (progressWarning.Visible)
+            AnimateWarning(remainingCard, progressWarningMaterial, ref progressPhase, ProgressWarningPeriod, (float)delta);
+    }
+
+    private static void AnimateWarning(Panel card, ShaderMaterial material, ref float phase, float period, float delta)
+    {
+        phase = (phase + delta / period) % 1f;
         // 两次短促的心跳共用一个周期，流光、剪影和面板缩放保持同步。
         float beat = Mathf.Exp(-Mathf.Pow((phase - 0.13f) / 0.053f, 2)) +
             0.52f * Mathf.Exp(-Mathf.Pow((phase - 0.285f) / 0.042f, 2));
-        noiseCard.Scale = Vector2.One + new Vector2(0.009f, 0.019f) * beat;
-        warningMaterial.SetShaderParameter("phase", phase);
-        warningMaterial.SetShaderParameter("beat", beat);
+        card.Scale = Vector2.One + new Vector2(0.009f, 0.019f) * beat;
+        material.SetShaderParameter("phase", phase);
+        material.SetShaderParameter("beat", beat);
     }
 
     public void SetNoise(float noise)
@@ -283,9 +387,13 @@ public partial class ExploreRoomHeader : Control
         noiseLabel.AddThemeColorOverride("font_color", color);
     }
 
-    internal void AppendSearchGain(Tween animation, int completed, int total, float noise, double duration)
+    internal void AppendSearchGain(Tween animation, int completed, int total, bool undefeatedElite, float noise, double duration)
     {
-        animation.Parallel().TweenCallback(Callable.From(() => roomProgressLabel.Text = $"{completed} / {total}"));
+        animation.Parallel().TweenCallback(Callable.From(() =>
+        {
+            SetProgressTarget(completed, total, undefeatedElite);
+            UpdateProgressWarning();
+        }));
         animation.Parallel().TweenProperty(roomProgressBar, "value", completed, duration)
             .SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
         animation.Parallel().TweenMethod(Callable.From<float>(SetNoise),

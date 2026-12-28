@@ -51,6 +51,7 @@ public partial class PlantUI : Control
         _barFillAmber = MakeNineStyle(barTex, 8);
         _barFillAmber.ModulateColor = new Color(1f, 0.682f, 0.337f, 1f);
 
+        ButtonPressScale.AttachButtonsWithClick(closeBtn, upgrade, plant);
         if (closeBtn != null) closeBtn.Pressed += OnCloseButtonPressed;
         if (upgrade != null) upgrade.Pressed += OnUpgradePressed;
         if (plant != null) plant.Pressed += OnPlantPressed;

@@ -67,66 +67,54 @@ flip_h = true
 
 [node name="Row1" parent="." instance=ExtResource("5_row")]
 layout_mode = 0
-offset_left = 28.0
-offset_top = 616.0
-offset_right = 904.0
-offset_bottom = 908.0
+offset_left = 24.0
+offset_top = 619.0
+offset_right = 912.0
+offset_bottom = 911.0
 
 [node name="Icon" parent="Row1" index="1"]
-offset_left = 54.0
-offset_top = 54.0
-offset_right = 218.0
-offset_bottom = 238.0
+offset_left = 57.0
+offset_top = 69.0
+offset_right = 219.0
+offset_bottom = 221.0
 
 [node name="Row2" parent="." instance=ExtResource("5_row")]
 layout_mode = 0
-offset_left = 28.0
+offset_left = 24.0
 offset_top = 930.0
-offset_right = 904.0
+offset_right = 912.0
 offset_bottom = 1222.0
 
 [node name="Icon" parent="Row2" index="1"]
 texture = ExtResource("6_treadmill")
 
-[node name="Name" parent="Row2" index="2"]
+[node name="Name" parent="Row2/Title" index="0"]
 text = "跑步机"
 
-[node name="ExpLabel" parent="Row2/ExpRow" index="0"]
-text = "速度经验"
+[node name="StatLabel" parent="Row2/Title" index="2"]
+text = "速度"
 
 [node name="Label" parent="Row2/ActionBtn" index="0"]
 text = "跑步 »"
 
 [node name="Row3" parent="." instance=ExtResource("5_row")]
 layout_mode = 0
-offset_left = 28.0
-offset_top = 1244.0
-offset_right = 904.0
-offset_bottom = 1536.0
+offset_left = 24.0
+offset_top = 1243.0
+offset_right = 912.0
+offset_bottom = 1535.0
 
 [node name="Icon" parent="Row3" index="1"]
 texture = ExtResource("7_bookshelf")
 
-[node name="Name" parent="Row3" index="2"]
+[node name="Name" parent="Row3/Title" index="0"]
 text = "书柜"
 
-[node name="ExpLabel" parent="Row3/ExpRow" index="0"]
-text = "智力经验"
+[node name="StatLabel" parent="Row3/Title" index="2"]
+text = "智力"
 
 [node name="Label" parent="Row3/ActionBtn" index="0"]
 text = "阅读 »"
-
-[node name="BottomNote" type="Label" parent="."]
-layout_mode = 0
-offset_left = 28.0
-offset_top = 1554.0
-offset_right = 904.0
-offset_bottom = 1596.0
-theme_override_colors/font_color = Color(0.486275, 0.639216, 0.745098, 1)
-theme_override_font_sizes/font_size = 26
-text = "当前经验效率 +25% · 次日早晨重置次数"
-horizontal_alignment = 1
-vertical_alignment = 1
 
 [editable path="Row1"]
 [editable path="Row2"]

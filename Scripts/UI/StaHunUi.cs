@@ -81,8 +81,11 @@ public partial class StaHunUi : Control
             };
         }
 
-        GetNode<Button>("Hunger").Pressed += EnterWarehouse;
-        GetNode<Button>("Stamina").Pressed += () => UIManager.Instance?.ShowUI(Paths.TentUI);
+        var hunger = GetNode<Button>("Hunger");
+        var stamina = GetNode<Button>("Stamina");
+        ButtonPressScale.AttachButtonsWithClick(hunger, stamina);
+        hunger.Pressed += EnterWarehouse;
+        stamina.Pressed += () => UIManager.Instance?.ShowUI(Paths.TentUI);
         GetNode<Button>("Clock").Pressed += OpenDiaryReview;
         _slots = GetNode<HBoxContainer>("Hunger/Slots");
         _stateTag = GetNode<Panel>("Hunger/State");

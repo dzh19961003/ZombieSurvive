@@ -381,6 +381,7 @@ public partial class BattleScreen : Control
     private BattleStatusDisplay statusDisplay;
     private Control debugLoadoutPanel;
     private BagUI bag;
+    private GameManager.Weather weather;
     private int temporaryMedicineId;
     private bool usedItemThisTurn;
     private bool deferAttackVitals;
@@ -398,13 +399,14 @@ public partial class BattleScreen : Control
     private bool WaitingForPlayerTurn => phase is Phase.Advancing or Phase.Resolving or Phase.Victory;
 
     internal void Initialize(Enemy enemyData, BattleSession battleSession, Action returnToExplore,
-        BattleDebugLoadout loadout = null, Action returnAfterDefeat = null)
+        BattleDebugLoadout loadout = null, Action returnAfterDefeat = null, GameManager.Weather battleWeather = GameManager.Weather.Sunny)
     {
         enemy = enemyData;
         session = battleSession;
         onExit = returnToExplore;
         onDefeat = returnAfterDefeat;
         debugLoadout = loadout;
+        weather = battleWeather;
         temporaryMedicineId = loadout != null ? DebugMedicineItemId : 0;
     }
 
@@ -420,7 +422,7 @@ public partial class BattleScreen : Control
             Strong = 10, Speed = 5, EnemyAttack = 1, EnemyAction = [101]
         };
         session ??= new BattleSession(player);
-        encounter = new BattleEncounter(player, enemy, debugLoadout);
+        encounter = new BattleEncounter(player, enemy, debugLoadout, weather);
         session.BattleStarted(player, encounter.OpeningHeadCharges, encounter.HeadCooldownReduction);
 
         background = GetNode<Control>("Background");

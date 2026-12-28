@@ -11,6 +11,7 @@ public partial class DetailsState : Control
     [Export] public Panel timeBG;
     public override void _Ready()
     {
+        ButtonPressScale.AttachWithClick(closeBtn);
         BG.Pressed += () =>
         {
             UIManager.Instance.HideUI("res://UI/DetailsTag/DetailsState.tscn");            

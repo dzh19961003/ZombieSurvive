@@ -13,6 +13,14 @@ public partial class ExploreChooseUI : Control
 
     private const string OptionPath = "res://UI/Explore/eventOptionBar.tscn";
     private const string StrategyPath = "res://UI/Explore/ExploreStrategyUI.tscn";
+    private const float DesignWidth = 1080f;
+    private const float DesignHeight = 1920f;
+    private const int VisibleOptionSlots = 3;
+    private const int OptionHeight = 100;
+    private const float JournalWidthLimit = 0.88f;
+    private const int JournalLinePitch = 46;
+    private const int JournalFontSize = 32;
+    private const int JournalRuleOffset = 34;
 
     // 事件结束后回到下面那层探索策略界面，直接刷新它，不重新创建
     public ExploreStrategyUI strategy;
@@ -22,10 +30,27 @@ public partial class ExploreChooseUI : Control
     private WarehouseDetails itemDetails;
     private int subTaskId;
     private ExploreRolls Rolls => GameManager.Instance.Rolls;
+    private Control stage;
+    private Control journalArea;
+    private Control notebook;
+    private Control optionSlots;
+    internal ScrollContainer EventScroll { get; private set; }
 
     public override void _Ready()
     {
         itemDetails = GetNode<WarehouseDetails>("WarehouseDetails");
+        stage = GetNode<Control>("Stage");
+        journalArea = GetNode<Control>("Stage/JournalArea");
+        notebook = journalArea.GetNode<Control>("Notebook");
+        typingSpeedButton = journalArea.GetNode<Button>("TypingSpeed");
+        optionSlots = GetNode<Control>("Stage/Options/EmptySlots");
+        EventScroll = notebook.GetNode<ScrollContainer>("Scroll");
+        optionSlots.Draw += DrawEmptyOptionSlots;
+        optionBox.ChildOrderChanged += optionSlots.QueueRedraw;
+        Resized += LayoutStage;
+        roomHeader.Resized += LayoutStage;
+        journalArea.Resized += FitNotebook;
+        LayoutStage();
         CreateHistory();
         SetupReading();
         // F6 单跑这个场景时单例都不存在，用假数据把界面画出来
@@ -35,6 +60,38 @@ public partial class ExploreChooseUI : Control
             return;
         }
         GameManager.Instance.BagItemsChanged += RefreshVisibleOptions;
+    }
+
+    private void LayoutStage()
+    {
+        var available = new Rect2(Vector2.Zero, Size);
+        if (OS.HasFeature("mobile"))
+        {
+            var physicalSafeArea = (Rect2)DisplayServer.GetDisplaySafeArea();
+            var toScreen = GetViewport().GetScreenTransform() * GetGlobalTransformWithCanvas();
+            var safeArea = toScreen.AffineInverse() * physicalSafeArea;
+            var visibleSafeArea = available.Intersection(safeArea);
+            if (visibleSafeArea.HasArea()) available = visibleSafeArea;
+        }
+        if (!available.HasArea()) return;
+
+        // 顶部和选项使用同一设计宽度，保留现有卡片的尺寸与间距。
+        float scale = Mathf.Min(1f, Mathf.Min(available.Size.X / DesignWidth, available.Size.Y / DesignHeight));
+        stage.Scale = Vector2.One * scale;
+        stage.Position = available.Position + new Vector2((available.Size.X - DesignWidth * scale) / 2f, 0f);
+        stage.Size = new Vector2(DesignWidth, available.Size.Y / scale);
+        journalArea.OffsetTop = roomHeader.Size.Y;
+        FitNotebook();
+    }
+
+    private void FitNotebook()
+    {
+        float sideSpace = -typingSpeedButton.OffsetLeft + 16f;
+        float maxWidth = Mathf.Min(journalArea.Size.X * JournalWidthLimit, journalArea.Size.X - sideSpace * 2f);
+        float scale = Mathf.Min(Mathf.Max(0f, maxWidth) / notebook.Size.X,
+            Mathf.Max(0f, journalArea.Size.Y - 36f) / notebook.Size.Y);
+        notebook.Scale = Vector2.One * scale;
+        notebook.Position = (journalArea.Size - notebook.Size * scale) / 2f;
     }
 
     public override void _ExitTree()
@@ -83,26 +140,21 @@ public partial class ExploreChooseUI : Control
 
     private void RefreshRoomProgress()
     {
-        roomHeader.SetProgress(GameManager.Instance.GetRoomProgress(currentRoom), currentRoom.ExploreNum);
+        var gm = GameManager.Instance;
+        roomHeader.SetProgress(gm.GetRoomProgress(currentRoom), currentRoom.ExploreNum, gm.HasUndefeatedRoomElite(currentRoom));
     }
     #endregion
 
     private VBoxContainer history;
     private VBoxContainer entry;
     private EventRewards searchCosts;
+    private int journalLineSpacing;
+    private StyleBoxEmpty journalTextPadding;
 
     private void CreateHistory()
     {
-        var scroll = roomHeader.EventScroll;
-        var panel = scroll.GetParent<Control>();
-        panel.SelfModulate = Colors.Transparent;
-        panel.GetNode<Control>("Accent").Hide();
-        var paper = GetNode<TextureRect>("Stage/Journal");
-        paper.Reparent(panel, false);
-        panel.MoveChild(paper, 0);
-        paper.Position = new Vector2(0, 3);
-        scroll.OffsetLeft = 96;
-        scroll.OffsetRight = -62;
+        var scroll = EventScroll;
+        var rules = notebook.GetNode<Control>("PaperLines");
         var thumb = new StyleBoxFlat { BgColor = new Color("#956535b0") };
         thumb.SetCornerRadiusAll(3);
         thumb.ContentMarginLeft = thumb.ContentMarginRight = 3;
@@ -111,17 +163,22 @@ public partial class ExploreChooseUI : Control
         foreach (var key in new[] { "grabber", "grabber_highlight", "grabber_pressed" })
             scrollbar.AddThemeStyleboxOverride(key, thumb);
         scrollbar.AddThemeStyleboxOverride("scroll", new StyleBoxEmpty());
-        // 纸张保持静止，横线随正文移动，物品和属性行也保留中线。
-        paper.Draw += () =>
+        // 格线与正文共用起点和行距，滚动时一起移动。
+        rules.Draw += () =>
         {
-            for (int y = 33 - scroll.ScrollVertical % 46; y <= 861; y += 46)
-                if (y >= 33) paper.DrawRect(new Rect2(94, y, 808, 2), new Color("#875b3c42"));
+            float firstRule = scroll.Position.Y - rules.Position.Y + JournalRuleOffset;
+            float y = firstRule - scroll.ScrollVertical % JournalLinePitch;
+            for (; y <= rules.Size.Y; y += JournalLinePitch)
+                if (y >= 0) rules.DrawRect(new Rect2(0, y, rules.Size.X, 2), new Color("#875b3c42"));
         };
-        scrollbar.ValueChanged += _ => paper.QueueRedraw();
-        roomHeader.EventText.Hide();
+        scrollbar.ValueChanged += _ => rules.QueueRedraw();
         history = new VBoxContainer { Name = "EventHistory", SizeFlagsHorizontal = SizeFlags.ExpandFill };
-        history.AddThemeConstantOverride("separation", 14);
+        history.AddThemeConstantOverride("separation", 0);
         scroll.AddChild(history);
+        var font = history.GetThemeFont("font", "Label");
+        journalLineSpacing = JournalLinePitch - Mathf.RoundToInt(font.GetHeight(JournalFontSize));
+        // Label 不把最后一行的行距算入高度，用底部留白补齐这一格。
+        journalTextPadding = new StyleBoxEmpty { ContentMarginBottom = journalLineSpacing };
         // 内容增长时跟随最新一行，手动回看不改变范围。
         scrollbar.Changed += () => scroll.ScrollVertical = (int)scrollbar.MaxValue;
         scroll.GuiInput += input => DragHistory(input, null);
@@ -134,7 +191,7 @@ public partial class ExploreChooseUI : Control
         if (row != null && Mathf.Abs(move.Relative.X) > Mathf.Abs(move.Relative.Y))
             row.ScrollHorizontal -= Mathf.RoundToInt(move.Relative.X);
         else
-            roomHeader.EventScroll.ScrollVertical -= Mathf.RoundToInt(move.Relative.Y);
+            EventScroll.ScrollVertical -= Mathf.RoundToInt(move.Relative.Y);
     }
 
     private Label AppendText(string text, bool choice = false)
@@ -143,24 +200,36 @@ public partial class ExploreChooseUI : Control
         {
             if (IsInstanceValid(entry) && entry.GetParent() == history && entry.GetChild(-1) is Label)
             {
-                var divider = new Control { CustomMinimumSize = new Vector2(0, 32), MouseFilter = MouseFilterEnum.Ignore };
+                var divider = new Control
+                {
+                    CustomMinimumSize = new Vector2(0, JournalLinePitch),
+                    MouseFilter = MouseFilterEnum.Ignore
+                };
                 divider.Draw += () =>
                 {
                     var mid = divider.Size.X / 2;
+                    float center = JournalLinePitch / 2f;
                     var ink = new Color("#9e785980");
-                    divider.DrawRect(new Rect2(mid - 56, 15, 42, 2), ink);
-                    divider.DrawRect(new Rect2(mid + 14, 15, 42, 2), ink);
-                    divider.DrawColoredPolygon(new Vector2[] { new(mid, 10), new(mid + 6, 16),
-                        new(mid, 22), new(mid - 6, 16) }, new Color("#976b4c"));
+                    divider.DrawRect(new Rect2(mid - 56, center - 1, 42, 2), ink);
+                    divider.DrawRect(new Rect2(mid + 14, center - 1, 42, 2), ink);
+                    divider.DrawColoredPolygon(new Vector2[] { new(mid, center - 6), new(mid + 6, center),
+                        new(mid, center + 6), new(mid - 6, center) }, new Color("#976b4c"));
                 };
                 entry.AddChild(divider);
             }
             entry = new VBoxContainer();
-            entry.AddThemeConstantOverride("separation", 14);
+            entry.AddThemeConstantOverride("separation", 0);
             history.AddChild(entry);
         }
-        var label = (Label)roomHeader.EventText.Duplicate();
-        label.AddThemeConstantOverride("line_spacing", 14);
+        var label = new Label
+        {
+            AutowrapMode = TextServer.AutowrapMode.WordSmart,
+            MouseFilter = MouseFilterEnum.Ignore
+        };
+        label.AddThemeFontSizeOverride("font_size", JournalFontSize);
+        label.AddThemeConstantOverride("line_spacing", journalLineSpacing);
+        label.AddThemeConstantOverride("paragraph_spacing", 0);
+        label.AddThemeStyleboxOverride("normal", journalTextPadding);
         label.SizeFlagsVertical = SizeFlags.ShrinkBegin;
         label.Text = choice ? ">  " + text : text;
         label.AddThemeColorOverride("font_color", new Color(choice ? "#a44212" : "#402d20"));
@@ -171,16 +240,18 @@ public partial class ExploreChooseUI : Control
 
     private HBoxContainer AddCardRow(VBoxContainer parent, int count, bool first = false)
     {
-        var row = new HBoxContainer { CustomMinimumSize = new Vector2(0, 78) };
+        var rowSize = new Vector2(0, 2 * JournalLinePitch);
+        var row = new HBoxContainer { CustomMinimumSize = rowSize };
         row.AddThemeConstantOverride("separation", 36);
         Control container = row;
-        if (count > 3)
+        // 两个标签可以完整显示，更多标签保留横向拖动。
+        if (count > 2)
         {
             var scroll = new ScrollContainer
             {
                 HorizontalScrollMode = ScrollContainer.ScrollMode.ShowNever,
                 VerticalScrollMode = ScrollContainer.ScrollMode.Disabled,
-                CustomMinimumSize = new Vector2(0, 78)
+                CustomMinimumSize = rowSize
             };
             container = scroll;
             scroll.AddChild(row);
@@ -277,14 +348,48 @@ public partial class ExploreChooseUI : Control
     {
         optionBox.Visible = visible;
         if (!visible) ClearChildren(optionBox);
+        optionSlots.QueueRedraw();
+    }
+
+    private void DrawEmptyOptionSlots()
+    {
+        var well = new StyleBoxFlat { BgColor = new Color("#0b1e2c") };
+        well.SetCornerRadiusAll(14);
+        var border = new Color("#466779");
+        var mark = new Color("#64899d");
+        int count = optionBox.Visible ? optionBox.GetChildCount() : 0;
+        int stride = OptionHeight + optionBox.GetThemeConstant("separation");
+        float right = optionSlots.Size.X;
+        for (int i = count; i < VisibleOptionSlots; i++)
+        {
+            float top = i * stride;
+            float bottom = top + OptionHeight;
+            optionSlots.DrawStyleBox(well, new Rect2(0, top, right, OptionHeight));
+            optionSlots.DrawDashedLine(new Vector2(14, top + 1), new Vector2(right - 14, top + 1), border, 2, 9);
+            optionSlots.DrawDashedLine(new Vector2(14, bottom - 1), new Vector2(right - 14, bottom - 1), border, 2, 9);
+            optionSlots.DrawDashedLine(new Vector2(1, top + 14), new Vector2(1, bottom - 14), border, 2, 9);
+            optionSlots.DrawDashedLine(new Vector2(right - 1, top + 14), new Vector2(right - 1, bottom - 14), border, 2, 9);
+
+            var center = new Vector2(right / 2, top + OptionHeight / 2f);
+            optionSlots.DrawLine(center + new Vector2(-48, 0), center + new Vector2(-17, 0), mark, 2);
+            optionSlots.DrawLine(center + new Vector2(17, 0), center + new Vector2(48, 0), mark, 2);
+            optionSlots.DrawPolyline(new Vector2[]
+            {
+                center + new Vector2(-7, 0), center + new Vector2(0, -7), center + new Vector2(7, 0),
+                center + new Vector2(0, 7), center + new Vector2(-7, 0)
+            }, mark, 2);
+        }
     }
 
     private Button advance;
     private Button automatic;
+    private Button typingSpeedButton;
     private Label printing;
     private AudioStreamPlayer writingSound;
     private readonly Queue<string> pendingParagraphs = new();
-    private const float CharactersPerSecond = 36f;
+    private const float CharactersPerSecond = 9f;
+    private const int FastTypingMultiplier = 4;
+    private int typingMultiplier = 1;
     private int paragraphStart;
     private double elapsed;
     private bool waiting;
@@ -293,8 +398,8 @@ public partial class ExploreChooseUI : Control
     private void SetupReading()
     {
         SetProcess(false);
-        advance = GetNode<Button>("Stage/Advance");
-        automatic = GetNode<Button>("Stage/AutoAdvance");
+        advance = notebook.GetNode<Button>("Advance");
+        automatic = notebook.GetNode<Button>("AutoAdvance");
         Tools.StyleCheckButton(automatic, journal: true);
         writingSound = GetNode<AudioStreamPlayer>("WritingSound");
         VisibilityChanged += () =>
@@ -307,10 +412,15 @@ public partial class ExploreChooseUI : Control
             if (waiting) elapsed = 0;
         };
         advance.Pressed += AdvanceParagraph;
+        typingSpeedButton.Pressed += () =>
+        {
+            typingMultiplier = typingMultiplier == FastTypingMultiplier ? 1 : FastTypingMultiplier;
+            typingSpeedButton.Modulate = typingMultiplier == FastTypingMultiplier ? new Color("#ffd08a") : Colors.White;
+        };
         var pulse = advance.CreateTween().SetLoops().SetTrans(Tween.TransitionType.Sine);
         pulse.TweenProperty(advance, "modulate:a", 0.28f, 0.8);
         pulse.TweenProperty(advance, "modulate:a", 1f, 0.8);
-        roomHeader.EventScroll.GuiInput += input =>
+        EventScroll.GuiInput += input =>
         {
             if (input is InputEventMouseButton { ButtonIndex: MouseButton.Left } click)
             {
@@ -358,7 +468,7 @@ public partial class ExploreChooseUI : Control
         printing.VisibleCharacters = paragraphStart;
         // 日记音轨每 0.75 秒一组笔触，按段落时长选一个能连续播放的起点。
         const float takeSeconds = 0.75f;
-        float seconds = length / CharactersPerSecond;
+        float seconds = length / (CharactersPerSecond * typingMultiplier);
         int maxTake = Mathf.Max(0, Mathf.FloorToInt(((float)writingSound.Stream.GetLength() - seconds) / takeSeconds));
         if (IsVisibleInTree()) writingSound.Play(Random.Shared.Next(maxTake + 1) * takeSeconds);
     }
@@ -367,12 +477,14 @@ public partial class ExploreChooseUI : Control
     {
         if (printing == null || itemDetails.Visible || !IsVisibleInTree() || IsQueuedForDeletion()) return;
         if (Engine.TimeScale <= 0) return;
-        elapsed += delta / Engine.TimeScale;
+        double frameSeconds = delta / Engine.TimeScale;
         if (waiting)
         {
+            elapsed += frameSeconds;
             if (automatic.ButtonPressed && elapsed >= 0.5) StartParagraph();
             return;
         }
+        elapsed += frameSeconds * typingMultiplier;
         if (!writingSound.Playing) writingSound.Play();
         int visible = paragraphStart + (int)(elapsed * CharactersPerSecond);
         if (visible >= printing.GetTotalCharacterCount()) FinishParagraph();
@@ -437,9 +549,13 @@ public partial class ExploreChooseUI : Control
 
     private void RefreshVisibleOptions()
     {
-        if (IsQueuedForDeletion() || optionBox.GetChildCount() == 0) return;
-        ClearChildren(optionBox);
-        SpawnOptions();
+        if (IsQueuedForDeletion() || !optionBox.Visible || currentEvent == null || currentEvent.Option.Count == 0)
+            return;
+        for (int i = 0; i < optionBox.GetChildCount(); i++)
+        {
+            var (enough, icon, count) = GetOptionDemand(i);
+            optionBox.GetChild<EventOptionBar>(i).SetDemand(enough, icon, count);
+        }
     }
 
     private static void ClearChildren(Node parent)
@@ -462,29 +578,34 @@ public partial class ExploreChooseUI : Control
             var only = scene.Instantiate<EventOptionBar>();
             optionBox.AddChild(only);
             only.Setup("继续", true, null, 0, () => FinishEvent(false));
-            return;
         }
         for (int i = 0; i < ev.Option.Count; i++)
         {
             int rank = i;   // 闭包里要固定住当前序号
-            bool isExit = Rolls.IsExit(ev.ID, i);
-
-            bool enough = true;
-            Texture2D demandTex = null;
-            int need = 0;
-            if (!isExit && i < ev.Demand.Count)
-            {
-                int demand = ev.Demand[i];
-                need = i < ev.DemandNum.Count ? ev.DemandNum[i] : 0;
-                enough = CheckDemand(demand, need, out demandTex);
-            }
-
+            var (enough, icon, count) = GetOptionDemand(i);
             var bar = scene.Instantiate<EventOptionBar>();
             optionBox.AddChild(bar);
-            if (ev.Option.Count < 3) bar.CustomMinimumSize = new Vector2(980, 136);
-            bar.Setup(ev.Option[i], enough, demandTex, need,
-                () => OnOptionClicked(rank));
+            bar.Setup(ev.Option[i], enough, icon, count, () => OnOptionClicked(rank));
         }
+        RevealOptions();
+    }
+
+    private (bool Enough, Texture2D Icon, int Count) GetOptionDemand(int rank)
+    {
+        var ev = currentEvent;
+        if (rank >= ev.Demand.Count || Rolls.IsExit(ev.ID, rank)) return (true, null, 0);
+        int count = rank < ev.DemandNum.Count ? ev.DemandNum[rank] : 0;
+        bool enough = CheckDemand(ev.Demand[rank], count, out var icon);
+        return (enough, icon, count);
+    }
+
+    private void RevealOptions()
+    {
+        int count = optionBox.GetChildCount();
+        // 三槽以内预留左右回弹空间，长列表继续裁剪在滚动区内。
+        optionBox.GetParent<ScrollContainer>().ClipContents = count > VisibleOptionSlots;
+        for (int i = 0; i < count; i++)
+            optionBox.GetChild<EventOptionBar>(i).Reveal(i);
     }
 
     // 关键工具查角色持有，其余物品仅查探索背包。
@@ -703,6 +824,7 @@ public partial class ExploreChooseUI : Control
             optionBox.AddChild(bar);
             bar.Setup(texts[i], true, i == 2 ? UIManager.GetEffectIcon(10005, effects) : null, i == 2 ? 20 : 0, () => { });
         }
+        RevealOptions();
     }
     #endregion
 }

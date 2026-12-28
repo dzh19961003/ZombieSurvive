@@ -5,11 +5,9 @@ internal enum RadioChannel { Broadcast, Music, Off }
 
 public partial class Radio : Area2D
 {
-    private const string RadioExclusiveTrack = "res://Assets/sound/radio_bgm.mp3";
-
     private static readonly string[] MusicTracks =
     {
-        RadioExclusiveTrack,
+        "res://Assets/sound/city_lights.mp3",
         "res://Assets/sound/daybreak.mp3",
     };
 
@@ -61,11 +59,12 @@ public partial class Radio : Area2D
 
     internal void OpenRadioUI()
     {
-        if (UIManager.Instance is { } ui && !ui.IsSceneClickBlocked())
-        {
-            if (ui.ShowUI(Paths.RadioUI) is RadioUI panel)
-                panel.Open(this);
-        }
+        if (UIManager.Instance is not { } ui || ui.IsSceneClickBlocked()
+            || TaskManager.Instance?.BlockFacilityUntilFirstMeal() == true) return;
+
+        if (ui.ShowUI(Paths.RadioUI) is not RadioUI panel) return;
+        panel.Open(this);
+        TaskManager.Instance?.OnRadioOpened();
     }
 
     internal void PrepareForOpen()
@@ -94,7 +93,6 @@ public partial class Radio : Area2D
 
     internal void SetMusicAllowed(bool allowed)
     {
-        if (_musicAllowed == allowed) return;
         _musicAllowed = allowed;
         RefreshMusic();
     }
@@ -118,7 +116,6 @@ public partial class Radio : Area2D
         if (_music.Stream?.ResourcePath != track)
         {
             _music.Stop();
-            _music.VolumeLinear = track == RadioExclusiveTrack ? 0.7f : 1f;
             var clip = GD.Load<AudioStreamMP3>(track);
             if (clip != null) clip.Loop = true;
             _music.Stream = clip;

@@ -41,11 +41,15 @@ public partial class StartMenu : Control
         _talents = GetNode<StartMenuTalents>("SurvivalTalents");
         _newGameSetup = GetNode<StartMenuNewGame>("NewGameSetup");
         continueBtn = GetNode<Button>("BtnBox/ContinueBtn");
+        var newGameBtn = GetNode<Button>("BtnBox/NewGameBtn");
+        var talentsBtn = GetNode<Button>("BtnBox/TalentsBtn");
+        var settingsBtn = GetNode<Button>("BtnBox/SettingsBtn");
+        ButtonPressScale.AttachButtonsWithClick(newGameBtn, continueBtn, talentsBtn, settingsBtn);
 
-        GetNode<Button>("BtnBox/NewGameBtn").Pressed += OnNewGamePressed;
+        newGameBtn.Pressed += OnNewGamePressed;
         continueBtn.Pressed += OnContinuePressed;
-        GetNode<Button>("BtnBox/TalentsBtn").Pressed += _talents.Show;
-        GetNode<Button>("BtnBox/SettingsBtn").Pressed += _settings.Show;
+        talentsBtn.Pressed += _talents.Show;
+        settingsBtn.Pressed += _settings.Show;
         _settings.VisibilityChanged += SyncButtonsVisibility;
         _talents.VisibilityChanged += SyncButtonsVisibility;
         _newGameSetup.VisibilityChanged += SyncButtonsVisibility;

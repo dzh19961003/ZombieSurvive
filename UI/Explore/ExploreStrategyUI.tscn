@@ -14,6 +14,7 @@
 [ext_resource type="AudioStream" path="res://Assets/sound/explore_quest_appear.mp3" id="quest_appear"]
 [ext_resource type="AudioStream" path="res://Assets/sound/bag_appear.mp3" id="bag_appear"]
 [ext_resource type="AudioStream" path="res://Assets/sound/explore_card_draw.wav" id="search_card_appear"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/survey_panel.png" id="survey_panel"]
 
 [node name="ExploreStrategyUI" type="Control" node_paths=PackedStringArray("roomHeader", "desLabel", "quickBtn", "carefulBtn", "leaveBtn", "bgImage", "stage", "heading", "done")]
 layout_mode = 3
@@ -133,6 +134,17 @@ texture = ExtResource("done")
 expand_mode = 1
 stretch_mode = 5
 visible = false
+
+[node name="SurveyPanel" type="TextureRect" parent="Stage"]
+texture_filter = 2
+offset_left = 18
+offset_top = 939
+offset_right = 1062
+offset_bottom = 1886
+mouse_filter = 2
+texture = ExtResource("survey_panel")
+expand_mode = 1
+stretch_mode = 0
 
 [node name="Quick" parent="Stage" instance=ExtResource("ExploreStrategyAction")]
 offset_left = 31

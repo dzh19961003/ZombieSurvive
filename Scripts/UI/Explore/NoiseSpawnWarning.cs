@@ -4,6 +4,7 @@ using Godot;
 public partial class NoiseSpawnWarning : Control
 {
     private static readonly Vector2 DesignSize = new(960, 780);
+    private const string ElitePortrait = "res://Assets/Images/UI/Explore/Strategy/Cards/elite-zombie.png";
 
     private Control content;
     private Control band;
@@ -36,8 +37,14 @@ public partial class NoiseSpawnWarning : Control
         content.Position = (Size - DesignSize * scale) * 0.5f;
     }
 
-    internal void Play(Action onClosed)
+    internal void Play(CardKind kind, Action onClosed)
     {
+        if (kind == CardKind.Elite)
+        {
+            description.Text = "一只强大的丧尸发现了你！";
+            card.GetNode<TextureRect>("Portrait").Texture = GD.Load<Texture2D>(ElitePortrait);
+            card.GetNode<Label>("EnemyName").Text = "精英丧尸";
+        }
         completed = onClosed;
         Modulate = new Color(1, 1, 1, 0);
         band.Position += new Vector2(-46, 0);

@@ -3,6 +3,7 @@ render_mode unshaded;
 
 // Coordinates are in the 481 px wide metric card, with an extra 24 px for the glow.
 uniform sampler2D sprite : source_color, filter_nearest, repeat_disable;
+uniform float sprite_aspect = 1.0436893;
 uniform float height_px = 116.0;
 uniform float phase = 0.0;
 uniform float beat = 0.0;
@@ -21,7 +22,7 @@ float rounded_box(vec2 p, vec2 half_size, float r) {
 }
 
 vec3 silhouette(vec3 base, vec2 origin, float width, float opacity) {
-    vec2 uv = (pos - origin) / vec2(width, width * 215.0 / 206.0);
+    vec2 uv = (pos - origin) / vec2(width, width * sprite_aspect);
     if (any(lessThan(uv, vec2(0.0))) || any(greaterThan(uv, vec2(1.0)))) {
         return base;
     }

@@ -37,7 +37,8 @@ public partial class Door : Area2D
 
     public void OpenDoor()
     {
-        if (_curtain != null || UIManager.Instance.IsSceneClickBlocked()) return;
+        if (_curtain != null || UIManager.Instance.IsSceneClickBlocked()
+            || TaskManager.Instance?.BlockFacilityUntilFirstMeal() == true) return;
         var game = GameManager.Instance;
         if (game.CurrentTimePeriod != GameManager.MaxTimePeriod)
         {
@@ -58,6 +59,7 @@ public partial class Door : Area2D
         else
         {
             CommonTips tips = UIManager.Instance.ShowCommonTips("探索提示", "已经晚上了，外面非常危险，明天白天再探索吧");
+            tips.EnableButtonFeedback();
             // 用 = 赋值（覆盖），不要用 += 累加，避免重复连接信号报错
             tips.OnConfirm = () =>
             {

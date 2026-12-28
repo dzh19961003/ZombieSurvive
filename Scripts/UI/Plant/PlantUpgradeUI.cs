@@ -108,6 +108,7 @@ public partial class PlantUpgradeUI : Control
         if (upgrade != null)
         {
             _upgradeLabel = upgrade.GetNodeOrNull<Label>("Label");
+            ButtonPressScale.AttachWithClick(upgrade);
             upgrade.Pressed += OnUpgradePressed;
         }
 

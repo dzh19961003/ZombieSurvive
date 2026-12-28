@@ -1039,18 +1039,24 @@ public partial class PlayerManager : Node, ISaveable
         CallDeferred(nameof(DeferredInitHungerState));
     }
 
-    internal void InitializePreviewInventory()
+    internal void InitializeStartingInventory()
     {
-        // 图标验收用的起始仓库只预置普通物品。关键道具需在本局重新取得。
         ItemDic.Clear();
         _importantItemIds.Clear();
-        foreach (var (itemId, item) in ConfigManager.Instance.itemDic)
-        {
-            if (item.IsImportant != 1) ItemDic[itemId] = 1;
-        }
+
+        ItemDic[240] = 1;
+        ItemDic[313] = 2;
+        ItemDic[309] = 2;
+        ItemDic[524] = 1;
+
+        // 开局穿戴的装备单独放在装备栏。
+        if (TryGetEquipment(4, out var weapon) && weapon.Type == (int)EquipmentSlot.Weapon)
+            ChangeEquippedItem(EquipmentSlot.Weapon, 4);
+        if (TryGetEquipment(5, out var armorItem) && armorItem.Type == (int)EquipmentSlot.Armor)
+            ChangeEquippedItem(EquipmentSlot.Armor, 5);
 
         ImportantItemsChanged?.Invoke();
-        GetItem?.Invoke();
+        NotifyEquipmentChanged();
     }
 
     internal void GrantAllItems(int amount)

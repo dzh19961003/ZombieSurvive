@@ -6,6 +6,7 @@ public partial class CommonTips : Control
 {
     [Export] public Control popupPanel;
     private readonly PopupEffect popupEffect = new();
+    private bool buttonFeedbackEnabled;
 	[Export] public Button closeBtn;
     [Export] public BaseButton confirmBtn;
     [Export] public BaseButton cancelBtn;
@@ -28,6 +29,10 @@ public partial class CommonTips : Control
 
     public override void _Ready()
 	{
+        ButtonPressScale.AttachWithClick(closeBtn, enabled: () => buttonFeedbackEnabled);
+        ButtonPressScale.AttachWithClick(confirmBtn, enabled: () => buttonFeedbackEnabled);
+        ButtonPressScale.AttachWithClick(cancelBtn, enabled: () => buttonFeedbackEnabled);
+        ButtonPressScale.AttachWithClick(bagBtn, enabled: () => buttonFeedbackEnabled);
         // 三个按钮都关闭弹窗；确认/取消额外触发对应回调
         closeBtn.Pressed += HideDialog;
         confirmBtn.Pressed += () =>
@@ -67,6 +72,7 @@ public partial class CommonTips : Control
 
     public void SpawnTips(string title,string tips)
     {
+        buttonFeedbackEnabled = SceneFilePath is Paths.ExploreDeparture or Paths.ExploreAgain;
         // ShowUI 会复用弹窗；新一轮提示不能沿用上一次确认/取消/背包的操作。
         OnConfirm = null;
         OnCancel = null;
@@ -84,6 +90,8 @@ public partial class CommonTips : Control
         popupEffect.Play(popupPanel);
         confirmBtn.CallDeferred("grab_focus");
     }
+
+    internal void EnableButtonFeedback() => buttonFeedbackEnabled = true;
 
     // 探索弹窗把背包放在面板内，操作行始终使用场景中的边距。
     public void SetBagBtnVisible(bool visible)

@@ -1,13 +1,40 @@
 [gd_scene format=3 uid="uid://dpyhwpv4cln8r"]
 
 [ext_resource type="Script" path="res://Scripts/UI/Explore/ExploreChooseUI.cs" id="script_ExploreChooseUI"]
-[ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/backdrop.png" id="backdrop"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Battle/battle_main_corridor.png" id="corridor"]
 [ext_resource type="PackedScene" path="res://UI/Explore/ExploreRoomHeader.tscn" id="ExploreRoomHeader"]
 [ext_resource type="PackedScene" path="res://UI/Explore/JournalCard.tscn" id="card"]
 [ext_resource type="PackedScene" path="res://UI/WarehouseDetails.tscn" id="details"]
 
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/journal.png" id="book"]
 [ext_resource type="AudioStream" path="res://Assets/sound/diary_pencil.wav" id="pencil"]
+[ext_resource type="Theme" path="res://Assets/Images/UI/Battle/battle_main_png_theme.tres" id="speed_theme"]
+
+[sub_resource type="AtlasTexture" id="CorridorCrop"]
+atlas = ExtResource("corridor")
+region = Rect2(0, 100, 941, 1380)
+filter_clip = true
+
+[sub_resource type="Gradient" id="CorridorShade"]
+offsets = PackedFloat32Array(0, 0.12, 0.78, 1)
+colors = PackedColorArray(0.02, 0.06, 0.1, 0.32, 0.02, 0.06, 0.1, 0, 0.02, 0.06, 0.1, 0, 0.02, 0.06, 0.1, 0.56)
+
+[sub_resource type="GradientTexture2D" id="CorridorShadeTexture"]
+gradient = SubResource("CorridorShade")
+width = 4
+height = 256
+fill_from = Vector2(0, 0)
+fill_to = Vector2(0, 1)
+
+[sub_resource type="StyleBoxFlat" id="NotebookShadow"]
+bg_color = Color(0.025, 0.015, 0.01, 1)
+corner_radius_top_left = 48
+corner_radius_top_right = 48
+corner_radius_bottom_right = 48
+corner_radius_bottom_left = 48
+shadow_color = Color(0, 0, 0, 0.65)
+shadow_size = 22
+shadow_offset = Vector2(0, 9)
 
 [sub_resource type="StyleBoxEmpty" id="Empty"]
 
@@ -36,7 +63,7 @@ texture_filter = 1
 script = ExtResource("script_ExploreChooseUI")
 cardScene = ExtResource("card")
 roomHeader = NodePath("Stage/RoomHeader")
-optionBox = NodePath("Stage/OptionBox")
+optionBox = NodePath("Stage/Options/Scroll/OptionBox")
 bgImage = NodePath("Stage/RoomHeader/StageCard/HeroClip/BgImage")
 
 [node name="WritingSound" type="AudioStreamPlayer" parent="."]
@@ -44,49 +71,87 @@ bus = &"Effects"
 stream = ExtResource("pencil")
 volume_db = -6.0
 
-[node name="Base" type="TextureRect" parent="."]
+[node name="Base" type="ColorRect" parent="."]
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("backdrop")
-expand_mode = 1
-stretch_mode = 0
+color = Color(0.015, 0.06, 0.096, 1)
 
 [node name="Stage" type="Control" parent="."]
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -540
-offset_top = -960
-offset_right = 540
-offset_bottom = 960
-mouse_filter = 2
-
-[node name="RoomHeader" parent="Stage" instance=ExtResource("ExploreRoomHeader")]
-offset_left = 0
-offset_top = 0
 offset_right = 1080
-offset_bottom = 1532
-TallDescription = true
-
-[node name="Journal" type="TextureRect" parent="Stage"]
-offset_left = 50
-offset_top = 529
-offset_right = 1030
-offset_bottom = 1509
-texture = ExtResource("book")
+offset_bottom = 1920
 mouse_filter = 2
-stretch_mode = 5
 
-[node name="Advance" type="Button" parent="Stage"]
+[node name="JournalArea" type="Control" parent="Stage"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 526
+offset_bottom = -374
+mouse_filter = 2
+clip_contents = true
+
+[node name="Corridor" type="TextureRect" parent="Stage/JournalArea"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture_filter = 2
+texture = SubResource("CorridorCrop")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Shade" type="TextureRect" parent="Stage/JournalArea"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture_filter = 2
+texture = SubResource("CorridorShadeTexture")
+expand_mode = 1
+
+[node name="Notebook" type="Panel" parent="Stage/JournalArea"]
+offset_right = 804
+offset_bottom = 980
+mouse_filter = 2
+texture_filter = 2
+theme_override_styles/panel = SubResource("NotebookShadow")
+
+[node name="Journal" type="NinePatchRect" parent="Stage/JournalArea/Notebook"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("book")
+patch_margin_left = 80
+patch_margin_top = 64
+patch_margin_right = 68
+patch_margin_bottom = 64
+
+[node name="PaperLines" type="Control" parent="Stage/JournalArea/Notebook"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 83
+offset_top = 37
+offset_right = -51
+offset_bottom = -53
+mouse_filter = 2
+
+[node name="Scroll" type="ScrollContainer" parent="Stage/JournalArea/Notebook"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 88
+offset_top = 45
+offset_right = -48
+offset_bottom = -130
+follow_focus = true
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 1
+
+[node name="Advance" type="Button" parent="Stage/JournalArea/Notebook"]
 visible = false
-offset_left = 144
-offset_top = 1392
-offset_right = 702
-offset_bottom = 1460
+offset_left = 88
+offset_top = 850
+offset_right = 505
+offset_bottom = 918
 mouse_default_cursor_shape = 2
 focus_mode = 0
 theme_override_styles/hover = SubResource("Empty")
@@ -98,11 +163,11 @@ theme_override_font_sizes/font_size = 30
 text = "点击推进进度"
 flat = true
 
-[node name="AutoAdvance" type="Button" parent="Stage"]
-offset_left = 756
-offset_top = 1392
-offset_right = 930
-offset_bottom = 1460
+[node name="AutoAdvance" type="Button" parent="Stage/JournalArea/Notebook"]
+offset_left = 574
+offset_top = 850
+offset_right = 748
+offset_bottom = 918
 toggle_mode = true
 focus_mode = 0
 mouse_default_cursor_shape = 2
@@ -114,23 +179,56 @@ theme_override_font_sizes/font_size = 30
 alignment = 2
 text = "自动推进"
 
-[node name="OptionBackground" type="Panel" parent="Stage"]
+[node name="TypingSpeed" type="Button" parent="Stage/JournalArea"]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -112
+offset_top = 36
+offset_right = -28
+offset_bottom = 98
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme = ExtResource("speed_theme")
+theme_type_variation = &"BattleSpeed"
+tooltip_text = "切换文字打印速度（×1 / ×4）"
+text = "x4"
+
+[node name="RoomHeader" parent="Stage" instance=ExtResource("ExploreRoomHeader")]
+offset_right = 1080
+offset_bottom = 526
+EventHeader = true
+
+[node name="Options" type="Panel" parent="Stage"]
+anchor_top = 1.0
+anchor_bottom = 1.0
 offset_left = 28
-offset_top = 1546
+offset_top = -374
 offset_right = 1052
-offset_bottom = 1902
+offset_bottom = -18
 mouse_filter = 2
 theme_override_styles/panel = SubResource("ChoicesWell")
 
-[node name="OptionBox" type="VBoxContainer" parent="Stage"]
-visible = false
-offset_left = 50
-offset_top = 1562
-offset_right = 1030
-offset_bottom = 1886
+[node name="EmptySlots" type="Control" parent="Stage/Options"]
+offset_left = 22
+offset_top = 16
+offset_right = 1002
+offset_bottom = 340
 mouse_filter = 2
+
+[node name="Scroll" type="ScrollContainer" parent="Stage/Options"]
+offset_left = 22
+offset_top = 16
+offset_right = 1002
+offset_bottom = 340
+mouse_filter = 1
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 3
+
+[node name="OptionBox" type="VBoxContainer" parent="Stage/Options/Scroll"]
+visible = false
+mouse_filter = 2
+size_flags_horizontal = 3
 theme_override_constants/separation = 12
-alignment = 1
 
 [node name="WarehouseDetails" parent="." instance=ExtResource("details")]
 visible = false

@@ -58,8 +58,10 @@ public partial class TentUpgradeUI : Control
         _upgrade = GetNode<Button>("%UpgradeBtn");
         _upgradeLabel = _upgrade.GetNode<Label>("Label");
 
+        var close = GetNode<Button>("%CloseBtn");
+        ButtonPressScale.AttachButtonsWithClick(_upgrade, close);
         _upgrade.Pressed += OnUpgradePressed;
-        GetNode<Button>("%CloseBtn").Pressed += () => UIManager.Instance?.HideUI(Paths.TentUI);
+        close.Pressed += () => UIManager.Instance?.HideUI(Paths.TentUI);
 
         for (int i = 0; i < _stats.Length; i++)
         {

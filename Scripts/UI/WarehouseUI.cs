@@ -37,15 +37,18 @@ public partial class WarehouseUI : Control
         _heading = GetNode<Label>("Frame/Label");
         _emptyPicker = GetNode<Label>("Frame/EmptyEquipment");
         _details = GetNode<WarehouseDetails>("WarehouseDetails");
+        _details.EnableButtonFeedback();
         _details.VisibilityChanged += UpdateDetailSelection;
 
         _tabActiveStyle = BuildNinePatchStyle(TabSelectedPath, 18);
         _tabInactiveStyle = BuildNinePatchStyle(TabInsetPath, 22);
 
+        ButtonPressScale.AttachWithClick(closeBtn);
         closeBtn.Pressed += Hide;
         for (int i = 0; i < tabButton.Length; i++)
         {
             int index = i;
+            ButtonPressScale.AttachWithClick(tabButton[i]);
             tabButton[i].Pressed += () => SwitchTab(index);
         }
         VisibilityChanged += OnVisibilityChanged;
@@ -101,6 +104,7 @@ public partial class WarehouseUI : Control
         {
             _details.Hide();
             _pickerSlot = null;
+            if (!Visible) TaskManager.Instance?.OnWarehouseClosed();
         }
     }
 
@@ -188,6 +192,7 @@ public partial class WarehouseUI : Control
         item.num = count;
         item.OnClickOverride = selected =>
             _details.Open((WarehouseItem)selected, _actions, _pickerSlot.HasValue ? Hide : null);
+        if (itemId != 0) ButtonPressScale.AttachWithClick(item.BG);
         ItemList.AddChild(item);
         item.edge.Visible = _details.Visible && itemId == _details.ItemId;
     }

@@ -20,7 +20,9 @@ public partial class PlantCropPicker : Control
     {
         _rows = GetNode<VBoxContainer>("Card/Scroll/Rows");
         _heading = GetNode<Label>("Card/Heading");
-        GetNode<Button>("Card/Close").Pressed += Hide;
+        var close = GetNode<Button>("Card/Close");
+        ButtonPressScale.AttachWithClick(close);
+        close.Pressed += Hide;
         GetNode<Control>("Mask").GuiInput += OnMaskInput;
 
         var insetTex = ResourceLoader.Load<Texture2D>("res://Assets/Images/UI/Explore/Expedition/inset.png");
@@ -136,6 +138,7 @@ public partial class PlantCropPicker : Control
             button.AddThemeStyleboxOverride("pressed", _actionPressed);
             button.AddThemeStyleboxOverride("disabled", _actionNormal);
             button.AddThemeStyleboxOverride("focus", new StyleBoxEmpty());
+            ButtonPressScale.AttachWithClick(button);
             button.Pressed += () => OnPlantPressed(id);
             panel.AddChild(button);
         }

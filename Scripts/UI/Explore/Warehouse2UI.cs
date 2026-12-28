@@ -36,10 +36,12 @@ public partial class Warehouse2UI : Control
 
     public override void _Ready()
     {
+        ButtonPressScale.AttachWithClick(closeBtn);
         closeBtn.Pressed += () => UIManager.Instance.DeleteUI(this);
         for (int i = 0; i < tabButton.Length; i++)
         {
             int index = i;
+            ButtonPressScale.AttachWithClick(tabButton[i]);
             tabButton[i].Pressed += () => SwitchType(index);
         }
         SetTabState(0);
@@ -88,6 +90,7 @@ public partial class Warehouse2UI : Control
                 item.ID = id;
                 item.num = PlayerManager.Instance.GetItemCount(id);
                 item.OnClickOverride = it => AddToBag(it.ID);
+                ButtonPressScale.AttachWithClick(item.BG);
             }
             warehouseList.AddChild(item);
         }
@@ -112,6 +115,7 @@ public partial class Warehouse2UI : Control
                 int id = bagIds[i];
                 slot.SetItem(id, GameManager.Instance.GetBagItemCount(id));
                 slot.OnSlotClicked = s => RemoveFromBag(s.ItemID);
+                ButtonPressScale.AttachWithClick(slot.BG);
             }
             bagList.AddChild(slot);
         }

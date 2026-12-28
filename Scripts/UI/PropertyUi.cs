@@ -45,7 +45,9 @@ namespace MyProject
             _agility = attributes.GetNode<PropertyAttributeCard>("Agility");
             _intelligence = attributes.GetNode<PropertyAttributeCard>("Intelligence");
             _equipmentDetails = GetNode<WarehouseDetails>("WarehouseDetails");
+            _equipmentDetails.EnableButtonFeedback();
 
+            ButtonPressScale.AttachWithClick(close_button);
             close_button.Pressed += Hide;
 
             _player = PlayerManager.Instance;
@@ -139,6 +141,7 @@ namespace MyProject
                 string defaultTitle = label.Text;
                 _equipmentSlots[i] = (slot, defaultTitle, well, button, card.GetNode<TextureRect>("Icon"),
                     card.GetNode<TextureRect>("Plus"), label);
+                ButtonPressScale.AttachWithClick(button, card);
                 button.Pressed += () => OnEquipmentSlotPressed(slot, defaultTitle);
             }
         }
@@ -236,6 +239,7 @@ namespace MyProject
             {
                 var card = StateCard.Instantiate<States>();
                 card.ID = id;
+                ButtonPressScale.AttachWithClick(card.HitArea, card);
                 StateAreas.AddChild(card);
             }
             bool isEmpty = StateAreas.GetChildCount() == 0;
@@ -249,6 +253,7 @@ namespace MyProject
             foreach (int id in talents)
             {
                 var card = TalentCard.Instantiate<Talents>();
+                ButtonPressScale.AttachWithClick(card.HitArea, card);
                 TalentAreas.AddChild(card);
                 card.Setup(id);
             }
