@@ -7,6 +7,26 @@ namespace MyProject
     public partial class CameraDragger : Camera2D
     {
         private bool _dragging;
+        private Tween _pan;
+
+        internal void PanToStreet(Callable onArrival)
+        {
+            if (_pan?.IsRunning() == true) return;
+            _dragging = false;
+            GlobalPosition = GetScreenCenterPosition();
+            float bottom = LimitBottom - GetViewportRect().Size.Y / (2f * Zoom.Y);
+            if (GlobalPosition.Y >= bottom - 1f)
+            {
+                onArrival.Call();
+                return;
+            }
+            _pan = CreateTween();
+            _pan.TweenProperty(this, "global_position:y", bottom, 0.68)
+                .SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
+            _pan.TweenCallback(onArrival);
+        }
+
+        internal void CancelStreetPan() => _pan?.Kill();
         private Vector2 _startScreen;   // 按下时屏幕坐标
         private Vector2 _startCamera;   // 按下时相机坐标
 
@@ -36,6 +56,7 @@ namespace MyProject
 
         private void BeginDrag(Vector2 screenPos)
         {
+            CancelStreetPan();
             _dragging = true;
             _startScreen = screenPos;
             _startCamera = GlobalPosition;

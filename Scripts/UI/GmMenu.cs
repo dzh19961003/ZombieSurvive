@@ -16,6 +16,10 @@ public partial class GmMenu : Control
     private readonly StyleBoxFlat _selected = Box("#634224", "#edbb70");
     private LineEdit _itemCommand;
     private LineEdit _battleEnemyId;
+    private BaseZombiePreview _zombiePreview;
+    private Button _zombieToggle;
+    private Button _zombieFar;
+    private Button _zombieNear;
 
     public override void _Ready()
     {
@@ -108,6 +112,20 @@ public partial class GmMenu : Control
         var startBattle = AddOption(battleRow, "开始战斗", () => StartDebugBattle(_battleEnemyId.Text));
         startBattle.ToggleMode = false;
         startBattle.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
+
+        _zombiePreview = GetTree().GetFirstNodeInGroup(BaseZombiePreview.Group) as BaseZombiePreview;
+        if (IsInstanceValid(_zombiePreview))
+        {
+            var zombieRow = AddRow(rows, "ZombiePreview", "楼下丧尸");
+            _zombieToggle = AddOption(zombieRow, "出现丧尸", () =>
+            {
+                _zombiePreview.ToggleZombies();
+                Close();
+            });
+            _zombieToggle.ToggleMode = false;
+            _zombieFar = AddOption(zombieRow, "远 · 第1天", () => _zombiePreview.SetNear(false));
+            _zombieNear = AddOption(zombieRow, "近 · 第2天", () => _zombiePreview.SetNear(true));
+        }
 
         Hidden += Close;
         SetOpen(false);
@@ -245,6 +263,12 @@ public partial class GmMenu : Control
             button.SetPressedNoSignal(weather == game.CurrentWeather);
         for (int i = 0; i < _periods.Count; i++)
             _periods[i].SetPressedNoSignal(i == game.CurrentTimePeriod);
+        if (IsInstanceValid(_zombiePreview))
+        {
+            _zombieToggle.Text = _zombiePreview.Visible ? "消除丧尸" : "出现丧尸";
+            _zombieFar.SetPressedNoSignal(!_zombiePreview.IsNear);
+            _zombieNear.SetPressedNoSignal(_zombiePreview.IsNear);
+        }
     }
 
     private void Close() => Toggle.ButtonPressed = false;

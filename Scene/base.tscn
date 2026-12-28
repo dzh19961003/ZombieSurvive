@@ -1,5 +1,7 @@
 [gd_scene format=3 uid="uid://cvn2jkhui0xed"]
 
+[ext_resource type="Script" path="res://Scripts/Furnitures/BaseZombiePreview.cs" id="script_zombie_preview"]
+
 [ext_resource type="Script" uid="uid://0e3p57ees6xm" path="res://Scripts/Furnitures/Base.cs" id="1_ktgr2"]
 [ext_resource type="Texture2D" uid="uid://dejet8o5gix85" path="res://Assets/Images/Base/bg_expanded.png" id="1_t37pv"]
 [ext_resource type="Script" uid="uid://bum5t6p0d6c6j" path="res://Scripts/Furnitures/Warehouse.cs" id="2_0ce0i"]
@@ -419,6 +421,9 @@ limit_top = 0
 limit_right = 1080
 limit_bottom = 3119
 script = ExtResource("8_cam")
+
+[node name="ZombiePreview" type="Node2D" parent="."]
+script = ExtResource("script_zombie_preview")
 
 [node name="RooftopAmbience" type="Node2D" parent="." unique_id=1894052711]
 script = ExtResource("script_rooftop_ambience")
