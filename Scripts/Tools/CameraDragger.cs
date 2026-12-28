@@ -26,7 +26,11 @@ namespace MyProject
             _pan.TweenCallback(onArrival);
         }
 
-        internal void CancelStreetPan() => _pan?.Kill();
+        internal void CancelStreetPan()
+        {
+            _pan?.Kill();
+            EndDrag();
+        }
         private Vector2 _startScreen;   // 按下时屏幕坐标
         private Vector2 _startCamera;   // 按下时相机坐标
 

@@ -236,8 +236,37 @@ public partial class StartMenu : Control
     /// </summary>
     public static async void OpenDiary(double tentHealing = 0)
     {
-        int day = GameManager.Instance.DayCount;
-        var layer = await ShowDayTransition(day);
+        var game = GameManager.Instance;
+        int day = game.DayCount;
+        var ui = UIManager.Instance;
+        BaseZombiePreview breach = null;
+        Enemy enemy = null;
+        if (game.MorningBreachEnemy is > 0 and var id)
+        {
+            if (ConfigManager.Instance.enemyDic.TryGetValue(id, out enemy))
+                breach = ui.GetTree().GetFirstNodeInGroup(BaseZombiePreview.Group) as BaseZombiePreview;
+            if (breach == null) GD.PushWarning($"第{day}天无法播放破门，请检查基地节点和敌人 #{id}。");
+        }
+        var layer = await ShowDayTransition(day, breach);
+        if (breach != null)
+        {
+            try
+            {
+                await breach.PlayBreach();
+                // 预警接管输入，透明幕布不能盖住战斗按钮。
+                layer.Hide();
+                var finished = new TaskCompletionSource();
+                if (ui.OpenBaseBattle(enemy, () => finished.TrySetResult()))
+                    await finished.Task;
+                else
+                    GD.PushWarning("基地遭遇战启动失败。");
+            }
+            finally
+            {
+                layer.Show();
+                breach.EndBreach();
+            }
+        }
 
         // 主界面已可见，停顿和翻页期间仍由黑幕拦截点击。
         await Task.Delay(500);
@@ -270,7 +299,7 @@ public partial class StartMenu : Control
     /// 黑屏和“第X天”同步淡入，停留 1 秒后淡出。返回的全屏遮挡层由 OpenDiary 释放。
     /// 16ms一帧的 Task.Delay 控制节奏（项目里 TextTyper 已验证此写法可用）。
     /// </summary>
-    private static async Task<CanvasLayer> ShowDayTransition(int day)
+    private static async Task<CanvasLayer> ShowDayTransition(int day, BaseZombiePreview breach)
     {
         var layer = new CanvasLayer { Layer = 100 };
         UIManager.Instance.AddChild(layer);
@@ -320,6 +349,8 @@ public partial class StartMenu : Control
 
         // ===== 黑幕停留 1s（黑底上"第X天"画面保持 1 秒，再开始淡出）=====
         await Task.Delay(1000);
+        // 黑幕下切到楼下，避免先闪现楼顶和设施按钮。
+        breach?.PrepareBreach();
 
         // ===== 淡出 0.25s =====
         for (int f = 15; f >= 0; f--)

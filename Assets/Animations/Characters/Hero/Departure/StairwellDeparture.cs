@@ -17,20 +17,31 @@ public partial class StairwellDeparture : Node2D
         SetProgress(0);
     }
 
-    internal void SetProgress(float progress, bool returning = false)
+    private void SwingPanel(float angle, bool outward = false)
     {
         _panel.Texture = GetParent<Sprite2D>().Texture;
-        // 左侧铰链固定，门把手一侧往楼道深处收，露出门扇厚度。
-        float angle = Mathf.DegToRad(84) * Mathf.SmoothStep(0.02f, 0.41f, progress);
-        float depth = Mathf.Sin(angle);
-        float right = _corners[0].X + 91 * Mathf.Cos(angle) / (1 + 0.18f * depth);
+        float depth = Mathf.Sin(angle) * (outward ? -1 : 1);
+        float right = _corners[0].X + 91 * Mathf.Cos(angle) / (1 + (outward ? 0.05f : 0.18f) * depth);
         _corners[1] = new(right, _corners[0].Y + 6 * depth);
         _corners[2] = new(right, -21 * depth);
         _panel.Polygon = _corners;
-        _panel.Color = Colors.White.Lerp(new Color(0.28f, 0.28f, 0.32f), depth);
+        _panel.Color = Colors.White.Lerp(new Color(0.28f, 0.28f, 0.32f), Mathf.Abs(depth));
         _edge.Points = [_corners[1], _corners[2]];
-        _edge.Width = 3 * depth;
-        _edge.Visible = depth > 0;
+        _edge.Width = 3 * Mathf.Abs(depth);
+        _edge.Visible = angle > 0;
+    }
+
+    internal void SetBreachAngle(float degrees)
+    {
+        _hero.Hide();
+        SwingPanel(Mathf.DegToRad(degrees), outward: true);
+    }
+
+    internal void SetProgress(float progress, bool returning = false)
+    {
+        _hero.Show();
+        // 左侧铰链固定，门把手一侧往楼道深处收，露出门扇厚度。
+        SwingPanel(Mathf.DegToRad(84) * Mathf.SmoothStep(0.02f, 0.41f, progress));
 
         // 前三步走到门槛，最后一步进入楼梯间，身体随下楼动作稍稍下沉。
         // 回家时先开门，再反向走过门槛，最后收脚站定。

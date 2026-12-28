@@ -5,6 +5,13 @@ public static class Consts
 {
     public const double UnarmedDamageMultiplier = 0.6;
 
+    // 破门日 -> enemy.json 敌人 ID。同一套立绘，按波次从 1 级升至 4 级。
+    public static readonly IReadOnlyDictionary<int, int> ZombieBreachDays = new Dictionary<int, int>
+    {
+        [5] = 2, [10] = 6, [15] = 14, [20] = 23
+    };
+    public const int ZombieGatheringDays = 2;
+
     public const int GuaranteedSunnyDays = 2;
     // 每天早晨起床判定当天白天是否为雨天的百分比概率（0~100）。
     public const int RainyDayChance = 20;

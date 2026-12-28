@@ -384,9 +384,13 @@ public partial class UIManager : Node
         }
     }
 
+    internal bool OpenBaseBattle(Enemy enemy, Action resume) =>
+        OpenBattle(enemy, new BattleSession(PlayerManager.Instance), resume, onDefeat: resume,
+            weather: GameManager.Instance.CurrentWeather, baseBreach: true);
+
     private bool OpenBattle(Enemy enemy, BattleSession session, System.Action resume, BattleDebugLoadout debugLoadout = null,
         System.Action onDefeat = null, Control source = null, Texture2D backdrop = null, double warningDelay = 0,
-        bool elite = false, GameManager.Weather weather = GameManager.Weather.Sunny)
+        bool elite = false, GameManager.Weather weather = GameManager.Weather.Sunny, bool baseBreach = false)
     {
         if (GodotObject.IsInstanceValid(activeBattle) && !activeBattle.IsQueuedForDeletion())
             return false;
@@ -400,7 +404,9 @@ public partial class UIManager : Node
         {
             var screen = scene.Instantiate<BattleScreen>();
             screen.Initialize(enemy, session, resume, debugLoadout, onDefeat, weather);
-            if (source != null)
+            if (baseBreach)
+                screen.OnVictory = GameManager.Instance.MarkBaseDefended;
+            else if (source != null)
                 screen.OnVictory = () => GameManager.Instance.RecordExplorationVictory(elite);
             activeBattle = screen;
             screen.TreeExited += () =>
@@ -416,7 +422,7 @@ public partial class UIManager : Node
             RefreshBackgroundMusic();
         }
 
-        if (source == null)
+        if (source == null && !baseBreach)
         {
             StartBattle();
             return true;
@@ -427,7 +433,20 @@ public partial class UIManager : Node
             return false;
         var warning = warningScene.Instantiate<ExploreEncounterWarning>();
         encounterWarning = warning;
-        source.AddChild(warning);
+        Node parent = baseBreach ? this : source;
+        parent.AddChild(warning);
+        if (baseBreach)
+        {
+            // 透出实际楼顶，避免预警背景跳到探索房间。
+            warning.GetNode<TextureRect>("Backdrop").Hide();
+            var roar = new AudioStreamPlayer
+            {
+                Bus = "Effects", Stream = GD.Load<AudioStream>("res://Assets/sound/explore_zombie_appear.mp3")
+            };
+            AddChild(roar);
+            roar.Finished += roar.QueueFree;
+            roar.Play();
+        }
         void ShowWarning()
         {
             warning.Show();

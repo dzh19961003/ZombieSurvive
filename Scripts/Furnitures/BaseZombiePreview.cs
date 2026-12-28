@@ -27,9 +27,34 @@ public partial class BaseZombiePreview : Node2D
         AddToGroup(Group);
         Hide();
         SetProcess(false);
+        SetProcessInput(false);
+        Callable.From(BindSchedule).CallDeferred();
     }
 
-    public override void _ExitTree() => CloseWarning();
+    private void BindSchedule()
+    {
+        if (GameManager.Instance is not { } game) return;
+        game.TimeChanged += RefreshSchedule;
+        RefreshSchedule(game.CurrentTimePeriod, game.DayCount);
+    }
+
+    public override void _ExitTree()
+    {
+        if (GameManager.Instance is { } game) game.TimeChanged -= RefreshSchedule;
+        CloseWarning();
+    }
+
+    private void RefreshSchedule(int period, int day)
+    {
+        if (period != 0) return;
+        int remaining = int.MaxValue;
+        foreach (int breach in Consts.ZombieBreachDays.Keys)
+            if (breach >= day) remaining = Mathf.Min(remaining, breach - day);
+        IsNear = remaining == 1;
+        bool gathering = remaining > 0 && remaining <= Consts.ZombieGatheringDays;
+        if (Visible != gathering) ToggleZombies();
+        else if (gathering) UpdateWanderers();
+    }
 
     internal void ToggleZombies()
     {

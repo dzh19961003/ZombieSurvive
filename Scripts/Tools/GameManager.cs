@@ -105,6 +105,16 @@ public partial class GameManager : Node2D,ISaveable
     }
 
     private int _lastClosedDiaryDay;
+    private int _lastDefendedDay;
+    internal int MorningBreachEnemy => currentTimePeriod == 0 && _lastDefendedDay != dayCount
+        && Consts.ZombieBreachDays.TryGetValue(dayCount, out int enemyId) ? enemyId : 0;
+
+    internal void MarkBaseDefended()
+    {
+        _lastDefendedDay = dayCount;
+        // 胜利后更新早晨存档，保留战斗消耗，继续游戏时不重复破门。
+        SaveManager.Instance.Save();
+    }
     internal bool HasClosedCurrentDiary => _lastClosedDiaryDay == dayCount;
     internal event Action<int> DiaryClosed;
 
@@ -249,6 +259,7 @@ public partial class GameManager : Node2D,ISaveable
         return new Dictionary
         {
             { "dayCount", dayCount },
+            { "lastDefendedDay", _lastDefendedDay },
             { "runId", runId },
             { "obtainedItemIds", new Godot.Collections.Array<int>(obtainedItemIds) },
             { "currentScriptID", currentScriptID },
@@ -274,6 +285,7 @@ public partial class GameManager : Node2D,ISaveable
                 obtainedItemIds.Add(id.AsInt32());
         _lastClosedDiaryDay = 0;
         dayCount = data.ContainsKey("dayCount") ? (int)data["dayCount"] : 1;
+        _lastDefendedDay = data.TryGetValue("lastDefendedDay", out var defended) ? defended.AsInt32() : 0;
         currentScriptID = data.ContainsKey("currentScriptID") ? (int)data["currentScriptID"] : 0;
         runId = data.TryGetValue("runId", out var savedRun) ? savedRun.AsString() : $"legacy-{currentScriptID}";
         RadioOverridesDayMusic = data.TryGetValue("radioOverridesDayMusic", out var radioOverride)
@@ -837,6 +849,7 @@ public partial class GameManager : Node2D,ISaveable
         ResetRadioForMorning();
         RadioLastOpenedDay = 0;
         _lastClosedDiaryDay = 0;
+        _lastDefendedDay = 0;
         Today = new();
         var player = PlayerManager.Instance;
         player?.ResetHungerForNewGame();
