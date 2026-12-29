@@ -51,6 +51,7 @@ namespace MyProject
                 tips.OnConfirm = () =>
                     {
                         double tentHealing = UIManager.Instance.CompleteSleep();
+                        if (GameManager.Instance.RunFailed) return;
 
                         // 跨天到早晨后，弹出当天日记（逐字打印）
                         StartMenu.OpenDiary(tentHealing);
@@ -125,6 +126,7 @@ namespace MyProject
                 GD.Load<Texture2D>("res://Assets/Images/UI/Explore/RoomChoose/enter.png"), door.OpenDoor);
             exploreEntry.TextureNormal = GD.Load<Texture2D>(FacilityAssets + "facility_explore_plate.png");
             exploreEntry.Size = new Vector2(260, exploreEntry.Size.Y);
+            AddTutorialSweep(exploreEntry, TaskManager.TaskFindResources);
 
             static AtlasTexture GetAtlasIcon(Texture2D atlas, int index) => new()
             {

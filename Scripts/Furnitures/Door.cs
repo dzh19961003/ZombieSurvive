@@ -78,7 +78,10 @@ public partial class Door : Area2D
 
         // 透明阶段也要挡住设施点击、相机拖动和键盘确认。
         _curtain = ui.CreateUI(Paths.DepartureTransition);
-        var title = _curtain.GetNode<Label>("Title");
+        var title = returning ? null : TransitionCaption.Add(
+            _curtain, "外出中", TransitionCaption.Icon.Departure, visible: false);
+        if (title != null)
+            title.Modulate = new Color(1, 1, 1, 0);
         SetProcessInput(true);
         var rooftop = GetParent<Base>();
         rooftop.SetDeparting(true);
@@ -164,6 +167,7 @@ public partial class Door : Area2D
         animation.Show();
         sequence.TweenMethod(Callable.From<float>(Animate), 0f, 1f, 1.0);
         sequence.TweenProperty(_curtain, "modulate:a", 1f, 0.18);
+        sequence.TweenCallback(Callable.From(title.Show));
         sequence.TweenProperty(title, "modulate:a", 1f, 0.12);
         sequence.TweenInterval(0.06);
         sequence.TweenCallback(Callable.From(EnterMap));

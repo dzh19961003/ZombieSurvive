@@ -9,6 +9,7 @@ public partial class Radio : Area2D
     {
         "res://Assets/sound/city_lights.mp3",
         "res://Assets/sound/daybreak.mp3",
+        "res://Assets/sound/no_reply.mp3",
     };
 
     private AudioStreamPlayer _music;

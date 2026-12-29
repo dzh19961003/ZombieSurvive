@@ -384,6 +384,34 @@ public partial class GameManager : Node2D,ISaveable
     }
 
     private PlayerManager _boundPlayer;
+    // GM 选项只在本次启动期间保留。正式版没有 GM 菜单。
+    internal static bool FailureEnabled { get; private set; } = !OS.IsDebugBuild();
+    internal bool RunFailed { get; private set; }
+
+    internal void SetFailureEnabled(bool enabled)
+    {
+        FailureEnabled = enabled;
+        CheckForFailure();
+    }
+
+    // 角色初始化或读取存档完毕后才开始监听，避免主菜单和读档中间状态触发删档。
+    private void BeginRun()
+    {
+        BindPlayerEvents();
+        _boundPlayer.GetItem -= CheckForFailure;
+        _boundPlayer.GetItem += CheckForFailure;
+        CheckForFailure();
+    }
+
+    private void CheckForFailure()
+    {
+        if (!FailureEnabled || RunFailed || (_boundPlayer.Hp > 0 && _boundPlayer.Hunger > 0))
+            return;
+
+        RunFailed = true;
+        UIManager.Instance.ShowRunFailure();
+        SaveManager.Instance.DeleteSaveFile();
+    }
 
     private void BindPlayerEvents()
     {
@@ -398,8 +426,12 @@ public partial class GameManager : Node2D,ISaveable
     public override void _ExitTree()
     {
         if (IsInstanceValid(_boundPlayer))
+        {
             _boundPlayer.HungerChanged -= OnPlayerHungerChanged;
+            _boundPlayer.GetItem -= CheckForFailure;
+        }
         _boundPlayer = null;
+        if (Instance == this) Instance = null;
     }
 
     private void OnPlayerHungerChanged(int before, int after)
@@ -563,6 +595,7 @@ public partial class GameManager : Node2D,ISaveable
         if (nextDay)
         {
             PlayerManager.Instance?.OnDayAdvanced();
+            if (RunFailed) return;
             PlantManager.Instance?.GrowPlants();
         }
         RefreshHeroActivityForTime();
@@ -887,6 +920,7 @@ public partial class GameManager : Node2D,ISaveable
         seenCarefulThemes.Clear();
         exploreNoise = 0;
 
+        BeginRun();
         GD.Print("[GameManager] 新游戏初始化完成");
     }
 
@@ -912,6 +946,7 @@ public partial class GameManager : Node2D,ISaveable
         roomID = 1;
         exploreNoise = 0;
 
+        BeginRun();
         GD.Print($"[GameManager] 已恢复到第{dayCount}天早晨（剧本 {currentScriptID}）");
     }
 

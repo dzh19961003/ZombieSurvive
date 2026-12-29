@@ -113,6 +113,20 @@ public partial class GmMenu : Control
         startBattle.ToggleMode = false;
         startBattle.SizeFlagsHorizontal = SizeFlags.ShrinkEnd;
 
+        var failureRow = AddRow(rows, "RunFailure", "生存");
+        var failure = new CheckBox
+        {
+            Name = "Enabled",
+            Text = "开启失败（生命或饱食度归零删档）",
+            ButtonPressed = GameManager.FailureEnabled,
+            CustomMinimumSize = new Vector2(0, 80),
+            SizeFlagsHorizontal = SizeFlags.ExpandFill
+        };
+        Style(failure);
+        failure.AddThemeFontSizeOverride("font_size", 28);
+        failure.Toggled += game.SetFailureEnabled;
+        failureRow.AddChild(failure);
+
         _zombiePreview = GetTree().GetFirstNodeInGroup(BaseZombiePreview.Group) as BaseZombiePreview;
         if (IsInstanceValid(_zombiePreview))
         {

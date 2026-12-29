@@ -100,6 +100,43 @@ public partial class UIManager : Node
     {
         if (IsInstanceValid(statusPlayer))
             statusPlayer.GetItem -= RefreshVitalNotices;
+        if (Instance == this) Instance = null;
+    }
+
+    internal void ShowRunFailure()
+    {
+        var tree = GetTree();
+        tree.Paused = true;
+        var layer = new CanvasLayer
+        {
+            Name = "RunFailure",
+            Layer = 1024,
+            ProcessMode = ProcessModeEnum.Always
+        };
+        AddChild(layer);
+        var black = new ColorRect { Color = Colors.Black, MouseFilter = Control.MouseFilterEnum.Stop };
+        layer.AddChild(black);
+        black.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+
+        var caption = new Label
+        {
+            Text = "你永远留在了这座城市里",
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+            MouseFilter = Control.MouseFilterEnum.Ignore
+        };
+        caption.AddThemeFontSizeOverride("font_size", 54);
+        caption.AddThemeColorOverride("font_color", Colors.White);
+        black.AddChild(caption);
+        caption.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+
+        // 主场景包含所有局内管理器和缓存的界面，重新加载后按正常启动流程进入菜单。
+        tree.CreateTimer(3.0, processAlways: true, ignoreTimeScale: true).Timeout += () =>
+        {
+            tree.Paused = false;
+            var result = tree.ReloadCurrentScene();
+            if (result != Error.Ok) GD.PushError($"失败后返回开始菜单出错，{result}");
+        };
     }
 
     private void RefreshVitalNotices()
@@ -163,6 +200,7 @@ public partial class UIManager : Node
             do
             {
                 game.AdvanceTime();
+                if (game.RunFailed) return 0;
             }
             while (game.CurrentTimePeriod != 0);
 

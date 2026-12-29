@@ -44,6 +44,11 @@ public partial class SaveManager : Node
 		GD.Print("[SaveManager] 初始化完成");
 	}
 
+	public override void _ExitTree()
+	{
+		if (Instance == this) Instance = null;
+	}
+
 	// =========================================================
 	//  存档 / 读档
 	// =========================================================
@@ -55,6 +60,9 @@ public partial class SaveManager : Node
 	/// </summary>
 	public bool Save()
 	{
+		// 归零后的同一轮结算（例如睡觉跨天）不能把已删除的存档写回来。
+		if (GameManager.Instance?.RunFailed == true) return false;
+
 		// ---------- 1. 自动扫描分组，找到所有存档节点 ----------
 		var nodes = GetTree().GetNodesInGroup(SAVE_GROUP);
 

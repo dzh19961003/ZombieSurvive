@@ -54,6 +54,7 @@ public partial class BaseZombiePreview
         };
         entrance.AddChild(leaf);
         sequence.TweenMethod(Callable.From<float>(UpdateCrowd), 0f, 1f, 2.35);
+        sequence.Parallel().TweenCallback(Callable.From(() => Sound("breach_crowd", 1f)));
         sequence.Parallel().TweenProperty(leaf, "scale:x", 0.09f, 0.32).SetDelay(0.42)
             .SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.Out);
         sequence.Parallel().TweenCallback(Callable.From(() => Sound("explore_door_open", 0.8f))).SetDelay(0.4);

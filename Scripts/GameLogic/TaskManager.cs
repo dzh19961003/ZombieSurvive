@@ -11,6 +11,7 @@ public partial class TaskManager : Node, ISaveable
 {
     public const string TaskDay1EatAtWarehouse = "day1_eat_at_warehouse";
     public const string TaskDay1CheckRadio = "day1_check_radio";
+    public const string TaskFindResources = "find_resources";
 
     private const string HungryFacilityTip = "饿的没力气了，先去仓库找点吃的吧。";
     private const string RadioDialogue = "收音机居然有动静？去看看什么情况";
@@ -22,6 +23,7 @@ public partial class TaskManager : Node, ISaveable
     {
         [TaskDay1EatAtWarehouse] = new TaskDefinition(TaskDay1EatAtWarehouse, "去仓库吃点东西"),
         [TaskDay1CheckRadio] = new TaskDefinition(TaskDay1CheckRadio, "去看看收音机"),
+        [TaskFindResources] = new TaskDefinition(TaskFindResources, "外出寻找资源"),
     };
 
     public static TaskManager Instance { get; private set; }
@@ -178,6 +180,14 @@ public partial class TaskManager : Node, ISaveable
 
     internal void OnRadioOpened() => TryCompleteTask(TaskDay1CheckRadio);
 
+    internal void OnRadioClosed()
+    {
+        if (_openingTutorial && IsTaskCompleted(TaskDay1CheckRadio))
+            TryActivateTask(TaskFindResources);
+    }
+
+    internal void OnBuildingExited() => TryCompleteTask(TaskFindResources);
+
     // ─────────────────────────────────────────────────────────
     //  ISaveable 存档读写
     // ─────────────────────────────────────────────────────────
@@ -223,6 +233,11 @@ public partial class TaskManager : Node, ISaveable
                     _activeIds.Add(id);
             }
         }
+
+        // 继续游戏直接回到基地，兼容已完成收音机任务的存档。
+        if (_openingTutorial && IsTaskCompleted(TaskDay1CheckRadio)
+            && !IsTaskCompleted(TaskFindResources) && !IsTaskActive(TaskFindResources))
+            _activeIds.Add(TaskFindResources);
 
         TasksReset?.Invoke();
         RadioTutorialChanged?.Invoke();

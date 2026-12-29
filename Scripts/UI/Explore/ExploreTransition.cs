@@ -7,8 +7,8 @@ internal static class ExploreTransition
     internal const double HoldSeconds = 0.70;
     internal const double RevealSeconds = 0.58;
 
-    internal static (CanvasLayer layer, ColorRect cover, Label caption) Create(
-        Node owner, string name, string text)
+    internal static (CanvasLayer layer, ColorRect cover, Control caption) Create(
+        Node owner, string name, string text, TransitionCaption.Icon? icon = null)
     {
         var layer = new CanvasLayer { Name = name, Layer = 120 };
         owner.AddChild(layer);
@@ -22,18 +22,27 @@ internal static class ExploreTransition
         layer.AddChild(cover);
         cover.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
 
-        var caption = new Label
+        Control caption;
+        if (icon is { } entryIcon)
         {
-            Name = "Caption",
-            Text = text,
-            Visible = false,
-            HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Center,
-            MouseFilter = Control.MouseFilterEnum.Ignore
-        };
-        cover.AddChild(caption);
-        caption.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-        caption.AddThemeFontSizeOverride("font_size", 48);
+            caption = TransitionCaption.Add(cover, text, entryIcon, visible: false);
+        }
+        else
+        {
+            var label = new Label
+            {
+                Name = "Caption",
+                Text = text,
+                Visible = false,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+                MouseFilter = Control.MouseFilterEnum.Ignore
+            };
+            cover.AddChild(label);
+            label.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+            label.AddThemeFontSizeOverride("font_size", 48);
+            caption = label;
+        }
 
         var footsteps = new AudioStreamPlayer
         {
@@ -47,10 +56,10 @@ internal static class ExploreTransition
         return (layer, cover, caption);
     }
 
-    internal static void PlayEntry(Node owner, string name, string text, Action onCovered,
+    internal static void PlayEntry(Node owner, string name, string text, TransitionCaption.Icon icon, Action onCovered,
         Action onRevealed, Action<float> moveBackdrop = null)
     {
-        var (layer, cover, caption) = Create(owner, name, text);
+        var (layer, cover, caption) = Create(owner, name, text, icon);
         var transition = layer.CreateTween().SetIgnoreTimeScale(true);
         transition.TweenMethod(Callable.From<float>(progress =>
         {

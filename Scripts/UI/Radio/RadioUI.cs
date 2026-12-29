@@ -148,6 +148,7 @@ public partial class RadioUI : Control
     private void OnVisibilityChanged()
     {
         if (IsVisibleInTree()) return;
+        if (!Visible) TaskManager.Instance?.OnRadioClosed();
         FinishTyping();
         _snapTween?.Kill();
         _isDragging = false;

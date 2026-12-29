@@ -1039,6 +1039,11 @@ public partial class PlayerManager : Node, ISaveable
         CallDeferred(nameof(DeferredInitHungerState));
     }
 
+    public override void _ExitTree()
+    {
+        if (Instance == this) Instance = null;
+    }
+
     internal void InitializeStartingInventory()
     {
         ItemDic.Clear();

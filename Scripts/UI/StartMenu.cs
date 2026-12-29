@@ -193,6 +193,7 @@ public partial class StartMenu : Control
 
         // 随机一个剧本，并把天数/进度重置，同时装配玩家选定的初始天赋
         GameManager.Instance.NewGameStart(selectedTalents);
+        if (GameManager.Instance.RunFailed) return;
 
         // 关掉开始菜单，进入游戏主界面
         UIManager.Instance.HideUI(Paths.StartMenu);
@@ -220,6 +221,7 @@ public partial class StartMenu : Control
 
         // 2. 把 GameManager 重置为"当前天的早晨"（探索流程清空重来）
         GameManager.Instance.RestoreToMorning();
+        if (GameManager.Instance.RunFailed) return;
 
         // 3. 关掉开始菜单，进入主界面
         UIManager.Instance.HideUI(Paths.StartMenu);
@@ -318,30 +320,14 @@ public partial class StartMenu : Control
         black.Modulate = new Color(1, 1, 1, 0); // 先全透明
         layer.AddChild(black);
 
-        // 中央"第X天"
-        var label = new Label
-        {
-            Text = "第" + day + "天",
-            HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Center,
-            AnchorRight = 1,
-            AnchorBottom = 1,
-            GrowHorizontal = Control.GrowDirection.Both,
-            GrowVertical = Control.GrowDirection.Both,
-            MouseFilter = Control.MouseFilterEnum.Ignore,
-        };
-        label.SetAnchorsPreset(Control.LayoutPreset.FullRect, false);
-        label.AddThemeFontSizeOverride("font_size", 96);
-        label.AddThemeColorOverride("font_color", new Color(0.95f, 0.9f, 0.75f, 1));
+        var label = TransitionCaption.Add(black, day == 1 ? "第一天" : $"第{day}天", TransitionCaption.Icon.Day);
         label.Modulate = new Color(1, 1, 1, 0); // 先全透明
-        layer.AddChild(label);
 
         // ===== 淡入 0.25s（黑幕和文字同步）=====
         for (int f = 0; f < 15; f++)
         {
             float a = (f + 1) / 15f; // 0→1
             black.Modulate = new Color(1, 1, 1, a);
-            label.Modulate = new Color(1, 1, 1, a);
             await Task.Delay(16);
         }
         black.Modulate = new Color(1, 1, 1, 1);
@@ -357,7 +343,6 @@ public partial class StartMenu : Control
         {
             float a = f / 15f; // 1→0
             black.Modulate = new Color(1, 1, 1, a);
-            label.Modulate = new Color(1, 1, 1, a);
             await Task.Delay(16);
         }
 

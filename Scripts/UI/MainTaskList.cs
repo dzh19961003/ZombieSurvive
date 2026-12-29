@@ -253,6 +253,13 @@ public partial class MainTaskList : Control
         if (!_rows.TryGetValue(taskId, out var view) || view.Completing)
             return;
 
+        // 基地与地图共用任务数据，仅在当前可见的界面播放完成动画。
+        if (!IsVisibleInTree())
+        {
+            RebuildFromManager();
+            return;
+        }
+
         // 若主界面当前被仓库等全屏弹窗遮挡，等返回基地后再播放绿勾与渐出动画
         if (CanPlayCompletionNow())
         {
@@ -297,7 +304,7 @@ public partial class MainTaskList : Control
 
     private bool CanPlayCompletionNow()
     {
-        return IsVisibleInTree() && UIManager.Instance?.IsSceneClickBlocked() != true;
+        return IsVisibleInTree() && (Owner is ExploreMap || UIManager.Instance?.IsSceneClickBlocked() != true);
     }
 
     private void PlayCompletionSequence(TaskRowView view)

@@ -2027,6 +2027,7 @@ public partial class BattleScreen : Control
 
     private bool EndBattleIfDefeated()
     {
+        if (GameManager.Instance?.RunFailed == true) return true;
         if (encounter.PlayerDefeated)
         {
             FinishBattle(onDefeat);

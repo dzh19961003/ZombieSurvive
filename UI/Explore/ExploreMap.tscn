@@ -14,6 +14,7 @@
 [ext_resource type="AudioStream" path="res://Assets/sound/thunder.mp3" id="12_thunder"]
 [ext_resource type="Shader" path="res://Assets/Images/UI/Explore/explore_map_lighting.gdshader" id="13_lighting_shader"]
 [ext_resource type="PackedScene" path="res://UI/Explore/MapWeatherEffects.tscn" id="14_weather"]
+[ext_resource type="PackedScene" path="res://UI/MainTaskList.tscn" id="15_tasks"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_blur"]
 shader = ExtResource("2_blur")
@@ -277,6 +278,13 @@ theme_override_font_sizes/font_size = 42
 text = "返回基地"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="MainTaskList" parent="Stage" instance=ExtResource("15_tasks")]
+layout_mode = 0
+offset_left = 28.0
+offset_top = 226.0
+offset_right = 500.0
+offset_bottom = 272.0
 
 [node name="WeatherEffects" parent="Stage" instance=ExtResource("14_weather")]
 layout_mode = 0

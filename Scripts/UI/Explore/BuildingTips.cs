@@ -160,12 +160,12 @@ public partial class BuildingTips : Control
         var ui = UIManager.Instance;
         int destination = buildingID;
         if (enteringBuilding || game == null || ui == null ||
-            ConfigManager.Instance?.buildingDic.TryGetValue(destination, out var building) != true)
+            ConfigManager.Instance?.buildingDic.ContainsKey(destination) != true)
             return;
 
         enteringBuilding = true;
         ui.HideUI(ScenePath);
-        ExploreTransition.PlayEntry(ui, "BuildingEntryTransition", $"正在进入{building.Name}",
+        ExploreTransition.PlayEntry(ui, "BuildingEntryTransition", "进入建筑中", TransitionCaption.Icon.Building,
             onCovered: () =>
             {
                 var previous = (game.currentBuildingID, game.roomID, game.exploreState, game.exploreLayer);

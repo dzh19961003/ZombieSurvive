@@ -1390,7 +1390,9 @@
     "materialNum(int)": [
       1
     ],
-    "stamina(int)": 1
+    "stamina(int)": 1,
+    "getID(int)": [],
+    "getNum(int)": []
   },
   {
     "ID(int)": 62,
@@ -1403,7 +1405,9 @@
     "materialNum(int)": [
       2
     ],
-    "stamina(int)": 1
+    "stamina(int)": 1,
+    "getID(int)": [],
+    "getNum(int)": []
   },
   {
     "ID(int)": 63,
@@ -1416,7 +1420,9 @@
     "materialNum(int)": [
       3
     ],
-    "stamina(int)": 1
+    "stamina(int)": 1,
+    "getID(int)": [],
+    "getNum(int)": []
   },
   {
     "ID(int)": 64,
@@ -1429,7 +1435,9 @@
     "materialNum(int)": [
       1
     ],
-    "stamina(int)": 1
+    "stamina(int)": 1,
+    "getID(int)": [],
+    "getNum(int)": []
   },
   {
     "ID(int)": 65,
@@ -1442,7 +1450,9 @@
     "materialNum(int)": [
       2
     ],
-    "stamina(int)": 1
+    "stamina(int)": 1,
+    "getID(int)": [],
+    "getNum(int)": []
   },
   {
     "ID(int)": 66,
@@ -1455,7 +1465,9 @@
     "materialNum(int)": [
       3
     ],
-    "stamina(int)": 1
+    "stamina(int)": 1,
+    "getID(int)": [],
+    "getNum(int)": []
   },
   {
     "ID(int)": 67,
@@ -1468,7 +1480,9 @@
     "materialNum(int)": [
       1
     ],
-    "stamina(int)": 1
+    "stamina(int)": 1,
+    "getID(int)": [],
+    "getNum(int)": []
   },
   {
     "ID(int)": 68,
@@ -1481,7 +1495,9 @@
     "materialNum(int)": [
       1
     ],
-    "stamina(int)": 1
+    "stamina(int)": 1,
+    "getID(int)": [],
+    "getNum(int)": []
   },
   {
     "ID(int)": 69,
@@ -1496,7 +1512,9 @@
       1,
       1
     ],
-    "stamina(int)": 1
+    "stamina(int)": 1,
+    "getID(int)": [],
+    "getNum(int)": []
   },
   {
     "ID(int)": 70,
@@ -1509,7 +1527,9 @@
     "materialNum(int)": [
       1
     ],
-    "stamina(int)": 1
+    "stamina(int)": 1,
+    "getID(int)": [],
+    "getNum(int)": []
   },
   {
     "ID(int)": 71,
@@ -1522,7 +1542,9 @@
     "materialNum(int)": [
       2
     ],
-    "stamina(int)": 1
+    "stamina(int)": 1,
+    "getID(int)": [],
+    "getNum(int)": []
   },
   {
     "ID(int)": 72,
@@ -1535,7 +1557,9 @@
     "materialNum(int)": [
       1
     ],
-    "stamina(int)": 1
+    "stamina(int)": 1,
+    "getID(int)": [],
+    "getNum(int)": []
   },
   {
     "ID(int)": 73,
@@ -1548,7 +1572,9 @@
     "materialNum(int)": [
       2
     ],
-    "stamina(int)": 1
+    "stamina(int)": 1,
+    "getID(int)": [],
+    "getNum(int)": []
   },
   {
     "ID(int)": 74,
@@ -1563,7 +1589,9 @@
       1,
       2
     ],
-    "stamina(int)": 1
+    "stamina(int)": 1,
+    "getID(int)": [],
+    "getNum(int)": []
   },
   {
     "ID(int)": 75,
@@ -1578,7 +1606,9 @@
       1,
       2
     ],
-    "stamina(int)": 1
+    "stamina(int)": 1,
+    "getID(int)": [],
+    "getNum(int)": []
   },
   {
     "ID(int)": 76,
@@ -1591,7 +1621,9 @@
     "materialNum(int)": [
       2
     ],
-    "stamina(int)": 1
+    "stamina(int)": 1,
+    "getID(int)": [],
+    "getNum(int)": []
   },
   {
     "ID(int)": 77,
@@ -1606,7 +1638,9 @@
       1,
       2
     ],
-    "stamina(int)": 1
+    "stamina(int)": 1,
+    "getID(int)": [],
+    "getNum(int)": []
   },
   {
     "ID(int)": 78,
@@ -1621,7 +1655,9 @@
       1,
       2
     ],
-    "stamina(int)": 1
+    "stamina(int)": 1,
+    "getID(int)": [],
+    "getNum(int)": []
   },
   {
     "ID(int)": 79,
@@ -1636,7 +1672,9 @@
       1,
       2
     ],
-    "stamina(int)": 1
+    "stamina(int)": 1,
+    "getID(int)": [],
+    "getNum(int)": []
   },
   {
     "ID(int)": 80,
@@ -1651,7 +1689,9 @@
       1,
       1
     ],
-    "stamina(int)": 1
+    "stamina(int)": 1,
+    "getID(int)": [],
+    "getNum(int)": []
   },
   {
     "ID(int)": 81,
@@ -1664,7 +1704,9 @@
     "materialNum(int)": [
       3
     ],
-    "stamina(int)": 2
+    "stamina(int)": 2,
+    "getID(int)": [],
+    "getNum(int)": []
   },
   {
     "ID(int)": 82,
@@ -1677,7 +1719,9 @@
     "materialNum(int)": [
       3
     ],
-    "stamina(int)": 3
+    "stamina(int)": 3,
+    "getID(int)": [],
+    "getNum(int)": []
   },
   {
     "ID(int)": 83,
@@ -1690,7 +1734,9 @@
     "materialNum(int)": [
       3
     ],
-    "stamina(int)": 4
+    "stamina(int)": 4,
+    "getID(int)": [],
+    "getNum(int)": []
   },
   {
     "ID(int)": 84,
@@ -1703,7 +1749,9 @@
     "materialNum(int)": [
       3
     ],
-    "stamina(int)": 2
+    "stamina(int)": 2,
+    "getID(int)": [],
+    "getNum(int)": []
   },
   {
     "ID(int)": 85,
@@ -1716,7 +1764,9 @@
     "materialNum(int)": [
       3
     ],
-    "stamina(int)": 3
+    "stamina(int)": 3,
+    "getID(int)": [],
+    "getNum(int)": []
   },
   {
     "ID(int)": 86,
@@ -1729,7 +1779,9 @@
     "materialNum(int)": [
       3
     ],
-    "stamina(int)": 4
+    "stamina(int)": 4,
+    "getID(int)": [],
+    "getNum(int)": []
   },
   {
     "ID(int)": 87,
@@ -1742,7 +1794,9 @@
     "materialNum(int)": [
       3
     ],
-    "stamina(int)": 2
+    "stamina(int)": 2,
+    "getID(int)": [],
+    "getNum(int)": []
   },
   {
     "ID(int)": 88,
@@ -1755,7 +1809,9 @@
     "materialNum(int)": [
       3
     ],
-    "stamina(int)": 3
+    "stamina(int)": 3,
+    "getID(int)": [],
+    "getNum(int)": []
   },
   {
     "ID(int)": 89,
@@ -1768,7 +1824,9 @@
     "materialNum(int)": [
       3
     ],
-    "stamina(int)": 4
+    "stamina(int)": 4,
+    "getID(int)": [],
+    "getNum(int)": []
   },
   {
     "ID(int)": 90,
@@ -1781,7 +1839,9 @@
     "materialNum(int)": [
       3
     ],
-    "stamina(int)": 2
+    "stamina(int)": 2,
+    "getID(int)": [],
+    "getNum(int)": []
   },
   {
     "ID(int)": 91,
@@ -1794,7 +1854,9 @@
     "materialNum(int)": [
       3
     ],
-    "stamina(int)": 3
+    "stamina(int)": 3,
+    "getID(int)": [],
+    "getNum(int)": []
   },
   {
     "ID(int)": 92,
@@ -1807,7 +1869,9 @@
     "materialNum(int)": [
       3
     ],
-    "stamina(int)": 4
+    "stamina(int)": 4,
+    "getID(int)": [],
+    "getNum(int)": []
   },
   {
     "ID(int)": 93,
@@ -1820,7 +1884,9 @@
     "materialNum(int)": [
       3
     ],
-    "stamina(int)": 2
+    "stamina(int)": 2,
+    "getID(int)": [],
+    "getNum(int)": []
   },
   {
     "ID(int)": 94,
@@ -1833,7 +1899,9 @@
     "materialNum(int)": [
       3
     ],
-    "stamina(int)": 3
+    "stamina(int)": 3,
+    "getID(int)": [],
+    "getNum(int)": []
   },
   {
     "ID(int)": 95,
@@ -1846,7 +1914,9 @@
     "materialNum(int)": [
       3
     ],
-    "stamina(int)": 4
+    "stamina(int)": 4,
+    "getID(int)": [],
+    "getNum(int)": []
   },
   {
     "ID(int)": 96,
@@ -2109,7 +2179,9 @@
       10,
       6
     ],
-    "stamina(int)": 5
+    "stamina(int)": 5,
+    "getID(int)": [],
+    "getNum(int)": []
   },
   {
     "ID(int)": 109,
@@ -2124,7 +2196,9 @@
       8,
       6
     ],
-    "stamina(int)": 5
+    "stamina(int)": 5,
+    "getID(int)": [],
+    "getNum(int)": []
   },
   {
     "ID(int)": 110,
@@ -2139,7 +2213,9 @@
       6,
       5
     ],
-    "stamina(int)": 5
+    "stamina(int)": 5,
+    "getID(int)": [],
+    "getNum(int)": []
   },
   {
     "ID(int)": 111,
@@ -2154,7 +2230,9 @@
       8,
       5
     ],
-    "stamina(int)": 5
+    "stamina(int)": 5,
+    "getID(int)": [],
+    "getNum(int)": []
   },
   {
     "ID(int)": 112,
@@ -2169,7 +2247,9 @@
       6,
       5
     ],
-    "stamina(int)": 5
+    "stamina(int)": 5,
+    "getID(int)": [],
+    "getNum(int)": []
   },
   {
     "ID(int)": 113,
@@ -2184,6 +2264,8 @@
       7,
       5
     ],
-    "stamina(int)": 5
+    "stamina(int)": 5,
+    "getID(int)": [],
+    "getNum(int)": []
   }
 ]

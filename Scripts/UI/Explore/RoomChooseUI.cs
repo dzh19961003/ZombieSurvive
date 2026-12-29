@@ -263,7 +263,7 @@ public partial class RoomChooseUI : Control
 
         if (!leaving)
         {
-            ExploreTransition.PlayEntry(this, "RoomEntryTransition", text, () =>
+            ExploreTransition.PlayEntry(this, "RoomEntryTransition", text, TransitionCaption.Icon.Room, () =>
             {
                 RestoreFrame();
                 onCovered?.Invoke();
@@ -336,6 +336,7 @@ public partial class RoomChooseUI : Control
         ui.SetInsideExplorationBuilding(false);
         ui.DeleteUI(this);
         ui.ReplayExploreMapEntrance();
+        TaskManager.Instance?.OnBuildingExited();
     }
 
     private void ShowPreview()

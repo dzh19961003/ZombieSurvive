@@ -189,6 +189,11 @@ public partial class PlantManager : Node, ISaveable
         AddToGroup("Save");
     }
 
+    public override void _ExitTree()
+    {
+        if (Instance == this) Instance = null;
+    }
+
     #region 存档相关
     public Dictionary GetSaveData()
     {

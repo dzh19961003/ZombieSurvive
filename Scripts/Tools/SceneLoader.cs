@@ -21,6 +21,11 @@ public partial class SceneLoader : Node
 		Instance = this;        
 	}
 
+	public override void _ExitTree()
+	{
+		if (Instance == this) Instance = null;
+	}
+
 	// ─────────────────────────────────────────────────────────
 	//  GoTo：切换到另一个子场景
 	//

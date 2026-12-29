@@ -118,7 +118,9 @@
       12
     ],
     "strong(double)": 10,
-    "speed(double)": 3
+    "speed(double)": 3,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
   },
   {
     "ID(int)": 5,
@@ -142,7 +144,9 @@
       13
     ],
     "strong(double)": 6,
-    "speed(double)": 10
+    "speed(double)": 10,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
   },
   {
     "ID(int)": 6,
@@ -166,7 +170,9 @@
       17
     ],
     "strong(double)": 8,
-    "speed(double)": 8
+    "speed(double)": 8,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
   },
   {
     "ID(int)": 7,
@@ -192,7 +198,9 @@
       9
     ],
     "strong(double)": 5,
-    "speed(double)": 12
+    "speed(double)": 12,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
   },
   {
     "ID(int)": 8,
@@ -217,7 +225,9 @@
       15
     ],
     "strong(double)": 7,
-    "speed(double)": 10
+    "speed(double)": 10,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
   },
   {
     "ID(int)": 9,
@@ -242,7 +252,9 @@
       16
     ],
     "strong(double)": 12,
-    "speed(double)": 5
+    "speed(double)": 5,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
   },
   {
     "ID(int)": 10,
@@ -267,7 +279,9 @@
       20
     ],
     "strong(double)": 8,
-    "speed(double)": 13
+    "speed(double)": 13,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
   },
   {
     "ID(int)": 11,
@@ -293,7 +307,9 @@
       12
     ],
     "strong(double)": 6,
-    "speed(double)": 16
+    "speed(double)": 16,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
   },
   {
     "ID(int)": 12,
@@ -319,7 +335,9 @@
       10
     ],
     "strong(double)": 5,
-    "speed(double)": 16
+    "speed(double)": 16,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
   },
   {
     "ID(int)": 13,
@@ -343,7 +361,9 @@
       12
     ],
     "strong(double)": 11,
-    "speed(double)": 10
+    "speed(double)": 10,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
   },
   {
     "ID(int)": 14,
@@ -367,7 +387,9 @@
       24
     ],
     "strong(double)": 9,
-    "speed(double)": 11
+    "speed(double)": 11,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
   },
   {
     "ID(int)": 15,
@@ -392,7 +414,9 @@
       20
     ],
     "strong(double)": 8,
-    "speed(double)": 13
+    "speed(double)": 13,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
   },
   {
     "ID(int)": 16,
@@ -417,7 +441,9 @@
       22
     ],
     "strong(double)": 13,
-    "speed(double)": 6
+    "speed(double)": 6,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
   },
   {
     "ID(int)": 17,
@@ -441,7 +467,9 @@
       41
     ],
     "strong(double)": 14,
-    "speed(double)": 11
+    "speed(double)": 11,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
   },
   {
     "ID(int)": 18,
@@ -467,7 +495,9 @@
       24
     ],
     "strong(double)": 9,
-    "speed(double)": 19
+    "speed(double)": 19,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
   },
   {
     "ID(int)": 19,
@@ -494,7 +524,9 @@
       33
     ],
     "strong(double)": 15,
-    "speed(double)": 10
+    "speed(double)": 10,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
   },
   {
     "ID(int)": 20,
@@ -521,7 +553,9 @@
       10
     ],
     "strong(double)": 5,
-    "speed(double)": 25
+    "speed(double)": 25,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
   },
   {
     "ID(int)": 21,
@@ -547,7 +581,9 @@
       16
     ],
     "strong(double)": 6,
-    "speed(double)": 21
+    "speed(double)": 21,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
   },
   {
     "ID(int)": 22,
@@ -571,7 +607,9 @@
       16
     ],
     "strong(double)": 14,
-    "speed(double)": 13
+    "speed(double)": 13,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
   },
   {
     "ID(int)": 23,
@@ -595,7 +633,9 @@
       31
     ],
     "strong(double)": 10,
-    "speed(double)": 15
+    "speed(double)": 15,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
   },
   {
     "ID(int)": 24,
@@ -620,7 +660,9 @@
       27
     ],
     "strong(double)": 9,
-    "speed(double)": 17
+    "speed(double)": 17,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
   },
   {
     "ID(int)": 25,
@@ -645,7 +687,9 @@
       29
     ],
     "strong(double)": 16,
-    "speed(double)": 8
+    "speed(double)": 8,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
   },
   {
     "ID(int)": 26,
@@ -669,7 +713,9 @@
       30
     ],
     "strong(double)": 10,
-    "speed(double)": 26
+    "speed(double)": 26,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
   },
   {
     "ID(int)": 27,
@@ -696,7 +742,9 @@
       40
     ],
     "strong(double)": 18,
-    "speed(double)": 9
+    "speed(double)": 9,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
   },
   {
     "ID(int)": 28,
@@ -722,7 +770,9 @@
       22
     ],
     "strong(double)": 7,
-    "speed(double)": 26
+    "speed(double)": 26,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
   },
   {
     "ID(int)": 29,
@@ -746,7 +796,9 @@
       64
     ],
     "strong(double)": 16,
-    "speed(double)": 13
+    "speed(double)": 13,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
   },
   {
     "ID(int)": 30,
@@ -772,7 +824,9 @@
       21
     ],
     "strong(double)": 7,
-    "speed(double)": 29
+    "speed(double)": 29,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
   },
   {
     "ID(int)": 31,
@@ -796,7 +850,9 @@
       22
     ],
     "strong(double)": 15,
-    "speed(double)": 18
+    "speed(double)": 18,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
   },
   {
     "ID(int)": 32,
@@ -820,7 +876,9 @@
       42
     ],
     "strong(double)": 13,
-    "speed(double)": 20
+    "speed(double)": 20,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
   },
   {
     "ID(int)": 33,
@@ -845,7 +903,9 @@
       35
     ],
     "strong(double)": 12,
-    "speed(double)": 22
+    "speed(double)": 22,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
   },
   {
     "ID(int)": 34,
@@ -870,7 +930,9 @@
       39
     ],
     "strong(double)": 18,
-    "speed(double)": 11
+    "speed(double)": 11,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
   },
   {
     "ID(int)": 35,
@@ -896,7 +958,9 @@
       33
     ],
     "strong(double)": 11,
-    "speed(double)": 24
+    "speed(double)": 24,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
   },
   {
     "ID(int)": 36,
@@ -923,6 +987,8 @@
       13
     ],
     "strong(double)": 6,
-    "speed(double)": 31
+    "speed(double)": 31,
+    "enemyAttack(int)": null,
+    "enemyAction(int)": []
   }
 ]
