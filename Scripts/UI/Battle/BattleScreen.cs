@@ -410,6 +410,13 @@ public partial class BattleScreen : Control
         temporaryMedicineId = loadout != null ? DebugMedicineItemId : 0;
     }
 
+    internal void UseBaseStairwellBackground()
+    {
+        var texture = GD.Load<Texture2D>(ArtPath + "battle_main_base_stairwell.png");
+        if (texture != null)
+            GetNode<TextureRect>("Background").Texture = texture;
+    }
+
     public override void _Ready()
     {
         player = PlayerManager.Instance;
@@ -899,6 +906,11 @@ public partial class BattleScreen : Control
         {
             Shader = GD.Load<Shader>(ArtPath + "enemy_idle_breath.gdshader")
         };
+        if (enemy.Image == "enemy_8")
+        {
+            // 怪异游客待机图中嘴角的位置和黏液长度，单位为贴图像素。
+            enemyBreathing.SetShaderParameter("drool", new Vector3(301, 128, 88));
+        }
         if (enemyIdleTexture.GetSize() == ThighUpEnemyTextureSize)
         {
             // 裁切版沿用原本的显示宽度和上沿，裁口落在玩家状态栏后面。

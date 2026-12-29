@@ -443,7 +443,12 @@ public partial class UIManager : Node
             var screen = scene.Instantiate<BattleScreen>();
             screen.Initialize(enemy, session, resume, debugLoadout, onDefeat, weather);
             if (baseBreach)
-                screen.OnVictory = GameManager.Instance.MarkBaseDefended;
+            {
+                var game = GameManager.Instance;
+                if (game.CurrentTimePeriod < GameManager.MaxTimePeriod)
+                    screen.UseBaseStairwellBackground();
+                screen.OnVictory = game.MarkBaseDefended;
+            }
             else if (source != null)
                 screen.OnVictory = () => GameManager.Instance.RecordExplorationVictory(elite);
             activeBattle = screen;
