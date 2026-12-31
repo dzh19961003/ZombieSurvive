@@ -41,8 +41,11 @@ public partial class OverflowSuppliesUI : Control
         RefreshGrids();
     }
 
-    internal void ReceiveLoot(int id, int count)
+    private int luckyBagItem;
+
+    internal void ReceiveLoot(int id, int count, bool luckyBag = false)
     {
+        if (luckyBag) luckyBagItem = id;
         var destination = CanPack(id) ? sortedBag : excess;
         destination[id] = destination.GetValueOrDefault(id) + count;
         RefreshGrids();
@@ -83,7 +86,7 @@ public partial class OverflowSuppliesUI : Control
         confirmDialog.OnConfirm = () =>
         {
             QueueFree();
-            UIManager.Instance.WithEventRewards(Rewards, () => GameManager.Instance?.CommitSortedExplorationBag(sortedBag));
+            UIManager.Instance.WithEventRewards(Rewards, () => GameManager.Instance?.CommitSortedExplorationBag(sortedBag, luckyBagItem));
             Rewards?.RefreshItems?.Invoke();
         };
     }

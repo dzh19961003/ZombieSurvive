@@ -13,8 +13,9 @@ public partial class HeroRepairAnimation : Node2D
     private static readonly Pose Windup = new(Mathf.DegToRad(142), Mathf.DegToRad(228), -1.66f);
     private static readonly Pose Impact = new(Mathf.DegToRad(109), Mathf.DegToRad(165), 2.97f);
     private static readonly Pose Recoil = new(Mathf.DegToRad(119), Mathf.DegToRad(195), -2.92f);
-    private static readonly Vector2 HitPoint = Impact.Wrist +
-        Vector2.FromAngle(Impact.HammerAngle) * GripToHammerHead.Length() * HammerScale;
+    private static readonly Pose BenchImpact = new(Mathf.DegToRad(134), Mathf.DegToRad(189), 3.19f);
+    internal bool AtWorkbench { get; set; }
+    private Vector2 _hitPoint;
     private static readonly Vector2[] SparkDirections =
     {
         new(-22, -9), new(-12, -21), new(3, -20), new(-19, 5),
@@ -46,11 +47,13 @@ public partial class HeroRepairAnimation : Node2D
     internal void SetProgress(float progress)
     {
         float phase = Mathf.PosMod(progress * Swings, 1.0f);
+        var impact = AtWorkbench ? BenchImpact : Impact;
+        _hitPoint = impact.Wrist + Vector2.FromAngle(impact.HammerAngle) * GripToHammerHead.Length() * HammerScale;
         Pose pose = phase switch
         {
             < 0.31f => Blend(Rest, Windup, Mathf.SmoothStep(0, 1, phase / 0.31f)),
-            < ImpactPhase => Blend(Windup, Impact, Mathf.Pow((phase - 0.31f) / (ImpactPhase - 0.31f), 2)),
-            < 0.64f => Blend(Impact, Recoil, Mathf.SmoothStep(0, 1, (phase - ImpactPhase) / (0.64f - ImpactPhase))),
+            < ImpactPhase => Blend(Windup, impact, Mathf.Pow((phase - 0.31f) / (ImpactPhase - 0.31f), 2)),
+            < 0.64f => Blend(impact, Recoil, Mathf.SmoothStep(0, 1, (phase - ImpactPhase) / (0.64f - ImpactPhase))),
             _ => Blend(Recoil, Rest, Mathf.SmoothStep(0, 1, (phase - 0.64f) / 0.36f)),
         };
 
@@ -59,6 +62,25 @@ public partial class HeroRepairAnimation : Node2D
         _grip.Rotation = pose.HammerAngle - GripToHammerHead.Angle();
         _impactAge = (phase - ImpactPhase) / 0.18f;
         QueueRedraw();
+    }
+
+    internal void EquipShovel(Texture2D shovel)
+    {
+        var tool = _grip.GetNode<Sprite2D>("Hammer");
+        tool.Texture = shovel;
+        tool.Offset = new Vector2(-68, -25);
+        tool.Scale = Vector2.One * .82f;
+    }
+
+    internal void Dig(float progress, float dig)
+    {
+        // 两次破土与作物的摇晃同步，果实弹出时把铲子收回身边。
+        float rest = Mathf.SmoothStep(.51f, .72f, progress);
+        var pose = Blend(new Pose(2.44f, 3.68f, -.21f), new Pose(2.23f, 3.17f, .28f), dig);
+        pose = Blend(pose, new Pose(1.74f, 2.35f, -.55f), rest);
+        DrawSleeve(pose);
+        _grip.Position = pose.Wrist;
+        _grip.Rotation = pose.HammerAngle;
     }
 
     private static Pose Blend(Pose from, Pose to, float weight) => new(
@@ -110,7 +132,7 @@ public partial class HeroRepairAnimation : Node2D
         var tint = new Color(1.0f, 0.75f, 0.38f, 1.0f - _impactAge);
         foreach (var direction in SparkDirections)
         {
-            Vector2 tip = (HitPoint + direction * (0.3f + _impactAge)).Round();
+            Vector2 tip = (_hitPoint + direction * (0.3f + _impactAge)).Round();
             Vector2 tail = (tip - direction.Normalized() * (5.0f - 3.0f * _impactAge)).Round();
             DrawLine(tail, tip, tint, 2.0f);
         }

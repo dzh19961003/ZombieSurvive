@@ -38,15 +38,10 @@ namespace MyProject
             propertyBtn.Pressed += EnterPro;
             sleepBtn.Pressed += () =>
             {
-                CommonTips tips;
-                if (PlayerManager.Instance.Hunger != 1)
-                {
-                    tips = UIManager.Instance.ShowCommonTips("上床休息", "是否确定上床休息并结束今天？");
-                }
-                else
-                {
-                    tips = UIManager.Instance.ShowCommonTips("上床休息", "你非常饥饿！现在睡觉可能就见不到明天的太阳了，是否确定睡觉？");
-                }
+                string message = GameManager.Instance.WouldStarveOnSleep
+                    ? "你非常饥饿！现在睡觉可能就见不到明天的太阳了，是否确定睡觉？"
+                    : "是否确定上床休息并结束今天？";
+                var tips = UIManager.Instance.ShowCommonTips("上床休息", message);
                 tips.EnableButtonFeedback();
                 tips.OnConfirm = () =>
                     {

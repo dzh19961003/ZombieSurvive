@@ -3,8 +3,8 @@ using System;
 
 public partial class PropertyAttributeCard : Panel
 {
-    private const int TotalFontSize = 48;
-    private const int BreakdownFontSize = 22;
+    private const int TotalFontSize = 62;
+    private const int BreakdownFontSize = 30;
     private static readonly Color FrameFill = new(0.02f, 0.086f, 0.145f, 0.96f);
     private static readonly Color NormalValueColor = new(0.988f, 0.969f, 0.902f, 1f);
     private static readonly Color IncreasedColor = new("#84eb9e");
@@ -70,13 +70,13 @@ public partial class PropertyAttributeCard : Panel
         if (modifier == 0)
         {
             _value.AddThemeColorOverride("font_color", NormalValueColor);
-            _value.OffsetTop = 54f;
-            _value.OffsetBottom = 122f;
+            _value.OffsetTop = 77f;
+            _value.OffsetBottom = 149f;
         }
         else
         {
-            _value.OffsetTop = 44f;
-            _value.OffsetBottom = 98f;
+            _value.OffsetTop = 51f;
+            _value.OffsetBottom = 123f;
             var color = modifier > 0 ? IncreasedColor : DecreasedColor;
             _value.AddThemeColorOverride("font_color", color);
             var plateBorder = color;

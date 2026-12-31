@@ -35,7 +35,7 @@ public partial class UIManager : Node
     private FurnitureActivityPopup _furnitureActivityPopup;
     private ItemPickupFeed _itemPickupFeed;
     private FirstItemPopup _firstItemPopup;
-    private readonly Queue<(int Id, int Count, bool First)> _pickups = new();
+    private readonly Queue<(int Id, int Count, bool First, bool LuckyBag)> _pickups = new();
     internal bool IsFirstItemVisible => IsInstanceValid(_firstItemPopup) && _firstItemPopup.Visible;
     private ItemPickupFeed _statusFeed;
     private PlayerGainNotices _gainNotices;
@@ -188,6 +188,8 @@ public partial class UIManager : Node
     internal double CompleteSleep()
     {
         var game = GameManager.Instance;
+        if (!game.TryBeginSleep()) return 0;
+
         // 跨天时结束上一时段仍在播放或排队的右侧提示。
         if (IsInstanceValid(_statusFeed))
         {
@@ -284,9 +286,15 @@ public partial class UIManager : Node
             eventRewards.AddItem(itemId, count);
             if (!first) return;
         }
-        _pickups.Enqueue((itemId, count, first));
+        _pickups.Enqueue((itemId, count, first, false));
         // 等本次奖励全部发完、家具动画建立后再决定显示顺序。
         if (_pickups.Count == 1) Callable.From(ShowPendingPickups).CallDeferred();
+    }
+
+    internal void ShowLuckyBag(int itemId, int count)
+    {
+        _pickups.Enqueue((itemId, count, false, true));
+        ShowPendingPickups();
     }
 
     internal void ResetPickupNotices()
@@ -306,7 +314,7 @@ public partial class UIManager : Node
         if (IsFirstItemVisible) return;
         while (_pickups.TryPeek(out var next))
         {
-            if (next.First)
+            if (next.First || next.LuckyBag)
             {
                 // 家具动画会拦截所有输入，结束后才能确认新物品。
                 if (IsInstanceValid(_furnitureActivityPopup) && !_furnitureActivityPopup.IsQueuedForDeletion())
@@ -318,7 +326,7 @@ public partial class UIManager : Node
                     _firstItemPopup.Confirmed += ShowPendingPickups;
                 }
                 _pickups.Dequeue();
-                _firstItemPopup.Present(next.Id, next.Count);
+                _firstItemPopup.Present(next.Id, next.Count, next.LuckyBag);
                 return;
             }
             _pickups.Dequeue();

@@ -354,7 +354,7 @@ public partial class ExploreStrategyUI : Control
             int rewardItem = 0;
             if (card.Kind == CardKind.Bag)
             {
-                rewardItem = gm.Rolls.Item(ExploreRolls.BackpackPool);
+                rewardItem = gm.Rolls.BackpackLoot();
                 if (rewardItem == 0)
                 {
                     ui.ShowCommonTips2("奖励池为空");
@@ -363,17 +363,28 @@ public partial class ExploreStrategyUI : Control
             }
 
             var animation = DissolveCard(slot);
-            if (card.Kind == CardKind.Bag)
-                gm.CollectExplorationLoot(rewardItem, 1);
-            else
-                PlayerManager.Instance.RestInSafeHouse();
             gm.RecordExplorationCardFlip();
             deck.AdvanceWandering();
             gm.RefreshDeck(currentRoom, slot, afterFlip: true);
-            animation.TweenCallback(Callable.From(() =>
+            void FinishCard()
             {
+                if (rewardItem != 0)
+                    gm.CollectExplorationLoot(rewardItem, 1, luckyBag: true);
                 RevealCards();
                 RefreshAll();
+            }
+            animation.TweenCallback(Callable.From(() =>
+            {
+                if (card.Kind == CardKind.SafeHouse)
+                {
+                    var rest = new SafeHouseRest();
+                    AddChild(rest);
+                    rest.Play(FinishCard);
+                    return;
+                }
+                var reveal = new LuckyBagReveal();
+                AddChild(reveal);
+                reveal.Play(rewardItem, FinishCard);
             }));
             return;
         }

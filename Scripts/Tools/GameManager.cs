@@ -388,25 +388,39 @@ public partial class GameManager : Node2D,ISaveable
     internal static bool FailureEnabled { get; private set; } = !OS.IsDebugBuild();
     internal bool RunFailed { get; private set; }
 
+    // 饱食度存储下限为 0。只在确认睡觉时判断扣除后是否会低于 0。
+    internal bool WouldStarveOnSleep =>
+        FailureEnabled && PlayerManager.Instance.Hunger < PlayerManager.SleepHungerCost;
+
     internal void SetFailureEnabled(bool enabled)
     {
         FailureEnabled = enabled;
-        CheckForFailure();
+        CheckHealth();
     }
 
     // 角色初始化或读取存档完毕后才开始监听，避免主菜单和读档中间状态触发删档。
     private void BeginRun()
     {
         BindPlayerEvents();
-        _boundPlayer.GetItem -= CheckForFailure;
-        _boundPlayer.GetItem += CheckForFailure;
-        CheckForFailure();
+        _boundPlayer.GetItem -= CheckHealth;
+        _boundPlayer.GetItem += CheckHealth;
+        CheckHealth();
     }
 
-    private void CheckForFailure()
+    private void CheckHealth()
     {
-        if (!FailureEnabled || RunFailed || (_boundPlayer.Hp > 0 && _boundPlayer.Hunger > 0))
-            return;
+        if (_boundPlayer?.Hp <= 0) FailRun();
+    }
+
+    internal bool TryBeginSleep()
+    {
+        if (WouldStarveOnSleep) FailRun();
+        return !RunFailed;
+    }
+
+    private void FailRun()
+    {
+        if (!FailureEnabled || RunFailed) return;
 
         RunFailed = true;
         UIManager.Instance.ShowRunFailure();
@@ -428,7 +442,7 @@ public partial class GameManager : Node2D,ISaveable
         if (IsInstanceValid(_boundPlayer))
         {
             _boundPlayer.HungerChanged -= OnPlayerHungerChanged;
-            _boundPlayer.GetItem -= CheckForFailure;
+            _boundPlayer.GetItem -= CheckHealth;
         }
         _boundPlayer = null;
         if (Instance == this) Instance = null;
@@ -799,19 +813,22 @@ public partial class GameManager : Node2D,ISaveable
     public bool AddBagItem(int itemID, int amount) => AddBagItem(itemID, amount, showPickup: true);
 
     // 溢出物资由整理界面确认后再统计。
-    internal void CollectExplorationLoot(int itemID, int amount)
+    internal void CollectExplorationLoot(int itemID, int amount, bool luckyBag = false)
     {
         if (amount <= 0) return;
         var ui = UIManager.Instance;
-        if (ui?.ActiveOverflowSupplies is OverflowSuppliesUI sorting)
-            sorting.ReceiveLoot(itemID, amount);
-        else if (AddBagItem(itemID, amount))
+        var sorting = ui?.ActiveOverflowSupplies;
+        if (sorting == null && AddBagItem(itemID, amount, showPickup: !luckyBag))
+        {
             Today.RecordItem(itemID, amount);
+            if (luckyBag) RecordPickup(itemID);
+        }
         else
-            ui?.OpenOverflowSupplies()?.ReceiveLoot(itemID, amount);
+            (sorting ?? ui?.OpenOverflowSupplies())?.ReceiveLoot(itemID, amount, luckyBag);
+        if (luckyBag) ui?.ShowLuckyBag(itemID, amount);
     }
 
-    internal void CommitSortedExplorationBag(System.Collections.Generic.IReadOnlyDictionary<int, int> sortedBag)
+    internal void CommitSortedExplorationBag(System.Collections.Generic.IReadOnlyDictionary<int, int> sortedBag, int luckyBagItem = 0)
     {
         // 整理结束后只统计实际装入的新物品，避免丢弃或反复移动产生经验。
         foreach (var (id, count) in sortedBag)
@@ -819,7 +836,8 @@ public partial class GameManager : Node2D,ISaveable
             int gained = count - GetBagItemCount(id);
             if (gained <= 0) continue;
             Today.RecordItem(id, gained);
-            UIManager.Instance?.ShowItemPickup(id, gained);
+            if (id == luckyBagItem) RecordPickup(id);
+            else UIManager.Instance?.ShowItemPickup(id, gained);
         }
         BagItemDic.Clear();
         foreach (var (id, count) in sortedBag)

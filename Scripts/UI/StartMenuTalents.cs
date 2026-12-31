@@ -42,7 +42,7 @@ public partial class StartMenuTalents : ColorRect
     private TalentNodeDef selectedNode;
     private long balance;
 
-    private Label balanceLabel;
+    private ExperienceWallet experienceWallet;
     private Control treeCanvas;
     private ScrollContainer treeScroll;
     private ColorRect detailOverlay;
@@ -76,7 +76,7 @@ public partial class StartMenuTalents : ColorRect
         BuildStyles();
         BuildPlaceholderTrees();
 
-        balanceLabel = GetNode<Label>("%Balance");
+        experienceWallet = GetNode<ExperienceWallet>("Wallet");
         treeScroll = GetNode<ScrollContainer>("%TreeScroll");
         treeCanvas = GetNode<Control>("%TreeCanvas");
         treeCanvas.Draw += DrawTreeConnectors;
@@ -239,8 +239,7 @@ public partial class StartMenuTalents : ColorRect
 
     private void UpdateBalanceText()
     {
-        balanceLabel.Text = balance.ToString("N0", CultureInfo.InvariantCulture);
-        balanceLabel.AddThemeFontSizeOverride("font_size", Math.Min(38, Math.Max(22, 268 / Math.Max(1, balanceLabel.Text.Length))));
+        experienceWallet.SetBalance(balance);
     }
 
     private void SelectBranch(TalentBranch branch)

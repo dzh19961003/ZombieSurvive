@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/UI/ExperienceWallet.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://Assets/Images/UI/Diary/experience_book.png" id="2_xp"]
+[ext_resource type="FontVariation" path="res://Assets/Fonts/font_bold.tres" id="3_font"]
+
+[sub_resource type="StyleBoxFlat" id="WalletBox"]
+bg_color = Color(0.06, 0.16, 0.21, 0.98)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.35, 0.52, 0.55, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_color = Color(0.02, 0.04, 0.06, 0.5)
+shadow_size = 8
+
+[node name="Wallet" type="Panel"]
+z_index = 2
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -286.0
+offset_top = 34.0
+offset_right = -36.0
+offset_bottom = 104.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("WalletBox")
+script = ExtResource("1_script")
+
+[node name="Icon" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = -26.0
+offset_top = -12.0
+offset_right = 66.0
+offset_bottom = 80.0
+rotation = -0.15708
+pivot_offset = Vector2(46, 46)
+mouse_filter = 2
+texture_filter = 2
+texture = ExtResource("2_xp")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Balance" type="Label" parent="."]
+layout_mode = 0
+offset_left = 68.0
+offset_top = 0.0
+offset_right = 234.0
+offset_bottom = 70.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.949, 0.78, 1)
+theme_override_colors/font_outline_color = Color(0.04, 0.09, 0.12, 0.95)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 38
+text = "0"
+horizontal_alignment = 2
+vertical_alignment = 1

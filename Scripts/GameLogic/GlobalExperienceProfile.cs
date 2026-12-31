@@ -22,13 +22,16 @@ public static class GlobalExperienceProfile
     private const string DraftTalentsKey = "talents";
     private const string DraftFreeUsedKey = "free_used";
     private const string DraftAdUsedKey = "ad_used";
+    private const string DraftPaidUsedKey = "paid_used";
     private const string DraftDifficultyKey = "difficulty";
+    private const int MaxPaidPriceStep = 57;
 
     public readonly record struct NewGameSetupDraft(
         bool Active,
         int[] TalentIds,
         int FreeRefreshesUsed,
         int AdRefreshesUsed,
+        int PaidRefreshesUsed,
         int SelectedDifficulty);
 
     public static event Action<long> BalanceChanged;
@@ -53,7 +56,7 @@ public static class GlobalExperienceProfile
         using var cfg = LoadConfig(throwOnError: false);
         bool active = cfg.GetValue(NewGameDraftSection, DraftActiveKey, false).AsBool();
         if (!active)
-            return new NewGameSetupDraft(false, Array.Empty<int>(), 0, 0, 0);
+            return new NewGameSetupDraft(false, Array.Empty<int>(), 0, 0, 0, 0);
 
         string raw = cfg.GetValue(NewGameDraftSection, DraftTalentsKey, "").AsString();
         var ids = new List<int>();
@@ -66,18 +69,50 @@ public static class GlobalExperienceProfile
         int freeUsed = Math.Max(0, cfg.GetValue(NewGameDraftSection, DraftFreeUsedKey, 0).AsInt32());
         int adUsed = Math.Max(0, cfg.GetValue(NewGameDraftSection, DraftAdUsedKey, 0).AsInt32());
         int difficulty = Math.Max(0, cfg.GetValue(NewGameDraftSection, DraftDifficultyKey, 0).AsInt32());
-        return new NewGameSetupDraft(true, ids.ToArray(), freeUsed, adUsed, difficulty);
+        int paidUsed = ReadPaidRefreshesUsed(cfg);
+        return new NewGameSetupDraft(true, ids.ToArray(), freeUsed, adUsed, paidUsed, difficulty);
     }
 
-    public static void SaveNewGameDraft(IReadOnlyList<int> talentIds, int freeRefreshesUsed, int adRefreshesUsed, int selectedDifficulty)
+    public static void SaveNewGameDraft(IReadOnlyList<int> talentIds, int freeRefreshesUsed, int adRefreshesUsed,
+        int paidRefreshesUsed, int selectedDifficulty)
     {
         using var cfg = LoadConfig(throwOnError: false);
         cfg.SetValue(NewGameDraftSection, DraftActiveKey, true);
         cfg.SetValue(NewGameDraftSection, DraftTalentsKey, talentIds == null ? "" : string.Join(",", talentIds));
         cfg.SetValue(NewGameDraftSection, DraftFreeUsedKey, Math.Max(0, freeRefreshesUsed));
         cfg.SetValue(NewGameDraftSection, DraftAdUsedKey, Math.Max(0, adRefreshesUsed));
+        cfg.SetValue(NewGameDraftSection, DraftPaidUsedKey, Math.Clamp(paidRefreshesUsed, 0, MaxPaidPriceStep));
         cfg.SetValue(NewGameDraftSection, DraftDifficultyKey, Math.Max(0, selectedDifficulty));
         SaveAtomic(cfg);
+    }
+
+    public static decimal GetNewGameRefreshCost(int paidRefreshesUsed)
+    {
+        // 第 57 步的价格已超过经验余额可保存的上限，使用 decimal 避免翻倍溢出。
+        return 100m * (1L << Math.Clamp(paidRefreshesUsed, 0, MaxPaidPriceStep));
+    }
+
+    public static bool TryPayForNewGameRefresh(IReadOnlyList<int> talentIds, out long balance)
+    {
+        using var cfg = LoadConfig(throwOnError: true);
+        balance = Math.Max(0L, cfg.GetValue(ExpSection, BalanceKey, 0L).AsInt64());
+        int paidUsed = ReadPaidRefreshesUsed(cfg);
+        decimal cost = GetNewGameRefreshCost(paidUsed);
+        if (balance < cost || !cfg.GetValue(NewGameDraftSection, DraftActiveKey, false).AsBool())
+            return false;
+
+        balance -= (long)cost;
+        cfg.SetValue(ExpSection, BalanceKey, balance);
+        cfg.SetValue(NewGameDraftSection, DraftPaidUsedKey, paidUsed + 1);
+        cfg.SetValue(NewGameDraftSection, DraftTalentsKey, string.Join(",", talentIds));
+        SaveAtomic(cfg);
+        BalanceChanged?.Invoke(balance);
+        return true;
+    }
+
+    private static int ReadPaidRefreshesUsed(ConfigFile cfg)
+    {
+        return Math.Clamp(cfg.GetValue(NewGameDraftSection, DraftPaidUsedKey, 0).AsInt32(), 0, MaxPaidPriceStep);
     }
 
     public static void ClearNewGameDraft()

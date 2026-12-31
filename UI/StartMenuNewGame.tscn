@@ -11,6 +11,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/inset.png" id="9_inset"]
 [ext_resource type="Texture2D" path="res://Assets/Images/UI/Explore/Expedition/primary.png" id="10_primary"]
 [ext_resource type="Theme" path="res://Assets/Images/UI/building/furniture_theme.tres" id="11_theme"]
+[ext_resource type="PackedScene" path="res://UI/ExperienceWallet.tscn" id="wallet"]
 
 [sub_resource type="StyleBoxFlat" id="PopupFrameStyle"]
 bg_color = Color(0.0156863, 0.101961, 0.168627, 1)
@@ -41,22 +42,6 @@ border_width_top = 3
 border_width_right = 3
 border_width_bottom = 3
 border_color = Color(0.298039, 0.639216, 0.811765, 1)
-corner_radius_top_left = 24
-corner_radius_top_right = 24
-corner_radius_bottom_right = 24
-corner_radius_bottom_left = 24
-
-[sub_resource type="StyleBoxFlat" id="StatusPillStyle"]
-content_margin_left = 18.0
-content_margin_top = 0.0
-content_margin_right = 20.0
-content_margin_bottom = 0.0
-bg_color = Color(0.0117647, 0.0588235, 0.101961, 0.72)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.980392, 0.760784, 0.419608, 0.56)
 corner_radius_top_left = 24
 corner_radius_top_right = 24
 corner_radius_bottom_right = 24
@@ -155,7 +140,9 @@ grow_vertical = 2
 theme = ExtResource("11_theme")
 color = Color(0.0117647, 0.0392157, 0.0784314, 0.68)
 script = ExtResource("1_script")
-adIconTexture = ExtResource("3_ad")
+
+[node name="Wallet" parent="." instance=ExtResource("wallet")]
+layout_mode = 1
 
 [node name="Center" type="CenterContainer" parent="."]
 layout_mode = 1
@@ -167,7 +154,7 @@ grow_vertical = 2
 
 [node name="MainPanel" type="PanelContainer" parent="Center"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(932, 0)
+custom_minimum_size = Vector2(1000, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("PopupFrameStyle")
 
@@ -202,7 +189,7 @@ theme_override_constants/margin_bottom = 30
 
 [node name="Layout" type="VBoxContainer" parent="Center/MainPanel/ContentPad"]
 layout_mode = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 26
 
 [node name="HeroHeader" type="Control" parent="Center/MainPanel/ContentPad/Layout"]
 custom_minimum_size = Vector2(0, 384)
@@ -236,58 +223,15 @@ theme_override_font_sizes/font_size = 54
 text = "新游戏"
 vertical_alignment = 1
 
-[node name="StatusPill" type="PanelContainer" parent="Center/MainPanel/ContentPad/Layout/HeroHeader"]
-custom_minimum_size = Vector2(0, 48)
-layout_mode = 0
-offset_left = 792.0
-offset_top = 30.0
-offset_right = 792.0
-offset_bottom = 78.0
-grow_horizontal = 0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StatusPillStyle")
-
-[node name="Row" type="HBoxContainer" parent="Center/MainPanel/ContentPad/Layout/HeroHeader/StatusPill"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 8
-alignment = 1
-
-[node name="DiamondWrap" type="Control" parent="Center/MainPanel/ContentPad/Layout/HeroHeader/StatusPill/Row"]
-custom_minimum_size = Vector2(14, 46)
-layout_mode = 2
-mouse_filter = 2
-
-[node name="Diamond" type="ColorRect" parent="Center/MainPanel/ContentPad/Layout/HeroHeader/StatusPill/Row/DiamondWrap"]
-layout_mode = 0
-offset_left = 3.0
-offset_top = 19.0
-offset_right = 12.0
-offset_bottom = 28.0
-rotation = 0.785398
-pivot_offset = Vector2(4.5, 4.5)
-mouse_filter = 2
-color = Color(1, 0.745098, 0.376471, 1)
-
-[node name="Label" type="Label" parent="Center/MainPanel/ContentPad/Layout/HeroHeader/StatusPill/Row"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.886275, 0.658824, 1)
-theme_override_colors/font_shadow_color = Color(0.00784314, 0.0392157, 0.0627451, 0.85)
-theme_override_constants/shadow_offset_x = 1
-theme_override_constants/shadow_offset_y = 2
-theme_override_font_sizes/font_size = 28
-text = "生存启程"
-horizontal_alignment = 1
-vertical_alignment = 1
-
 [node name="CloseBtn" type="Button" parent="Center/MainPanel/ContentPad/Layout/HeroHeader"]
 unique_name_in_owner = true
-layout_mode = 0
-offset_left = 810.0
-offset_top = 20.0
-offset_right = 878.0
-offset_bottom = 88.0
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -68.0
+offset_top = 21.0
+offset_bottom = 89.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
 theme_override_styles/normal = SubResource("CloseNormal")
@@ -319,7 +263,7 @@ layout_mode = 2
 theme_override_constants/separation = 14
 
 [node name="TalentHeading" type="HBoxContainer" parent="Center/MainPanel/ContentPad/Layout/TalentSection"]
-custom_minimum_size = Vector2(0, 46)
+custom_minimum_size = Vector2(0, 54)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 14
@@ -327,7 +271,7 @@ alignment = 1
 
 [node name="LeftRule" type="TextureRect" parent="Center/MainPanel/ContentPad/Layout/TalentSection/TalentHeading"]
 texture_filter = 2
-custom_minimum_size = Vector2(215, 14)
+custom_minimum_size = Vector2(250, 14)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
@@ -343,14 +287,14 @@ theme_override_colors/font_color = Color(0.988235, 0.968627, 0.901961, 1)
 theme_override_colors/font_shadow_color = Color(0.00784314, 0.0392157, 0.0627451, 0.85)
 theme_override_constants/shadow_offset_x = 2
 theme_override_constants/shadow_offset_y = 3
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 40
 text = "初始天赋"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="RightRule" type="TextureRect" parent="Center/MainPanel/ContentPad/Layout/TalentSection/TalentHeading"]
 texture_filter = 2
-custom_minimum_size = Vector2(215, 14)
+custom_minimum_size = Vector2(250, 14)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
@@ -375,7 +319,7 @@ alignment = 1
 
 [node name="TalentSlot0" type="Button" parent="Center/MainPanel/ContentPad/Layout/TalentSection/TalentCardBox/Body/TalentRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(396, 114)
+custom_minimum_size = Vector2(424, 132)
 layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
@@ -384,7 +328,7 @@ theme_override_styles/focus = SubResource("EmptyFocus")
 
 [node name="TalentSlot1" type="Button" parent="Center/MainPanel/ContentPad/Layout/TalentSection/TalentCardBox/Body/TalentRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(396, 114)
+custom_minimum_size = Vector2(424, 132)
 layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
@@ -396,16 +340,20 @@ layout_mode = 2
 theme_override_constants/separation = 10
 alignment = 1
 
-[node name="RefreshBtn" type="Button" parent="Center/MainPanel/ContentPad/Layout/TalentSection/TalentCardBox/Body/RefreshBlock"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(452, 84)
+[node name="RefreshActions" type="HBoxContainer" parent="Center/MainPanel/ContentPad/Layout/TalentSection/TalentCardBox/Body/RefreshBlock"]
 layout_mode = 2
-size_flags_horizontal = 4
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="RefreshBtn" type="Button" parent="Center/MainPanel/ContentPad/Layout/TalentSection/TalentCardBox/Body/RefreshBlock/RefreshActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(412, 94)
+layout_mode = 2
 focus_mode = 0
 mouse_default_cursor_shape = 2
 theme_override_styles/focus = SubResource("EmptyFocus")
 
-[node name="BtnCenter" type="CenterContainer" parent="Center/MainPanel/ContentPad/Layout/TalentSection/TalentCardBox/Body/RefreshBlock/RefreshBtn"]
+[node name="Center" type="CenterContainer" parent="Center/MainPanel/ContentPad/Layout/TalentSection/TalentCardBox/Body/RefreshBlock/RefreshActions/RefreshBtn"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -415,16 +363,70 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="BtnRow" type="HBoxContainer" parent="Center/MainPanel/ContentPad/Layout/TalentSection/TalentCardBox/Body/RefreshBlock/RefreshBtn/BtnCenter"]
+[node name="Row" type="HBoxContainer" parent="Center/MainPanel/ContentPad/Layout/TalentSection/TalentCardBox/Body/RefreshBlock/RefreshActions/RefreshBtn/Center"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 12
 alignment = 1
 
-[node name="AdIcon" type="TextureRect" parent="Center/MainPanel/ContentPad/Layout/TalentSection/TalentCardBox/Body/RefreshBlock/RefreshBtn/BtnCenter/BtnRow"]
+[node name="RefreshLabel" type="Label" parent="Center/MainPanel/ContentPad/Layout/TalentSection/TalentCardBox/Body/RefreshBlock/RefreshActions/RefreshBtn/Center/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 32
+text = "免费刷新（2/2）"
+vertical_alignment = 1
+
+[node name="RefreshCostIcon" type="TextureRect" parent="Center/MainPanel/ContentPad/Layout/TalentSection/TalentCardBox/Body/RefreshBlock/RefreshActions/RefreshBtn/Center/Row"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(46, 46)
+texture_filter = 2
+custom_minimum_size = Vector2(38, 38)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("2_xp")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="RefreshCost" type="Label" parent="Center/MainPanel/ContentPad/Layout/TalentSection/TalentCardBox/Body/RefreshBlock/RefreshActions/RefreshBtn/Center/Row"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 32
+text = "100"
+vertical_alignment = 1
+
+[node name="AdRefreshBtn" type="Button" parent="Center/MainPanel/ContentPad/Layout/TalentSection/TalentCardBox/Body/RefreshBlock/RefreshActions"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(344, 94)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/focus = SubResource("EmptyFocus")
+
+[node name="Center" type="CenterContainer" parent="Center/MainPanel/ContentPad/Layout/TalentSection/TalentCardBox/Body/RefreshBlock/RefreshActions/AdRefreshBtn"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Row" type="HBoxContainer" parent="Center/MainPanel/ContentPad/Layout/TalentSection/TalentCardBox/Body/RefreshBlock/RefreshActions/AdRefreshBtn/Center"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="AdIcon" type="TextureRect" parent="Center/MainPanel/ContentPad/Layout/TalentSection/TalentCardBox/Body/RefreshBlock/RefreshActions/AdRefreshBtn/Center/Row"]
+custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
@@ -433,14 +435,13 @@ texture = ExtResource("3_ad")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="RefreshLabel" type="Label" parent="Center/MainPanel/ContentPad/Layout/TalentSection/TalentCardBox/Body/RefreshBlock/RefreshBtn/BtnCenter/BtnRow"]
+[node name="AdRefreshLabel" type="Label" parent="Center/MainPanel/ContentPad/Layout/TalentSection/TalentCardBox/Body/RefreshBlock/RefreshActions/AdRefreshBtn/Center/Row"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.95, 0.98, 1, 1)
-theme_override_font_sizes/font_size = 36
-text = "刷新（2/2）"
-horizontal_alignment = 1
+theme_override_font_sizes/font_size = 32
+text = "广告刷新 3/3"
 vertical_alignment = 1
 
 [node name="RefreshHint" type="Label" parent="Center/MainPanel/ContentPad/Layout/TalentSection/TalentCardBox/Body/RefreshBlock"]
@@ -450,7 +451,7 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(1, 0.82, 0.45, 1)
 theme_override_font_sizes/font_size = 24
-text = ""
+text = "广告刷新必出「稀有」及以上天赋"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -459,7 +460,7 @@ layout_mode = 2
 theme_override_constants/separation = 14
 
 [node name="DifficultyHeading" type="HBoxContainer" parent="Center/MainPanel/ContentPad/Layout/DifficultySection"]
-custom_minimum_size = Vector2(0, 46)
+custom_minimum_size = Vector2(0, 54)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 14
@@ -467,7 +468,7 @@ alignment = 1
 
 [node name="LeftRule" type="TextureRect" parent="Center/MainPanel/ContentPad/Layout/DifficultySection/DifficultyHeading"]
 texture_filter = 2
-custom_minimum_size = Vector2(215, 14)
+custom_minimum_size = Vector2(250, 14)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
@@ -483,14 +484,14 @@ theme_override_colors/font_color = Color(0.988235, 0.968627, 0.901961, 1)
 theme_override_colors/font_shadow_color = Color(0.00784314, 0.0392157, 0.0627451, 0.85)
 theme_override_constants/shadow_offset_x = 2
 theme_override_constants/shadow_offset_y = 3
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 40
 text = "难度选择"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="RightRule" type="TextureRect" parent="Center/MainPanel/ContentPad/Layout/DifficultySection/DifficultyHeading"]
 texture_filter = 2
-custom_minimum_size = Vector2(215, 14)
+custom_minimum_size = Vector2(250, 14)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
@@ -514,7 +515,7 @@ alignment = 1
 
 [node name="NormalBtn" type="Button" parent="Center/MainPanel/ContentPad/Layout/DifficultySection/DifficultyCardBox/Body/DifficultyBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 96)
+custom_minimum_size = Vector2(0, 108)
 layout_mode = 2
 focus_mode = 0
 mouse_default_cursor_shape = 2
@@ -590,7 +591,7 @@ vertical_alignment = 1
 
 [node name="RealisticBtn" type="Button" parent="Center/MainPanel/ContentPad/Layout/DifficultySection/DifficultyCardBox/Body/DifficultyBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 96)
+custom_minimum_size = Vector2(0, 108)
 layout_mode = 2
 focus_mode = 0
 mouse_default_cursor_shape = 2
@@ -723,7 +724,7 @@ theme_override_constants/margin_top = 8
 
 [node name="StartBtn" type="Button" parent="Center/MainPanel/ContentPad/Layout/StartRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(556, 108)
+custom_minimum_size = Vector2(720, 114)
 layout_mode = 2
 size_flags_horizontal = 4
 focus_mode = 0

@@ -6,8 +6,7 @@ using MyProject;
 // 导表生成类只存原始字符串。探索开始前解析一次，按选项和奖励栏保留各自的下标。
 internal sealed class ExploreRolls
 {
-    // 原金色背包的 5001 只发金戒指，新表对应固定池 7008。
-    internal const int BackpackPool = 7008;
+    private readonly int[] backpackItems;
     private readonly record struct Entry(int Id, int Weight);
     private readonly Dictionary<int, Entry[]> events = new();
     private readonly Dictionary<int, Entry[]> items = new();
@@ -18,6 +17,9 @@ internal sealed class ExploreRolls
     internal ExploreRolls(ConfigManager config, Action<string> report)
     {
         error = report;
+        backpackItems = config.itemDic.Values
+            .Where(item => item.IsImportant != 1 && item.Rarity is 3 or 4)
+            .Select(item => item.ID).ToArray();
         foreach (var pool in config.itemPoolDic.Values)
         {
             var list = ParsePool(pool.Item, pool.Weight, $"item_pool {pool.ID}", config.itemDic.ContainsKey);
@@ -112,7 +114,8 @@ internal sealed class ExploreRolls
         return entryId;
     }
 
-    internal bool HasBackpack => items.ContainsKey(BackpackPool);
+    internal bool HasBackpack => backpackItems.Length > 0;
+    internal int BackpackLoot() => HasBackpack ? backpackItems[Random.Shared.Next(backpackItems.Length)] : 0;
     internal int Item(int pool) => items.TryGetValue(pool, out var list) ? Draw(list) : 0;
 
     // 快速搜索不依赖房间事件。缺少导表数据时在扣体力、次数和判定保底之前拦截。

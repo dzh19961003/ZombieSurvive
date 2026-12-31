@@ -117,7 +117,7 @@ public partial class GmMenu : Control
         var failure = new CheckBox
         {
             Name = "Enabled",
-            Text = "开启失败（生命或饱食度归零删档）",
+            Text = "开启失败（生命归零或零饱食度入睡删档）",
             ButtonPressed = GameManager.FailureEnabled,
             CustomMinimumSize = new Vector2(0, 80),
             SizeFlagsHorizontal = SizeFlags.ExpandFill

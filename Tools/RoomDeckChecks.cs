@@ -184,9 +184,9 @@ public partial class RoomDeckChecks : Node
             var scene = GD.Load<PackedScene>("res://UI/Explore/ExploreStrategyUI.tscn").Instantiate<ExploreStrategyUI>();
             ui.AddChild(scene);
             var stage = scene.GetNode<Control>("Stage");
-            async Task WaitUntil(Func<bool> ready, string action)
+            async Task WaitUntil(Func<bool> ready, string action, ulong timeoutMs = 6000)
             {
-                ulong deadline = Godot.Time.GetTicksMsec() + 6000;
+                ulong deadline = Godot.Time.GetTicksMsec() + timeoutMs;
                 while (!ready())
                 {
                     if (Godot.Time.GetTicksMsec() > deadline) throw new TimeoutException(action);
@@ -356,11 +356,52 @@ public partial class RoomDeckChecks : Node
             scene.RefreshAll();
             Check(!bagAppear.Playing, "refresh does not replay held bag");
             await WaitForCardInput();
-            // Do not block the search flow on a first-pickup confirmation in this test.
+            async Task CheckLuckyBag()
+            {
+                var before = config.itemDic.Keys.ToDictionary(id => id, gm.GetBagItemCount);
+                scene.carefulBtn.action.EmitSignal(Button.SignalName.Pressed);
+                await WaitUntil(() => scene.GetChildren().OfType<LuckyBagReveal>().Any(), "bag animation");
+                Check(!ui.IsFirstItemVisible && stage.MouseBehaviorRecursive == Control.MouseBehaviorRecursiveEnum.Disabled,
+                    "bag animation blocks input before notice");
+                await WaitUntil(() => ui.IsFirstItemVisible, "lucky bag notice");
+                int id = before.Keys.Single(key => gm.GetBagItemCount(key) == before[key] + 1);
+                var reward = config.itemDic[id];
+                Check(deck.Empty && reward.IsImportant != 1 && reward.Rarity is 3 or 4 && !gm.RecordPickup(id),
+                    "eligible bag pickup recorded after last attempt");
+                var notice = ui.GetChildren().OfType<FirstItemPopup>().Single().GetNode<CommonTips>("Notice");
+                Check(notice.titleLabel.Text == "幸运背包" && notice.popupPanel.GetNode<Label>("ItemCenter/Content/Name").Text ==
+                    $"你在遗落的背包里找到了一个{reward.Name.Trim()}！", "lucky bag caption");
+                notice.confirmBtn.EmitSignal(Button.SignalName.Pressed);
+                await WaitForCardInput();
+                Check(!ui.IsFirstItemVisible, "single bag notice");
+            }
+            await CheckLuckyBag();
+            var originalBag = gm.BagItemDic;
+            gm.BagItemDic = new(config.itemDic.Values.Where(item => item.Rarity < 3 && item.IsImportant != 1)
+                .Take(player.BagNum).ToDictionary(item => item.ID, _ => 1));
+            int overflowId = config.itemDic.Values.First(item => item.Rarity == 4 && item.IsImportant != 1 &&
+                !originalBag.ContainsKey(item.ID)).ID;
+            gm.CollectExplorationLoot(overflowId, 1, luckyBag: true);
+            var sorting = ui.ActiveOverflowSupplies;
+            var bagPopup = ui.GetChildren().OfType<FirstItemPopup>().Single();
+            Check(sorting != null && bagPopup.Visible, "full bag still shows lucky bag notice");
+            bagPopup.GetNode<CommonTips>("Notice").confirmBtn.EmitSignal(Button.SignalName.Pressed);
+            var packed = sorting.GetNode("BagScroll/BagGrid").GetChild<BagItemSlot>(0);
+            packed.OnSlotClicked(packed);
+            var excess = sorting.GetNode("WHScroll/WHGrid").GetChildren().OfType<WarehouseItem>().Single(x => x.ID == overflowId);
+            excess.OnClickOverride(excess);
+            sorting.GetNode<Button>("FinishButton").EmitSignal(Button.SignalName.Pressed);
+            sorting.GetNode<CommonTips>("ConfirmDialog").confirmBtn.EmitSignal(Button.SignalName.Pressed);
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            Check(!ui.IsFirstItemVisible && gm.GetBagItemCount(overflowId) == 1 && !gm.RecordPickup(overflowId),
+                "sorting records lucky bag item without another popup");
+            gm.BagItemDic = originalBag;
             foreach (int itemId in config.itemDic.Keys) gm.RecordPickup(itemId);
-            int before = gm.GetBagItemCount(8);
-            scene.carefulBtn.action.EmitSignal(Button.SignalName.Pressed);
-            Check(gm.GetBagItemCount(8) == before + 1 && deck.Empty, "bag pickup after last attempt");
+            deck.Deal(1, 0, new(), false, false, true, 80);
+            scene.RefreshAll();
+            scene.RevealCards();
+            await WaitForCardInput();
+            await CheckLuckyBag();
             gm.SetRoomExploreNum(1, 4);
             gm.exploreNoise = 9.5f;
             deck.Misses = 2;
@@ -526,7 +567,8 @@ public partial class RoomDeckChecks : Node
                 history.GetChild<Control>(1).Position.Y == choiceEntry.Position.Y + divider.Position.Y + 46,
                 "one ruled row separates a choice from the next event");
             Choose(1);
-            await WaitUntil(() => chain.optionBox.Visible, "repair kit");
+            // Two paragraphs at 9 characters/s plus the automatic page turn exceed six seconds.
+            await WaitUntil(() => chain.optionBox.Visible, "repair kit", 10000);
             Check(history.GetChildCount() == 3 && history.GetChild(2).GetChildCount() == 2 &&
                 history.GetChild(2).GetChild(1).GetChild(0) is ItemPickupCard, "item-only event has no empty status row");
             ui.DeleteUI(chain);
@@ -605,6 +647,8 @@ public partial class RoomDeckChecks : Node
             encounterSource.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
             ui.AddChild(encounterSource);
             gm.SetDebugWeather(GameManager.Weather.Thunderstorm);
+            // The 30 HP assertion uses enemy 1 (25 base HP). The live pool also rolls enemy 2 (26).
+            config.enemyPoolDic[1001] = new EnemyPool { ID = 1001, Enemy = new() { 1 }, Weight = new() { 100 } };
             Check(ui.OpenBattleFromPool(1001, encounterSource, null, () => { }),
                 "exploration encounter accepted");
             Check(encounterSource.IsVisibleInTree() &&

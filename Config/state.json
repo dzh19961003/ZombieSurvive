@@ -1,695 +1,695 @@
 [
   {
-    "ID(int)": 1,
-    "name(string)": "美味(测试)",
-    "positive(int)": 1,
-    "effect(string)": "太美味了",
-    "effctType(int)": [
-      10002
-    ],
-    "effctNum(int)": [
-      3
-    ],
-    "time(int)": 1,
-    "removeState(int)": []
+	"ID(int)": 1,
+	"name(string)": "美味(测试)",
+	"positive(int)": 1,
+	"effect(string)": "太美味了",
+	"effctType(int)": [
+	  10002
+	],
+	"effctNum(int)": [
+	  3
+	],
+	"time(int)": 1,
+	"removeState(int)": []
   },
   {
-    "ID(int)": 2,
-    "name(string)": "感染(测试)",
-    "positive(int)": 0,
-    "effect(string)": "被感染了",
-    "effctType(int)": [
-      10003
-    ],
-    "effctNum(int)": [
-      3
-    ],
-    "time(int)": 2,
-    "removeState(int)": []
+	"ID(int)": 2,
+	"name(string)": "感染(测试)",
+	"positive(int)": 0,
+	"effect(string)": "被感染了",
+	"effctType(int)": [
+	  10003
+	],
+	"effctNum(int)": [
+	  3
+	],
+	"time(int)": 2,
+	"removeState(int)": []
   },
   {
-    "ID(int)": 3,
-    "name(string)": "美味(测试)",
-    "positive(int)": 1,
-    "effect(string)": "太美味了",
-    "effctType(int)": [
-      10004
-    ],
-    "effctNum(int)": [
-      5
-    ],
-    "time(int)": 1,
-    "removeState(int)": []
+	"ID(int)": 3,
+	"name(string)": "美味(测试)",
+	"positive(int)": 1,
+	"effect(string)": "太美味了",
+	"effctType(int)": [
+	  10004
+	],
+	"effctNum(int)": [
+	  5
+	],
+	"time(int)": 1,
+	"removeState(int)": []
   },
   {
-    "ID(int)": 4,
-    "name(string)": "美味+(测试)",
-    "positive(int)": 1,
-    "effect(string)": "太美味了",
-    "effctType(int)": [
-      10005
-    ],
-    "effctNum(int)": [
-      -5
-    ],
-    "time(int)": 1,
-    "removeState(int)": []
+	"ID(int)": 4,
+	"name(string)": "美味+(测试)",
+	"positive(int)": 1,
+	"effect(string)": "太美味了",
+	"effctType(int)": [
+	  10005
+	],
+	"effctNum(int)": [
+	  -5
+	],
+	"time(int)": 1,
+	"removeState(int)": []
   },
   {
-    "ID(int)": 5,
-    "name(string)": "饥饿",
-    "positive(int)": 0,
-    "effect(string)": "你饿极了，觉得丧尸也变得眉清目秀了起来。最大生命值-30，强健-5",
-    "effctType(int)": [
-      10002,
-      10003
-    ],
-    "effctNum(int)": [
-      -30,
-      -5
-    ],
-    "time(int)": 1,
-    "removeState(int)": []
+	"ID(int)": 5,
+	"name(string)": "饥饿",
+	"positive(int)": 0,
+	"effect(string)": "你饿极了，觉得丧尸也变得眉清目秀了起来。最大生命值-30，强健-5",
+	"effctType(int)": [
+	  10002,
+	  10003
+	],
+	"effctNum(int)": [
+	  -30,
+	  -5
+	],
+	"time(int)": 1,
+	"removeState(int)": []
   },
   {
-    "ID(int)": 6,
-    "name(string)": "空腹",
-    "positive(int)": 0,
-    "effect(string)": "你肚子空空，十分需要吃点东西。最大生命值-10，强健-1",
-    "effctType(int)": [
-      10002,
-      10003
-    ],
-    "effctNum(int)": [
-      -10,
-      -1
-    ],
-    "time(int)": 1,
-    "removeState(int)": []
+	"ID(int)": 6,
+	"name(string)": "空腹",
+	"positive(int)": 0,
+	"effect(string)": "你肚子空空，十分需要吃点东西。最大生命值-10，强健-1",
+	"effctType(int)": [
+	  10002,
+	  10003
+	],
+	"effctNum(int)": [
+	  -10,
+	  -1
+	],
+	"time(int)": 1,
+	"removeState(int)": []
   },
   {
-    "ID(int)": 7,
-    "name(string)": "半饱",
-    "positive(int)": 1,
-    "effect(string)": "你吃了一些东西，还能撑一段时间。最大生命值+10",
-    "effctType(int)": [
-      10002
-    ],
-    "effctNum(int)": [
-      10
-    ],
-    "time(int)": 1,
-    "removeState(int)": []
+	"ID(int)": 7,
+	"name(string)": "半饱",
+	"positive(int)": 1,
+	"effect(string)": "你吃了一些东西，还能撑一段时间。最大生命值+10",
+	"effctType(int)": [
+	  10002
+	],
+	"effctNum(int)": [
+	  10
+	],
+	"time(int)": 1,
+	"removeState(int)": []
   },
   {
-    "ID(int)": 8,
-    "name(string)": "饱腹",
-    "positive(int)": 1,
-    "effect(string)": "你吃的很饱，感觉很有力气。最大生命值+30",
-    "effctType(int)": [
-      10002
-    ],
-    "effctNum(int)": [
-      30
-    ],
-    "time(int)": 1,
-    "removeState(int)": []
+	"ID(int)": 8,
+	"name(string)": "饱腹",
+	"positive(int)": 1,
+	"effect(string)": "你吃的很饱，感觉很有力气。最大生命值+30",
+	"effctType(int)": [
+	  10002
+	],
+	"effctNum(int)": [
+	  30
+	],
+	"time(int)": 1,
+	"removeState(int)": []
   },
   {
-    "ID(int)": 9,
-    "name(string)": "火热",
-    "positive(int)": 1,
-    "effect(string)": "你感觉身体火热，速度+1",
-    "effctType(int)": [
-      10004
-    ],
-    "effctNum(int)": [
-      1
-    ],
-    "time(int)": 1,
-    "removeState(int)": []
+	"ID(int)": 9,
+	"name(string)": "火热",
+	"positive(int)": 1,
+	"effect(string)": "你感觉身体火热，速度+1",
+	"effctType(int)": [
+	  10004
+	],
+	"effctNum(int)": [
+	  1
+	],
+	"time(int)": 1,
+	"removeState(int)": []
   },
   {
-    "ID(int)": 10,
-    "name(string)": "火辣辣",
-    "positive(int)": 1,
-    "effect(string)": "你整个人火辣辣的，速度经验获取效率+20%",
-    "effctType(int)": [
-      10029
-    ],
-    "effctNum(int)": [
-      20
-    ],
-    "time(int)": 1,
-    "removeState(int)": []
+	"ID(int)": 10,
+	"name(string)": "火辣辣",
+	"positive(int)": 1,
+	"effect(string)": "你整个人火辣辣的，速度经验获取效率+20%",
+	"effctType(int)": [
+	  10029
+	],
+	"effctNum(int)": [
+	  20
+	],
+	"time(int)": 1,
+	"removeState(int)": []
   },
   {
-    "ID(int)": 11,
-    "name(string)": "来劲了",
-    "positive(int)": 1,
-    "effect(string)": "嗯，来劲了！强健+1",
-    "effctType(int)": [
-      10003
-    ],
-    "effctNum(int)": [
-      1
-    ],
-    "time(int)": 1,
-    "removeState(int)": []
+	"ID(int)": 11,
+	"name(string)": "来劲了",
+	"positive(int)": 1,
+	"effect(string)": "嗯，来劲了！强健+1",
+	"effctType(int)": [
+	  10003
+	],
+	"effctNum(int)": [
+	  1
+	],
+	"time(int)": 1,
+	"removeState(int)": []
   },
   {
-    "ID(int)": 12,
-    "name(string)": "高蛋白",
-    "positive(int)": 1,
-    "effect(string)": "补充了蛋白，强健经验获取效率+20%",
-    "effctType(int)": [
-      10028
-    ],
-    "effctNum(int)": [
-      20
-    ],
-    "time(int)": 1,
-    "removeState(int)": []
+	"ID(int)": 12,
+	"name(string)": "高蛋白",
+	"positive(int)": 1,
+	"effect(string)": "补充了蛋白，强健经验获取效率+20%",
+	"effctType(int)": [
+	  10028
+	],
+	"effctNum(int)": [
+	  20
+	],
+	"time(int)": 1,
+	"removeState(int)": []
   },
   {
-    "ID(int)": 13,
-    "name(string)": "小有营养",
-    "positive(int)": 1,
-    "effect(string)": "脑子清醒，眼神清澈，智商占领高地。智力+1",
-    "effctType(int)": [
-      10005
-    ],
-    "effctNum(int)": [
-      1
-    ],
-    "time(int)": 1,
-    "removeState(int)": []
+	"ID(int)": 13,
+	"name(string)": "小有营养",
+	"positive(int)": 1,
+	"effect(string)": "脑子清醒，眼神清澈，智商占领高地。智力+1",
+	"effctType(int)": [
+	  10005
+	],
+	"effctNum(int)": [
+	  1
+	],
+	"time(int)": 1,
+	"removeState(int)": []
   },
   {
-    "ID(int)": 14,
-    "name(string)": "小甜水",
-    "positive(int)": 1,
-    "effect(string)": "喝了洁厕灵，智力经验获取效率+20%",
-    "effctType(int)": [
-      10030
-    ],
-    "effctNum(int)": [
-      20
-    ],
-    "time(int)": 1,
-    "removeState(int)": []
+	"ID(int)": 14,
+	"name(string)": "小甜水",
+	"positive(int)": 1,
+	"effect(string)": "喝了洁厕灵，智力经验获取效率+20%",
+	"effctType(int)": [
+	  10030
+	],
+	"effctNum(int)": [
+	  20
+	],
+	"time(int)": 1,
+	"removeState(int)": []
   },
   {
-    "ID(int)": 15,
-    "name(string)": "葱香十足",
-    "positive(int)": 1,
-    "effect(string)": "绿油油的鹅腿，吃了后葱香十足，强健+3",
-    "effctType(int)": [
-      10003
-    ],
-    "effctNum(int)": [
-      3
-    ],
-    "time(int)": 2,
-    "removeState(int)": []
+	"ID(int)": 15,
+	"name(string)": "葱香十足",
+	"positive(int)": 1,
+	"effect(string)": "绿油油的鹅腿，吃了后葱香十足，强健+3",
+	"effctType(int)": [
+	  10003
+	],
+	"effctNum(int)": [
+	  3
+	],
+	"time(int)": 2,
+	"removeState(int)": []
   },
   {
-    "ID(int)": 16,
-    "name(string)": "蛋白充足",
-    "positive(int)": 1,
-    "effect(string)": "蛋白充足，强健经验获取效率+40%",
-    "effctType(int)": [
-      10028
-    ],
-    "effctNum(int)": [
-      40
-    ],
-    "time(int)": 2,
-    "removeState(int)": []
+	"ID(int)": 16,
+	"name(string)": "蛋白充足",
+	"positive(int)": 1,
+	"effect(string)": "蛋白充足，强健经验获取效率+40%",
+	"effctType(int)": [
+	  10028
+	],
+	"effctNum(int)": [
+	  40
+	],
+	"time(int)": 2,
+	"removeState(int)": []
   },
   {
-    "ID(int)": 17,
-    "name(string)": "爽！",
-    "positive(int)": 1,
-    "effect(string)": "爽！速度+3",
-    "effctType(int)": [
-      10004
-    ],
-    "effctNum(int)": [
-      3
-    ],
-    "time(int)": 2,
-    "removeState(int)": []
+	"ID(int)": 17,
+	"name(string)": "爽！",
+	"positive(int)": 1,
+	"effect(string)": "爽！速度+3",
+	"effctType(int)": [
+	  10004
+	],
+	"effctNum(int)": [
+	  3
+	],
+	"time(int)": 2,
+	"removeState(int)": []
   },
   {
-    "ID(int)": 18,
-    "name(string)": "双倍辣",
-    "positive(int)": 1,
-    "effect(string)": "双倍辣的火鸡面仿佛在用鞭子抽你，使你速度经验获取效率+40%",
-    "effctType(int)": [
-      10029
-    ],
-    "effctNum(int)": [
-      40
-    ],
-    "time(int)": 2,
-    "removeState(int)": []
+	"ID(int)": 18,
+	"name(string)": "双倍辣",
+	"positive(int)": 1,
+	"effect(string)": "双倍辣的火鸡面仿佛在用鞭子抽你，使你速度经验获取效率+40%",
+	"effctType(int)": [
+	  10029
+	],
+	"effctNum(int)": [
+	  40
+	],
+	"time(int)": 2,
+	"removeState(int)": []
   },
   {
-    "ID(int)": 19,
-    "name(string)": "均衡营养",
-    "positive(int)": 1,
-    "effect(string)": "营养均衡，智力+3",
-    "effctType(int)": [
-      10005
-    ],
-    "effctNum(int)": [
-      3
-    ],
-    "time(int)": 2,
-    "removeState(int)": []
+	"ID(int)": 19,
+	"name(string)": "均衡营养",
+	"positive(int)": 1,
+	"effect(string)": "营养均衡，智力+3",
+	"effctType(int)": [
+	  10005
+	],
+	"effctNum(int)": [
+	  3
+	],
+	"time(int)": 2,
+	"removeState(int)": []
   },
   {
-    "ID(int)": 20,
-    "name(string)": "大补",
-    "positive(int)": 1,
-    "effect(string)": "吃了大补之物，智力经验获取效率+40%",
-    "effctType(int)": [
-      10030
-    ],
-    "effctNum(int)": [
-      40
-    ],
-    "time(int)": 2,
-    "removeState(int)": []
+	"ID(int)": 20,
+	"name(string)": "大补",
+	"positive(int)": 1,
+	"effect(string)": "吃了大补之物，智力经验获取效率+40%",
+	"effctType(int)": [
+	  10030
+	],
+	"effctNum(int)": [
+	  40
+	],
+	"time(int)": 2,
+	"removeState(int)": []
   },
   {
-    "ID(int)": 21,
-    "name(string)": "宫保鸡丁",
-    "positive(int)": 1,
-    "effect(string)": "吃了热菜宫保鸡丁，智力+6",
-    "effctType(int)": [
-      10005
-    ],
-    "effctNum(int)": [
-      6
-    ],
-    "time(int)": 3,
-    "removeState(int)": []
+	"ID(int)": 21,
+	"name(string)": "宫保鸡丁",
+	"positive(int)": 1,
+	"effect(string)": "吃了热菜宫保鸡丁，智力+6",
+	"effctType(int)": [
+	  10005
+	],
+	"effctNum(int)": [
+	  6
+	],
+	"time(int)": 3,
+	"removeState(int)": []
   },
   {
-    "ID(int)": 22,
-    "name(string)": "回锅肉",
-    "positive(int)": 1,
-    "effect(string)": "吃了热菜回锅肉，速度经验获取效率+60%",
-    "effctType(int)": [
-      10029
-    ],
-    "effctNum(int)": [
-      60
-    ],
-    "time(int)": 3,
-    "removeState(int)": []
+	"ID(int)": 22,
+	"name(string)": "回锅肉",
+	"positive(int)": 1,
+	"effect(string)": "吃了热菜回锅肉，速度经验获取效率+60%",
+	"effctType(int)": [
+	  10029
+	],
+	"effctNum(int)": [
+	  60
+	],
+	"time(int)": 3,
+	"removeState(int)": []
   },
   {
-    "ID(int)": 23,
-    "name(string)": "鱼香肉丝",
-    "positive(int)": 1,
-    "effect(string)": "吃了热菜鱼香肉丝，速度+6",
-    "effctType(int)": [
-      10004
-    ],
-    "effctNum(int)": [
-      6
-    ],
-    "time(int)": 3,
-    "removeState(int)": []
+	"ID(int)": 23,
+	"name(string)": "鱼香肉丝",
+	"positive(int)": 1,
+	"effect(string)": "吃了热菜鱼香肉丝，速度+6",
+	"effctType(int)": [
+	  10004
+	],
+	"effctNum(int)": [
+	  6
+	],
+	"time(int)": 3,
+	"removeState(int)": []
   },
   {
-    "ID(int)": 24,
-    "name(string)": "清炖牛腩",
-    "positive(int)": 1,
-    "effect(string)": "吃了热菜清炖牛腩，强健经验获取效率+60%",
-    "effctType(int)": [
-      10028
-    ],
-    "effctNum(int)": [
-      60
-    ],
-    "time(int)": 3,
-    "removeState(int)": []
+	"ID(int)": 24,
+	"name(string)": "清炖牛腩",
+	"positive(int)": 1,
+	"effect(string)": "吃了热菜清炖牛腩，强健经验获取效率+60%",
+	"effctType(int)": [
+	  10028
+	],
+	"effctNum(int)": [
+	  60
+	],
+	"time(int)": 3,
+	"removeState(int)": []
   },
   {
-    "ID(int)": 25,
-    "name(string)": "青椒牛肉丝",
-    "positive(int)": 1,
-    "effect(string)": "吃了热菜青椒牛肉丝，强健+6",
-    "effctType(int)": [
-      10003
-    ],
-    "effctNum(int)": [
-      6
-    ],
-    "time(int)": 3,
-    "removeState(int)": []
+	"ID(int)": 25,
+	"name(string)": "青椒牛肉丝",
+	"positive(int)": 1,
+	"effect(string)": "吃了热菜青椒牛肉丝，强健+6",
+	"effctType(int)": [
+	  10003
+	],
+	"effctNum(int)": [
+	  6
+	],
+	"time(int)": 3,
+	"removeState(int)": []
   },
   {
-    "ID(int)": 26,
-    "name(string)": "黄焖鸡",
-    "positive(int)": 1,
-    "effect(string)": "吃了热菜黄焖鸡，智力经验获取效率+60%",
-    "effctType(int)": [
-      10030
-    ],
-    "effctNum(int)": [
-      60
-    ],
-    "time(int)": 3,
-    "removeState(int)": []
+	"ID(int)": 26,
+	"name(string)": "黄焖鸡",
+	"positive(int)": 1,
+	"effect(string)": "吃了热菜黄焖鸡，智力经验获取效率+60%",
+	"effctType(int)": [
+	  10030
+	],
+	"effctNum(int)": [
+	  60
+	],
+	"time(int)": 3,
+	"removeState(int)": []
   },
   {
-    "ID(int)": 27,
-    "name(string)": "土豆烧牛肉",
-    "positive(int)": 1,
-    "effect(string)": "吃了热菜土豆烧牛肉，最大生命值+60",
-    "effctType(int)": [
-      10002
-    ],
-    "effctNum(int)": [
-      60
-    ],
-    "time(int)": 3,
-    "removeState(int)": []
+	"ID(int)": 27,
+	"name(string)": "土豆烧牛肉",
+	"positive(int)": 1,
+	"effect(string)": "吃了热菜土豆烧牛肉，最大生命值+60",
+	"effctType(int)": [
+	  10002
+	],
+	"effctNum(int)": [
+	  60
+	],
+	"time(int)": 3,
+	"removeState(int)": []
   },
   {
-    "ID(int)": 28,
-    "name(string)": "可乐鸡翅",
-    "positive(int)": 1,
-    "effect(string)": "吃了热菜可乐鸡翅，最大探索体力+10，最大基地体力+10",
-    "effctType(int)": [
-      10017,
-      10018
-    ],
-    "effctNum(int)": [
-      10,
-      10
-    ],
-    "time(int)": 3,
-    "removeState(int)": []
+	"ID(int)": 28,
+	"name(string)": "可乐鸡翅",
+	"positive(int)": 1,
+	"effect(string)": "吃了热菜可乐鸡翅，最大探索体力+10，最大基地体力+10",
+	"effctType(int)": [
+	  10017,
+	  10018
+	],
+	"effctNum(int)": [
+	  10,
+	  10
+	],
+	"time(int)": 3,
+	"removeState(int)": []
   },
   {
-    "ID(int)": 101,
-    "name(string)": "轻度感染",
-    "positive(int)": 0,
-    "effect(string)": "你好像有点细菌感染，强健-1，速度-1",
-    "effctType(int)": [
-      10003,
-      10004
-    ],
-    "effctNum(int)": [
-      -1,
-      -1
-    ],
-    "time(int)": 1,
-    "removeState(int)": []
+	"ID(int)": 101,
+	"name(string)": "轻度感染",
+	"positive(int)": 0,
+	"effect(string)": "你好像有点细菌感染，强健-1，速度-1",
+	"effctType(int)": [
+	  10003,
+	  10004
+	],
+	"effctNum(int)": [
+	  -1,
+	  -1
+	],
+	"time(int)": 1,
+	"removeState(int)": []
   },
   {
-    "ID(int)": 102,
-    "name(string)": "中度感染",
-    "positive(int)": 0,
-    "effect(string)": "你的伤口被细菌感染地较为厉害，强健-3，速度-3",
-    "effctType(int)": [
-      10003,
-      10004
-    ],
-    "effctNum(int)": [
-      -3,
-      -3
-    ],
-    "time(int)": 3,
-    "removeState(int)": []
+	"ID(int)": 102,
+	"name(string)": "中度感染",
+	"positive(int)": 0,
+	"effect(string)": "你的伤口被细菌感染地较为厉害，强健-3，速度-3",
+	"effctType(int)": [
+	  10003,
+	  10004
+	],
+	"effctNum(int)": [
+	  -3,
+	  -3
+	],
+	"time(int)": 3,
+	"removeState(int)": []
   },
   {
-    "ID(int)": 103,
-    "name(string)": "重度感染",
-    "positive(int)": 0,
-    "effect(string)": "你受到了严重的感染，强健-10，速度-10",
-    "effctType(int)": [
-      10003,
-      10004
-    ],
-    "effctNum(int)": [
-      -10,
-      -10
-    ],
-    "time(int)": 10,
-    "removeState(int)": []
+	"ID(int)": 103,
+	"name(string)": "重度感染",
+	"positive(int)": 0,
+	"effect(string)": "你受到了严重的感染，强健-10，速度-10",
+	"effctType(int)": [
+	  10003,
+	  10004
+	],
+	"effctNum(int)": [
+	  -10,
+	  -10
+	],
+	"time(int)": 10,
+	"removeState(int)": []
   },
   {
-    "ID(int)": 104,
-    "name(string)": "恶心",
-    "positive(int)": 0,
-    "effect(string)": "你感觉有点恶心，速度-1，智力-1",
-    "effctType(int)": [
-      10004,
-      10005
-    ],
-    "effctNum(int)": [
-      -1,
-      -1
-    ],
-    "time(int)": 1,
-    "removeState(int)": []
+	"ID(int)": 104,
+	"name(string)": "恶心",
+	"positive(int)": 0,
+	"effect(string)": "你感觉有点恶心，速度-1，智力-1",
+	"effctType(int)": [
+	  10004,
+	  10005
+	],
+	"effctNum(int)": [
+	  -1,
+	  -1
+	],
+	"time(int)": 1,
+	"removeState(int)": []
   },
   {
-    "ID(int)": 105,
-    "name(string)": "食物中毒",
-    "positive(int)": 0,
-    "effect(string)": "你好像食物中毒了，整个人十分难受，速度-3，智力-3",
-    "effctType(int)": [
-      10004,
-      10005
-    ],
-    "effctNum(int)": [
-      -3,
-      -3
-    ],
-    "time(int)": 3,
-    "removeState(int)": []
+	"ID(int)": 105,
+	"name(string)": "食物中毒",
+	"positive(int)": 0,
+	"effect(string)": "你好像食物中毒了，整个人十分难受，速度-3，智力-3",
+	"effctType(int)": [
+	  10004,
+	  10005
+	],
+	"effctNum(int)": [
+	  -3,
+	  -3
+	],
+	"time(int)": 3,
+	"removeState(int)": []
   },
   {
-    "ID(int)": 106,
-    "name(string)": "休克边缘",
-    "positive(int)": 0,
-    "effect(string)": "你已经处于休克的边缘，速度-10，智力-10",
-    "effctType(int)": [
-      10004,
-      10005
-    ],
-    "effctNum(int)": [
-      -10,
-      -10
-    ],
-    "time(int)": 10,
-    "removeState(int)": []
+	"ID(int)": 106,
+	"name(string)": "休克边缘",
+	"positive(int)": 0,
+	"effect(string)": "你已经处于休克的边缘，速度-10，智力-10",
+	"effctType(int)": [
+	  10004,
+	  10005
+	],
+	"effctNum(int)": [
+	  -10,
+	  -10
+	],
+	"time(int)": 10,
+	"removeState(int)": []
   },
   {
-    "ID(int)": 201,
-    "name(string)": "免疫提升",
-    "positive(int)": 1,
-    "effect(string)": "治疗并免疫轻度以下疾病效果",
-    "effctType(int)": [],
-    "effctNum(int)": [],
-    "time(int)": 1,
-    "removeState(int)": [
-      101,
-      104
-    ]
+	"ID(int)": 201,
+	"name(string)": "免疫提升",
+	"positive(int)": 1,
+	"effect(string)": "治疗并免疫轻度以下疾病效果",
+	"effctType(int)": [],
+	"effctNum(int)": [],
+	"time(int)": 1,
+	"removeState(int)": [
+	  101,
+	  104
+	]
   },
   {
-    "ID(int)": 202,
-    "name(string)": "疾病抵抗",
-    "positive(int)": 1,
-    "effect(string)": "治疗并免疫中度以下疾病效果",
-    "effctType(int)": [],
-    "effctNum(int)": [],
-    "time(int)": 2,
-    "removeState(int)": [
-      101,
-      102,
-      103,
-      104
-    ]
+	"ID(int)": 202,
+	"name(string)": "疾病抵抗",
+	"positive(int)": 1,
+	"effect(string)": "治疗并免疫中度以下疾病效果",
+	"effctType(int)": [],
+	"effctNum(int)": [],
+	"time(int)": 2,
+	"removeState(int)": [
+	  101,
+	  102,
+	  103,
+	  104
+	]
   },
   {
-    "ID(int)": 203,
-    "name(string)": "疾病免疫",
-    "positive(int)": 1,
-    "effect(string)": "治疗并免疫所有疾病效果",
-    "effctType(int)": [],
-    "effctNum(int)": [],
-    "time(int)": 3,
-    "removeState(int)": [
-      101,
-      102,
-      103,
-      104,
-      105,
-      106
-    ]
+	"ID(int)": 203,
+	"name(string)": "疾病免疫",
+	"positive(int)": 1,
+	"effect(string)": "治疗并免疫所有疾病效果",
+	"effctType(int)": [],
+	"effctNum(int)": [],
+	"time(int)": 3,
+	"removeState(int)": [
+	  101,
+	  102,
+	  103,
+	  104,
+	  105,
+	  106
+	]
   },
   {
-    "ID(int)": 29,
-    "name(string)": "速溶咖啡",
-    "positive(int)": 1,
-    "effect(string)": "最大基地体力+3",
-    "effctType(int)": [
-      10017
-    ],
-    "effctNum(int)": [
-      3
-    ],
-    "time(int)": 1,
-    "removeState(int)": []
+	"ID(int)": 29,
+	"name(string)": "速溶咖啡",
+	"positive(int)": 1,
+	"effect(string)": "最大基地体力+3",
+	"effctType(int)": [
+	  10017
+	],
+	"effctNum(int)": [
+	  3
+	],
+	"time(int)": 1,
+	"removeState(int)": []
   },
   {
-    "ID(int)": 30,
-    "name(string)": "手冲咖啡",
-    "positive(int)": 1,
-    "effect(string)": "最大基地体力+5",
-    "effctType(int)": [
-      10017
-    ],
-    "effctNum(int)": [
-      5
-    ],
-    "time(int)": 1,
-    "removeState(int)": []
+	"ID(int)": 30,
+	"name(string)": "手冲咖啡",
+	"positive(int)": 1,
+	"effect(string)": "最大基地体力+5",
+	"effctType(int)": [
+	  10017
+	],
+	"effctNum(int)": [
+	  5
+	],
+	"time(int)": 1,
+	"removeState(int)": []
   },
   {
-    "ID(int)": 31,
-    "name(string)": "蓝山咖啡",
-    "positive(int)": 1,
-    "effect(string)": "最大基地体力+8",
-    "effctType(int)": [
-      10017
-    ],
-    "effctNum(int)": [
-      8
-    ],
-    "time(int)": 1,
-    "removeState(int)": []
+	"ID(int)": 31,
+	"name(string)": "蓝山咖啡",
+	"positive(int)": 1,
+	"effect(string)": "最大基地体力+8",
+	"effctType(int)": [
+	  10017
+	],
+	"effctNum(int)": [
+	  8
+	],
+	"time(int)": 1,
+	"removeState(int)": []
   },
   {
-    "ID(int)": 32,
-    "name(string)": "袋泡茶",
-    "positive(int)": 1,
-    "effect(string)": "最大探索体力+3，",
-    "effctType(int)": [
-      10018
-    ],
-    "effctNum(int)": [
-      3
-    ],
-    "time(int)": 1,
-    "removeState(int)": []
+	"ID(int)": 32,
+	"name(string)": "袋泡茶",
+	"positive(int)": 1,
+	"effect(string)": "最大探索体力+3，",
+	"effctType(int)": [
+	  10018
+	],
+	"effctNum(int)": [
+	  3
+	],
+	"time(int)": 1,
+	"removeState(int)": []
   },
   {
-    "ID(int)": 33,
-    "name(string)": "茉莉花茶",
-    "positive(int)": 1,
-    "effect(string)": "最大探索体力+5",
-    "effctType(int)": [
-      10018
-    ],
-    "effctNum(int)": [
-      5
-    ],
-    "time(int)": 1,
-    "removeState(int)": []
+	"ID(int)": 33,
+	"name(string)": "茉莉花茶",
+	"positive(int)": 1,
+	"effect(string)": "最大探索体力+5",
+	"effctType(int)": [
+	  10018
+	],
+	"effctNum(int)": [
+	  5
+	],
+	"time(int)": 1,
+	"removeState(int)": []
   },
   {
-    "ID(int)": 34,
-    "name(string)": "龙井茶",
-    "positive(int)": 1,
-    "effect(string)": "最大探索体力+8",
-    "effctType(int)": [
-      10018
-    ],
-    "effctNum(int)": [
-      8
-    ],
-    "time(int)": 1,
-    "removeState(int)": []
+	"ID(int)": 34,
+	"name(string)": "龙井茶",
+	"positive(int)": 1,
+	"effect(string)": "最大探索体力+8",
+	"effctType(int)": [
+	  10018
+	],
+	"effctNum(int)": [
+	  8
+	],
+	"time(int)": 1,
+	"removeState(int)": []
   },
   {
-    "ID(int)": 35,
-    "name(string)": "MAN!",
-    "positive(int)": 1,
-    "effect(string)": "攻击四肢权重+100",
-    "effctType(int)": [
-      10014
-    ],
-    "effctNum(int)": [
-      100
-    ],
-    "time(int)": null,
-    "removeState(int)": []
+	"ID(int)": 35,
+	"name(string)": "MAN!",
+	"positive(int)": 1,
+	"effect(string)": "攻击四肢权重+100",
+	"effctType(int)": [
+	  10014
+	],
+	"effctNum(int)": [
+	  100
+	],
+	"time(int)": null,
+	"removeState(int)": []
   },
   {
-    "ID(int)": 36,
-    "name(string)": "从小喝到大",
-    "positive(int)": 1,
-    "effect(string)": "攻击身体权重+100",
-    "effctType(int)": [
-      10013
-    ],
-    "effctNum(int)": [
-      100
-    ],
-    "time(int)": null,
-    "removeState(int)": []
+	"ID(int)": 36,
+	"name(string)": "从小喝到大",
+	"positive(int)": 1,
+	"effect(string)": "攻击身体权重+100",
+	"effctType(int)": [
+	  10013
+	],
+	"effctNum(int)": [
+	  100
+	],
+	"time(int)": null,
+	"removeState(int)": []
   },
   {
-    "ID(int)": 37,
-    "name(string)": "解渴",
-    "positive(int)": 1,
-    "effect(string)": "你解渴了，最大生命值+10",
-    "effctType(int)": [
-      10002
-    ],
-    "effctNum(int)": [
-      10
-    ],
-    "time(int)": null,
-    "removeState(int)": []
+	"ID(int)": 37,
+	"name(string)": "解渴",
+	"positive(int)": 1,
+	"effect(string)": "你解渴了，最大生命值+10",
+	"effctType(int)": [
+	  10002
+	],
+	"effctNum(int)": [
+	  10
+	],
+	"time(int)": null,
+	"removeState(int)": []
   },
   {
-    "ID(int)": 38,
-    "name(string)": "自热米饭",
-    "positive(int)": 1,
-    "effect(string)": "吃了热菜自热米饭，最大护甲值+60",
-    "effctType(int)": [
-      10011
-    ],
-    "effctNum(int)": [
-      60
-    ],
-    "time(int)": null,
-    "removeState(int)": []
+	"ID(int)": 38,
+	"name(string)": "自热米饭",
+	"positive(int)": 1,
+	"effect(string)": "吃了热菜自热米饭，最大护甲值+60",
+	"effctType(int)": [
+	  10011
+	],
+	"effctNum(int)": [
+	  60
+	],
+	"time(int)": null,
+	"removeState(int)": []
   },
   {
-    "ID(int)": 39,
-    "name(string)": "嚼嚼嚼",
-    "positive(int)": 1,
-    "effect(string)": "经验获取效率+30%",
-    "effctType(int)": [
-      10009
-    ],
-    "effctNum(int)": [
-      30
-    ],
-    "time(int)": null,
-    "removeState(int)": []
+	"ID(int)": 39,
+	"name(string)": "嚼嚼嚼",
+	"positive(int)": 1,
+	"effect(string)": "经验获取效率+30%",
+	"effctType(int)": [
+	  10009
+	],
+	"effctNum(int)": [
+	  30
+	],
+	"time(int)": null,
+	"removeState(int)": []
   }
 ]

@@ -45,7 +45,7 @@ public partial class FirstItemPopup : CanvasLayer
         };
     }
 
-    internal void Present(int id, int count)
+    internal void Present(int id, int count, bool luckyBag = false)
     {
         var item = ConfigManager.Instance.itemDic[id];
         slot.ID = id;
@@ -55,10 +55,12 @@ public partial class FirstItemPopup : CanvasLayer
         slot.ItemName.Hide();
         slot.RarityLine.Hide();
         slot.BG.TooltipText = "";
-        WarehouseItem.SetFittedText(itemName, $"{item.Name}x{count}", 520, 36, 24);
+        var caption = luckyBag ? $"你在遗落的背包里找到了一个{item.Name.Trim()}！" : $"{item.Name}x{count}";
+        itemName.CustomMinimumSize = new Vector2(luckyBag ? 700 : 520, 52);
+        WarehouseItem.SetFittedText(itemName, caption, itemName.CustomMinimumSize.X, 36, 24);
         itemName.AddThemeColorOverride("font_color", WarehouseItem.GetRarityStyle(item.Rarity).Accent);
         notice.Show();
-        notice.SpawnTips("首次获得", "");
+        notice.SpawnTips(luckyBag ? "幸运背包" : "首次获得", "");
         notice.OnConfirm = () =>
         {
             Hide();

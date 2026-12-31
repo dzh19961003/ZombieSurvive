@@ -30,6 +30,7 @@ public partial class PlayerManager : Node, ISaveable
     // 三项属性对应的经验值。满 ExpMax 时，对应属性 +1 并清零。
     public const int ExpMax = 100;
     public const int MaxHunger = 3;
+    internal const int SleepHungerCost = 1;
     private const int InitialHunger = 1;
    
     private static readonly int[] HungerStateIDs = new int[] { 5, 6, 7, 8 };
@@ -416,7 +417,7 @@ public partial class PlayerManager : Node, ISaveable
         GD.Print("[PlayerManager] 完整一天结束，开始每日结算");
         // 先结算状态到期和锻炼次数，再扣饱食度并更新饱食状态。
         OnDayEnd();
-        AddItem(10019, -1);
+        AddItem(10019, -SleepHungerCost);
     }
 
     //每日结算：所有状态剩余天数-1，归0时移除状态

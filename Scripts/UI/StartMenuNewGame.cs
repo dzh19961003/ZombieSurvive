@@ -7,7 +7,7 @@ using System.Linq;
 /// <summary>
 /// 开始菜单 -> 新游戏初始天赋与难度选择弹窗（家具 UI 原生像素边框与深海蓝配色风格）：
 /// - 展示两个来自 talent 表的随机初始天赋（采用与玩家属性界面一致的稀有度徽章风格，点击弹出 DetailsTalent 查看完整效果）
-/// - 刷新规则：前 2 次免费刷新，之后转为广告刷新（左侧带广告图示），最多广告刷新 3 次且必出稀有度 >= 3 的天赋，次数耗尽后变灰不可点
+/// - 前 2 次免费刷新，之后可消耗局外经验刷新，或使用最多 3 次的广告刷新（至少一个稀有天赋）
 /// - 难度选择：普通 / 真实（真实默认未解锁，点击弹出提示2「通关普通难度后开启」；解锁后二者互斥切换）
 /// - 在点击「开始新游戏」前持久化保存当前天赋与刷新状态；确认开局后才重置刷新状态并应用天赋进入游戏
 /// </summary>
@@ -23,6 +23,7 @@ public partial class StartMenuNewGame : ColorRect
 
     private const int DefaultTalentNameSize = 32;
     private const int MinTalentNameSize = 23;
+    private const string InsufficientExperienceTip = "经验不足，无法继续刷新！";
 
     private static readonly Texture2D SecondaryTex = GD.Load<Texture2D>("res://Assets/Images/UI/Explore/Expedition/secondary.png");
     private static readonly Texture2D InsetTex = GD.Load<Texture2D>("res://Assets/Images/UI/Explore/Expedition/inset.png");
@@ -98,22 +99,26 @@ public partial class StartMenuNewGame : ColorRect
 
     public event Action<int[], int> StartConfirmed;
 
-    [Export] private Texture2D adIconTexture;
-
     private readonly TalentCardRefs[] talentCards = new TalentCardRefs[InitialTalentCount];
     private readonly int[] currentTalentIds = new int[InitialTalentCount];
     private readonly PopupEffect popupEffect = new();
 
     private int freeRefreshesUsed;
     private int adRefreshesUsed;
+    private int paidRefreshesUsed;
+    private long experienceBalance;
     private int selectedDifficulty = DifficultyNormal;
     private bool realisticUnlocked;
 
     private Control popupContent;
     private Button refreshBtn;
-    private TextureRect adIcon;
+    private Button adRefreshBtn;
     private Label refreshLabel;
+    private TextureRect refreshCostIcon;
+    private Label refreshCost;
+    private Label adRefreshLabel;
     private Label refreshHint;
+    private ExperienceWallet experienceWallet;
     private Button normalBtn;
     private Panel normalBar;
     private Label normalTitle;
@@ -157,9 +162,13 @@ public partial class StartMenuNewGame : ColorRect
         talentCards[1] = BuildTalentCard(GetNode<Button>("%TalentSlot1"), 1);
 
         refreshBtn = GetNode<Button>("%RefreshBtn");
-        adIcon = GetNode<TextureRect>("%AdIcon");
+        adRefreshBtn = GetNode<Button>("%AdRefreshBtn");
         refreshLabel = GetNode<Label>("%RefreshLabel");
+        refreshCostIcon = GetNode<TextureRect>("%RefreshCostIcon");
+        refreshCost = GetNode<Label>("%RefreshCost");
+        adRefreshLabel = GetNode<Label>("%AdRefreshLabel");
         refreshHint = GetNode<Label>("%RefreshHint");
+        experienceWallet = GetNode<ExperienceWallet>("Wallet");
         normalBtn = GetNode<Button>("%NormalBtn");
         normalBar = GetNode<Panel>("%NormalBar");
         normalTitle = GetNode<Label>("%NormalTitle");
@@ -176,16 +185,27 @@ public partial class StartMenuNewGame : ColorRect
         expMultiplierLabel = GetNode<Label>("%ExpMultiplierLabel");
         startBtn = GetNode<Button>("%StartBtn");
 
-        if (adIconTexture != null)
-            adIcon.Texture = adIconTexture;
+        refreshBtn.AddThemeStyleboxOverride("normal", refreshFreeNormal);
+        refreshBtn.AddThemeStyleboxOverride("hover", refreshFreeHover);
+        refreshBtn.AddThemeStyleboxOverride("pressed", refreshFreePressed);
+        adRefreshBtn.AddThemeStyleboxOverride("normal", refreshAdNormal);
+        adRefreshBtn.AddThemeStyleboxOverride("hover", refreshAdHover);
+        adRefreshBtn.AddThemeStyleboxOverride("pressed", refreshAdPressed);
 
         GetNode<Button>("%CloseBtn").Pressed += Hide;
         refreshBtn.Pressed += OnRefreshPressed;
+        adRefreshBtn.Pressed += OnAdRefreshPressed;
         normalBtn.Pressed += () => SelectDifficulty(DifficultyNormal);
         realisticBtn.Pressed += OnRealisticPressed;
         startBtn.Pressed += OnStartPressed;
 
         VisibilityChanged += OnVisibilityChanged;
+        GlobalExperienceProfile.BalanceChanged += OnBalanceChanged;
+    }
+
+    public override void _ExitTree()
+    {
+        GlobalExperienceProfile.BalanceChanged -= OnBalanceChanged;
     }
 
     public override void _UnhandledInput(InputEvent @event)
@@ -207,6 +227,7 @@ public partial class StartMenuNewGame : ColorRect
     public void SyncOrInitializeDraft()
     {
         realisticUnlocked = GlobalExperienceProfile.IsNormalDifficultyCleared();
+        experienceBalance = GlobalExperienceProfile.GetBalance();
 
         var draft = GlobalExperienceProfile.LoadNewGameDraft();
         var dic = ConfigManager.Instance?.talentDic;
@@ -223,6 +244,7 @@ public partial class StartMenuNewGame : ColorRect
                 currentTalentIds[i] = draft.TalentIds[i];
             freeRefreshesUsed = Mathf.Clamp(draft.FreeRefreshesUsed, 0, MaxFreeRefreshes);
             adRefreshesUsed = Mathf.Clamp(draft.AdRefreshesUsed, 0, MaxAdRefreshes);
+            paidRefreshesUsed = draft.PaidRefreshesUsed;
             selectedDifficulty = realisticUnlocked && draft.SelectedDifficulty == DifficultyRealistic
                 ? DifficultyRealistic
                 : DifficultyNormal;
@@ -231,8 +253,10 @@ public partial class StartMenuNewGame : ColorRect
         {
             freeRefreshesUsed = 0;
             adRefreshesUsed = 0;
+            paidRefreshesUsed = 0;
             selectedDifficulty = DifficultyNormal;
-            RollTalents(guaranteeHighRarity: false, avoidCurrentPair: false);
+            int[] initialTalents = RollTalents(guaranteeHighRarity: false, avoidCurrentPair: false);
+            initialTalents?.CopyTo(currentTalentIds, 0);
             SaveDraft();
         }
 
@@ -367,22 +391,62 @@ public partial class StartMenuNewGame : ColorRect
 
     private void OnRefreshPressed()
     {
-        if (freeRefreshesUsed < MaxFreeRefreshes)
+        bool isFree = freeRefreshesUsed < MaxFreeRefreshes;
+        decimal cost = GlobalExperienceProfile.GetNewGameRefreshCost(paidRefreshesUsed);
+        if (!isFree && experienceBalance < cost)
+        {
+            UIManager.Instance?.ShowCommonTips2(InsufficientExperienceTip, allowClickThrough: true);
+            return;
+        }
+
+        int[] picked = RollTalents(guaranteeHighRarity: false, avoidCurrentPair: true);
+        if (picked == null)
+            return;
+
+        if (isFree)
         {
             freeRefreshesUsed++;
-            RollTalents(guaranteeHighRarity: false, avoidCurrentPair: true);
+            picked.CopyTo(currentTalentIds, 0);
             SaveDraft();
             RefreshUI();
             return;
         }
 
-        if (adRefreshesUsed < MaxAdRefreshes)
+        try
         {
-            adRefreshesUsed++;
-            RollTalents(guaranteeHighRarity: true, avoidCurrentPair: true);
-            SaveDraft();
-            RefreshUI();
+            if (!GlobalExperienceProfile.TryPayForNewGameRefresh(picked, out long balance))
+            {
+                OnBalanceChanged(balance);
+                if (balance < cost)
+                    UIManager.Instance?.ShowCommonTips2(InsufficientExperienceTip, allowClickThrough: true);
+                return;
+            }
         }
+        catch (System.IO.IOException error)
+        {
+            GD.PushWarning(error.Message);
+            UIManager.Instance?.ShowCommonTips2("经验存档暂不可用，请稍后重试");
+            return;
+        }
+
+        paidRefreshesUsed++;
+        picked.CopyTo(currentTalentIds, 0);
+        RefreshUI();
+    }
+
+    private void OnAdRefreshPressed()
+    {
+        if (freeRefreshesUsed < MaxFreeRefreshes || adRefreshesUsed >= MaxAdRefreshes)
+            return;
+
+        int[] picked = RollTalents(guaranteeHighRarity: true, avoidCurrentPair: true);
+        if (picked == null)
+            return;
+
+        adRefreshesUsed++;
+        picked.CopyTo(currentTalentIds, 0);
+        SaveDraft();
+        RefreshUI();
     }
 
     private void OnRealisticPressed()
@@ -414,17 +478,18 @@ public partial class StartMenuNewGame : ColorRect
         GlobalExperienceProfile.ClearNewGameDraft();
         freeRefreshesUsed = 0;
         adRefreshesUsed = 0;
+        paidRefreshesUsed = 0;
         selectedDifficulty = DifficultyNormal;
 
         Hide();
         StartConfirmed?.Invoke(chosen, difficulty);
     }
 
-    private void RollTalents(bool guaranteeHighRarity, bool avoidCurrentPair)
+    private int[] RollTalents(bool guaranteeHighRarity, bool avoidCurrentPair)
     {
         var list = ConfigManager.Instance?.talentList;
         if (list == null || list.Count == 0)
-            return;
+            return null;
 
         var previous = new HashSet<int>(currentTalentIds.Where(id => id > 0));
         var highPool = list.Where(t => t.Rarity >= AdGuaranteedMinRarity).ToList();
@@ -475,13 +540,13 @@ public partial class StartMenuNewGame : ColorRect
                 break;
         }
 
-        for (int i = 0; i < InitialTalentCount; i++)
-            currentTalentIds[i] = picked[i];
+        return picked;
     }
 
     private void SaveDraft()
     {
-        GlobalExperienceProfile.SaveNewGameDraft(currentTalentIds, freeRefreshesUsed, adRefreshesUsed, selectedDifficulty);
+        GlobalExperienceProfile.SaveNewGameDraft(currentTalentIds, freeRefreshesUsed, adRefreshesUsed,
+            paidRefreshesUsed, selectedDifficulty);
     }
 
     private void RefreshUI()
@@ -538,60 +603,32 @@ public partial class StartMenuNewGame : ColorRect
         label.AddThemeFontSizeOverride("font_size", fontSize);
     }
 
+    private void OnBalanceChanged(long balance)
+    {
+        experienceBalance = balance;
+        RefreshRefreshButton();
+    }
+
     private void RefreshRefreshButton()
     {
-        int freeLeft = Math.Max(0, MaxFreeRefreshes - freeRefreshesUsed);
-        int adLeft = Math.Max(0, MaxAdRefreshes - adRefreshesUsed);
+        int freeLeft = MaxFreeRefreshes - freeRefreshesUsed;
+        int adLeft = MaxAdRefreshes - adRefreshesUsed;
+        bool isFree = freeLeft > 0;
+        decimal cost = GlobalExperienceProfile.GetNewGameRefreshCost(paidRefreshesUsed);
+        bool canAfford = experienceBalance >= cost;
 
-        if (freeLeft > 0)
-        {
-            refreshBtn.Disabled = false;
-            refreshBtn.MouseDefaultCursorShape = CursorShape.PointingHand;
-            adIcon.Visible = false;
-            refreshLabel.Text = $"刷新（{freeLeft}/{MaxFreeRefreshes}）";
-            refreshLabel.AddThemeColorOverride("font_color", new Color(0.95f, 0.98f, 1.0f, 1f));
-            refreshBtn.AddThemeStyleboxOverride("normal", refreshFreeNormal);
-            refreshBtn.AddThemeStyleboxOverride("hover", refreshFreeHover);
-            refreshBtn.AddThemeStyleboxOverride("pressed", refreshFreePressed);
-            refreshBtn.AddThemeStyleboxOverride("disabled", insetDisabledStyle);
+        experienceWallet.SetBalance(experienceBalance);
+        refreshLabel.Text = isFree ? $"免费刷新（{freeLeft}/{MaxFreeRefreshes}）" : "刷新";
+        refreshCostIcon.Visible = !isFree;
+        refreshCost.Visible = !isFree;
+        refreshCost.Text = cost.ToString("0");
+        refreshCost.AddThemeFontSizeOverride("font_size", Math.Min(32, 420 / refreshCost.Text.Length));
+        refreshCost.AddThemeColorOverride("font_color", Color.FromHtml(canAfford ? "#ffcb75" : "#ff6965"));
+        refreshBtn.TooltipText = isFree ? "" : $"需要 {cost:0} 经验";
 
-            refreshHint.Visible = false;
-            refreshHint.Text = "";
-        }
-        else if (adLeft > 0)
-        {
-            refreshBtn.Disabled = false;
-            refreshBtn.MouseDefaultCursorShape = CursorShape.PointingHand;
-            adIcon.Visible = true;
-            adIcon.Modulate = Colors.White;
-            refreshLabel.Text = $"刷新（{adLeft}/{MaxAdRefreshes}）";
-            refreshLabel.AddThemeColorOverride("font_color", new Color(1.0f, 0.95f, 0.84f, 1f));
-            refreshBtn.AddThemeStyleboxOverride("normal", refreshAdNormal);
-            refreshBtn.AddThemeStyleboxOverride("hover", refreshAdHover);
-            refreshBtn.AddThemeStyleboxOverride("pressed", refreshAdPressed);
-            refreshBtn.AddThemeStyleboxOverride("disabled", insetDisabledStyle);
-
-            refreshHint.Visible = true;
-            refreshHint.Text = "★ 广告刷新必出「稀有」及以上天赋";
-            refreshHint.AddThemeColorOverride("font_color", new Color(1.0f, 0.82f, 0.45f, 1f));
-        }
-        else
-        {
-            refreshBtn.Disabled = true;
-            refreshBtn.MouseDefaultCursorShape = CursorShape.Arrow;
-            adIcon.Visible = true;
-            adIcon.Modulate = new Color(0.52f, 0.60f, 0.68f, 0.72f);
-            refreshLabel.Text = $"刷新（0/{MaxAdRefreshes}）";
-            refreshLabel.AddThemeColorOverride("font_color", new Color(0.50f, 0.62f, 0.72f, 0.85f));
-            refreshBtn.AddThemeStyleboxOverride("normal", insetDisabledStyle);
-            refreshBtn.AddThemeStyleboxOverride("hover", insetDisabledStyle);
-            refreshBtn.AddThemeStyleboxOverride("pressed", insetDisabledStyle);
-            refreshBtn.AddThemeStyleboxOverride("disabled", insetDisabledStyle);
-
-            refreshHint.Visible = true;
-            refreshHint.Text = "本局初始天赋刷新次数已用完";
-            refreshHint.AddThemeColorOverride("font_color", new Color(0.52f, 0.66f, 0.76f, 0.88f));
-        }
+        adRefreshBtn.Visible = !isFree && adLeft > 0;
+        adRefreshLabel.Text = $"广告刷新 {adLeft}/{MaxAdRefreshes}";
+        refreshHint.Visible = adRefreshBtn.Visible;
     }
 
     private void RefreshDifficultyUI()
